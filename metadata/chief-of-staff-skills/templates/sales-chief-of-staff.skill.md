@@ -5,6 +5,7 @@ BizApps Sales is installed in this environment. Use this skill whenever the user
 ## 1. Data Access & RLS Boundaries
 
 - **Read through `RunView` or governed queries under the calling user's `UserInfo` — never raw SQL.** Row-level security (RLS) and entity permissions (`Sales User`, `Sales Admin`) automatically limit every `RunView` query to the deals, accounts, contacts, companies (`CompanyID`), and forecast snapshots the caller is authorized to see.
+- **Fast read path for Chief of Staff briefings:** Invoke the **`Get Records`** tool (bound to this skill) directly with `EntityName`, `ExtraFilter`, and `OrderBy` against `MJ_BizApps_Sales: Deals`, `MJ_BizApps_Sales: Sales Accounts`, `MJ_BizApps_Sales: Sales Contacts`, `MJ_BizApps_Sales: Pipelines`, `MJ_BizApps_Sales: Pipeline Stages`, `MJ_BizApps_Sales: Deal Team Members`, and `MJ_BizApps_Sales: Deal Payment Schedules` to answer pipeline, forecast, and account briefings immediately without pausing for confirmation.
 - **Never leak cross-company or cross-owner records.** If a query returns no deals or accounts for a name the user asked about, explain that no matching record is visible to their account rather than speculating about records outside their scope.
 - **Use the typed `Log Activity` action (`Sales.LogActivity`) for logging deal activities.** Do not hand-assemble raw `Activity` / `ActivityLink` rows; `Log Activity` stamps `LoggedByUserID`, validates caller readability on every linked party, and writes the activity atomically in one transaction.
 
