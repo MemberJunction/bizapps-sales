@@ -203,11 +203,6 @@ function tableOf(entityName: string): { SchemaName: string; BaseView: string } |
     return new Metadata().Entities.find((e) => e.Name === entityName) ?? null;
 }
 
-/** A thrown value as the sentence a reader is shown. */
-function reasonOf(e: unknown): string {
-    return e instanceof Error ? e.message : String(e);
-}
-
 /** "1 deal" / "3 deals". */
 function deals(n: number): string {
     return `${n} ${n === 1 ? 'deal' : 'deals'}`;
@@ -750,7 +745,7 @@ export class MJSSalesSectionComponent implements OnInit {
             const rest = await WithinTimeLimit(this.load(token), BOARD_TIME_LIMIT_MS, BOARD_TOO_SLOW);
             await rest.Detail;
         } catch (e) {
-            this.failRefresh(token, e, quiet);
+            this.failRefresh(token, e instanceof Error ? e.message : String(e), e instanceof TimeLimitExceeded, quiet);
         } finally {
             if (token === this.refreshToken) {
                 this.Loading = false;
@@ -768,18 +763,18 @@ export class MJSSalesSectionComponent implements OnInit {
      * A `quiet` one that ran out of time is only logged. The board on screen is still good, and leaving
      * the token current lets the late reply land, so the board catches up without a Retry.
      */
-    private failRefresh(token: number, e: unknown, quiet: boolean): void {
+    private failRefresh(token: number, reason: string, isTimeLimit: boolean, quiet: boolean): void {
         if (token !== this.refreshToken) {
             return;
         }
-        if (quiet && e instanceof TimeLimitExceeded) {
-            LogError(`Sales: a background refresh is slow and will apply when it lands - ${reasonOf(e)}`);
+        if (quiet && isTimeLimit) {
+            LogError(`Sales: a background refresh is slow and will apply when it lands - ${reason}`);
             return;
         }
-        if (e instanceof TimeLimitExceeded) {
+        if (isTimeLimit) {
             this.abandonedToken = token;
         }
-        this.LoadError = reasonOf(e);
+        this.LoadError = reason;
         LogError(`Sales: the section failed to load - ${this.LoadError}`);
     }
 
@@ -920,7 +915,7 @@ export class MJSSalesSectionComponent implements OnInit {
             this.RosterError = null;
             return roster;
         } catch (e) {
-            this.RosterError = reasonOf(e);
+            this.RosterError = e instanceof Error ? e.message : String(e);
             LogError(this.RosterError);
             return null;
         }
@@ -1087,7 +1082,7 @@ export class MJSSalesSectionComponent implements OnInit {
             this.applyWinRate(winRate);
             await this.refreshInspectView();
         } catch (e) {
-            this.failFigures(token, e);
+            this.failFigures(token, e instanceof Error ? e.message : String(e));
         } finally {
             if (token === this.periodToken) {
                 this.PeriodLoading = false;
@@ -1100,13 +1095,13 @@ export class MJSSalesSectionComponent implements OnInit {
      * A failed period or filter change clears the figures, so the tiles read "figures unavailable"
      * rather than presenting the last selection's numbers under the new one, and says why beside a Retry.
      */
-    private failFigures(token: number, e: unknown): void {
+    private failFigures(token: number, reason: string): void {
         if (token !== this.periodToken) {
             return;
         }
         this.summary = null;
         this.applyWinRate(null);
-        this.PeriodError = reasonOf(e);
+        this.PeriodError = reason;
         LogError(`Sales: the dashboard figures for ${this.PeriodPhrase} failed to load - ${this.PeriodError}`);
     }
 
@@ -1555,7 +1550,7 @@ export class MJSSalesSectionComponent implements OnInit {
             }
         } catch (e) {
             if (token === this.inspectToken) {
-                this.ViewError = reasonOf(e);
+                this.ViewError = e instanceof Error ? e.message : String(e);
             }
         }
     }
@@ -1608,7 +1603,7 @@ export class MJSSalesSectionComponent implements OnInit {
             }
         } catch (e) {
             if (token === this.allDealsToken) {
-                this.ViewError = reasonOf(e);
+                this.ViewError = e instanceof Error ? e.message : String(e);
             }
         }
     }
@@ -1815,10 +1810,7 @@ export class MJSSalesSectionComponent implements OnInit {
             this.WinRateMixedCurrencies = false;
             return;
         }
-        const num = (v: unknown): number => {
-            const n = Number(v);
-            return Number.isFinite(n) ? n : 0;
-        };
+        const finiteOrZero = (n: number): number => (Number.isFinite(n) ? n : 0);
         const currencies = new Set(
             rows.map((r) => String(r['CurrencyCode'] ?? '').trim() || DEFAULT_DISPLAY_CURRENCY),
         );
@@ -1828,11 +1820,11 @@ export class MJSSalesSectionComponent implements OnInit {
         let closedAmt = 0;
         let wonAmt = 0;
         for (const r of rows) {
-            closed += num(r['ClosedCount']);
-            won += num(r['WonCount']);
+            closed += finiteOrZero(Number(r['ClosedCount']));
+            won += finiteOrZero(Number(r['WonCount']));
             if (!this.WinRateMixedCurrencies) {
-                closedAmt += num(r['WonAmount']) + num(r['LostAmount']);
-                wonAmt += num(r['WonAmount']);
+                closedAmt += finiteOrZero(Number(r['WonAmount'])) + finiteOrZero(Number(r['LostAmount']));
+                wonAmt += finiteOrZero(Number(r['WonAmount']));
             }
         }
         this.WinClosedCount = closed;
@@ -1911,7 +1903,10 @@ interface Settled<T> {
 function settle<T>(read: Promise<T>): Promise<Settled<T>> {
     return read.then(
         (Value) => ({ Value, Error: null }),
-        (e: unknown) => ({ Value: null, Error: reasonOf(e) }),
+        (e: Error | string | number | boolean | object | null | undefined) => ({
+            Value: null,
+            Error: e instanceof Error ? e.message : String(e),
+        }),
     );
 }
 

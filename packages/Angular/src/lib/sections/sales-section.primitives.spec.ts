@@ -491,17 +491,14 @@ describe('Sales dashboard MJ UI Primitives adoption', () => {
             }
             expect(strippedComments, `${name} must not use window print`).not.toMatch(printPattern);
             expect(strippedComments, `${name} must not use browser storage`).not.toMatch(storagePattern);
+            if (name.endsWith('.ts')) {
+                expect(strippedComments, `${name} must not use : any`).not.toMatch(new RegExp(':\\s*' + 'any\\b'));
+                expect(strippedComments, `${name} must not use as any`).not.toMatch(new RegExp('\\bas\\s+' + 'any\\b'));
+                expect(strippedComments, `${name} must not use : unknown`).not.toMatch(new RegExp(':\\s*' + 'unknown\\b'));
+                expect(strippedComments, `${name} must not use as unknown`).not.toMatch(new RegExp('\\bas\\s+' + 'unknown\\b'));
+                expect(strippedComments, `${name} must not use .Get(`).not.toMatch(new RegExp('\\.\\s*' + 'Get\\s*\\(\\s*[\'"]'));
+                expect(strippedComments, `${name} must not use .Set(`).not.toMatch(new RegExp('\\.\\s*' + 'Set\\s*\\(\\s*[\'"]'));
+            }
         }
-
-        const specSource = readFileSync(join(SECTIONS_DIR, 'sales-section.primitives.spec.ts'), 'utf8')
-            .split(/\r?\n/)
-            .filter((line) => !line.trim().startsWith('//') && !line.trim().startsWith('*'))
-            .join('\n');
-        expect(specSource).not.toMatch(new RegExp(':\\s*' + 'any\\b'));
-        expect(specSource).not.toMatch(new RegExp('\\bas\\s+' + 'any\\b'));
-        expect(specSource).not.toMatch(new RegExp(':\\s*' + 'unknown\\b'));
-        expect(specSource).not.toMatch(new RegExp('\\bas\\s+' + 'unknown\\b'));
-        expect(specSource).not.toMatch(new RegExp('\\.\\s*' + 'Get\\s*\\(\\s*[\'"]'));
-        expect(specSource).not.toMatch(new RegExp('\\.\\s*' + 'Set\\s*\\(\\s*[\'"]'));
     });
 });
