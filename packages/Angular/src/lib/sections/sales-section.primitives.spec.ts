@@ -358,6 +358,39 @@ describe('Sales dashboard MJ UI Primitives adoption', () => {
         expect(alertText).not.toContain('`');
     });
 
+    it('gates NoCloseDateCount warning in SummaryHealthTone and SummaryHealthIcon on Period !== alltime', async () => {
+        const service = createStubService(createSummary({ NoCloseDateCount: 2, WonAmount: 95000 }));
+        const fixture = await mountDashboard(service);
+        const comp = fixture.componentInstance;
+
+        expect(comp.Period).toBe('quarter');
+        expect(comp.SummaryHealthTone).toBe('warning');
+        expect(comp.SummaryHealthIcon).toBe('alert-triangle');
+        expect(fixture.nativeElement.querySelector('mj-badge[data-testid="sales-forecast-undated"]')).not.toBeNull();
+
+        await comp.SetPeriod('alltime');
+        fixture.detectChanges();
+        expect(comp.Period).toBe('alltime');
+        expect(comp.SummaryHealthTone).toBe('success');
+        expect(comp.SummaryHealthIcon).toBe('chart-line');
+        expect(fixture.nativeElement.querySelector('mj-badge[data-testid="sales-forecast-undated"]')).toBeNull();
+
+        service.LoadDashboardSummary.mockResolvedValue(createSummary({ NoCloseDateCount: 2, WonAmount: 0, WonCount: 0 }));
+        await comp.SetPeriod('year');
+        fixture.detectChanges();
+        expect(comp.SummaryHealthTone).toBe('warning');
+        expect(comp.SummaryHealthIcon).toBe('alert-triangle');
+
+        await comp.SetPeriod('alltime');
+        fixture.detectChanges();
+        expect(comp.SummaryHealthTone).toBe('neutral');
+        expect(comp.SummaryHealthIcon).toBe('chart-line');
+
+        comp.RosterError = 'Roster read failed';
+        expect(comp.SummaryHealthTone).toBe('warning');
+        expect(comp.SummaryHealthIcon).toBe('alert-triangle');
+    });
+
     it('maps BucketTone, KpiPrimitiveTone, and StripSalesMarkdownToPlainText deterministically across edge cases', () => {
         const weekBucket: CloseBucket = { Key: 'week', Label: 'Next 7 days', Amount: 5000, Count: 1 };
         const undatedBucket: CloseBucket = { Key: 'nodate', Label: 'No date', Amount: 2000, Count: 2 };

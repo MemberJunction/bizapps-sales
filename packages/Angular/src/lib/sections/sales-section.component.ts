@@ -1327,7 +1327,12 @@ export class MJSSalesSectionComponent implements OnInit {
 
     /** Maps the overview surface header badge tone from current load/data health. */
     public get SummaryHealthTone(): PrimitiveTone {
-        if (this.RosterError || this.WinRateError || this.PeriodError || this.NoCloseDateCount > 0) {
+        if (
+            this.RosterError ||
+            this.WinRateError ||
+            this.PeriodError ||
+            (this.Period !== 'alltime' && this.NoCloseDateCount > 0)
+        ) {
             return 'warning';
         }
         if (this.Stack.Closed > 0) {
