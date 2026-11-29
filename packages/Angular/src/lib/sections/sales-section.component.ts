@@ -82,6 +82,25 @@ import {
     type MJLeftNavItem,
     type MJLeftNavSection,
 } from '@memberjunction/ng-ui-components';
+import {
+    MJBadgeComponent,
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardFooterDirective,
+    MJCardHeaderDirective,
+    MJIconComponent,
+    MJMetricComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJRowTrailingDirective,
+    MJStatTileComponent,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+    MJSurfaceFooterDirective,
+    MJSurfaceHeaderDirective,
+} from '@memberjunction/ui-primitives-core/angular';
+import type { BadgeVariant, MetricTrend, PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
 
 import {
     BuildLeftNavSections,
@@ -194,17 +213,61 @@ function deals(n: number): string {
     return `${n} ${n === 1 ? 'deal' : 'deals'}`;
 }
 
+/** Strips raw Markdown syntax into safe plain text for dashboard summaries, alerts, and badges. */
+export function StripSalesMarkdownToPlainText(raw: string | null | undefined): string {
+    if (!raw) {
+        return '';
+    }
+    return raw
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+        .replace(/^\s*>\s?/gm, '')
+        .replace(/^\s*[-*+]\s+/gm, '')
+        .replace(/^\s*\d+\.\s+/gm, '')
+        .replace(/(\*\*|__)(.*?)\1/g, '$2')
+        .replace(/(\*|_)(.*?)\1/g, '$2')
+        .replace(/~~(.*?)~~/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 /** One headline tile. `Tone` drives colour only — no behaviour hangs off it. */
-interface SalesKpi {
+export interface SalesKpi {
     Label: string;
     Value: string;
     Footnote: string;
     /** A second footnote line, when the tile has two facts to qualify it. */
     Footnote2?: string;
+    /** Optional pill badge shown beside the KPI label (e.g. mixed-currency or exclusion indicator). */
+    BadgeText?: string;
     /** One sentence saying what the figure counts. */
     Tooltip: string;
     Tone?: 'warn' | 'err';
     Filter: InspectKey;
+}
+
+/** One entry in the Sales dashboard pipeline metric strip rendered via `<mj-metric>`. */
+export interface SalesPipelineMetricItem {
+    Key: 'total' | 'won' | 'commit' | 'best' | 'pipeline';
+    Label: string;
+    Value: string;
+    FormattedDelta: string | null;
+    Trend: MetricTrend;
+    Unit: string | null;
+    Tone: PrimitiveTone;
+}
+
+/** One interactive forecast category badge rendered via `<mj-badge>`. */
+export interface SalesForecastBadgeItem {
+    Filter: InspectKey;
+    Label: string;
+    ValueText: string;
+    Tone: PrimitiveTone;
+    Variant: BadgeVariant;
+    Tooltip: string;
 }
 
 /** One Needs attention row. */
@@ -230,6 +293,22 @@ interface AttentionRow {
         MJLeftNavComponent,
         MJLeftNavContentComponent,
         MJButtonDirective,
+        MJSurfaceComponent,
+        MJSurfaceHeaderDirective,
+        MJSurfaceBodyDirective,
+        MJSurfaceFooterDirective,
+        MJCardComponent,
+        MJCardHeaderDirective,
+        MJCardBodyDirective,
+        MJCardFooterDirective,
+        MJStatTileComponent,
+        MJMetricComponent,
+        MJBadgeComponent,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJRowTrailingDirective,
+        MJIconComponent,
         MJSPromotePartyDialog,
         MJSSalesFilterBarComponent,
         MJSSalesSettingsPageComponent,
@@ -1213,6 +1292,7 @@ export class MJSSalesSectionComponent implements OnInit {
             Footnote: this.PeriodLoading ? 'counting…' : `${pipelineCount} open ${pipelineCount === 1 ? 'deal' : 'deals'}${statedNote}${mixed}`,
             // Every open deal in the period, Omitted ones included; the money leaves those out, so say how many.
             Footnote2: s.OpenOmittedCount && !this.PeriodLoading ? `${s.OpenCount} total · ${s.OpenOmittedCount} excluded from the forecast` : undefined,
+            BadgeText: s.OpenOmittedCount && !this.PeriodLoading ? `${s.OpenOmittedCount} excluded` : undefined,
         };
     }
 
@@ -1233,7 +1313,133 @@ export class MJSSalesSectionComponent implements OnInit {
             ...KPI_SHELLS[4],
             Value: pending ? '…' : this.Pct(this.WinRateMixedCurrencies ? this.WinRateByCount : this.WinRateByValue),
             Footnote: pending ? 'counting…' : this.WinRateUnavailable ? 'figures unavailable' : `${this.WinWonCount} won / ${this.WinClosedCount} closed${mixed}`,
+            BadgeText: !pending && !this.WinRateUnavailable && this.WinRateMixedCurrencies ? 'Mixed' : undefined,
+            Tone: !pending && this.WinRateUnavailable ? 'warn' : undefined,
         };
+    }
+
+    /** Maps a KPI card's local tone flag to the UI Primitives semantic tone axis. */
+    public KpiPrimitiveTone(kpi: SalesKpi): PrimitiveTone {
+        if (kpi.Tone === 'err') return 'error';
+        if (kpi.Tone === 'warn') return 'warning';
+        return 'neutral';
+    }
+
+    /** Maps the overview surface header badge tone from current load/data health. */
+    public get SummaryHealthTone(): PrimitiveTone {
+        if (this.RosterError || this.WinRateError || this.PeriodError || this.NoCloseDateCount > 0) {
+            return 'warning';
+        }
+        if (this.Stack.Closed > 0) {
+            return 'success';
+        }
+        return 'neutral';
+    }
+
+    /** Semantic `<mj-icon>` slug for the overview surface header badge. */
+    public get SummaryHealthIcon(): string {
+        return this.SummaryHealthTone === 'warning' ? 'alert-triangle' : 'chart-line';
+    }
+
+    /** Pipeline metric strip items rendered via `<mj-metric>` inside the overview `<mj-surface>`. */
+    public get PipelineMetrics(): readonly SalesPipelineMetricItem[] {
+        const s = this.summary;
+        if (!s) {
+            return [
+                { Key: 'total', Label: 'Forecast total', Value: '—', FormattedDelta: 'figures unavailable', Trend: 'flat', Unit: null, Tone: 'warning' },
+                { Key: 'won', Label: 'Won', Value: '—', FormattedDelta: null, Trend: 'flat', Unit: null, Tone: 'neutral' },
+                { Key: 'commit', Label: 'Commit', Value: '—', FormattedDelta: null, Trend: 'flat', Unit: null, Tone: 'neutral' },
+                { Key: 'best', Label: 'Best case', Value: '—', FormattedDelta: null, Trend: 'flat', Unit: null, Tone: 'neutral' },
+                { Key: 'pipeline', Label: 'Open pipeline', Value: '—', FormattedDelta: null, Trend: 'flat', Unit: null, Tone: 'neutral' },
+            ];
+        }
+        const stack = this.Stack;
+        return [
+            {
+                Key: 'total',
+                Label: 'Forecast total',
+                Value: this.tileMoney(stack.Total),
+                FormattedDelta: this.PeriodLoading ? 'counting…' : this.PeriodLabel,
+                Trend: stack.Closed > 0 ? 'up' : 'flat',
+                Unit: null,
+                Tone: 'neutral',
+            },
+            {
+                Key: 'won',
+                Label: 'Won',
+                Value: this.tileMoney(stack.Closed),
+                FormattedDelta: this.PeriodLoading ? 'counting…' : deals(s.WonCount),
+                Trend: stack.Closed > 0 ? 'up' : 'flat',
+                Unit: null,
+                Tone: 'neutral',
+            },
+            {
+                Key: 'commit',
+                Label: 'Commit',
+                Value: this.tileMoney(stack.Commit),
+                FormattedDelta: this.PeriodLoading ? 'counting…' : deals(s.CommitCount),
+                Trend: stack.Commit > 0 ? 'up' : 'flat',
+                Unit: null,
+                Tone: 'neutral',
+            },
+            {
+                Key: 'best',
+                Label: 'Best case',
+                Value: this.tileMoney(stack.BestOnly),
+                FormattedDelta: null,
+                Trend: 'flat',
+                Unit: null,
+                Tone: 'neutral',
+            },
+            {
+                Key: 'pipeline',
+                Label: 'Pipeline remainder',
+                Value: this.tileMoney(stack.PipeOnly),
+                FormattedDelta: null,
+                Trend: 'flat',
+                Unit: null,
+                Tone: 'neutral',
+            },
+        ];
+    }
+
+    /** Interactive forecast category badges rendered via `<mj-badge>`. */
+    public get ForecastBadges(): readonly SalesForecastBadgeItem[] {
+        const stack = this.Stack;
+        return [
+            {
+                Filter: 'won',
+                Label: 'Won',
+                ValueText: this.Money(stack.Closed),
+                Tone: 'success',
+                Variant: 'subtle',
+                Tooltip: 'Deals won in the period, by the day they closed.',
+            },
+            {
+                Filter: 'commit',
+                Label: 'Commit',
+                ValueText: this.Money(stack.Commit),
+                Tone: 'info',
+                Variant: 'subtle',
+                Tooltip: 'Open deals in a Commit forecast category, expected to close in the period.',
+            },
+            {
+                Filter: 'best',
+                Label: 'Best case',
+                ValueText: this.Money(stack.BestOnly),
+                Tone: 'neutral',
+                Variant: 'subtle',
+                Tooltip: 'Open deals in a Best case forecast category, expected to close in the period. Excludes deals already in Commit.',
+            },
+            {
+                Filter: 'remainder',
+                Label: 'Pipeline',
+                ValueText: this.Money(stack.PipeOnly),
+                Tone: 'neutral',
+                Variant: 'outline',
+                Tooltip: 'Open deals the forecast counts, expected to close in the period, excluding Commit and Best case.',
+            },
+        ];
     }
 
     /** True when the deal list is showing `key` (and `arg`, for a figure that takes one). */
@@ -1553,6 +1759,44 @@ export class MJSSalesSectionComponent implements OnInit {
             { Key: 'nodate', Icon: 'fa-calendar', Label: 'No close date', Note: 'Open deals with no expected close date', Tooltip: 'Open deals that cannot be placed in any period until someone sets an expected close date', Count: s?.NoCloseDateCount ?? null },
             { Key: 'idle', Icon: 'fa-hourglass-half', Label: 'Stalled in stage', Note: 'Open deals past their stage\'s day limit', Tooltip: 'Open deals that have sat in their current stage longer than the stage\'s day limit', Count: this.DetailLoading ? null : this.IdleIDs.size },
         ];
+    }
+
+    /** Semantic tone for an attention `<mj-row>` and its trailing count `<mj-badge>`. */
+    public AttentionTone(row: AttentionRow): PrimitiveTone {
+        return (row.Count ?? 0) > 0 ? 'warning' : 'neutral';
+    }
+
+    /** Total flagged items across Needs attention queues, or null while counts are unavailable. */
+    public get AttentionTotalCount(): number | null {
+        if (!this.summary) {
+            return null;
+        }
+        const counts = this.Attention.map((row) => row.Count).filter((count): count is number => count !== null);
+        if (counts.length === 0) {
+            return null;
+        }
+        return counts.reduce((sum, count) => sum + count, 0);
+    }
+
+    /** Semantic tone for an Expected to close `<mj-stat-tile>`. */
+    public BucketTone(bucket: CloseBucket): PrimitiveTone {
+        if (bucket.Key === 'nodate' && bucket.Count > 0) {
+            return 'warning';
+        }
+        if (bucket.Key === 'week' && bucket.Count > 0) {
+            return 'info';
+        }
+        return 'neutral';
+    }
+
+    /** Deal count pill badge text for an Expected to close `<mj-stat-tile>`. */
+    public BucketCountLabel(bucket: CloseBucket): string {
+        return deals(bucket.Count);
+    }
+
+    /** Strips raw Markdown syntax before rendering dynamic text into cards, alerts, or badges. */
+    public PlainText(raw: string | null | undefined): string {
+        return StripSalesMarkdownToPlainText(raw);
     }
 
     /** Null means the query did not run: every figure is cleared and the tile says so. */

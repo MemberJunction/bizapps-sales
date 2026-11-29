@@ -17,6 +17,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MJFilterPopoverComponent } from '@memberjunction/ng-ui-components';
+import { MJBadgeComponent, MJSurfaceComponent } from '@memberjunction/ui-primitives-core/angular';
 
 import { HasID, SelectionLabel, type DashboardFilters, type FilterOption } from '../pages/dashboard-filters';
 import { PERIOD_OPTIONS, type PeriodKey } from '../pages/dashboard-period';
@@ -73,7 +74,7 @@ const FILTER_LISTS: readonly FilterList[] = [
 @Component({
     selector: 'mjs-sales-filter-bar',
     standalone: true,
-    imports: [CommonModule, MJFilterPopoverComponent],
+    imports: [CommonModule, MJFilterPopoverComponent, MJSurfaceComponent, MJBadgeComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './sales-filter-bar.component.html',
     styleUrls: ['./sales-filter-bar.component.css'],
