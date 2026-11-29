@@ -13,6 +13,19 @@ Angular client bootstrap, Explorer section resources, generated forms, and contr
 - **Navigation & Resource Parity**:
   - `SalesDealsSectionResource` (`@RegisterClass(BaseResourceComponent, 'SalesDealsSectionResource')`) matches `DefaultNavItems` in [`metadata/applications/.bizapps-sales-application.json`](../../metadata/applications/.bizapps-sales-application.json), wraps its shell (`MJSSalesSectionComponent`) in `<mj-page-layout>`, uses `ChangeDetectionStrategy.OnPush`, and calls `this.NotifyLoadComplete()`.
 
+## Sales Dashboard & Sections MJ UI Primitives Adoption
+
+`packages/Angular/src/lib/sections/` composes standalone components from `@memberjunction/ui-primitives-core/angular` (`^6.3.0-edge.1` peer / `6.3.0-edge.1` devDependency alongside `@memberjunction/ng-dashboard-viewer`):
+
+| Surface / File | MJ UI Primitives Adopted | Semantic Behavior |
+|---|---|---|
+| `sales-section.component.html` / `.ts` (Overview & KPIs) | `<mj-surface>` (`[mjSurfaceHeader]`, `[mjSurfaceBody]`, `[mjSurfaceFooter]`), `<mj-card>` (`[mjCardHeader]`, `[mjCardBody]`, `[mjCardFooter]`), `<mj-metric>`, `<mj-badge>`, `<mj-icon>` | Overview container wraps the 5 interactive KPI cards (`Won`, `Commit`, `Open pipeline`, `Weighted pipeline`, `Win rate`) and a sunken pipeline metric strip (`PipelineMetrics`) with period health tone/icon and zero raw Markdown leaks (`StripSalesMarkdownToPlainText`). |
+| `sales-section.component.html` (Forecast, Stage, Attention, Close Buckets, Owners, Deals) | `<mj-card>`, `<mj-badge>`, `<mj-stat-tile>`, `<mj-row>` (`[mjRowLeading]`, `[mjRowContent]`, `[mjRowTrailing]`) | Interactive forecast category badges (`ForecastBadges`), undated deal warning badge, `Expected to close` bucket `<mj-stat-tile>` cards (`BucketTone`, `BucketCountLabel`), WCAG-compliant `<mj-row>` lists for `Needs attention` and `Commit by deal owner`, and `Deals` inspect filter badge. |
+| `sales-filter-bar.component.*` | `<mj-surface>`, `<mj-badge>` | Sunken filter bar surface and warning pill badge when `NoLinesLeftOut > 0`. |
+| `sales-settings-page.component.ts` | `<mj-card>`, `<mj-badge>` | Elevated settings card with `Active` / `Default` status pill for `HidePipelines`. |
+
+Entity form panels under `packages/Angular/src/lib/form-panels/**` remain unmodified in this slice.
+
 ## Deal Proposal & Executive Brief MJ Doc Preview
 
 `packages/Angular/src/lib/form-panels/deal-proposal-preview.panel.ts` integrates **MJ Docs (`MJ: Artifacts`)** into the Deal form against published `@memberjunction/ng-artifacts@6.3.0-edge.1` (declared as `peerDependencies: "^6.3.0-edge.1"` and `devDependencies: "6.3.0-edge.1"`):
