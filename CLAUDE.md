@@ -517,3 +517,7 @@ Before adding any narrative field, attachment table, or note surface in `bizapps
 **VERY IMPORTANT** Whenever you need to spin up tasks — if they do not require interaction with the
 user and are not interdependent — ALWAYS spin up multiple parallel tasks. **NEVER** process
 parallelizable tasks sequentially.
+
+## Reusable Skills
+
+- **Refresh README Screenshots** (`.claude/skills/refresh-readme-screenshots/SKILL.md`, mirrored in `.agents/skills/refresh-readme-screenshots/SKILL.md`): Idempotently re-seeds the public More Cheese (ICF) showcase world (`pnpm run seed:showcase`), runs live GraphQL/AI verification (`pnpm run test:integration:live`), and captures all 6 HiDPI marketing screenshots (`pnpm run screenshots:refresh`) documented in `docs/README_SCREENSHOTS_PLAYBOOK.md`.
