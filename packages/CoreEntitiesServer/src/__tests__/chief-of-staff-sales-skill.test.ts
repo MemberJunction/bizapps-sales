@@ -225,7 +225,8 @@ describe('BizApps Sales Chief of Staff skill metadata & auto-install integrity',
             expect(registeredEntities.has(entityName), `Entity "${entityName}" must exist in generated Sales entities`).toBe(true);
         }
 
-        // Verify every bound action exists in metadata/actions and contains zero raw SQL
+        // Verify every bound action exists in metadata/actions (or is a core MJ read action) and contains zero raw SQL
+        const coreReadActions = new Set(['Get Records', 'Get Record']);
         const actionNames = collectActionMetadataNames();
         const boundActions = skill.relatedEntities['MJ: AI Skill Actions'] ?? [];
         expect(boundActions.length).toBeGreaterThanOrEqual(1);
@@ -233,7 +234,10 @@ describe('BizApps Sales Chief of Staff skill metadata & auto-install integrity',
             expect(link.primaryKey.ID).toMatch(UPPER_UUID_V4);
             expect(link.fields.ActionID.startsWith('@lookup:MJ: Actions.Name=')).toBe(true);
             const actionName = link.fields.ActionID.slice('@lookup:MJ: Actions.Name='.length);
-            expect(actionNames.has(actionName), `Bound action "${actionName}" must exist in metadata/actions`).toBe(true);
+            expect(
+                actionNames.has(actionName) || coreReadActions.has(actionName),
+                `Bound action "${actionName}" must exist in metadata/actions or be a core MJ read action`,
+            ).toBe(true);
         }
 
         const logActivitySource = readFileSync(
