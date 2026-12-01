@@ -82,6 +82,25 @@ import {
     type MJLeftNavItem,
     type MJLeftNavSection,
 } from '@memberjunction/ng-ui-components';
+import {
+    MJBadgeComponent,
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardFooterDirective,
+    MJCardHeaderDirective,
+    MJIconComponent,
+    MJMetricComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJRowTrailingDirective,
+    MJStatTileComponent,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+    MJSurfaceFooterDirective,
+    MJSurfaceHeaderDirective,
+} from '@memberjunction/ui-primitives-core/angular';
+import type { BadgeVariant, MetricTrend, PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
 
 import {
     BuildLeftNavSections,
@@ -184,27 +203,66 @@ function tableOf(entityName: string): { SchemaName: string; BaseView: string } |
     return new Metadata().Entities.find((e) => e.Name === entityName) ?? null;
 }
 
-/** A thrown value as the sentence a reader is shown. */
-function reasonOf(e: unknown): string {
-    return e instanceof Error ? e.message : String(e);
-}
-
 /** "1 deal" / "3 deals". */
 function deals(n: number): string {
     return `${n} ${n === 1 ? 'deal' : 'deals'}`;
 }
 
+/** Strips raw Markdown syntax into safe plain text for dashboard summaries, alerts, and badges. */
+export function StripSalesMarkdownToPlainText(raw: string | null | undefined): string {
+    if (!raw) {
+        return '';
+    }
+    return raw
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+        .replace(/^\s*>\s?/gm, '')
+        .replace(/^\s*[-*+]\s+/gm, '')
+        .replace(/^\s*\d+\.\s+/gm, '')
+        .replace(/(\*\*|__)(.*?)\1/g, '$2')
+        .replace(/(\*|_)(.*?)\1/g, '$2')
+        .replace(/~~(.*?)~~/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 /** One headline tile. `Tone` drives colour only — no behaviour hangs off it. */
-interface SalesKpi {
+export interface SalesKpi {
     Label: string;
     Value: string;
     Footnote: string;
     /** A second footnote line, when the tile has two facts to qualify it. */
     Footnote2?: string;
+    /** Optional pill badge shown beside the KPI label (e.g. mixed-currency or exclusion indicator). */
+    BadgeText?: string;
     /** One sentence saying what the figure counts. */
     Tooltip: string;
     Tone?: 'warn' | 'err';
     Filter: InspectKey;
+}
+
+/** One entry in the Sales dashboard pipeline metric strip rendered via `<mj-metric>`. */
+export interface SalesPipelineMetricItem {
+    Key: 'total' | 'won' | 'commit' | 'best' | 'pipeline';
+    Label: string;
+    Value: string;
+    FormattedDelta: string | null;
+    Trend: MetricTrend;
+    Unit: string | null;
+    Tone: PrimitiveTone;
+}
+
+/** One interactive forecast category badge rendered via `<mj-badge>`. */
+export interface SalesForecastBadgeItem {
+    Filter: InspectKey;
+    Label: string;
+    ValueText: string;
+    Tone: PrimitiveTone;
+    Variant: BadgeVariant;
+    Tooltip: string;
 }
 
 /** One Needs attention row. */
@@ -230,6 +288,22 @@ interface AttentionRow {
         MJLeftNavComponent,
         MJLeftNavContentComponent,
         MJButtonDirective,
+        MJSurfaceComponent,
+        MJSurfaceHeaderDirective,
+        MJSurfaceBodyDirective,
+        MJSurfaceFooterDirective,
+        MJCardComponent,
+        MJCardHeaderDirective,
+        MJCardBodyDirective,
+        MJCardFooterDirective,
+        MJStatTileComponent,
+        MJMetricComponent,
+        MJBadgeComponent,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJRowTrailingDirective,
+        MJIconComponent,
         MJSPromotePartyDialog,
         MJSSalesFilterBarComponent,
         MJSSalesSettingsPageComponent,
@@ -671,7 +745,7 @@ export class MJSSalesSectionComponent implements OnInit {
             const rest = await WithinTimeLimit(this.load(token), BOARD_TIME_LIMIT_MS, BOARD_TOO_SLOW);
             await rest.Detail;
         } catch (e) {
-            this.failRefresh(token, e, quiet);
+            this.failRefresh(token, e instanceof Error ? e.message : String(e), e instanceof TimeLimitExceeded, quiet);
         } finally {
             if (token === this.refreshToken) {
                 this.Loading = false;
@@ -689,18 +763,18 @@ export class MJSSalesSectionComponent implements OnInit {
      * A `quiet` one that ran out of time is only logged. The board on screen is still good, and leaving
      * the token current lets the late reply land, so the board catches up without a Retry.
      */
-    private failRefresh(token: number, e: unknown, quiet: boolean): void {
+    private failRefresh(token: number, reason: string, isTimeLimit: boolean, quiet: boolean): void {
         if (token !== this.refreshToken) {
             return;
         }
-        if (quiet && e instanceof TimeLimitExceeded) {
-            LogError(`Sales: a background refresh is slow and will apply when it lands - ${reasonOf(e)}`);
+        if (quiet && isTimeLimit) {
+            LogError(`Sales: a background refresh is slow and will apply when it lands - ${reason}`);
             return;
         }
-        if (e instanceof TimeLimitExceeded) {
+        if (isTimeLimit) {
             this.abandonedToken = token;
         }
-        this.LoadError = reasonOf(e);
+        this.LoadError = reason;
         LogError(`Sales: the section failed to load - ${this.LoadError}`);
     }
 
@@ -841,7 +915,7 @@ export class MJSSalesSectionComponent implements OnInit {
             this.RosterError = null;
             return roster;
         } catch (e) {
-            this.RosterError = reasonOf(e);
+            this.RosterError = e instanceof Error ? e.message : String(e);
             LogError(this.RosterError);
             return null;
         }
@@ -1008,7 +1082,7 @@ export class MJSSalesSectionComponent implements OnInit {
             this.applyWinRate(winRate);
             await this.refreshInspectView();
         } catch (e) {
-            this.failFigures(token, e);
+            this.failFigures(token, e instanceof Error ? e.message : String(e));
         } finally {
             if (token === this.periodToken) {
                 this.PeriodLoading = false;
@@ -1021,13 +1095,13 @@ export class MJSSalesSectionComponent implements OnInit {
      * A failed period or filter change clears the figures, so the tiles read "figures unavailable"
      * rather than presenting the last selection's numbers under the new one, and says why beside a Retry.
      */
-    private failFigures(token: number, e: unknown): void {
+    private failFigures(token: number, reason: string): void {
         if (token !== this.periodToken) {
             return;
         }
         this.summary = null;
         this.applyWinRate(null);
-        this.PeriodError = reasonOf(e);
+        this.PeriodError = reason;
         LogError(`Sales: the dashboard figures for ${this.PeriodPhrase} failed to load - ${this.PeriodError}`);
     }
 
@@ -1213,6 +1287,7 @@ export class MJSSalesSectionComponent implements OnInit {
             Footnote: this.PeriodLoading ? 'counting…' : `${pipelineCount} open ${pipelineCount === 1 ? 'deal' : 'deals'}${statedNote}${mixed}`,
             // Every open deal in the period, Omitted ones included; the money leaves those out, so say how many.
             Footnote2: s.OpenOmittedCount && !this.PeriodLoading ? `${s.OpenCount} total · ${s.OpenOmittedCount} excluded from the forecast` : undefined,
+            BadgeText: s.OpenOmittedCount && !this.PeriodLoading ? `${s.OpenOmittedCount} excluded` : undefined,
         };
     }
 
@@ -1233,7 +1308,138 @@ export class MJSSalesSectionComponent implements OnInit {
             ...KPI_SHELLS[4],
             Value: pending ? '…' : this.Pct(this.WinRateMixedCurrencies ? this.WinRateByCount : this.WinRateByValue),
             Footnote: pending ? 'counting…' : this.WinRateUnavailable ? 'figures unavailable' : `${this.WinWonCount} won / ${this.WinClosedCount} closed${mixed}`,
+            BadgeText: !pending && !this.WinRateUnavailable && this.WinRateMixedCurrencies ? 'Mixed' : undefined,
+            Tone: !pending && this.WinRateUnavailable ? 'warn' : undefined,
         };
+    }
+
+    /** Maps a KPI card's local tone flag to the UI Primitives semantic tone axis. */
+    public KpiPrimitiveTone(kpi: SalesKpi): PrimitiveTone {
+        if (kpi.Tone === 'err') return 'error';
+        if (kpi.Tone === 'warn') return 'warning';
+        return 'neutral';
+    }
+
+    /** Maps the overview surface header badge tone from current load/data health. */
+    public get SummaryHealthTone(): PrimitiveTone {
+        if (
+            this.RosterError ||
+            this.WinRateError ||
+            this.PeriodError ||
+            (this.Period !== 'alltime' && this.NoCloseDateCount > 0)
+        ) {
+            return 'warning';
+        }
+        if (this.Stack.Closed > 0) {
+            return 'success';
+        }
+        return 'neutral';
+    }
+
+    /** Semantic `<mj-icon>` slug for the overview surface header badge. */
+    public get SummaryHealthIcon(): string {
+        return this.SummaryHealthTone === 'warning' ? 'alert-triangle' : 'chart-line';
+    }
+
+    /** Pipeline metric strip items rendered via `<mj-metric>` inside the overview `<mj-surface>`. */
+    public get PipelineMetrics(): readonly SalesPipelineMetricItem[] {
+        const s = this.summary;
+        if (!s) {
+            return [
+                { Key: 'total', Label: 'Forecast total', Value: '—', FormattedDelta: 'figures unavailable', Trend: 'flat', Unit: null, Tone: 'warning' },
+                { Key: 'won', Label: 'Won', Value: '—', FormattedDelta: null, Trend: 'flat', Unit: null, Tone: 'neutral' },
+                { Key: 'commit', Label: 'Commit', Value: '—', FormattedDelta: null, Trend: 'flat', Unit: null, Tone: 'neutral' },
+                { Key: 'best', Label: 'Best case', Value: '—', FormattedDelta: null, Trend: 'flat', Unit: null, Tone: 'neutral' },
+                { Key: 'pipeline', Label: 'Open pipeline', Value: '—', FormattedDelta: null, Trend: 'flat', Unit: null, Tone: 'neutral' },
+            ];
+        }
+        const stack = this.Stack;
+        return [
+            {
+                Key: 'total',
+                Label: 'Forecast total',
+                Value: this.tileMoney(stack.Total),
+                FormattedDelta: this.PeriodLoading ? 'counting…' : this.PeriodLabel,
+                Trend: stack.Closed > 0 ? 'up' : 'flat',
+                Unit: null,
+                Tone: 'neutral',
+            },
+            {
+                Key: 'won',
+                Label: 'Won',
+                Value: this.tileMoney(stack.Closed),
+                FormattedDelta: this.PeriodLoading ? 'counting…' : deals(s.WonCount),
+                Trend: stack.Closed > 0 ? 'up' : 'flat',
+                Unit: null,
+                Tone: 'neutral',
+            },
+            {
+                Key: 'commit',
+                Label: 'Commit',
+                Value: this.tileMoney(stack.Commit),
+                FormattedDelta: this.PeriodLoading ? 'counting…' : deals(s.CommitCount),
+                Trend: stack.Commit > 0 ? 'up' : 'flat',
+                Unit: null,
+                Tone: 'neutral',
+            },
+            {
+                Key: 'best',
+                Label: 'Best case',
+                Value: this.tileMoney(stack.BestOnly),
+                FormattedDelta: null,
+                Trend: 'flat',
+                Unit: null,
+                Tone: 'neutral',
+            },
+            {
+                Key: 'pipeline',
+                Label: 'Pipeline remainder',
+                Value: this.tileMoney(stack.PipeOnly),
+                FormattedDelta: null,
+                Trend: 'flat',
+                Unit: null,
+                Tone: 'neutral',
+            },
+        ];
+    }
+
+    /** Interactive forecast category badges rendered via `<mj-badge>`. */
+    public get ForecastBadges(): readonly SalesForecastBadgeItem[] {
+        const stack = this.Stack;
+        return [
+            {
+                Filter: 'won',
+                Label: 'Won',
+                ValueText: this.Money(stack.Closed),
+                Tone: 'success',
+                Variant: 'subtle',
+                Tooltip: 'Deals won in the period, by the day they closed.',
+            },
+            {
+                Filter: 'commit',
+                Label: 'Commit',
+                ValueText: this.Money(stack.Commit),
+                Tone: 'info',
+                Variant: 'subtle',
+                Tooltip: 'Open deals in a Commit forecast category, expected to close in the period.',
+            },
+            {
+                Filter: 'best',
+                Label: 'Best case',
+                ValueText: this.Money(stack.BestOnly),
+                Tone: 'neutral',
+                Variant: 'subtle',
+                Tooltip: 'Open deals in a Best case forecast category, expected to close in the period. Excludes deals already in Commit.',
+            },
+            {
+                Filter: 'remainder',
+                Label: 'Pipeline',
+                ValueText: this.Money(stack.PipeOnly),
+                Tone: 'neutral',
+                Variant: 'outline',
+                Tooltip: 'Open deals the forecast counts, expected to close in the period, excluding Commit and Best case.',
+            },
+        ];
     }
 
     /** True when the deal list is showing `key` (and `arg`, for a figure that takes one). */
@@ -1344,7 +1550,7 @@ export class MJSSalesSectionComponent implements OnInit {
             }
         } catch (e) {
             if (token === this.inspectToken) {
-                this.ViewError = reasonOf(e);
+                this.ViewError = e instanceof Error ? e.message : String(e);
             }
         }
     }
@@ -1397,7 +1603,7 @@ export class MJSSalesSectionComponent implements OnInit {
             }
         } catch (e) {
             if (token === this.allDealsToken) {
-                this.ViewError = reasonOf(e);
+                this.ViewError = e instanceof Error ? e.message : String(e);
             }
         }
     }
@@ -1555,6 +1761,44 @@ export class MJSSalesSectionComponent implements OnInit {
         ];
     }
 
+    /** Semantic tone for an attention `<mj-row>` and its trailing count `<mj-badge>`. */
+    public AttentionTone(row: AttentionRow): PrimitiveTone {
+        return (row.Count ?? 0) > 0 ? 'warning' : 'neutral';
+    }
+
+    /** Total flagged items across Needs attention queues, or null while counts are unavailable. */
+    public get AttentionTotalCount(): number | null {
+        if (!this.summary) {
+            return null;
+        }
+        const counts = this.Attention.map((row) => row.Count).filter((count): count is number => count !== null);
+        if (counts.length === 0) {
+            return null;
+        }
+        return counts.reduce((sum, count) => sum + count, 0);
+    }
+
+    /** Semantic tone for an Expected to close `<mj-stat-tile>`. */
+    public BucketTone(bucket: CloseBucket): PrimitiveTone {
+        if (bucket.Key === 'nodate' && bucket.Count > 0) {
+            return 'warning';
+        }
+        if (bucket.Key === 'week' && bucket.Count > 0) {
+            return 'info';
+        }
+        return 'neutral';
+    }
+
+    /** Deal count pill badge text for an Expected to close `<mj-stat-tile>`. */
+    public BucketCountLabel(bucket: CloseBucket): string {
+        return deals(bucket.Count);
+    }
+
+    /** Strips raw Markdown syntax before rendering dynamic text into cards, alerts, or badges. */
+    public PlainText(raw: string | null | undefined): string {
+        return StripSalesMarkdownToPlainText(raw);
+    }
+
     /** Null means the query did not run: every figure is cleared and the tile says so. */
     private applyWinRate(rows: Record<string, unknown>[] | null): void {
         this.WinRateUnavailable = rows === null;
@@ -1566,10 +1810,7 @@ export class MJSSalesSectionComponent implements OnInit {
             this.WinRateMixedCurrencies = false;
             return;
         }
-        const num = (v: unknown): number => {
-            const n = Number(v);
-            return Number.isFinite(n) ? n : 0;
-        };
+        const finiteOrZero = (n: number): number => (Number.isFinite(n) ? n : 0);
         const currencies = new Set(
             rows.map((r) => String(r['CurrencyCode'] ?? '').trim() || DEFAULT_DISPLAY_CURRENCY),
         );
@@ -1579,11 +1820,11 @@ export class MJSSalesSectionComponent implements OnInit {
         let closedAmt = 0;
         let wonAmt = 0;
         for (const r of rows) {
-            closed += num(r['ClosedCount']);
-            won += num(r['WonCount']);
+            closed += finiteOrZero(Number(r['ClosedCount']));
+            won += finiteOrZero(Number(r['WonCount']));
             if (!this.WinRateMixedCurrencies) {
-                closedAmt += num(r['WonAmount']) + num(r['LostAmount']);
-                wonAmt += num(r['WonAmount']);
+                closedAmt += finiteOrZero(Number(r['WonAmount'])) + finiteOrZero(Number(r['LostAmount']));
+                wonAmt += finiteOrZero(Number(r['WonAmount']));
             }
         }
         this.WinClosedCount = closed;
@@ -1662,7 +1903,10 @@ interface Settled<T> {
 function settle<T>(read: Promise<T>): Promise<Settled<T>> {
     return read.then(
         (Value) => ({ Value, Error: null }),
-        (e: unknown) => ({ Value: null, Error: reasonOf(e) }),
+        (e: Error | string | number | boolean | object | null | undefined) => ({
+            Value: null,
+            Error: e instanceof Error ? e.message : String(e),
+        }),
     );
 }
 

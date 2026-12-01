@@ -6,12 +6,20 @@
     display: block;
 }
 
+.filterbar-surface {
+    display: block;
+    margin-bottom: var(--mj-space-4);
+    border: 1px solid var(--mj-border-subtle);
+    border-radius: var(--mj-radius-md);
+    background: var(--mj-bg-surface-sunken);
+    padding: var(--mj-space-2) var(--mj-space-3);
+}
+
 .filterbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--mj-space-2);
-    margin-bottom: 1rem;
 }
 .filterbar__period {
     display: inline-flex;

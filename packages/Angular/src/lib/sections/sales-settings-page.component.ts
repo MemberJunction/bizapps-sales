@@ -14,32 +14,40 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MJSwitchComponent } from '@memberjunction/ng-ui-components';
+import { MJBadgeComponent, MJCardBodyDirective, MJCardComponent } from '@memberjunction/ui-primitives-core/angular';
 import { SalesSettings } from '../data/sales-settings';
 
 @Component({
     selector: 'mjs-sales-settings-page',
     standalone: true,
-    imports: [CommonModule, FormsModule, MJSwitchComponent],
+    imports: [CommonModule, FormsModule, MJSwitchComponent, MJCardComponent, MJCardBodyDirective, MJBadgeComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <div data-testid="sales-settings">
-            <section class="setting">
-                <div class="setting__text">
-                    <label class="setting__name" for="sales-hide-pipelines">Hide pipelines</label>
-                    <p class="setting__help">
-                        Each deal uses its company's default pipeline. Sales hides the Pipeline field, filter and
-                        column, and the Board's pipeline tabs.
-                    </p>
-                </div>
-                <mj-switch
-                    id="sales-hide-pipelines"
-                    data-testid="sales-settings-hide-pipelines"
-                    [ngModel]="HidePipelines"
-                    (ngModelChange)="SetHidePipelines($event)"
-                    [Disabled]="Saving"
-                    OnLabel="On"
-                    OffLabel="Off"></mj-switch>
-            </section>
+            <mj-card Level="elevated" Elevation="sm" Padding="md" class="setting-card">
+                <section mjCardBody class="setting">
+                    <div class="setting__text">
+                        <div class="setting__title-row">
+                            <label class="setting__name" for="sales-hide-pipelines">Hide pipelines</label>
+                            <mj-badge [Tone]="HidePipelines ? 'info' : 'neutral'" Variant="subtle" Size="xs" [Pill]="true">
+                                {{ HidePipelines ? 'Active' : 'Default' }}
+                            </mj-badge>
+                        </div>
+                        <p class="setting__help">
+                            Each deal uses its company's default pipeline. Sales hides the Pipeline field, filter and
+                            column, and the Board's pipeline tabs.
+                        </p>
+                    </div>
+                    <mj-switch
+                        id="sales-hide-pipelines"
+                        data-testid="sales-settings-hide-pipelines"
+                        [ngModel]="HidePipelines"
+                        (ngModelChange)="SetHidePipelines($event)"
+                        [Disabled]="Saving"
+                        OnLabel="On"
+                        OffLabel="Off"></mj-switch>
+                </section>
+            </mj-card>
             @if (Message) {
                 <p class="setting__msg" [class.setting__msg--error]="IsError" role="status">{{ Message }}</p>
             }
@@ -47,27 +55,33 @@ import { SalesSettings } from '../data/sales-settings';
     `,
     styles: [
         `
+            .setting-card {
+                max-width: 720px;
+                border: 1px solid var(--mj-border-default);
+                border-radius: var(--mj-radius-md);
+                background: var(--mj-bg-surface);
+            }
             .setting {
                 display: flex;
                 align-items: flex-start;
                 justify-content: space-between;
-                gap: var(--mj-space-6, 24px);
-                padding: var(--mj-space-4, 16px);
-                border: 1px solid var(--mj-border-default);
-                border-radius: var(--mj-radius-md, 8px);
-                background: var(--mj-bg-surface);
-                max-width: 720px;
+                gap: var(--mj-space-6);
+            }
+            .setting__title-row {
+                display: flex;
+                align-items: center;
+                gap: var(--mj-space-2);
             }
             .setting__name {
                 font-weight: 600;
                 color: var(--mj-text-primary);
             }
             .setting__help {
-                margin: var(--mj-space-1, 4px) 0 0;
+                margin: var(--mj-space-1) 0 0;
                 color: var(--mj-text-secondary);
             }
             .setting__msg {
-                margin-top: var(--mj-space-3, 12px);
+                margin-top: var(--mj-space-3);
                 color: var(--mj-text-secondary);
             }
             .setting__msg--error {
