@@ -80,4 +80,7 @@ export * from './activities/activity-vocabulary.js';
  * Which companies a deal must list: its billing company and every line's company (golive #484).
  * Shared by `DealEntityServer`, which adds the missing ones on save, and the deal form's Companies panel.
  */
-export * from './deal-companies';
+export * from './deal-companies.js';
+
+/** Shared bounded reference & taxonomy engine (`BaseSingleton` + `@RegisterForStartup()`). */
+export * from './sales-engine-base.js';
