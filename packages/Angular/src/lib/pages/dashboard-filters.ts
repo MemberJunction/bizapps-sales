@@ -27,7 +27,10 @@
  */
 
 export interface DashboardFilters {
-    /** Selling companies, `Deal.CompanyID`. Empty is every company. */
+    /**
+     * Companies (golive #484): a deal matches when its selling company (`Deal.CompanyID`), one of its
+     * listed companies (`DealCompany`) or one of its lines' companies is selected. Empty is every company.
+     */
     CompanyIDs: readonly string[];
     /** Companies that own a product on the deal's lines, `OrderLine.CompanyID`. Empty is every deal. */
     ProductCompanyIDs: readonly string[];
@@ -124,27 +127,25 @@ export function SortedOptions(options: readonly FilterOption[]): FilterOption[] 
 }
 
 /**
- * The pipelines the Pipeline filter offers: those of the selected selling companies, or every pipeline
- * when no company is selected. A selected pipeline outside the companies is dropped by
- * {@link PipelinesWithinCompanies} rather than kept as a filter the list no longer shows.
+ * The pipelines the Pipeline filter offers (golive #484): every distinct pipeline regardless of the
+ * Company pick, because a deal on any pipeline can involve a picked company via `DealCompany` or an
+ * order line even when that company has no pipeline of its own.
  */
-export function PipelineOptionsFor<T extends { ID: string; CompanyID: string }>(pipelines: readonly T[], companyIDs: readonly string[]): T[] {
-    const inCompanies = companyIDs.length ? pipelines.filter((p) => HasID(companyIDs, p.CompanyID)) : pipelines;
+export function PipelineOptionsFor<T extends { ID: string; CompanyID: string }>(pipelines: readonly T[], _companyIDs: readonly string[]): T[] {
     // A pipeline appears once per linked company; offer it once.
-    return inCompanies.filter((p, i) => inCompanies.findIndex((q) => idKey(q.ID) === idKey(p.ID)) === i);
+    return pipelines.filter((p, i) => pipelines.findIndex((q) => idKey(q.ID) === idKey(p.ID)) === i);
 }
 
-/** The selected pipelines that still belong to one of the selected companies. */
+/**
+ * Selected pipelines kept across filter changes (golive #484): every picked pipeline stays selected
+ * regardless of the Company pick, because a deal on any pipeline can involve any company.
+ */
 export function PipelinesWithinCompanies(
     pipelineIDs: readonly string[],
-    pipelines: readonly { ID: string; CompanyID: string }[],
-    companyIDs: readonly string[],
+    _pipelines: readonly { ID: string; CompanyID: string }[],
+    _companyIDs: readonly string[],
 ): string[] {
-    if (!companyIDs.length || !pipelines.length) {
-        return [...pipelineIDs];
-    }
-    const allowed = PipelineOptionsFor(pipelines, companyIDs).map((p) => p.ID);
-    return pipelineIDs.filter((id) => HasID(allowed, id));
+    return [...pipelineIDs];
 }
 
 /** "Acme" for one, "Acme +2" for three, "All" for none: a filter button's label. */
