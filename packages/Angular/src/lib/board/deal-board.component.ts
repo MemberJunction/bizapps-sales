@@ -43,11 +43,14 @@ import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
+    AfterViewChecked,
     ChangeDetectorRef,
     Component,
+    ElementRef,
     EventEmitter,
     Input,
     Output,
+    ViewChild,
     inject,
 } from '@angular/core';
 
@@ -56,7 +59,7 @@ import { FromCalendarDay, ToCalendarDay } from '@mj-biz-apps/common-entities';
 import { DealWorkspaceService, DEFAULT_DISPLAY_CURRENCY, type DealRosterRow } from '../workspace/deal-workspace.service';
 import { BusinessToday, DayLabel, UtcDatePart } from '../pages/dashboard-dates';
 import type { DealStatusLookup, PipelineLookup, StageLookup } from '../workspace/deal-workspace.types';
-import { DistinctPipelines, OrderPipelinesByCompany, PipelineCompanyNames, PipelineLabel, type CompanyPipeline } from '../data/company-pipelines';
+import { DistinctPipelines, HiddenPipelineLabels, OrderPipelinesByCompany, PipelineCompanyNames, PipelineLabel, type CompanyPipeline } from '../data/company-pipelines';
 import { HasID, StagePipelineOf } from '../pages/dashboard-filters';
 
 /**
@@ -214,8 +217,29 @@ export interface BoardColumn {
      * vocabulary rather than growing a second.
      */
     Unpriced: number;
-    /** True when NOTHING in the column was priced, so the footnote can say so rather than count to N. */
-    NonePriced: boolean;
+    /** Deals whose amount was typed on the deal: an amount is there, and it was not calculated from product lines. */
+    EnteredManually: number;
+    /** Deals with no amount at all. They add nothing to the total, which is a different caveat from a typed amount. */
+    NoAmount: number;
+}
+
+/**
+ * The tab value that shows every allowed pipeline at once, one lane per pipeline. Not a pipeline ID, so
+ * it never matches a pipeline; it travels in the URL as the board's `pipeline` like any other choice.
+ */
+export const ALL_PIPELINES = 'all';
+
+/**
+ * One pipeline's slice of the board. Stages belong to a pipeline, so pipelines cannot share columns:
+ * the All tab stacks one lane per pipeline instead of merging their stages.
+ */
+export interface BoardLane {
+    PipelineID: string;
+    /** The lane's heading, shown when more than one lane is in view. See {@link DealBoardComponent.Lanes}. */
+    Label: string;
+    Columns: BoardColumn[];
+    /** Deals on this pipeline with no stage set. */
+    Unstaged: DealRosterRow[];
 }
 
 /**
@@ -235,6 +259,35 @@ export function BoardPipelines<T extends CompanyPipeline>(
     return DistinctPipelines(allowed);
 }
 
+/** What a column's amount caveat needs: how many amounts were typed in, how many are absent, out of how many. */
+export type StagePricingCounts = Pick<BoardColumn, 'EnteredManually' | 'NoAmount'> & { Cards: readonly unknown[] };
+
+/**
+ * The tooltip on a stage total that is not wholly calculated. Two different caveats, each said on
+ * its own: an amount someone typed on the deal, and a deal with no amount, which adds nothing to
+ * the total.
+ */
+export function StagePricingNote(column: StagePricingCounts): string {
+    if (column.Cards.length > 0 && column.EnteredManually === column.Cards.length) {
+        return 'All amounts were entered manually.';
+    }
+    const sentences: string[] = [];
+    if (column.EnteredManually === 1) sentences.push('1 deal has an amount entered manually.');
+    if (column.EnteredManually > 1) sentences.push(`${column.EnteredManually} deals have amounts entered manually.`);
+    if (column.NoAmount === 1) sentences.push('1 deal has no amount set.');
+    if (column.NoAmount > 1) sentences.push(`${column.NoAmount} deals have no amount set.`);
+    return sentences.join(' ');
+}
+
+/** The few words shown beside the total; the tooltip carries the sentences. */
+export function StagePricingLabel(column: StagePricingCounts): string {
+    if (column.Cards.length > 0 && column.EnteredManually === column.Cards.length) return 'all entered manually';
+    const parts: string[] = [];
+    if (column.EnteredManually > 0) parts.push(`${column.EnteredManually} entered manually`);
+    if (column.NoAmount > 0) parts.push(`${column.NoAmount} not set`);
+    return parts.join(', ');
+}
+
 @Component({
     selector: 'mjs-deal-board',
     standalone: true,
@@ -242,7 +295,7 @@ export function BoardPipelines<T extends CompanyPipeline>(
     templateUrl: './deal-board.component.html',
     styleUrls: ['./deal-board.component.css'],
 })
-export class DealBoardComponent {
+export class DealBoardComponent implements AfterViewChecked {
     private readonly service = inject(DealWorkspaceService);
     private readonly cdr = inject(ChangeDetectorRef);
     private readonly document = inject(DOCUMENT);
@@ -286,8 +339,9 @@ export class DealBoardComponent {
     @Output() public readonly SelectedPipelineIDChange = new EventEmitter<string | null>();
 
     /**
-     * The `HidePipelines` setting, read by the section. The tabs stay one per pipeline, since a pipeline
-     * still decides the columns, but each is named by the companies it serves.
+     * The `HidePipelines` setting, read by the section. While on, the Board has no pipeline tabs and shows
+     * every pipeline the filter bar allows, one lane each, since a pipeline still decides the columns.
+     * Each lane is headed by the companies its pipeline serves.
      */
     @Input() public HidePipelines = false;
     /** Shown verbatim. A refused or failed move must say why rather than silently snapping back. */
@@ -322,6 +376,62 @@ export class DealBoardComponent {
         return withStages?.ID ?? pipelines[0]?.ID ?? null;
     }
 
+    /** The All tab's value, for the template. */
+    public readonly AllPipelines = ALL_PIPELINES;
+
+    /**
+     * True when every allowed pipeline is in view, one lane each, and there is more than one to show:
+     * under the All tab, and always while pipelines are hidden, since there is then no tab to pick one
+     * with (bc-aidp-next-golive#498).
+     */
+    public get ShowingAll(): boolean {
+        return (this.HidePipelines || this.SelectedPipelineID === ALL_PIPELINES) && this.TabPipelines.length > 1;
+    }
+
+    /**
+     * The lanes in view: the active pipeline alone, or when {@link ShowingAll} every allowed pipeline that
+     * holds a deal, in tab order. Pipelines with no deals are left out so the page is not mostly empty
+     * columns. With pipelines shown, picking such a pipeline's own tab still shows its stages; with them
+     * hidden there is no tab, and its stages are in view only once the filters leave it alone.
+     */
+    public get Lanes(): BoardLane[] {
+        // Read once: this getter runs on every change detection, and the tabs are a sort and a filter.
+        const tabs = this.TabPipelines;
+        if (!this.ShowingAll) {
+            const id = this.ActivePipelineID;
+            return id ? [this.laneFor(id, tabs)] : [];
+        }
+        const lanes = tabs.map((p) => this.laneFor(p.ID, tabs))
+            .filter((lane) => lane.Unstaged.length > 0 || lane.Columns.some((c) => c.Cards.length > 0));
+        return this.HidePipelines ? this.withPipelineOnSharedLabels(lanes) : lanes;
+    }
+
+    private laneFor(pipelineID: string, tabs: readonly PipelineLookup[]): BoardLane {
+        const pipeline = tabs.find((p) => p.ID === pipelineID);
+        return {
+            PipelineID: pipelineID,
+            Label: pipeline ? this.TabLabel(pipeline) : this.NameOf(pipelineID),
+            Columns: this.ColumnsFor(pipelineID),
+            Unstaged: this.UnstagedFor(pipelineID),
+        };
+    }
+
+    /**
+     * With pipelines hidden a lane is headed by its company, so a company with two pipelines in view
+     * would head two lanes alike (bc-aidp-next-golive#498). Those lanes, and only those, add the
+     * pipeline's name. See {@link HiddenPipelineLabels}.
+     */
+    private withPipelineOnSharedLabels(lanes: BoardLane[]): BoardLane[] {
+        const shown = lanes.map((lane) => ({ ID: lane.PipelineID, Name: this.NameOf(lane.PipelineID) }));
+        const labels = HiddenPipelineLabels(this.Pipelines, shown);
+        return lanes.map((lane) => ({ ...lane, Label: labels.get(lane.PipelineID.toLowerCase()) ?? lane.Label }));
+    }
+
+    /** How many deals a lane holds, staged or not. */
+    public LaneCount(lane: BoardLane): number {
+        return lane.Unstaged.length + lane.Columns.reduce((n, c) => n + c.Cards.length, 0);
+    }
+
     /**
      * A tab's text: with more than one selling company among the tabs, the company too — unless the
      * pipeline serves several companies, where naming one of them would be wrong.
@@ -346,7 +456,11 @@ export class DealBoardComponent {
      * and a rep has tens of deals, not thousands — so the clarity is worth more than the memoization.
      */
     public get Columns(): BoardColumn[] {
-        const pipelineID = this.ActivePipelineID;
+        return this.ColumnsFor(this.ActivePipelineID);
+    }
+
+    /** One pipeline's columns, in `DisplayOrder`. See {@link Columns}. */
+    public ColumnsFor(pipelineID: string | null): BoardColumn[] {
         if (!pipelineID) {
             return [];
         }
@@ -416,7 +530,7 @@ export class DealBoardComponent {
                      * The one honest caveat: on this host every deal carries `AmountIsComputed = 0`, so
                      * this total is currently a sum of HAND-TYPED figures. That is a labelling problem
                      * rather than an arithmetic one, and it is already disclosed -- `Unpriced`,
-                     * `NonePriced` and `PricingNote` exist for exactly that.
+                     * `EnteredManually`, `NoAmount` and `PricingNote` exist for exactly that.
                      */
                     Total: cards.reduce((sum, d) => sum + (d.Amount ?? 0), 0),   // money-grep-allow: a rollup of stored answers for display -- never stored, never sent. The same SUM runs in dashboard-summary.sql:41; moving it into a query is blocked on pipeline-summary.sql:36 being open-deals-only. See the note above.
                     Currency: SingleCurrencyOf(cards),
@@ -427,14 +541,19 @@ export class DealBoardComponent {
                      * would otherwise trust. Never a comparison on any status or stage name.
                      */
                     Unpriced: cards.filter((d) => !d.AmountIsComputed).length,
-                    NonePriced: cards.length > 0 && cards.every((d) => !d.AmountIsComputed),
+                    EnteredManually: cards.filter((d) => !d.AmountIsComputed && d.Amount != null).length,
+                    NoAmount: cards.filter((d) => !d.AmountIsComputed && d.Amount == null).length,
                 };
             });
     }
 
     /** Deals on this pipeline that have no stage set — otherwise they would vanish from the board. */
     public get Unstaged(): DealRosterRow[] {
-        const pipelineID = this.ActivePipelineID;
+        return this.UnstagedFor(this.ActivePipelineID);
+    }
+
+    /** One pipeline's deals with no stage set. */
+    public UnstagedFor(pipelineID: string | null): DealRosterRow[] {
         return this.Deals.filter((d) => d.PipelineID === pipelineID && !d.PipelineStageID);
     }
 
@@ -457,17 +576,76 @@ export class DealBoardComponent {
      * which is the whole point.
      */
     public get ColumnIDs(): string[] {
-        const ids = this.Columns.map((c) => `col-${c.StageID}`);
-        const key = ids.join('|');
-        if (key !== this._columnIDsKey) {
-            this._columnIDsKey = key;
-            this._columnIDs = ids;
-        }
-        return this._columnIDs;
+        return this.ColumnIDsFor(this.ActivePipelineID, this.Columns);
     }
 
-    private _columnIDsKey = ' ';   // not '' — an empty board must still populate the cache once
-    private _columnIDs: string[] = [];
+    /**
+     * {@link ColumnIDs} for one lane. Keyed by pipeline, so under the All tab a card can travel only
+     * between its own pipeline's columns: another pipeline's stage is not a stage this deal can be in.
+     */
+    public ColumnIDsFor(pipelineID: string | null, columns: readonly BoardColumn[]): string[] {
+        const ids = columns.map((c) => `col-${c.StageID}`);
+        const key = ids.join('|');
+        const cached = this.columnIDCache.get(pipelineID ?? '');
+        if (cached && cached.Key === key) {
+            return cached.IDs;
+        }
+        this.columnIDCache.set(pipelineID ?? '', { Key: key, IDs: ids });
+        return ids;
+    }
+
+    private readonly columnIDCache = new Map<string, { Key: string; IDs: string[] }>();
+
+    /* ── The scrollbar above the columns ─────────────────────────────────────────
+     *
+     * A board wider than the page scrolls sideways, and the browser's bar sits under the last row of
+     * cards, often below the fold. A second bar sits above the columns, sticky to the top of the page,
+     * and the two are kept in step. Its width is written straight to the DOM after each check, because a
+     * binding fed from the layout would change during the check that read it.
+     */
+    @ViewChild('scroller') private scroller?: ElementRef<HTMLElement>;
+    @ViewChild('topBar') private topBar?: ElementRef<HTMLElement>;
+    @ViewChild('topBarSpacer') private topBarSpacer?: ElementRef<HTMLElement>;
+    /** Which bar moved last, so the echo of setting the other one is ignored. */
+    private scrollSource: 'top' | 'body' | null = null;
+
+    public ngAfterViewChecked(): void {
+        const body = this.scroller?.nativeElement;
+        const bar = this.topBar?.nativeElement;
+        const spacer = this.topBarSpacer?.nativeElement;
+        if (!body || !bar || !spacer) {
+            return;
+        }
+        spacer.style.width = `${body.scrollWidth}px`;
+        bar.hidden = body.scrollWidth <= body.clientWidth;
+    }
+
+    public OnTopScroll(): void {
+        this.syncScroll('top');
+    }
+
+    public OnBodyScroll(): void {
+        this.syncScroll('body');
+    }
+
+    private syncScroll(from: 'top' | 'body'): void {
+        const body = this.scroller?.nativeElement;
+        const bar = this.topBar?.nativeElement;
+        if (!body || !bar) {
+            return;
+        }
+        if (this.scrollSource && this.scrollSource !== from) {
+            this.scrollSource = null;   // the echo of our own write
+            return;
+        }
+        this.scrollSource = from;
+        const [source, target] = from === 'top' ? [bar, body] : [body, bar];
+        if (target.scrollLeft !== source.scrollLeft) {
+            target.scrollLeft = source.scrollLeft;
+        } else {
+            this.scrollSource = null;
+        }
+    }
 
     public SelectPipeline(pipelineID: string): void {
         this.SelectedPipelineID = pipelineID;
@@ -530,7 +708,9 @@ export class DealBoardComponent {
 
     /** The keyboard path to a stage change (bizapps-sales#371): the same save as a drop. */
     public async MoveToPicked(deal: DealRosterRow): Promise<void> {
-        const target = this.Columns.find((c) => c.StageID === this.PendingMove.get(deal.ID));
+        // The deal's own pipeline, not the active tab's: under All, every lane's cards offer moves.
+        const target = this.ColumnsFor(deal.PipelineID ?? this.ActivePipelineID)
+            .find((c) => c.StageID === this.PendingMove.get(deal.ID));
         if (!target || target.IsClosing) {
             return;
         }
@@ -542,22 +722,20 @@ export class DealBoardComponent {
     /**
      * Moves the card at once, then saves (bizapps-sales#371).
      *
-     * Columns are built from the deals' `PipelineStageID`, so setting it moves the card before the save
-     * goes out; it used to stay in its old column for the whole save and then jump, which read as a
-     * refused move. A failed save puts the card back and says why. On success the section re-reads the
-     * roster as the authority.
+     * Columns are built from the deals' `PipelineStageID`, so replacing the row in `this.Deals` with a
+     * copy carrying the target stage moves the card before the save goes out without mutating the shared
+     * roster row that the dashboard reads. A failed save puts the original row back and says why. On
+     * success the section re-reads the roster as the authority.
      */
     private async moveDeal(deal: DealRosterRow, target: BoardColumn): Promise<void> {
-        const from = { StageID: deal.PipelineStageID, Stage: deal.PipelineStage };
-        deal.PipelineStageID = target.StageID;
-        deal.PipelineStage = target.Label;
+        const moved: DealRosterRow = { ...deal, PipelineStageID: target.StageID, PipelineStage: target.Label };
+        this.Deals = this.Deals.map((d) => (d.ID === deal.ID ? moved : d));
         this.Moving = true;
         this.cdr.detectChanges();
 
         const failure = await this.saveStage(deal, target);
         if (failure) {
-            deal.PipelineStageID = from.StageID;
-            deal.PipelineStage = from.Stage;
+            this.Deals = this.Deals.map((d) => (d.ID === deal.ID ? deal : d));
             this.Message = failure;
         } else {
             this.StageMoved.emit();
@@ -567,12 +745,11 @@ export class DealBoardComponent {
     }
 
     /**
-     * Saves the stage through `Sales.SaveDeal` — the same operation the workspace saves with — rather
-     * than a bespoke write. That is what earns the stage event, the validation and the company
-     * resolution without this component knowing they exist; the operation appends the append-only
-     * `DealStageEvent` itself when it sees the stage change. Reusing `LoadDeal` also means the deal's
-     * lines and instalments round-trip intact, which matters because the operation treats a present
-     * array as the complete desired set.
+     * Saves the stage through {@link DealWorkspaceService.Save} (`deal.Save()`) rather than a bespoke
+     * write. That is what earns the stage event, the validation and the company resolution without this
+     * component knowing they exist; `DealEntityServer.Save()` appends the append-only `DealStageEvent`
+     * itself when it sees the stage change. Reusing `LoadDeal` also means the deal's related-record
+     * collections stay loaded on the entity graph during the save.
      *
      * @returns why the move failed, or null when it saved.
      */
@@ -634,11 +811,12 @@ export class DealBoardComponent {
      * a ternary inside a binding is unreadable in both places at once.
      */
     public PricingNote(column: BoardColumn): string {
-        return column.NonePriced
-            ? 'No deal in this stage has been priced by the orders engine. Every figure in this total '
-                + 'was typed by a person.'
-            : `${column.Unpriced} of ${column.Cards.length} deals in this stage were not priced by the `
-                + 'orders engine, so part of this total was typed by a person.';
+        return StagePricingNote(column);
+    }
+
+    /** The short visible form of the same caveat, beside the column total. */
+    public PricingLabel(column: BoardColumn): string {
+        return StagePricingLabel(column);
     }
 
     public TrackColumn = (_: number, column: BoardColumn): string => column.StageID;

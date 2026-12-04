@@ -152,7 +152,7 @@ import {
     type DashboardFilters,
     type FilterOption,
 } from '../pages/dashboard-filters';
-import { PipelineCompanies, PipelineCompanyNames, PipelineLabel } from '../data/company-pipelines';
+import { HiddenPipelineLabels, PipelineCompanies, PipelineLabel } from '../data/company-pipelines';
 import { SalesSettings } from '../data/sales-settings';
 import { WatchDealSaves } from '../data/deal-saves';
 import { MJSSalesFilterBarComponent, type FilterKind, type SalesFilterBarState } from './sales-filter-bar.component';
@@ -381,6 +381,7 @@ export class MJSSalesSectionComponent implements OnInit {
     public WinRateByValue: number | null = null;
     public WinClosedCount = 0;
     public WinWonCount = 0;
+    public WinRateMixedCurrencies = false;
     /**
      * The win rate query did not run. The tile then shows "figures unavailable", as the others do,
      * rather than "0 won / 0 closed", which reads as nothing having closed.
@@ -590,10 +591,6 @@ export class MJSSalesSectionComponent implements OnInit {
 
     public get Title(): string {
         return 'Sales';
-    }
-
-    public get Subtitle(): string {
-        return 'Deals, the lines they carry, and the terms they are signed on';
     }
 
     public OnNav(item: MJLeftNavItem): void {
@@ -912,9 +909,14 @@ export class MJSSalesSectionComponent implements OnInit {
 
     // ── Reporting period ───────────────────────────────────────────────────────
 
+    /** When exactly one selling company is selected, its ID so `BusinessToday` uses its time zone. */
+    private get singleCompanyID(): string | null {
+        return this.Filters.CompanyIDs.length === 1 ? this.Filters.CompanyIDs[0] : null;
+    }
+
     /** The resolved bounds of the selected period. Recomputed rather than cached — it is arithmetic. */
     public get Window(): PeriodWindow {
-        return ResolvePeriod(this.Period, this.FiscalStart.Start, BusinessToday(), { Start: this.CustomStart, End: this.CustomEnd });
+        return ResolvePeriod(this.Period, this.FiscalStart.Start, BusinessToday(this.singleCompanyID), { Start: this.CustomStart, End: this.CustomEnd });
     }
 
     /**
@@ -923,7 +925,7 @@ export class MJSSalesSectionComponent implements OnInit {
      * Board's header and its cards agree; another period reads its own (bc-aidp-next-golive#351).
      */
     public get BoardClosedWindow(): PeriodWindow {
-        return ResolvePeriod('quarter', this.FiscalStart.Start, BusinessToday());
+        return ResolvePeriod('quarter', this.FiscalStart.Start, BusinessToday(this.singleCompanyID));
     }
 
     /** What the Board's columns hold, for its header: open deals, and the period's closed ones. */
@@ -1192,7 +1194,9 @@ export class MJSSalesSectionComponent implements OnInit {
 
     /** Money for a tile, or pending while a period or filter change is in flight. */
     private tileMoney(value: number): string {
-        return this.PeriodLoading ? '…' : this.money(value);
+        if (this.PeriodLoading) return '…';
+        if (this.summary?.MixedCurrencies) return '—';
+        return this.money(value, this.summary?.CurrencyCode);
     }
 
     /**
@@ -1212,15 +1216,21 @@ export class MJSSalesSectionComponent implements OnInit {
     }
 
     private wonTile(s: DealDashboardSummary): SalesKpi {
+        const mixed = s.MixedCurrencies ? ' · mixed currencies' : '';
         return {
             ...KPI_SHELLS[0],
             Value: this.tileMoney(s.WonAmount),
-            Footnote: this.PeriodLoading ? 'counting…' : `${deals(s.WonCount)} won · ${this.PeriodPhrase}`,
+            Footnote: this.PeriodLoading ? 'counting…' : `${deals(s.WonCount)} won · ${this.PeriodPhrase}${mixed}`,
         };
     }
 
     private commitTile(s: DealDashboardSummary): SalesKpi {
-        return { ...KPI_SHELLS[1], Value: this.tileMoney(s.CommitAmount), Footnote: this.PeriodLoading ? 'counting…' : `${s.CommitCount} Commit ${s.CommitCount === 1 ? 'deal' : 'deals'}` };
+        const mixed = s.MixedCurrencies ? ' · mixed currencies' : '';
+        return {
+            ...KPI_SHELLS[1],
+            Value: this.tileMoney(s.CommitAmount),
+            Footnote: this.PeriodLoading ? 'counting…' : `${s.CommitCount} Commit ${s.CommitCount === 1 ? 'deal' : 'deals'}${mixed}`,
+        };
     }
 
     /**
@@ -1230,31 +1240,38 @@ export class MJSSalesSectionComponent implements OnInit {
      */
     private pipelineTile(s: DealDashboardSummary): SalesKpi {
         const pipelineCount = s.OpenCount - (s.OpenOmittedCount ?? 0);
-        const statedNote = s.OpenStatedAmount === 0
+        const mixed = s.MixedCurrencies ? ' · mixed currencies' : '';
+        const statedNote = s.MixedCurrencies || s.OpenStatedAmount === 0
             ? ''
             : s.OpenPricedAmount === 0
-                ? ' · all entered by hand'
-                : ` · ${this.money(s.OpenStatedAmount)} entered by hand`;
+                ? ' · all entered manually'
+                : ` · ${this.money(s.OpenStatedAmount, s.CurrencyCode)} entered manually`;
         return {
             ...KPI_SHELLS[2],
             Value: this.tileMoney(s.OpenAmount),
-            Footnote: this.PeriodLoading ? 'counting…' : `${pipelineCount} open ${pipelineCount === 1 ? 'deal' : 'deals'}${statedNote}`,
+            Footnote: this.PeriodLoading ? 'counting…' : `${pipelineCount} open ${pipelineCount === 1 ? 'deal' : 'deals'}${statedNote}${mixed}`,
             // Every open deal in the period, Omitted ones included; the money leaves those out, so say how many.
             Footnote2: s.OpenOmittedCount && !this.PeriodLoading ? `${s.OpenCount} total · ${s.OpenOmittedCount} excluded from the forecast` : undefined,
         };
     }
 
     private weightedTile(s: DealDashboardSummary): SalesKpi {
-        return { ...KPI_SHELLS[3], Value: this.tileMoney(s.WeightedAmount), Footnote: 'each deal at its probability' };
+        const mixed = s.MixedCurrencies ? ' · mixed currencies' : '';
+        return {
+            ...KPI_SHELLS[3],
+            Value: this.tileMoney(s.WeightedAmount),
+            Footnote: `each deal at its probability${mixed}`,
+        };
     }
 
     /** By value, with the counts in the footnote. Pending while its own read is still out. */
     private winRateTile(): SalesKpi {
         const pending = this.PeriodLoading || this.DetailLoading;
+        const mixed = this.WinRateMixedCurrencies ? ' · mixed currencies' : '';
         return {
             ...KPI_SHELLS[4],
-            Value: pending ? '…' : this.Pct(this.WinRateByValue),
-            Footnote: pending ? 'counting…' : this.WinRateUnavailable ? 'figures unavailable' : `${this.WinWonCount} won / ${this.WinClosedCount} closed`,
+            Value: pending ? '…' : this.Pct(this.WinRateMixedCurrencies ? this.WinRateByCount : this.WinRateByValue),
+            Footnote: pending ? 'counting…' : this.WinRateUnavailable ? 'figures unavailable' : `${this.WinWonCount} won / ${this.WinClosedCount} closed${mixed}`,
         };
     }
 
@@ -1270,7 +1287,7 @@ export class MJSSalesSectionComponent implements OnInit {
 
     /** The default list: open deals expected to close in the next 30 days, soonest first. */
     public get ClosingSoon(): DealRosterRow[] {
-        return ClosingSoon(this.dashboardDeals, BusinessToday());
+        return ClosingSoon(this.dashboardDeals, BusinessToday(this.singleCompanyID));
     }
 
     /**
@@ -1281,7 +1298,7 @@ export class MJSSalesSectionComponent implements OnInit {
         if (this.InspectFilter === 'won' || this.InspectFilter === 'closed') {
             return [];
         }
-        return FilterInspect(this.dashboardDeals, this.InspectFilter, BusinessToday(), this.Window, this.InspectArg, this.IdleIDs);
+        return FilterInspect(this.dashboardDeals, this.InspectFilter, BusinessToday(this.singleCompanyID), this.Window, this.InspectArg, this.IdleIDs);
     }
 
     /** How many deals the list shows: the figure's own count where the query reports one. */
@@ -1310,7 +1327,7 @@ export class MJSSalesSectionComponent implements OnInit {
             case 'slipped': return 'Open deals past their expected close date';
             case 'noowner': return 'Open deals with no owner';
             case 'nodate': return 'Open deals with no expected close date';
-            case 'idle': return 'Open deals idle past their stage limit';
+            case 'idle': return 'Open deals stalled in their stage';
             case 'won': return 'Won deals';
             case 'closed': return 'Closed deals, won and lost';
             case 'week': return 'Expected to close in the next 7 days';
@@ -1388,7 +1405,7 @@ export class MJSSalesSectionComponent implements OnInit {
             // to the roster's IDs, which the filter bar has already narrowed.
             return key === 'won' || key === 'closed' ? '1 = 0' : DealInListWhere(this.InspectRows.map((d) => d.ID));
         }
-        return InspectCriteriaWhere(key, tables, BusinessToday(), { Window: this.Window, Filters: this.Filters, Arg: this.InspectArg });
+        return InspectCriteriaWhere(key, tables, BusinessToday(this.singleCompanyID), { Window: this.Window, Filters: this.Filters, Arg: this.InspectArg });
     }
 
     /**
@@ -1500,9 +1517,15 @@ export class MJSSalesSectionComponent implements OnInit {
         return (picked ?? options[0])?.ID ?? null;
     }
 
-    /** A stage card tab's text: the pipeline, or with pipelines hidden the companies it serves. */
-    public FunnelTabLabel(pipeline: FunnelPipeline): string {
-        return this.HidePipelines ? PipelineCompanyNames(this.Pipelines, pipeline) : pipeline.Name;
+    /**
+     * The stage card's tabs. Each reads as its pipeline, or with pipelines hidden as the companies it
+     * serves, plus the pipeline where two tabs would otherwise read alike (bc-aidp-next-golive#498).
+     * See {@link HiddenPipelineLabels}.
+     */
+    public get FunnelTabs(): { ID: string; Label: string }[] {
+        const options = this.FunnelPipelineOptions;
+        const hidden = this.HidePipelines ? HiddenPipelineLabels(this.Pipelines, options) : null;
+        return options.map((p) => ({ ID: p.ID, Label: hidden?.get(p.ID.toLowerCase()) ?? p.Name }));
     }
 
     public SelectFunnelPipeline(id: string): void {
@@ -1527,7 +1550,7 @@ export class MJSSalesSectionComponent implements OnInit {
 
     /** Expected to close: the dated buckets follow the period; No date lists every undated open deal. */
     public get Buckets(): CloseBucket[] {
-        return CloseBuckets(this.dashboardDeals, BusinessToday(), this.Window);
+        return CloseBuckets(this.dashboardDeals, BusinessToday(this.singleCompanyID), this.Window);
     }
 
     /** Commit by deal owner, for the period. */
@@ -1545,7 +1568,7 @@ export class MJSSalesSectionComponent implements OnInit {
      * the stage history the Board reads. Lower-cased IDs.
      */
     public get IdleIDs(): ReadonlySet<string> {
-        const today = BusinessToday();
+        const today = BusinessToday(this.singleCompanyID);
         const limits = new Map(this.Stages.map((s) => [s.ID.toLowerCase(), s.RottingDays]));
         const ids = new Set<string>();
         for (const d of this.dashboardDeals) {
@@ -1565,9 +1588,9 @@ export class MJSSalesSectionComponent implements OnInit {
         const s = this.summary;
         return [
             { Key: 'slipped', Icon: 'fa-calendar-xmark', Label: 'Past close date', Note: 'Open deals past their expected close date', Tooltip: 'Open deals whose expected close date is before today', Count: s?.PastExpectedCloseCount ?? null },
-            { Key: 'noowner', Icon: 'fa-user-slash', Label: 'No owner', Note: 'Open deals with no employee in the owner role', Tooltip: 'Open deals where no employee on the deal team holds the owner role. A person who is not an employee in that role does not count as the owner', Count: s?.NoOwnerCount ?? null },
+            { Key: 'noowner', Icon: 'fa-user-slash', Label: 'No owner', Note: 'Open deals with no employee in the owner role', Tooltip: 'Open deals with no employee as owner on the deal team', Count: s?.NoOwnerCount ?? null },
             { Key: 'nodate', Icon: 'fa-calendar', Label: 'No close date', Note: 'Open deals with no expected close date', Tooltip: 'Open deals that cannot be placed in any period until someone sets an expected close date', Count: s?.NoCloseDateCount ?? null },
-            { Key: 'idle', Icon: 'fa-hourglass-half', Label: 'Idle past stage limit', Note: 'Open deals in their stage longer than it allows', Tooltip: 'Open deals that have sat in their current stage longer than the stage\'s day limit', Count: this.DetailLoading ? null : this.IdleIDs.size },
+            { Key: 'idle', Icon: 'fa-hourglass-half', Label: 'Stalled in stage', Note: 'Open deals past their stage\'s day limit', Tooltip: 'Open deals that have sat in their current stage longer than the stage\'s day limit', Count: this.DetailLoading ? null : this.IdleIDs.size },
         ];
     }
 
@@ -1579,12 +1602,17 @@ export class MJSSalesSectionComponent implements OnInit {
             this.WinWonCount = 0;
             this.WinRateByCount = null;
             this.WinRateByValue = null;
+            this.WinRateMixedCurrencies = false;
             return;
         }
         const num = (v: unknown): number => {
             const n = Number(v);
             return Number.isFinite(n) ? n : 0;
         };
+        const currencies = new Set(
+            rows.map((r) => String(r['CurrencyCode'] ?? '').trim() || DEFAULT_DISPLAY_CURRENCY),
+        );
+        this.WinRateMixedCurrencies = currencies.size > 1;
         let closed = 0;
         let won = 0;
         let closedAmt = 0;
@@ -1592,13 +1620,15 @@ export class MJSSalesSectionComponent implements OnInit {
         for (const r of rows) {
             closed += num(r['ClosedCount']);
             won += num(r['WonCount']);
-            closedAmt += num(r['WonAmount']) + num(r['LostAmount']);
-            wonAmt += num(r['WonAmount']);
+            if (!this.WinRateMixedCurrencies) {
+                closedAmt += num(r['WonAmount']) + num(r['LostAmount']);
+                wonAmt += num(r['WonAmount']);
+            }
         }
         this.WinClosedCount = closed;
         this.WinWonCount = won;
         this.WinRateByCount = closed > 0 ? won / closed : null;
-        this.WinRateByValue = closedAmt > 0 ? wonAmt / closedAmt : null;
+        this.WinRateByValue = !this.WinRateMixedCurrencies && closedAmt > 0 ? wonAmt / closedAmt : null;
     }
 
     // ── Display helpers ────────────────────────────────────────────────────────
@@ -1609,7 +1639,7 @@ export class MJSSalesSectionComponent implements OnInit {
      * COERCE BEFORE FORMATTING, because `toLocaleString` fails SILENTLY on a string: a value arriving as
      * "27480.0000" would render as `27480.0000` with no symbol and no error.
      */
-    private money(value: number | string | null | undefined): string {
+    private money(value: number | string | null | undefined, currencyCode: string = DEFAULT_DISPLAY_CURRENCY): string {
         const n = Number(value);
         if (!Number.isFinite(n)) {
             // Never render NaN as money. An em dash is the same "no figure" the roster already uses.
@@ -1617,7 +1647,7 @@ export class MJSSalesSectionComponent implements OnInit {
         }
         return n.toLocaleString(undefined, {
             style: 'currency',
-            currency: DEFAULT_DISPLAY_CURRENCY,
+            currency: currencyCode || DEFAULT_DISPLAY_CURRENCY,
             maximumFractionDigits: 0,
         });
     }
@@ -1658,7 +1688,7 @@ const KPI_SHELLS: readonly Omit<SalesKpi, 'Value' | 'Footnote'>[] = [
     { Label: 'Commit', Tooltip: 'Open deals in a Commit forecast category, expected to close in the period.', Filter: 'commit' },
     { Label: 'Open pipeline', Tooltip: 'Open deals expected to close in the period, not counting deals left out of the forecast.', Filter: 'pipe' },
     { Label: 'Weighted pipeline', Tooltip: 'The open pipeline with each deal counted at its probability of closing.', Filter: 'weighted' },
-    { Label: 'Win rate', Tooltip: 'Share of closed deal value that was won, over deals closed in the period.', Filter: 'closed' },
+    { Label: 'Win rate', Tooltip: 'Share of closed deal value that was won, over deals closed in the period. With more than one currency, shows the share of closed deals won.', Filter: 'closed' },
 ];
 
 /** A read that settled: its value, or why it failed. */

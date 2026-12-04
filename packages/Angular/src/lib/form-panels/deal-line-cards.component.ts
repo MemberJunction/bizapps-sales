@@ -41,7 +41,7 @@ import {
     E_ORDERS_PRODUCT,
     EffectiveTermStart,
     HasExplicitTermStart,
-    LoadLineConcessionRows,
+    LineConcessionLookupParams,
     ResolveLineConcessionState,
     WithInheritedSubscriptionType,
     type DealEntity,
@@ -50,12 +50,15 @@ import {
 } from '@mj-biz-apps/sales-entities';
 import { MJS_FOREIGN_ENTITIES } from '../data/entity-names';
 import { FormatDealMoney } from './deal-money';
+import { MJSFieldHelpComponent } from './field-help.component';
+import { DEAL_LINE_HELP } from './deal-field-help';
 
 /** The order line columns a card reads. Virtual name fields (`Product`, `Company`, `ProductPrice`) come with the view. */
 const LINE_FIELDS = [
     'ID',
     'ProductID',
     'Product',
+    'Description',
     'CompanyID',
     'Company',
     'Quantity',
@@ -76,6 +79,7 @@ export interface DealLineCardRow {
     ID: string;
     ProductID: string;
     Product: string | null;
+    Description: string | null;
     CompanyID: string;
     Company: string | null;
     Quantity: number;
@@ -95,8 +99,37 @@ export interface DealLineCardRow {
 const CONCESSION_BADGES: Partial<Record<LineConcessionState, { Label: string; Tone: 'pending' | 'problem'; Retry: boolean }>> = {
     Pending: { Label: 'Discount awaiting approval', Tone: 'pending', Retry: false },
     Rejected: { Label: 'Discount rejected', Tone: 'problem', Retry: true },
+    NotCovered: { Label: 'Discount not covered', Tone: 'problem', Retry: true },
     NotRecorded: { Label: 'Discount not recorded for approval', Tone: 'problem', Retry: true },
 };
+
+interface PriceOrderForCardsInput {
+    CompanyID: string;
+    BillToPersonID?: string | null;
+    BillToOrganizationID?: string | null;
+    OrderDate?: string | null;
+    Lines: Array<{
+        ProductID: string;
+        Quantity: number;
+        UnitPrice?: number | null;
+        DiscountPct?: number | null;
+        ServicePeriodStart?: string | null;
+    }>;
+}
+
+interface PriceOrderForCardsOutput {
+    Success: boolean;
+    Lines?: Array<{
+        DiscountAmount?: number | null;
+    }>;
+}
+
+interface RemoteOperationRouter {
+    RouteOperation<TInput, TOutput>(
+        operationKey: string,
+        input: TInput,
+    ): Promise<{ Success: boolean; Output?: TOutput }>;
+}
 
 /** The product facts a card shows beside the line. */
 export interface DealLineCardProduct {
@@ -119,7 +152,7 @@ function DayOf(value: Date | string | null | undefined): string | null {
 @Component({
     selector: 'mjs-deal-line-cards',
     standalone: true,
-    imports: [CommonModule, SharedGenericModule, MJOConsequenceChipComponent, MJODatePipe],
+    imports: [CommonModule, SharedGenericModule, MJOConsequenceChipComponent, MJODatePipe, MJSFieldHelpComponent],
     template: `
         <div class="mjs-lc" data-testid="deal-lines">
             @if (Loading && Lines.length === 0) {
@@ -134,6 +167,9 @@ function DayOf(value: Date | string | null | undefined): string | null {
                             <div class="mjs-lc-card__id">
                                 <div class="mjs-lc-card__name">{{ line.Product || 'Product' }}</div>
                                 <div class="mjs-lc-card__meta">{{ MetaFor(line) }}</div>
+                                @if (line.Description) {
+                                    <div class="mjs-lc-card__desc" data-testid="deal-line-description">{{ line.Description }}</div>
+                                }
                             </div>
 
                             <!-- Visible captions (#371 item 9): three bare figures in a row did not say
@@ -200,7 +236,7 @@ function DayOf(value: Date | string | null | undefined): string | null {
 
                         @if (ShowsTermStart(line)) {
                             <div class="mjs-lc-term">
-                                <span class="mjs-lc-term__label">Term start</span>
+                                <span class="mjs-lc-term__label">Term start<mjs-field-help [Text]="Help.TermStart" Label="Term start"></mjs-field-help></span>
                                 <span class="mjs-lc-term__value">{{ (TermStartDay(line) | mjoDate) || 'With the order date' }}</span>
                                 <span class="mjs-lc-term__hint">
                                     @if (HasOwnTermStart(line)) {
@@ -275,6 +311,7 @@ function DayOf(value: Date | string | null | undefined): string | null {
         .mjs-lc-iconbtn:hover { background: var(--mj-bg-surface-hover); color: var(--mj-text-link); }
 
         .mjs-lc-card__chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: var(--mj-space-2); }
+        .mjs-lc-card__desc { margin-top: 2px; font-size: var(--mj-text-sm); color: var(--mj-text-primary); line-height: 1.35; overflow-wrap: anywhere; }
         .mjs-lc-card__why { margin-top: 6px; font-size: var(--mj-text-xs); color: var(--mj-text-secondary); line-height: 1.35; }
 
         .mjs-lc-conc {
@@ -310,6 +347,9 @@ function DayOf(value: Date | string | null | undefined): string | null {
     `],
 })
 export class MJSDealLineCardsComponent implements OnChanges {
+    /** What the help icon beside a label says. */
+    public readonly Help = DEAL_LINE_HELP;
+
     private readonly cdr = inject(ChangeDetectorRef);
 
     /** The deal whose order's lines are listed. */
@@ -350,9 +390,14 @@ export class MJSDealLineCardsComponent implements OnChanges {
         this.Error = null;
         this.cdr.detectChanges();
         try {
-            const lines = await this.loadLines(orderID);
-            const products = await this.loadProducts(lines);
-            const states = await this.loadConcessionStates(orderID, lines);
+            // Batch OrderLine + OrderConcession in a single RunViews round trip since both key on orderID.
+            const { lines, concessionRows, concessionsLoaded } = await this.loadLinesAndConcessions(orderID);
+            const [products, states] = await Promise.all([
+                this.loadProducts(lines),
+                concessionsLoaded
+                    ? this.buildConcessionStates(lines, concessionRows)
+                    : Promise.resolve(new Map<string, LineConcessionState>()),
+            ]);
             if (this.loadedOrderID === orderID) {
                 this.concessionStates = states;
                 this.setLines(lines, products);
@@ -371,24 +416,39 @@ export class MJSDealLineCardsComponent implements OnChanges {
         this.Loaded.emit(lines.length);
     }
 
-    /** In `LineNumber` order: orders stamps it, so it is the order the order itself keeps the lines in. */
-    private async loadLines(orderID: string): Promise<DealLineCardRow[]> {
-        const result = await new RunView().RunView<DealLineCardRow>({
-            EntityName: MJS_FOREIGN_ENTITIES.OrderLine,
-            ExtraFilter: `OrderHeaderID = '${EscapeSQLString(orderID)}'`,
-            OrderBy: 'LineNumber',
-            ResultType: 'simple',
-            Fields: [...LINE_FIELDS],
-        });
-        if (!result.Success) throw new Error(result.ErrorMessage || 'the order lines could not be read');
-        return result.Results ?? [];
+    /**
+     * Reads the order's lines (in `LineNumber` order) and its line-price concessions in ONE `RunViews`
+     * batch. A failed concession read degrades gracefully to no concession badges rather than blocking
+     * the line cards.
+     */
+    private async loadLinesAndConcessions(
+        orderID: string,
+    ): Promise<{ lines: DealLineCardRow[]; concessionRows: LineConcessionRow[]; concessionsLoaded: boolean }> {
+        const [linesRes, concessionsRes] = await RunView.FromMetadataProvider(Metadata.Provider).RunViews([
+            {
+                EntityName: MJS_FOREIGN_ENTITIES.OrderLine,
+                ExtraFilter: `OrderHeaderID = '${EscapeSQLString(orderID)}'`,
+                OrderBy: 'LineNumber',
+                ResultType: 'simple',
+                Fields: [...LINE_FIELDS],
+            },
+            LineConcessionLookupParams(orderID),
+        ]);
+        if (!linesRes?.Success) {
+            throw new Error(linesRes?.ErrorMessage || 'the order lines could not be read');
+        }
+        return {
+            lines: (linesRes.Results ?? []) as DealLineCardRow[],
+            concessionRows: concessionsRes?.Success ? ((concessionsRes.Results ?? []) as LineConcessionRow[]) : [],
+            concessionsLoaded: concessionsRes?.Success === true,
+        };
     }
 
     /** The products behind the lines, for SKU, type, taxability and whether each is a subscription. */
     private async loadProducts(lines: DealLineCardRow[]): Promise<Map<string, DealLineCardProduct>> {
         const ids = [...new Set(lines.map((l) => l.ProductID).filter(Boolean))];
         if (ids.length === 0) return new Map();
-        const result = await new RunView().RunView<DealLineCardProduct>({
+        const result = await RunView.FromMetadataProvider(Metadata.Provider).RunView<DealLineCardProduct>({
             EntityName: E_ORDERS_PRODUCT,
             ExtraFilter: `ID IN (${ids.map((id) => `'${EscapeSQLString(id)}'`).join(',')})`,
             ResultType: 'simple',
@@ -407,29 +467,75 @@ export class MJSDealLineCardsComponent implements OnChanges {
     }
 
     /**
-     * Each discounted line's concession state. A failed read costs the cards their concession line, not
-     * the cards: orders' confirm gate still reports an unapproved discount.
+     * Each discounted line's concession state, computed from the concession rows already batched with
+     * the order lines.
      */
-    private async loadConcessionStates(orderID: string, lines: DealLineCardRow[]): Promise<Map<string, LineConcessionState>> {
+    private async buildConcessionStates(
+        lines: DealLineCardRow[],
+        rows: LineConcessionRow[],
+    ): Promise<Map<string, LineConcessionState>> {
         const states = new Map<string, LineConcessionState>();
         const discounted = lines.filter((l) => this.DiscountPercent(l) !== null);
         if (discounted.length === 0) return states;
-        let rows: LineConcessionRow[];
-        try {
-            rows = await LoadLineConcessionRows(orderID);
-        } catch {
-            return states;
-        }
         // Whether orders values a line is asked only when nothing was recorded for it (a recorded
         // concession already says orders valued it), so on most deals no line is asked at all.
+        const withConcessions = discounted.filter((line) => rows.some((r) => r.OrderLineID === line.ID));
+        const pricedDiscounts = await this.loadPricedDiscounts(withConcessions);
         await Promise.all(
             discounted.map(async (line) => {
                 const own = rows.filter((r) => r.OrderLineID === line.ID);
                 const valued = own.length > 0 ? true : await this.ordersValuesLine(line);
-                states.set(line.ID, ResolveLineConcessionState({ DiscountPct: line.DiscountPct, Rows: own, OrdersValuesLine: valued }));
+                states.set(
+                    line.ID,
+                    ResolveLineConcessionState({
+                        DiscountPct: line.DiscountPct,
+                        Rows: own,
+                        OrdersValuesLine: valued,
+                        DiscountValue: pricedDiscounts.get(line.ID) ?? null,
+                    }),
+                );
             }),
         );
         return states;
+    }
+
+    /**
+     * Orders' priced discount (`DiscountAmount`) for discounted lines that have concession rows (#510),
+     * read in one `Orders.PriceOrder` call so sales compares orders' own figures without arithmetic.
+     */
+    private async loadPricedDiscounts(lines: DealLineCardRow[]): Promise<Map<string, number | null>> {
+        const out = new Map<string, number | null>();
+        if (lines.length === 0) return out;
+        const companyID = this.Deal?.CompanyID ?? lines[0]?.CompanyID ?? null;
+        const router = Metadata.Provider as unknown as Partial<RemoteOperationRouter> | undefined;
+        if (!companyID || typeof router?.RouteOperation !== 'function') return out;
+        try {
+            const order = this.Deal?.OrderID_Object;
+            const envelope = await router.RouteOperation<PriceOrderForCardsInput, PriceOrderForCardsOutput>(
+                'Orders.PriceOrder',
+                {
+                    CompanyID: companyID,
+                    BillToPersonID: order?.BillToPersonID ?? null,
+                    BillToOrganizationID: order?.BillToOrganizationID ?? null,
+                    OrderDate: DayOf(order?.OrderDate),
+                    Lines: lines.map((line) => ({
+                        ProductID: line.ProductID,
+                        Quantity: line.Quantity,
+                        UnitPrice: line.PriceOverridden ? line.UnitPrice : null,
+                        DiscountPct: line.DiscountPct,
+                        ServicePeriodStart: DayOf(line.ServicePeriodStart),
+                    })),
+                },
+            );
+            const pricedLines = envelope?.Success && envelope.Output?.Success ? (envelope.Output.Lines ?? []) : [];
+            lines.forEach((line, idx) => {
+                const discount = pricedLines[idx]?.DiscountAmount;
+                out.set(line.ID, discount !== undefined && discount !== null ? Number(discount) : null);
+            });
+        } catch {
+            // If orders could not price the lines right now, leave DiscountValue null so the stored row decides.
+        }
+        return out;
     }
 
     /**
