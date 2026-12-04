@@ -368,7 +368,7 @@ const MUTATIONS = [
     // leaves the typed figure alone. SD22's own mutant used to be M-AM2, whose mechanism no longer
     // exists; this is what carries the claim now.
     { id: 'M-AM3', file: DES, expect: ['SD22', 'SD23'],
-      from: '        if (total === null || !Number.isFinite(total)) {',
+      from: '        if (total === null) {',
       to: '        if (false) {',
       note: '"nothing priced" becomes a computed amount of nothing -- the SD23 defect' },
 

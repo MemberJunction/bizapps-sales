@@ -41,7 +41,7 @@ function deal(opts: Opts = {}) {
     const statements: { sql: string; params: Record<string, unknown> }[] = [];
 
     const instance = Object.create(DealEntityServer.prototype) as Harness;
-    for (const name of ['ID', 'OrderID', 'Amount', 'AmountIsComputed', 'AmountComputedAt', 'AmountSourceHash']) {
+    for (const name of ['ID', 'OrderID', 'Amount', 'AmountIsComputed', 'AmountComputedAt', 'AmountSourceHash', 'MRR', 'ARR']) {
         Object.defineProperty(instance, name, {
             get: () => values[name],
             set: (v: unknown) => { values[name] = v; },

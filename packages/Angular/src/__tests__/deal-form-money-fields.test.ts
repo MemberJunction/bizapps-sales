@@ -149,14 +149,14 @@ describe('the fields the Commercial section treats as money', () => {
 });
 
 describe('Amount, MRR and ARR on a deal with products (golive #485)', () => {
-    function withPricing(computed: boolean | null, editMode = true) {
+    function withPricing(computed: boolean | null, editMode = true, persisted: boolean | null = computed) {
         const p = panel({ editMode });
         const record = (p as unknown as { Record: Record<string, unknown> }).Record;
         Object.defineProperty(p, 'Record', {
             value: {
                 ...record,
                 AmountIsComputed: computed,
-                GetFieldByName: (name: string) => (name === 'AmountIsComputed' ? { OldValue: computed } : undefined),
+                GetFieldByName: (name: string) => (name === 'AmountIsComputed' ? { OldValue: persisted } : undefined),
             },
             configurable: true,
         });
@@ -175,6 +175,18 @@ describe('Amount, MRR and ARR on a deal with products (golive #485)', () => {
         const p = withPricing(false);
         for (const name of ['Amount', 'MRR', 'ARR']) {
             expect(p.FieldEditable(name), name).toBe(true);
+        }
+    });
+
+    it('reads the persisted AmountIsComputed rather than the in-memory flag', () => {
+        const unsavedTrue = withPricing(true, true, false);
+        for (const name of ['Amount', 'MRR', 'ARR']) {
+            expect(unsavedTrue.FieldEditable(name), `${name} (OldValue=false)`).toBe(true);
+        }
+
+        const unsavedFalse = withPricing(false, true, true);
+        for (const name of ['Amount', 'MRR', 'ARR']) {
+            expect(unsavedFalse.FieldEditable(name), `${name} (OldValue=true)`).toBe(false);
         }
     });
 

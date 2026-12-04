@@ -2695,7 +2695,10 @@ export class DealEntityServer extends DealEntity {
          * a reader holding the order can recompute this and compare without a second table.
          */
         const hash = createHash('sha256').update(`${this.OrderID}|${total}`).digest('hex');
-        const recurringCurrent = recurring.every((c) => Number(this.Get(c.Deal)) === c.Value && this.Get(c.Deal) !== null);
+        const recurringCurrent = recurring.every((c) => {
+            const current = this.readRecurringField(c.Deal);
+            return current !== null && Number(current) === c.Value;
+        });
         if (Number(this.Amount) === Number(total) && this.AmountSourceHash === hash && this.AmountIsComputed && recurringCurrent) {
             return;   // already current; a no-op write would only churn the row
         }
@@ -2728,7 +2731,7 @@ export class DealEntityServer extends DealEntity {
         this.AmountComputedAt = now;
         this.AmountSourceHash = hash;
         for (const c of recurring) {
-            this.Set(c.Deal, c.Value);
+            this.writeRecurringField(c.Deal, c.Value);
         }
 
         /**
@@ -2776,6 +2779,15 @@ export class DealEntityServer extends DealEntity {
             if (value !== null) out.push({ Deal: c.Deal, Value: value });
         }
         return out;
+    }
+
+    private readRecurringField(name: 'MRR' | 'ARR'): number | null {
+        return name === 'MRR' ? this.MRR : this.ARR;
+    }
+
+    private writeRecurringField(name: 'MRR' | 'ARR', value: number): void {
+        if (name === 'MRR') this.MRR = value;
+        else this.ARR = value;
     }
 
     /* ── The close lock (L-17, master plan §7.3) ────────────────────────────── */
