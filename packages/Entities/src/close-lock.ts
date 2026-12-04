@@ -26,7 +26,9 @@
  *
  * @module @mj-biz-apps/sales-entities
  */
-import { RunView, type UserInfo } from '@memberjunction/core';
+import { Metadata, RunView, type UserInfo } from '@memberjunction/core';
+import { UUIDsEqual } from '@memberjunction/global';
+import { SalesEngineBase } from './sales-engine-base.js';
 
 /**
  * The deal fields that stay editable while the deal is locked, on ANY locked deal.
@@ -275,6 +277,14 @@ export interface DealLockState {
      */
     IsWon: boolean;
     /**
+     * Whether the PERSISTED status carries `IsOpen` (#460).
+     *
+     * Like `IsWon`, this is a fact about the status row itself and is NOT gated on `LocksDeal` — in
+     * fact, an open status does not lock the deal. The Deal header's `StatusTone` reads `IsOpen`,
+     * `IsWon`, `IsLost` and `IsLocked` instead of matching the status name against English words.
+     */
+    IsOpen: boolean;
+    /**
      * The deal points at a status row that no longer exists (#402). Locked like a closed deal, with
      * one difference the server makes too: `DealStatusTypeID` itself may be written, to an OPEN
      * status, because that is how the orphan is repaired. A surface reads this to leave its status
@@ -313,6 +323,7 @@ export async function ResolveDealLockState(
         StatusName: null,
         IsLost: false,
         IsWon: false,
+        IsOpen: false,
         IsStatusMissing: false,
         Notice: null,
     };
@@ -320,16 +331,52 @@ export async function ResolveDealLockState(
         return open;
     }
 
-    const result = await new RunView().RunView<{ LocksDeal: boolean; Name: string; IsLost: boolean; IsWon: boolean }>(
-        {
-            EntityName: E_DEAL_STATUS_TYPE,
-            ExtraFilter: `ID = '${String(persistedStatusID).replace(/'/g, "''")}'`,
-            ResultType: 'simple',
-            Fields: ['LocksDeal', 'Name', 'IsLost', 'IsWon'],
-        },
-        contextUser,
-    );
-    const row = result?.Success ? (result.Results ?? [])[0] : undefined;
+    let readSucceeded = false;
+    let row:
+        | {
+              LocksDeal: boolean;
+              Name: string;
+              IsLost: boolean;
+              IsWon: boolean;
+              IsOpen: boolean;
+          }
+        | undefined;
+
+    const engine = SalesEngineBase.Instance;
+    if (await engine.EnsurePropertyLoaded('_DealStatusTypes', contextUser)) {
+        readSucceeded = true;
+        const cached = engine.DealStatusTypeById(persistedStatusID);
+        if (cached) {
+            row = {
+                LocksDeal: cached.LocksDeal === true,
+                Name: cached.Name,
+                IsLost: cached.IsLost === true,
+                IsWon: cached.IsWon === true,
+                IsOpen: cached.IsOpen === true,
+            };
+        }
+    } else {
+        const rv = typeof RunView.FromMetadataProvider === 'function'
+            ? RunView.FromMetadataProvider(Metadata.Provider)
+            : new RunView();
+        const result = await rv.RunView<{
+            LocksDeal: boolean;
+            Name: string;
+            IsLost: boolean;
+            IsWon: boolean;
+            IsOpen: boolean;
+        }>(
+            {
+                EntityName: E_DEAL_STATUS_TYPE,
+                ExtraFilter: `ID = '${String(persistedStatusID).replace(/'/g, "''")}'`,
+                ResultType: 'simple',
+                Fields: ['LocksDeal', 'Name', 'IsLost', 'IsWon', 'IsOpen'],
+            },
+            contextUser,
+        );
+        readSucceeded = result?.Success === true;
+        row = readSucceeded ? (result.Results ?? [])[0] : undefined;
+    }
 
     /**
      * A STATUS ROW THAT IS ABSENT LOCKS THE DEAL, as `DealEntityServer.checkCloseLock` does.
@@ -338,13 +385,14 @@ export async function ResolveDealLockState(
      * with the ordinary editable set of a deal that is not lost, and this reports the same so no surface
      * offers a field the server then refuses. Setting the status to an open one is the way out.
      */
-    if (result?.Success && !row) {
+    if (readSucceeded && !row) {
         const editable = JoinLabels(DealFieldsListedAsEditable(false, accountBlank).map(DealFieldLabel));
         return {
             IsLocked: true,
             StatusName: null,
             IsLost: false,
             IsWon: false,
+            IsOpen: false,
             IsStatusMissing: true,
             Notice:
                 `This deal's status could not be found, so it is treated as closed. Only ${editable} can be ` +
@@ -361,8 +409,9 @@ export async function ResolveDealLockState(
      * with no order and no contract.
      */
     const isWon = row?.IsWon === true;
+    const isOpen = row?.IsOpen === true;
     if (!row?.LocksDeal) {
-        return { ...open, IsWon: isWon };
+        return { ...open, IsWon: isWon, IsOpen: isOpen };
     }
 
     /**
@@ -384,6 +433,7 @@ export async function ResolveDealLockState(
         StatusName: row.Name,
         IsLost: isLost,
         IsWon: isWon,
+        IsOpen: isOpen,
         IsStatusMissing: false,
         Notice:
             `This deal is closed (${row.Name}). Only ${editable} can be edited. ` +
@@ -403,38 +453,71 @@ export interface DealStatusOption {
      */
     IsWon: boolean;
     IsLost: boolean;
+    /**
+     * Whether the status is currently active (#461). Omitted on legacy test fixtures, where undefined
+     * means active; `LoadDealStatusOptions` sets it from the row so a deal sitting in a deactivated
+     * status still resolves its own row without offering that status as a new choice.
+     */
+    IsActive?: boolean;
 }
 
 /**
- * Every active deal status, with its lock flag, for a surface that has to offer a choice.
+ * Every active deal status (plus `currentStatusID` when supplied), with its lock flag, for a surface
+ * that has to offer a choice (#461).
  *
  * RETURNS ALL OF THEM AND LETS THE CALLER FILTER, deliberately. A closed deal still has to SHOW the
  * status it is in — a control that simply dropped the locking ones would render a won deal as blank
- * or "— choose —", which reads as data loss. The workspace already solves it this way: it offers the
- * non-locking ones and adds the deal's own status back as a display-only option.
+ * or "— choose —", which reads as data loss. And a deal sitting in a status an admin has since
+ * deactivated (`IsActive = 0`) still has to resolve its own status row so `StatusIsEditable` and
+ * `CanReopen` can offer the reopen path out of it rather than stranding the deal (#461).
  *
  * `LocksDeal` rather than `IsWon || IsLost`, because that is the flag the server's refusal reads.
  * They coincide on today's data — Won, Lost and Abandoned carry both — but a surface filtering on a
  * different flag would eventually offer a status the server then refuses, which is the drift this
  * module exists to prevent.
  */
-export async function LoadDealStatusOptions(contextUser?: UserInfo): Promise<DealStatusOption[]> {
-    const result = await new RunView().RunView<{
+export async function LoadDealStatusOptions(
+    contextUser?: UserInfo,
+    currentStatusID?: string | null,
+): Promise<DealStatusOption[]> {
+    const trimmedCurrent = currentStatusID?.trim();
+    const engine = SalesEngineBase.Instance;
+    if (await engine.EnsurePropertyLoaded('_DealStatusTypes', contextUser)) {
+        return engine.DealStatusTypes
+            .filter((r) => r.IsActive === true || (Boolean(trimmedCurrent) && UUIDsEqual(r.ID, trimmedCurrent)))
+            .map((r) => ({
+                ID: String(r.ID),
+                Name: String(r.Name),
+                LocksDeal: r.LocksDeal === true,
+                IsWon: r.IsWon === true,
+                IsLost: r.IsLost === true,
+                IsActive: r.IsActive !== false,
+            }));
+    }
+
+    const filter = trimmedCurrent
+        ? `IsActive = 1 OR ID = '${trimmedCurrent.replace(/'/g, "''")}'`
+        : 'IsActive = 1';
+    const rv = typeof RunView.FromMetadataProvider === 'function'
+        ? RunView.FromMetadataProvider(Metadata.Provider)
+        : new RunView();
+    const result = await rv.RunView<{
         ID: string;
         Name: string;
         LocksDeal: boolean;
         IsWon: boolean;
         IsLost: boolean;
+        IsActive?: boolean;
     }>(
         {
             EntityName: E_DEAL_STATUS_TYPE,
-            ExtraFilter: 'IsActive = 1',
+            ExtraFilter: filter,
             OrderBy: 'DisplayRank',
             ResultType: 'simple',
             // Every field read below must be listed here. A field declared on the row type and left
             // out of this list arrives `undefined`, and a flag check against it quietly never fires --
             // which is how ActivitySyncProviderType.IsActive did nothing for a release.
-            Fields: ['ID', 'Name', 'LocksDeal', 'IsWon', 'IsLost'],
+            Fields: ['ID', 'Name', 'LocksDeal', 'IsWon', 'IsLost', 'IsActive'],
         },
         contextUser,
     );
@@ -450,5 +533,6 @@ export async function LoadDealStatusOptions(contextUser?: UserInfo): Promise<Dea
         LocksDeal: r.LocksDeal === true,
         IsWon: r.IsWon === true,
         IsLost: r.IsLost === true,
+        IsActive: r.IsActive !== false,
     }));
 }

@@ -1,191 +1,129 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/MemberJunction/MJ/raw/main/MJ_logo_dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://github.com/MemberJunction/MJ/raw/main/MJ_logo.webp">
-    <img alt="MemberJunction" src="https://github.com/MemberJunction/MJ/raw/main/MJ_logo.webp" width="220">
-  </picture>
-</p>
+# BizApps Sales — Deal Pipeline, Honest Pricing & Quote-to-Cash Engine
 
-<h1 align="center">BizApps Sales</h1>
+[![MemberJunction](https://img.shields.io/badge/Built%20on-MemberJunction%206.3-1f6feb?style=flat-square)](https://memberjunction.org)
+[![Quote-to-Cash](https://img.shields.io/badge/Suite-BizApps%20Revenue%20Stack-0f8a5f?style=flat-square)](docs/SHOWCASE_GUIDE.md)
+[![AI Ready](https://img.shields.io/badge/AI-Chief%20of%20Staff%20Enabled-6f42c1?style=flat-square)](#ai-native-pipeline-intelligence)
 
-<p align="center">
-  <strong>Deal pipeline management for <a href="https://github.com/MemberJunction/MJ">MemberJunction</a>, at the top of the BizApps revenue stack: sales records what is being sold, and BizApps Orders prices it</strong>
-</p>
+**BizApps Sales** is an enterprise-grade deal pipeline, forecasting, and quote-to-cash application built natively on **MemberJunction**. Unlike standalone CRMs where reps hand-type disconnected numbers that drift from billing and legal reality, BizApps Sales embeds live **BizApps Orders** catalog pricing right inside every B2B deal, enforces policy-driven stage transitions, hands signed agreements seamlessly into **BizApps Contracts** and **BizApps Orders**, and equips executives with a row-level-secure **Chief of Staff AI Sales Copilot**.
 
-<p align="center">
-  <a href="#status">Status</a> &middot;
-  <a href="#install">Install</a> &middot;
-  <a href="#entity-model">Entity model</a> &middot;
-  <a href="#documentation">Documentation</a>
-</p>
+> **Explore the complete interactive walkthrough:** Read the public **[More Cheese (ICF) Showcase Guide (`docs/SHOWCASE_GUIDE.md`)](docs/SHOWCASE_GUIDE.md)** for full executive journeys, persona security tests, AI copilot prompts, and verification matrices.
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/@mj-biz-apps/sales-entities"><img alt="npm" src="https://img.shields.io/npm/v/@mj-biz-apps/sales-entities?style=flat-square&label=npm" /></a>
-  <img alt="MJ Version" src="https://img.shields.io/badge/MemberJunction-6.1.6%2B-blue?style=flat-square" />
-  <img alt="Angular" src="https://img.shields.io/badge/Angular-21-DD0031?style=flat-square&logo=angular&logoColor=white" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" />
-  <img alt="SQL Server" src="https://img.shields.io/badge/SQL%20Server-CC2927?style=flat-square&logo=microsoftsqlserver&logoColor=white" />
-  <a href="./LICENSE"><img alt="License: BUSL-1.1" src="https://img.shields.io/badge/License-BUSL--1.1-green?style=flat-square" /></a>
-</p>
+![BizApps Sales Dashboard — International Cheese Federation Pipeline & Forecast](docs/images/readme/01-sales-dashboard.png)
 
 ---
 
-BizApps Sales is an MJ Open App for accounts, contacts, pipelines, deals, deal teams and forecasting.
-Each deal carries its own order in [BizApps Orders](https://github.com/MemberJunction/bizapps-orders):
-sales records the products, quantities and requested discounts, and orders computes every price and
-total. Closing a won deal can create its contract in
-[BizApps Contracts](https://github.com/MemberJunction/bizapps-contracts) and raise finance tasks in
-[BizApps Tasks](https://github.com/MemberJunction/bizapps-tasks), in the same transaction.
+## Why BizApps Sales?
 
-## Status
+| Traditional CRM Problem | How BizApps Sales Solves It |
+| --- | --- |
+| Reps hand-type deal amounts that diverge from catalog pricing and finance invoices | **Honest Money by Design:** B2B pipelines (`RequiresDealLines = 1`) embed a real `OrderHeader` so `Deal.Amount` is a fingerprinted cache computed strictly by `bizapps-orders`'s pricing engine (`AmountIsComputed = 1`). Simple D2C motions (`RequiresDealLines = 0`) explicitly allow human-stated totals (`AmountIsComputed = 0`). |
+| Stage names hard-coded in business logic break when teams customize funnels | **Vocabulary-Driven State Machine:** Code reads `DealStatusType.IsWon` / `IsClosed` / `LocksDeal` and `PipelineStage.OrderStatusOnEntry` — rename `"Signed"` to `"Papered"` and every forecast rollup, close-lock, and order transition keeps working. |
+| Deals drop off a cliff after Closed-Won between Sales, Legal, and Finance | **Policy-Driven Quote-to-Cash Handoff:** `Pipeline.CloseWonPolicy` routes subscription lines to `bizapps-contracts`, moves orders to `Quoted` for finance confirmation (never silently booking GL entries), syncs `DealPaymentSchedule` milestones, and raises close-won follow-up tasks. |
+| Executive AI assistants hallucinate pipeline numbers or leak cross-company deals | **RLS-Enforced Chief of Staff Skill:** The `Sales Pipeline & Deals` skill binds `RunView`-backed `Get Records` / `Get Record` actions so every AI answer respects caller permissions and cites live records with zero raw SQL. |
 
-Released as an MJ Open App: five `@mj-biz-apps/sales-*` packages on npm and a `vX.Y.Z` git tag per
-release, cut by `.github/workflows/publish.yml` when `next` is merged to `main`
-([`docs/PUBLISHING.md`](docs/PUBLISHING.md)).
+---
 
-- **Database:** SQL Server. A PostgreSQL install is not possible yet: no migration has a PostgreSQL
-  counterpart ([#197](https://github.com/MemberJunction/bizapps-sales/issues/197)).
-- **Not built:** the HubSpot import, and quota and attainment (deferred to v2, `docs/DECISIONS.md` D2).
-- **Defects:** [open issues](https://github.com/MemberJunction/bizapps-sales/issues). Risks that cannot
-  be fixed from this repo are in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
+## Visual Feature Tour (International Cheese Federation Showcase)
 
-## What it does
+All screenshots below are captured at HiDPI (`1440×900 @2x`) against a live seeded **International Cheese Federation (ICF)** sponsorship and dairy pavilion pipeline logged in as *Claire Dubois* (`claire.dubois@morecheese.org`).
 
-- **Each deal has an order.** Saving a deal provisions an `OrderHeader` in BizApps Orders
-  (`Deal.OrderID`). The deal's lines are that order's `OrderLine` rows; orders prices them, and
-  `Deal.Amount` caches `OrderHeader.TotalGross` with its provenance.
-- **Pipelines and stages, shared by companies.** A pipeline serves every company it is actively linked
-  to (`PipelineCompany`); the rep picks a deal's company first and is offered that company's pipelines,
-  and the server refuses a deal whose company is not linked to its pipeline. A stage carries a probability, a forecast category, the
-  `DealStatusType` a deal takes on entering it and, optionally, the status the deal's order takes
-  (`OrderStatusOnEntry`). Every stage move appends a `DealStageEvent`.
-- **Close and reopen** through the `Sales.CloseDeal` and `Sales.ReopenDeal` remote operations, each one
-  transaction. A won deal follows its pipeline's `CloseWonPolicy`: a contract when the policy asks for
-  one and BizApps Contracts is installed, plus finance tasks in BizApps Tasks. A closed deal is locked
-  on the server until it is reopened.
-- **Deal team and buying committee** (`DealTeamMember`, `DealContactRole`), and the agreed payment
-  schedule (`DealPaymentSchedule`).
-- **Dashboard and forecasting.** The dashboard reads the MJ Queries in `metadata/queries/`.
-  `ForecastSnapshot` holds point-in-time forecast figures; its daily scheduled job captures each
-  pipeline's forecast by owner from the `Sales: Forecast by Owner` query.
-- **In MJExplorer**, the Sales application opens on a Deals section with Dashboard, All deals and Board
-  views, beside the generated forms for every entity.
+### 1. Executive Sales Dashboard & Interactive Forecast Stack
+Track period-bounded KPIs (Won, Commit, Best Case, Pipeline, Win Rate) and click any forecast bar segment or tile to inspect the exact underlying deals without leaving the dashboard.
 
-Three rules govern the code, and `CLAUDE.md` states them in full: sales never computes money; domain
-vocabulary (statuses, stages, roles, categories) is data in type tables, never a string compared in
-code; and provenance is immutable. CI enforces the first two with the money and vocabulary gates.
+![Sales Dashboard — Forecast Stack & KPI Tiles](docs/images/readme/01-sales-dashboard.png)
 
-## Dependencies
+### 2. Visual Stage-Weighted Pipeline Board
+Manage deals across customizable B2B stages (`Discovery` → `Qualification` → `Proposal` → `Negotiation` → `Signed` → `Lost`) with probability defaults, rotting-day alerts, and instant stage progression.
 
-Sales runs inside an MJ host at 6.1.6 or a later 6.x release and depends on five other BizApps apps.
-The version ranges are in [`mj-app.json`](mj-app.json) (`mjVersionRange` and `dependencies`).
+![Pipeline Board — Stage-Weighted ICF Kanban](docs/images/readme/02-pipeline-board.png)
 
-| App | What sales uses it for |
-|---|---|
-| [BizApps Common](https://github.com/MemberJunction/bizapps-common) | `Person` and `Organization`, the IsA parents of `SalesContact` and `SalesAccount`; the activity timeline |
-| [BizApps Tasks](https://github.com/MemberJunction/bizapps-tasks) | The finance tasks a won deal raises |
-| [BizApps Accounting](https://github.com/MemberJunction/bizapps-accounting) | `Deal.CurrencyID` |
-| [BizApps Orders](https://github.com/MemberJunction/bizapps-orders) | Each deal's order, its lines and every price. A deal cannot be saved without it |
-| [BizApps Contracts](https://github.com/MemberJunction/bizapps-contracts) | The contract a won deal creates when its pipeline's policy asks for one |
+### 3. Unified Deals Roster (Dual-Motion B2B + D2C)
+Filter and sort every open, won, and lost opportunity side-by-side — clearly distinguishing catalog-computed B2B pavilion packages from stated-amount D2C sponsorship grants.
 
-## Install
+![All Deals Roster — B2B Catalog-Priced & D2C Stated Deals](docs/images/readme/03-deals-roster.png)
 
-### Into an MJ host
+### 4. Deep Deal Workspace: Embedded Order Lines, Payment Schedules & Deal Team
+Open any deal (such as `DEAL-000002`, *Novacek Cultures FY2027 Platinum Sponsor*) to manage live catalog lines priced by `bizapps-orders`, negotiated contract variances, multi-milestone payment schedules, buying-role contacts, and split-attribution deal teams.
 
-```bash
-mj app install https://github.com/MemberJunction/bizapps-sales                      # latest release
-mj app install https://github.com/MemberJunction/bizapps-sales --version <x.y.z>    # a specific release
+![Deal Detail Workspace — Catalog Lines, Payment Schedule & Team](docs/images/readme/04-deal-workspace-form.png)
+
+### 5. Sales Accounts & Contacts (`IS-A` Shared CRM Foundation)
+`SalesAccount` extends `MJ_BizApps_Common: Organizations` and `SalesContact` extends `MJ_BizApps_Common: People` via MemberJunction `IS-A` inheritance — zero duplicate customer tables across Sales, Orders, Contracts, and Accounting.
+
+![Sales Accounts — ICF Member Creameries, Guilds & Suppliers](docs/images/readme/05-sales-accounts.png)
+
+### 6. AI-Native Pipeline Intelligence (Chief of Staff Copilot) {#ai-native-pipeline-intelligence}
+Ask **Chief of Staff** in natural language for a real-time executive briefing across Signed wins, Commit negotiations, Best Case/Pipeline coverage, and Q4 forecast snapshots — grounded strictly in live `RunView` reads with clickable record citations and zero unintended mutations.
+
+![Chief of Staff AI Sales Copilot — Grounded Pipeline Briefing](docs/images/readme/06-chief-of-staff-sales-copilot.png)
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["MJExplorer Angular UI (@mj-biz-apps/sales-ng)"]
+    GQL["MJAPI GraphQL + RLS Enforcement"]
+    SV["Sales Core Server (@mj-biz-apps/sales-core-entities-server)"]
+    ORD["BizApps Orders Pricing & OrderHeader"]
+    CON["BizApps Contracts Execution & Renewals"]
+    COM["BizApps Common Organizations, People & Activities"]
+    COS["Chief of Staff AI Skill (Sales Pipeline & Deals)"]
+
+    UI --> GQL
+    COS --> GQL
+    GQL --> SV
+    SV -->|"Embedded Order Lines & Pricing"| ORD
+    SV -->|"Close-Won Contract Handoff"| CON
+    SV -->|"IS-A Accounts & Contacts"| COM
 ```
 
-Run it with the host's MJ CLI, on a host whose MJ version satisfies `mjVersionRange`. The installer
-resolves the apps under `dependencies` in `mj-app.json` and installs the ones the host lacks first,
-creates the `__mj_BizAppsSales` schema, runs `migrations/`, and adds the packages to the host. Then
-restart MJAPI and rebuild MJExplorer.
+### Package Layout
 
-### For development
+| Package | Role |
+| --- | --- |
+| `@mj-biz-apps/sales-entities` | Generated entity classes, Zod schemas, discount conversion, and `SalesEngineBase` reference cache |
+| `@mj-biz-apps/sales-core-entities-server` | Server-side `DealEntityServer`, `CloseDealOperation`, `CloseWonTaskService`, `DealArtifactPermissionDelegate`, and Chief of Staff skill verification |
+| `@mj-biz-apps/sales-actions` | MemberJunction AI/workflow Actions (deal creation, stage progression, activity logging, forecast capture) |
+| `@mj-biz-apps/sales-server` | Server bootstrap (`LoadBizAppsSalesServer`) registering all custom entity subclasses and actions |
+| `@mj-biz-apps/sales-ng` | Explorer UI (`SalesDealsSectionResource`, Dashboard, Pipeline Board, Roster, Custom Deal Form & Panels) |
+| `@mj-biz-apps/sales-integration-tests` | Automated domain invariant and cross-app seam test suites |
 
+---
+
+## Quickstart & Verification
+
+### 1. Build & Unit Tests
 ```bash
-git clone https://github.com/MemberJunction/bizapps-sales.git
-cd bizapps-sales
-pnpm install            # pnpm 10.33 (packageManager); always at the repo root
-cp .env.example .env    # then fill in your database settings
+pnpm install
 pnpm run build
-pnpm run verify         # the static gates, build and unit tests
+pnpm run test:unit
 ```
 
-Sales has no MJAPI or MJExplorer of its own: its packages run inside an MJ host, with the other BizApps
-apps checked out beside it. [`docs/WORKSPACE-SETUP.md`](docs/WORKSPACE-SETUP.md) covers the joined
-workspace and the database, and [`docs/QA-GUIDE.md`](docs/QA-GUIDE.md) covers running and testing it.
-[`CLAUDE.md`](CLAUDE.md) holds the working rules for this repo.
+### 2. Seed the Public More Cheese (ICF) Showcase World
+Idempotently seeds `International Cheese Federation HQ`, employees (*Claire Dubois*, *Bianca Fonseca*, *Marco Bellini*), active `B2B` & `D2C` pipeline bindings, 6 ICF Sales Accounts & Contacts, 8 dual-motion deals with live `bizapps-orders` catalog pricing, payment schedules, deal teams, and a Q4 2026 Forecast Snapshot:
+```bash
+pnpm run seed:showcase
+```
 
-## Tests
+### 3. Run the Live GraphQL, Auth & AI Integration Suite
+Verifies live dual-motion pricing invariants (`L1`–`L2`), multi-persona JWT GraphQL auth (`R1`), real wire CRUD (`R2`), and live-LLM Chief of Staff grounding with zero mutations (`AI1`):
+```bash
+pnpm run test:integration:live
+```
 
-| Command | What it runs |
-|---|---|
-| `pnpm run verify` | The vocabulary, money, comment-drift, distribution, spec-typecheck and selector gates, the build, unit tests, and the discount and validation gates |
-| `pnpm run test:coverage-gate` | The integration suite against a live, seeded database; fails if fewer checks ran than `scripts/expected-check-counts.json` declares |
-| `pnpm run test:explorer` | Create/read/update/delete runs through a host's MJExplorer ([`test-harnesses/playwright/README.md`](test-harnesses/playwright/README.md)) |
-
-CI (`.github/workflows/ci.yml`) runs the static gates, the build and the unit tests on every pull
-request and every push to `next`. The integration suite and the Explorer harness need a live database,
-so they run locally.
-
-## Entity model
-
-Schema `__mj_BizAppsSales`; entity names are `MJ_BizApps_Sales: <name>`. The classes are generated into
-[`packages/Entities/src/generated/entities/__mj_BizAppsSales.ts`](packages/Entities/src/generated/entities/__mj_BizAppsSales.ts).
-
-| Entity | Table | What it holds |
-|---|---|---|
-| Deals | `Deal` | Pipeline, stage, type, status, account, primary and billing contacts, `CompanyID` (the selling company, actively linked to the pipeline), owner, `Amount` with its provenance (`AmountIsComputed`, `AmountComputedAt`, `AmountSourceHash`), term, contract terms and dates, forecast category, loss reason, lead source, `ContractID` / `RenewsContractID`, `OrderID`, and the predicted-win fields |
-| Deal Team Members | `DealTeamMember` | The people working a deal: exactly one of `EmployeeID` or `PersonID` (a partner rep or contractor), in a `DealRole`, with an optional `AttributionPct` |
-| Deal Contact Roles | `DealContactRole` | The customer's buying committee: a `SalesContact` in a `BuyingRoleType` |
-| Deal Payment Schedules | `DealPaymentSchedule` | The agreed instalments: date, amount, description, display order |
-| Deal Stage Events | `DealStageEvent` | Append-only log of stage and status changes, with `AmountAtTransition` and `ProbabilityAtTransition` |
-| Deal Sequences | `DealSequence` | The counter behind `DealNumber` |
-| Pipelines | `Pipeline` | `CloseWonPolicy`, `RequiresDealLines`, `IncludeInForecast`, `IsDefault`; serves the companies linked to it through `PipelineCompany` |
-| Pipeline Companies | `PipelineCompany` | Links a pipeline to a company that sells through it: `PipelineID`, `CompanyID`, `IsActive` (cleared to retire a link without touching its deals); one row per pair |
-| Pipeline Stages | `PipelineStage` | Display order, probability, forecast category, the `DealStatusType` a deal takes on entry, `OrderStatusOnEntry`, entry and exit criteria, required fields, rotting days, guidance |
-| Forecast Snapshots | `ForecastSnapshot` | Commit, best-case, pipeline and closed amounts for a period, by company, pipeline and owner |
-| Sales Accounts | `SalesAccount` | IsA child of common's `Organization`: owner, account type, lifecycle stage, lead source, territory, tier, ICP fit, industry, size bands, health |
-| Sales Contacts | `SalesContact` | IsA child of common's `Person`: owner, lifecycle stage, buying role, lead source, seniority, outreach opt-out, last engaged |
-
-**Type tables.** Each has `Code`, `Name`, `Description`, `DisplayRank` and `IsActive`, plus the fields
-the engine branches on. Their rows are seeded from `metadata/`.
-
-| Type table | Fields the engine reads |
-|---|---|
-| `DealStatusType` | `IsOpen`, `IsClosed`, `IsWon`, `IsLost`, `LocksDeal` |
-| `DealType` | `RequiresContract`, `RequiresRenewalSource`, `DefaultPipelineID` |
-| `DealRole` | `IsOwnerRole`, `AllowsMultiplePerDeal`, `DefaultAttributionPct`, `IsQuotaCarrying` |
-| `ForecastCategoryType` | `IncludeInCommit`, `IncludeInBestCase`, `IncludeInPipeline` |
-| `LossReason` | `Category`, `RequiresNotes`, `IsCompetitive` |
-| `LeadSourceType` | `IsInbound`, `IsPaid`, `AttributionWindowDays` |
-| `LifecycleStageType` | `IsMarketingQualified`, `IsSalesQualified`, `IsCustomer` |
-| `BuyingRoleType` | `IsDecisionMaker`, `IsBlocker`, `InfluenceWeight` |
-| `AccountType` | `IsCustomer`, `IsProspect`, `IsPartner` |
-
-**References to other apps.** `Deal.OrderID` points at an orders `OrderHeader`; `ContractID` and
-`RenewsContractID` at a contracts `Contract`; `CurrencyID` at an accounting `Currency`.
-`DealTeamMember.PersonID` points at a common `Person`. Companies, employees and users come from MJ core:
-`CompanyID` on `Deal`, `PipelineCompany` and `ForecastSnapshot`, the owner and team `EmployeeID`s, and
-`ClosedByUserID` / `ChangedByUserID`.
-
-## Documentation
-
-- [`docs/README.md`](docs/README.md) — every doc in this repo, and whether it is current or history.
-- [`CLAUDE.md`](CLAUDE.md) — the rules for working in this repo.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — the rulings that govern the app, with their reasoning.
-- The original specification, `plans/bizapps-sales-master.md`, is on the
-  [`an-master-plan`](https://github.com/MemberJunction/bizapps-sales/blob/an-master-plan/plans/bizapps-sales-master.md)
-  branch. `docs/DECISIONS.md` records where the app departs from it.
-
-## License
-
-Business Source License 1.1 — see [LICENSE](./LICENSE) for details.
+### 4. Refresh Marketing Screenshots
+Re-captures all 6 HiDPI (`1440×900 @2x`) screenshots with automatic 0-console-error assertions and `< 500 KB` PNG optimization:
+```bash
+pnpm run screenshots:refresh
+```
+See [`docs/README_SCREENSHOTS_PLAYBOOK.md`](docs/README_SCREENSHOTS_PLAYBOOK.md) and [`.claude/skills/refresh-readme-screenshots/SKILL.md`](.claude/skills/refresh-readme-screenshots/SKILL.md) for the full capture workflow.
 
 ---
 
-<p align="center">
-  Built on <a href="https://github.com/MemberJunction/MJ">MemberJunction</a> — the metadata-driven application platform.
-</p>
+## Documentation Index
+
+- **[Public More Cheese (ICF) Showcase Guide](docs/SHOWCASE_GUIDE.md)** — End-to-end functional walkthrough, executive journeys, AI prompts, and live test matrix.
+- **[README Screenshots Playbook](docs/README_SCREENSHOTS_PLAYBOOK.md)** — Shot manifest, Playwright capture parameters, and visual QA standards.
+- **[Agent Development Guide](CLAUDE.md)** — Engineering conventions, honest-money rules, and verification gates.

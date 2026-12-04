@@ -48,7 +48,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [next]
+    branches: [next, 'lts/**']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -58,7 +58,7 @@ jobs:
   build:
     name: vocabulary gate + build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -89,7 +89,11 @@ jobs:
       # postinstall runs scripts/link-local-apps.mjs, which is a clean no-op while .mj-links.json has an
       # empty `links` map. That changes at S2, when the unpublished siblings get linked — at which point
       # this step will need a decision, because CI cannot check out private sibling repos.
-      - run: pnpm install --frozen-lockfile
+      # PRs into next (and next itself) build against MJ next and the sibling apps' next, from
+      # source, in one generated pnpm workspace; release PRs and lts/* lines install the committed
+      # lockfile, i.e. the published versions. See .github/actions/ci-install/action.yml.
+      - name: Install dependencies
+        uses: ./.github/actions/ci-install
 
       # ===================================================================================
       # GATE 1 — the rule the app is built around. Fails the build; not advisory.
@@ -176,7 +180,31 @@ jobs:
       - name: Playwright teardown (sqlcmd runs with QUOTED_IDENTIFIER on)
         run: npm run test:cleanup-harness
 
-      # Unit tests run in the shared build.yml (`pnpm run test`, the root vitest suite).
+      # Unit tests run both here and in build.yml so this workflow enforces build, static gates,
+      # unit tests, and PostgreSQL migration parity together on PRs.
+      - name: Unit tests
+        env:
+          TZ: America/Los_Angeles
+        run: pnpm run test:unit
+
+      # PostgreSQL migration parity: every newly added SQL Server migration in migrations/*.sql
+      # must have a paired migrations-pg/*.pg.sql counterpart stamped with split-bake v1 provenance.
+      - name: PostgreSQL migration parity gate
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PG_COUNTERPART_LEVEL: error
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          ./.github/scripts/check-pg-counterpart.sh FETCH_HEAD HEAD
+          added_pg=$(git diff --name-only --diff-filter=A FETCH_HEAD HEAD -- 'migrations-pg/*.pg.sql' || true)
+          for pg_file in $added_pg; do
+            first_line=$(head -n 1 "$pg_file")
+            if ! printf '%s' "$first_line" | grep -qE '^-- @mj-pg-provenance: split-bake v1 '; then
+              echo "::error file=$pg_file::New PostgreSQL migration must carry '-- @mj-pg-provenance: split-bake v1 ...' on line 1."
+              exit 1
+            fi
+          done
 
       # Advisory, matching the sibling repo's judgement. migrations/_README.md requires a changeset on
       # any PR touching a migration, and that rule sat unenforced through several schema changes there.
