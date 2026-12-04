@@ -1083,8 +1083,10 @@ export class MJSSalesSectionComponent implements OnInit {
      * hidden. Names repeat across pipelines, so the heading tells them apart.
      */
     public get StageOptions(): FilterOption[] {
-        const heading = (p: PipelineLookup): string => (this.HidePipelines ? PipelineCompanyNames(this.Pipelines, p) : p.Name);
-        return StageOptionsFor(this.stagePipelines(), this.Stages, heading);
+        const pipelines = this.stagePipelines();
+        const hidden = this.HidePipelines ? HiddenPipelineLabels(this.Pipelines, pipelines) : null;
+        const heading = (p: PipelineLookup): string => hidden?.get(p.ID.toLowerCase()) ?? p.Name;
+        return StageOptionsFor(pipelines, this.Stages, heading);
     }
 
     /** The listed stages whose status is open: what "Open stages" picks. */

@@ -300,6 +300,32 @@ describe('the Sales section\'s Pipeline filter, over a pipeline shared by two co
     it('offers it under either company', () => {
         expect(sectionWith(['company-b']).PipelineOptions.map((o) => o.ID)).toEqual(['p-shared', 'p-b1']);
     });
+
+    it('drops picked stages whose pipeline a Selling company or Pipeline filter rules out', () => {
+        const S = (ID: string, PipelineID: string) => ({
+            ID, Name: ID, PipelineID, DisplayOrder: 1, Probability: null, ForecastCategoryTypeID: null, DealStatusTypeID: null, RottingDays: null,
+        });
+        const stages = [S('s-a1', 'p-a1'), S('s-shared', 'p-shared'), S('s-b1', 'p-b1')];
+        const make = (stageIDs: string[]): MJSSalesSectionComponent => {
+            const section = sectionWith([]);
+            Object.assign(section, {
+                Stages: stages,
+                Filters: { ...NO_FILTERS, StageIDs: stageIDs },
+                emitUrlState: vi.fn(),
+                reloadFigures: vi.fn(),
+                reloadAllDeals: vi.fn(),
+            });
+            return section;
+        };
+
+        const byCompany = make(['s-a1', 's-shared', 's-b1', 'unstaged:p-a1', 'unstaged:p-b1']);
+        byCompany.ToggleFilter('CompanyIDs', 'company-b');
+        expect(byCompany.Filters.StageIDs).toEqual(['s-shared', 's-b1', 'unstaged:p-b1']);
+
+        const byPipeline = make(['s-a1', 's-shared', 's-b1', 'unstaged:p-a1', 'unstaged:p-b1']);
+        byPipeline.ToggleFilter('PipelineIDs', 'p-b1');
+        expect(byPipeline.Filters.StageIDs).toEqual(['s-b1', 'unstaged:p-b1']);
+    });
 });
 
 describe('the board reports a choice to the section', () => {
