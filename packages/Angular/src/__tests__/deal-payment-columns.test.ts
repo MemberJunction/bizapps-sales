@@ -50,10 +50,15 @@ describe('deal payment columns (bc-aidp-next-golive#487)', () => {
         for (const s of grid.sortSettings) expect(names).toContain(s.field);
     });
 
-    it('formats the money columns as currency', () => {
+    it('formats the money columns as right-aligned numbers alongside the Currency column', () => {
         const money = DealPaymentColumns(0).filter((c) => ['OutstandingBalance', 'InvoicedAmount', 'PaidAmount'].includes(c.Name));
         expect(money).toHaveLength(3);
-        for (const c of money) expect(c.format).toMatchObject({ type: 'currency' });
+        for (const c of money) expect(c.format).toEqual({ type: 'number', decimals: 0, align: 'right' });
+        for (const grid of [DealPipelineGridState(), WonDealPaymentsGridState()]) {
+            expect(grid.columnSettings.some((c) => c.Name === 'CurrencyID')).toBe(true);
+            const amount = grid.columnSettings.find((c) => c.Name === 'Amount');
+            expect(amount?.format).toEqual({ type: 'number', decimals: 0, align: 'right' });
+        }
     });
 
     it('ships the same payment columns in the Sales: Pipeline saved view', () => {
@@ -70,7 +75,7 @@ describe('deal payment columns (bc-aidp-next-golive#487)', () => {
 });
 
 describe('one payment status rule (bc-aidp-next-golive#487)', () => {
-    const migration = read('migrations/V202611170200__v6.32.x__Deal_Payment_Status.sql');
+    const migration = read('migrations/V202612041925__v6.35.x__Deal_Payment_Status.sql');
     const ddl = migration.split('CODEGEN OUTPUT')[0];
     const query = read('metadata/queries/SQL/won-deal-payments.sql');
 
@@ -81,9 +86,10 @@ describe('one payment status rule (bc-aidp-next-golive#487)', () => {
         expect(ddl.match(/\[fnDealPaymentStatus\]\(/g)).toHaveLength(2);
     });
 
-    it('reads won deals by the IsWon flag and leaves canceled and written-off instalments out', () => {
+    it('reads won deals by the IsWon flag and leaves voided orders and canceled/written-off instalments out', () => {
         expect(ddl).toContain('st.IsWon = 1');
-        expect(ddl).toContain("s.Status NOT IN (N'Canceled', N'WrittenOff')");
+        expect(ddl).toContain("WHERE o.Status <> N'Voided'");
+        expect(ddl).toContain("AND (s.ID IS NULL OR s.Status NOT IN (N'Canceled', N'WrittenOff'))");
         // No overdue status until due dates are reliable (bc-aidp-next-golive#481); comments may say so.
         const code = ddl.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
         expect(code).not.toMatch(/Overdue/i);

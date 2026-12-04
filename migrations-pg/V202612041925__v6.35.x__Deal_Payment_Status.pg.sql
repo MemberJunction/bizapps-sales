@@ -1,5 +1,5 @@
 -- =============================================================================================
--- PostgreSQL counterpart of V202611170200__v6.32.x__Deal_Payment_Status.sql
+-- PostgreSQL counterpart of V202612041925__v6.35.x__Deal_Payment_Status.sql
 -- =============================================================================================
 -- `mj sql-convert --from tsql --to postgres --schema __mj_BizAppsSales` (MJ CLI 6.2.1) output,
 -- finished by hand. The converter reported 0 errors and 4 skipped batches: the CODEGEN banner
@@ -99,6 +99,10 @@ SET standard_conforming_strings = on;
 -- NextPaymentDueDate follows orders' NextDueDate on vwOrderHeaders: the earliest due
 -- date among the live rows with a balance, invoiced or not.
 --
+-- Cross-schema permissions: vwDeals reads OrderHeader and OrderHeaderPaymentSchedule
+-- directly (following vwDealsGenerated and existing sales queries), so payment
+-- figures intentionally inherit Deals' read permissions rather than Orders'.
+--
 -- vwDeals is restated whole: the columns before the new ones are unchanged.
 -- =============================================================================
 
@@ -171,8 +175,8 @@ INNER JOIN LATERAL (
     ON TRUE
 INNER JOIN LATERAL (SELECT * FROM __mj_BizAppsSales."fnDealPaymentStatus"(r."IsInvoiced", r."AmountPaid", r."Balance")) AS "ps"
     ON TRUE
-WHERE (s."ID" IS NULL AND o."Status" <> 'Voided')
-   OR s."Status" NOT IN ('Canceled', 'WrittenOff')$vsql$;
+WHERE o."Status" <> 'Voided'
+  AND (s."ID" IS NULL OR s."Status" NOT IN ('Canceled', 'WrittenOff'))$vsql$;
   v_target_oid OID;
   v_dep RECORD;
   v_captured JSONB[] := ARRAY[]::JSONB[];

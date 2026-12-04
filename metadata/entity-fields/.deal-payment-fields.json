@@ -2,7 +2,7 @@
   {
     "_comments": [
       "Labels and descriptions for the Deals view's payment columns (bc-aidp-next-golive#487), added by",
-      "V202611170200__v6.32.x__Deal_Payment_Status.sql. The columns are view-computed, so they carry no",
+      "V202612041925__v6.35.x__Deal_Payment_Status.sql. The columns are view-computed, so they carry no",
       "extended property; AutoUpdateDescription goes to 0 so CodeGen's schema sync does not put NULL back,",
       "and AutoUpdateDisplayName to 0 so the label is a choice rather than derived from the column name."
     ],

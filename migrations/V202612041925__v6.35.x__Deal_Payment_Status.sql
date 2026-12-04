@@ -39,6 +39,10 @@
 -- NextPaymentDueDate follows orders' NextDueDate on vwOrderHeaders: the earliest due
 -- date among the live rows with a balance, invoiced or not.
 --
+-- Cross-schema permissions: vwDeals reads OrderHeader and OrderHeaderPaymentSchedule
+-- directly (following vwDealsGenerated and existing sales queries), so payment
+-- figures intentionally inherit Deals' read permissions rather than Orders'.
+--
 -- vwDeals is restated whole: the columns before the new ones are unchanged.
 -- =============================================================================
 
@@ -102,8 +106,8 @@ CROSS APPLY (
         END AS IsInvoiced
 ) AS r
 CROSS APPLY [${flyway:defaultSchema}].[fnDealPaymentStatus](r.IsInvoiced, r.AmountPaid, r.Balance) AS ps
-WHERE (s.ID IS NULL AND o.Status <> N'Voided')
-   OR s.Status NOT IN (N'Canceled', N'WrittenOff');
+WHERE o.Status <> N'Voided'
+  AND (s.ID IS NULL OR s.Status NOT IN (N'Canceled', N'WrittenOff'));
 GO
 
 IF DATABASE_PRINCIPAL_ID('cdp_UI') IS NOT NULL

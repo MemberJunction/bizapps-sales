@@ -80,7 +80,7 @@ export function DealPipelineGridState(): { sortSettings: { field: string; dir: '
 /** The shared saved view of won deals with their payment columns (bc-aidp-next-golive#487). */
 export const WON_DEAL_PAYMENTS_VIEW_NAME = 'Won deals: payments';
 
-const DEAL_MONEY = { type: 'currency', currencyCode: 'USD', decimals: 0, align: 'right' };
+const DEAL_MONEY = { type: 'number', decimals: 0, align: 'right' };
 
 /**
  * The Deals view's payment columns (bc-aidp-next-golive#487), numbered from `firstIndex`. They read
@@ -114,7 +114,8 @@ export function WonDealPaymentsGridState(): { sortSettings: { field: string; dir
             { Name: 'OwnerEmployee', DisplayName: 'Owner', orderIndex: 3, width: 140 },
             { Name: 'ActualCloseDate', DisplayName: 'Closed on', orderIndex: 4, width: 120, format: { type: 'date', dateFormat: GRID_DAY_FORMAT } },
             { Name: 'Amount', DisplayName: 'Amount', orderIndex: 5, width: 120, format: DEAL_MONEY },
-            ...DealPaymentColumns(6),
+            { Name: 'CurrencyID', DisplayName: 'Currency', orderIndex: 6, width: 110 },
+            ...DealPaymentColumns(7),
         ],
     };
 }
