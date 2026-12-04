@@ -204,4 +204,25 @@ describe("narrowing to the deal's companies (golive #484)", () => {
             '2 products from other companies match. Add the company under Companies on the deal to choose them.',
         );
     });
+
+    it('reads unsaved companies from deal.Companies.Items when loaded or dirty', async () => {
+        const e = Object.create(MJSDealLineEditorComponent.prototype) as MJSDealLineEditorComponent & {
+            loadDealCompanies(): Promise<void>;
+        };
+        Object.assign(e, {
+            Products: CATALOG,
+            draftProducts: [],
+            PickerOpen: false,
+            Deal: {
+                ID: 'd1',
+                IsSaved: true,
+                CompanyID: SOUNDPOST,
+                Companies: { IsLoaded: true, Dirty: true, Items: [{ CompanyID: SOUNDPOST }, { CompanyID: BETTY }] },
+            },
+        });
+        await e.loadDealCompanies();
+        e.OnProductQuery('core');
+        expect(ids(e.PickerResults)).toEqual(['p3', 'p4', 'p2', 'p1']);
+        expect(e.OtherCompanyNote).toBeNull();
+    });
 });

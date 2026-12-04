@@ -130,6 +130,8 @@ import {
 } from '@mj-biz-apps/sales-entities';
 import { DealWorkspaceService } from '../workspace/deal-workspace.service';
 import { FormatDealMoney } from './deal-money';
+import { MJSFieldHelpComponent } from './field-help.component';
+import { DEAL_LINE_HELP } from './deal-field-help';
 
 /** `<input type="date">` wants `yyyy-MM-dd`, and nothing else renders; `mjoDate` reads the same day value. */
 function toDateInput(d: Date | string | null | undefined): string | null {
@@ -188,7 +190,7 @@ interface RemoteOperationRouter {
 @Component({
     selector: 'mjs-deal-line-editor',
     standalone: true,
-    imports: [CommonModule, FormsModule, A11yModule, MJOLinePricePickerComponent, MJODatePipe],
+    imports: [CommonModule, FormsModule, A11yModule, MJOLinePricePickerComponent, MJODatePipe, MJSFieldHelpComponent],
     template: `
         <div class="mjs-le__scrim" (click)="Cancel()"></div>
         <!-- Keyboard (#371 item 3): focus is trapped inside while open, Escape cancels, the first
@@ -210,7 +212,7 @@ interface RemoteOperationRouter {
             } @else {
                 <div class="mjs-le__body">
                     <div class="mjs-le__field">
-                        <label class="mjs-le__label" for="mjs-le-product">Product</label>
+                        <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-product">Product</label><mjs-field-help [Text]="Help.Product" Label="Product"></mjs-field-help></span>
                         <!-- A type-ahead over the catalogue, ranked by orders' RankCatalogMatches: a name that
                              starts with the text, then a SKU that does, then either containing it, with the
                              DEAL's company first within each (golive#360). Filtered by ProductFilterFor to
@@ -284,26 +286,43 @@ interface RemoteOperationRouter {
                         }
                     </div>
 
+                    <!-- The line's own wording, for a product whose name does not say what was sold.
+                         It is the order line's Description: the deal's lines are the order's lines, so
+                         nothing copies it at close, and the invoice prints it after the product name.
+                         Stored when the field loses focus, not on each key: the stored text is trimmed,
+                         and writing it back mid-typing would delete the space the rep just reached by
+                         backspacing and move the cursor. Blur comes before the Save click. -->
+                    <div class="mjs-le__field">
+                        <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-description">Description</label><mjs-field-help [Text]="Help.Description" Label="Description"></mjs-field-help></span>
+                        <textarea id="mjs-le-description" data-testid="line-description" rows="2" [attr.maxlength]="DescriptionMaxLength"
+                                  [ngModel]="Working.Description ?? ''" (ngModelChange)="SetDescription($event)"
+                                  [ngModelOptions]="{ updateOn: 'blur' }"
+                                  [disabled]="IsLocked" [title]="IsLocked ? BlockedReason : ''"></textarea>
+                    </div>
+
                     <div class="mjs-le__row">
-                        <label class="mjs-le__field">
-                            <span class="mjs-le__label">Quantity</span>
+                        <div class="mjs-le__field">
+                            <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-quantity">Quantity</label><mjs-field-help [Text]="Help.Quantity" Label="Quantity"></mjs-field-help></span>
                             <!-- min="1", NOT 0: orders' CK_OrderLine_Quantity is 'Quantity <> 0', so a
                                  floor of zero offers the one value the database forbids. Negative is
                                  legal to orders as its reversal mechanism, but a reversal is not
                                  something a deal line expresses. -->
-                            <input type="number" data-testid="line-quantity" min="1" step="1" [ngModel]="Working.Quantity"
+                            <input id="mjs-le-quantity" type="number" data-testid="line-quantity" min="1" step="1" [ngModel]="Working.Quantity"
                                    (ngModelChange)="SetQuantity($event)"
                                    [disabled]="IsLocked" [title]="BlockedReason" />
                             @if (QuantityInvalid) {
                                 <span class="mjs-le__error" data-testid="line-quantity-error">{{ QuantityInvalidMessage }}</span>
                             }
-                        </label>
+                        </div>
 
                         <div class="mjs-le__field">
                             <div class="mjs-le__label-row">
-                                <label class="mjs-le__label" [for]="DiscountUnit === 'Percent' ? 'mjs-le-discount' : 'mjs-le-discount-amount'">
-                                    Discount {{ DiscountUnit === 'Percent' ? '%' : '$' }}
-                                </label>
+                                <span class="mjs-le__labelled">
+                                    <label class="mjs-le__label" [for]="DiscountUnit === 'Percent' ? 'mjs-le-discount' : 'mjs-le-discount-amount'">
+                                        Discount {{ DiscountUnit === 'Percent' ? '%' : '$' }}
+                                    </label>
+                                    <mjs-field-help [Text]="Help.Discount" Label="Discount"></mjs-field-help>
+                                </span>
                                 <!-- The rep states the discount in whichever unit the signed form uses.
                                      A dollar amount is converted to the percent the line stores. -->
                                 <div class="mjs-le__unit" role="group" aria-label="Discount unit">
@@ -350,32 +369,32 @@ interface RemoteOperationRouter {
                          the moment the line is saved. -->
                     @if (NeedsDiscountReason) {
                         <div class="mjs-le__row">
-                            <label class="mjs-le__field">
-                                <span class="mjs-le__label">Discount reason category</span>
-                                <select data-testid="line-discount-category" [(ngModel)]="DiscountCategory"
+                            <div class="mjs-le__field">
+                                <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-discount-category">Discount reason category</label><mjs-field-help [Text]="Help.DiscountReasonCategory" Label="Discount reason category"></mjs-field-help></span>
+                                <select id="mjs-le-discount-category" data-testid="line-discount-category" [(ngModel)]="DiscountCategory"
                                         [disabled]="IsLocked">
                                     <option [ngValue]="null" disabled>Choose one</option>
                                     @for (c of ReasonCategories; track c) {
                                         <option [ngValue]="c">{{ c }}</option>
                                     }
                                 </select>
-                            </label>
-                            <label class="mjs-le__field">
-                                <span class="mjs-le__label">Discount reason</span>
-                                <textarea data-testid="line-discount-reason" rows="2" [(ngModel)]="DiscountReason"
+                            </div>
+                            <div class="mjs-le__field">
+                                <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-discount-reason">Discount reason</label><mjs-field-help [Text]="Help.DiscountReason" Label="Discount reason"></mjs-field-help></span>
+                                <textarea id="mjs-le-discount-reason" data-testid="line-discount-reason" rows="2" [(ngModel)]="DiscountReason"
                                           [disabled]="IsLocked"
                                           placeholder="Why value is given away on this line"></textarea>
-                            </label>
+                            </div>
                         </div>
                         <small class="mjs-le__hint">
-                            Inside your Sales Authority the discount is approved when you save. Outside it, the
-                            order cannot be confirmed until an approver approves it.
+                            A discount within your Sales Authority is usually approved when you save. Any other
+                            discount goes to an approver, and the order cannot be confirmed until it is approved.
                         </small>
                     }
 
                     @if (ShowPricePicker) {
                         <div class="mjs-le__field">
-                            <span class="mjs-le__label">Price</span>
+                            <span class="mjs-le__labelled"><span class="mjs-le__label">Price</span><mjs-field-help [Text]="Help.Price" Label="Price"></mjs-field-help></span>
                             <!-- Orders' named prices, plus a typed custom amount for an OverrideAny
                                  holder (D-DL2, revised). The picker withholds the custom row from
                                  OverrideList holders and asks for a reason on any pick off the default. -->
@@ -398,19 +417,19 @@ interface RemoteOperationRouter {
                                  whatever the line states, so the start it will use is shown, not offered.
                                  The line's own start is kept for a switch back to a new subscription. -->
                             <div class="mjs-le__field" data-testid="line-term-start-continuation">
-                                <span class="mjs-le__label">Term start</span>
+                                <span class="mjs-le__labelled"><span class="mjs-le__label">Term start</span><mjs-field-help [Text]="Help.TermStartRenewal" Label="Term start"></mjs-field-help></span>
                                 <span class="mjs-le__ro-val">{{ HoldingContinuationStart | mjoDate }}</span>
                                 <small class="mjs-le__hint">next term of {{ holding.SubscriptionNumber }}</small>
                             </div>
                         } @else {
-                            <label class="mjs-le__field">
-                                <span class="mjs-le__label">Term start</span>
-                                <input type="date" data-testid="line-term-start" [ngModel]="TermStartInput" (ngModelChange)="SetTermStart($event)"
+                            <div class="mjs-le__field">
+                                <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-term-start">Term start</label><mjs-field-help [Text]="Help.TermStart" Label="Term start"></mjs-field-help></span>
+                                <input id="mjs-le-term-start" type="date" data-testid="line-term-start" [ngModel]="TermStartInput" (ngModelChange)="SetTermStart($event)"
                                        [disabled]="IsLocked" [title]="BlockedReason" />
                                 @if (!HasExplicitTermStart) {
                                     <small class="mjs-le__hint">order date</small>
                                 }
-                            </label>
+                            </div>
                         }
                     }
 
@@ -420,23 +439,23 @@ interface RemoteOperationRouter {
                     @if (ShowServicePeriod) {
                         <div class="mjs-le__field" role="group" aria-label="Service period" data-testid="line-service-period">
                             <div class="mjs-le__row">
-                                <label class="mjs-le__field">
-                                    <span class="mjs-le__label">Service start</span>
-                                    <input type="date" data-testid="line-service-start" [ngModel]="ServicePeriodInput('Start')"
+                                <div class="mjs-le__field">
+                                    <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-service-start">Service start</label><mjs-field-help [Text]="Help.ServiceStart" Label="Service start"></mjs-field-help></span>
+                                    <input id="mjs-le-service-start" type="date" data-testid="line-service-start" [ngModel]="ServicePeriodInput('Start')"
                                            (ngModelChange)="SetServicePeriod('Start', $event)"
                                            [disabled]="IsLocked" [title]="BlockedReason" />
-                                </label>
-                                <label class="mjs-le__field">
-                                    <span class="mjs-le__label">Service end</span>
-                                    <input type="date" data-testid="line-service-end" [ngModel]="ServicePeriodInput('End')"
+                                </div>
+                                <div class="mjs-le__field">
+                                    <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-service-end">Service end</label><mjs-field-help [Text]="Help.ServiceEnd" Label="Service end"></mjs-field-help></span>
+                                    <input id="mjs-le-service-end" type="date" data-testid="line-service-end" [ngModel]="ServicePeriodInput('End')"
                                            (ngModelChange)="SetServicePeriod('End', $event)"
                                            [disabled]="IsLocked" [title]="BlockedReason" />
-                                </label>
+                                </div>
                             </div>
                             @if (ServicePeriodBackwards) {
                                 <small class="mjs-le__error">The service end is before the start.</small>
                             } @else if (ServicePeriodMissing) {
-                                <small class="mjs-le__hint">Both dates are needed before the order can be confirmed.</small>
+                                <small class="mjs-le__hint">Both dates are required before the order can be confirmed.</small>
                             }
                         </div>
                     }
@@ -447,7 +466,7 @@ interface RemoteOperationRouter {
                     @if (Holding; as holding) {
                         <div class="mjs-le__field" role="group" data-testid="line-subscription-choice"
                              [attr.aria-label]="'Existing subscription ' + holding.SubscriptionNumber">
-                            <span class="mjs-le__label">Existing subscription</span>
+                            <span class="mjs-le__labelled"><span class="mjs-le__label">Existing subscription</span><mjs-field-help [Text]="Help.ExistingSubscription" Label="Existing subscription"></mjs-field-help></span>
                             <span class="mjs-le__muted">
                                 This customer already has this product on {{ holding.SubscriptionNumber }}@if (HoldingCoverageEnd) {, which runs through {{ HoldingCoverageEnd | mjoDate }}}.
                                 Is this line a renewal of that subscription, or a new one?
@@ -488,20 +507,18 @@ interface RemoteOperationRouter {
                          sales states intent, orders states price. -->
                     <div class="mjs-le__readonly">
                         <div>
-                            <span class="mjs-le__label">Unit price</span>
+                            <span class="mjs-le__labelled"><span class="mjs-le__label">Unit price</span><mjs-field-help [Text]="Help.UnitPrice" Label="Unit price"></mjs-field-help></span>
                             <span class="mjs-le__ro-val">{{ Pricing ? '…' : Money(DisplayUnitPrice) }}</span>
                         </div>
                         <div>
-                            <span class="mjs-le__label">Line total</span>
+                            <span class="mjs-le__labelled"><span class="mjs-le__label">Line total</span><mjs-field-help [Text]="Help.LineTotal" Label="Line total"></mjs-field-help></span>
                             <span class="mjs-le__ro-val">{{ Pricing ? '…' : Money(DisplayLineTotal) }}</span>
                         </div>
                         <p class="mjs-le__muted">
                             @if (PricingNote) {
                                 {{ PricingNote }}
-                            } @else if (ShowPricePicker) {
-                                Priced by Orders. Choose another of the product's prices above, or record a discount.
                             } @else {
-                                Priced by Orders. Change the price with a discount — it is recorded as one.
+                                <span data-testid="line-price-source">{{ PriceSourceNote }}</span>
                             }
                         </p>
                     </div>
@@ -558,7 +575,7 @@ interface RemoteOperationRouter {
     `,
     styles: [`
         .mjs-le__scrim {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 1000;
+            position: fixed; inset: 0; background: var(--mj-bg-overlay); z-index: 1000;
         }
         .mjs-le:focus { outline: none; }
         .mjs-le {
@@ -567,7 +584,7 @@ interface RemoteOperationRouter {
             display: flex; flex-direction: column;
             background: var(--mj-bg-surface-card); color: var(--mj-text-primary);
             border: 1px solid var(--mj-border-default); border-radius: var(--mj-radius-xl, 16px);
-            box-shadow: var(--mj-shadow-lg, 0 12px 32px rgba(0, 0, 0, .22));
+            box-shadow: var(--mj-shadow-lg);
         }
         .mjs-le__head {
             display: flex; align-items: center; justify-content: space-between; gap: var(--mj-space-3);
@@ -644,14 +661,15 @@ interface RemoteOperationRouter {
         }
         .mjs-le__btn--primary {
             background: var(--mj-brand-primary); border-color: var(--mj-brand-primary);
-            color: #fff;
+            color: var(--mj-brand-on-primary);
         }
         .mjs-le__btn[disabled] { opacity: .55; cursor: not-allowed; }
-        .mjs-le__btn--quiet { margin-left: auto; color: var(--mj-status-error, #b3261e); }
+        .mjs-le__btn--quiet { margin-left: auto; color: var(--mj-status-error); }
         .mjs-le__btn--danger {
-            background: var(--mj-status-error, #b3261e); color: #fff; border-color: transparent;
+            background: var(--mj-status-error); color: var(--mj-brand-on-primary); border-color: transparent;
         }
         .mjs-le__confirm { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+        .mjs-le__labelled { display: inline-flex; align-items: center; }
         .mjs-le__label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .mjs-le__unit {
             display: inline-flex; border: 1px solid var(--mj-border-default);
@@ -662,7 +680,7 @@ interface RemoteOperationRouter {
             font: inherit; font-size: var(--mj-text-xs); font-weight: 700; padding: 2px 10px;
         }
         .mjs-le__unit button + button { border-left: 1px solid var(--mj-border-default); }
-        .mjs-le__unit button.is-selected { background: var(--mj-brand-primary); color: #fff; }
+        .mjs-le__unit button.is-selected { background: var(--mj-brand-primary); color: var(--mj-brand-on-primary); }
         .mjs-le__unit button[disabled] { opacity: .55; cursor: not-allowed; }
         .mjs-le__choices { display: flex; gap: var(--mj-space-2, 8px); flex-wrap: wrap; }
         .mjs-le__choice.is-selected {
@@ -674,6 +692,9 @@ interface RemoteOperationRouter {
     `],
 })
 export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDestroy {
+    /** What the help icon beside each label says. */
+    public readonly Help = DEAL_LINE_HELP;
+
     /**
      * The DEAL whose order this line belongs to.
      *
@@ -1073,8 +1094,22 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
      */
     private async loadDealCompanies(): Promise<void> {
         const deal = this.Deal;
-        if (!deal?.IsSaved || !deal.ID) {
+        if (!deal) {
             this.dealCompanyIDs = [];
+            return;
+        }
+        const lineCompanies = (deal.OrderID_Object?.Lines?.Items ?? []).map((l) => String(l.CompanyID ?? ''));
+        // Prefer the in-memory Companies collection when loaded or edited, so companies just added in
+        // the Companies panel are available to the picker before the deal is saved (golive #484).
+        if (deal.Companies && (deal.Companies.IsLoaded || deal.Companies.Dirty)) {
+            this.dealCompanyIDs = RequiredDealCompanyIDs(deal.CompanyID, [
+                ...lineCompanies,
+                ...deal.Companies.Items.map((r) => String(r.CompanyID ?? '')),
+            ]);
+            return;
+        }
+        if (!deal.IsSaved || !deal.ID) {
+            this.dealCompanyIDs = RequiredDealCompanyIDs(deal.CompanyID, lineCompanies);
             return;
         }
         const listed = await new RunView().RunView<{ CompanyID: string }>({
@@ -1087,7 +1122,6 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
             this.dealCompanyIDs = [];
             return;
         }
-        const lineCompanies = (deal.OrderID_Object?.Lines?.Items ?? []).map((l) => String(l.CompanyID ?? ''));
         this.dealCompanyIDs = RequiredDealCompanyIDs(deal.CompanyID, [
             ...lineCompanies,
             ...(listed.Results ?? []).map((r) => String(r.CompanyID ?? '')),
@@ -1200,6 +1234,23 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         if (this.ShowPricePicker) return 'Put the price back on Default before changing the product.';
         return 'This line has a special price set on the order. Someone who can override prices has to put it ' +
             'back on Default before the product can be changed.';
+    }
+
+    /**
+     * What the note under Unit price says about where the figure came from. It follows the line:
+     * a price moved off its default and a discount each change the sentence, so the note never
+     * says "calculated" about a price somebody set.
+     */
+    public get PriceSourceNote(): string {
+        const discounted = this.DiscountPercent > 0;
+        if (this.ProductLockedByPrice) {
+            const restore = this.ShowPricePicker ? ' To restore the calculated price, select the default price above.' : '';
+            return (discounted ? 'Price overridden, less the discount.' : 'Price overridden.') + restore;
+        }
+        if (discounted) return 'Calculated from the product\'s pricing, less the discount.';
+        return this.ShowPricePicker
+            ? 'Calculated from the product\'s pricing. To change it, select another price above or apply a discount.'
+            : 'Calculated from the product\'s pricing. To change it, apply a discount.';
     }
 
     /** The default unit price: orders' answer when it has given one, else the unpinned priced figure. */
@@ -1360,6 +1411,9 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
      * carries a `SubscriptionTypeID`, which is what decides whether confirm builds a term for the line.
      */
     public get ShowTermStart(): boolean {
+        // A line the rep dates shows this same column as Service start. A stored start is otherwise
+        // offered whatever the product, which gave such a line a second box for the one date.
+        if (this.ShowServicePeriod) return false;
         return ShouldOfferTermStart(
             !!this.Working?.ProductID,
             this.SelectedProduct,
@@ -1601,6 +1655,24 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         void this.refreshApplicable();
     }
 
+    /** Orders stores `OrderLine.Description` as 500 characters; the input stops there. */
+    public readonly DescriptionMaxLength = 500;
+
+    /**
+     * Free text for the line, stored as one trimmed line: the invoicing rail joins it to the
+     * product name, so a line break or a run of spaces becomes a single space. Blank is stored
+     * as none. Text the line already holds is not written again, so opening the dialog and
+     * tabbing through leaves the order clean. Orders exports the same rule as
+     * `SetLineDescription`; use it here once this app's floor on orders-entities includes it.
+     */
+    public SetDescription(value: string | null): void {
+        if (!this.Working || this.IsLocked) return;
+        const oneLine = (value ?? '').replace(/\s+/g, ' ').trim();
+        const next = oneLine === '' ? null : oneLine;
+        if (next === (this.Working.Description ?? null)) return;
+        this.Working.Description = next;
+    }
+
     /**
      * Debounced because a rep types: a quantity of 12 passes through 1 on its way there, and three
      * round trips to price a number nobody meant is three chances to show them a figure for it.
@@ -1693,7 +1765,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
                     this.pricedTotal = null;
                     this.pricedDiscount = null;
                     this.EngineDefault = undefined;
-                    this.PricingNote = 'Orders could not price this line yet. It is priced on save.';
+                    this.PricingNote = 'This line could not be priced yet. It is priced on save.';
                     return;
                 }
                 this.pricedUnit = row.UnitPrice;
@@ -1707,7 +1779,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
                 this.pricedTotal = null;
                 this.pricedDiscount = null;
                 this.EngineDefault = undefined;
-                this.PricingNote = 'Orders could not price this line yet. It is priced on save.';
+                this.PricingNote = 'This line could not be priced yet. It is priced on save.';
             } finally {
                 if (token === this.priceToken) {
                     this.Pricing = false;

@@ -21,7 +21,7 @@
 
 // Import entity package to trigger @RegisterClass decorators for entity subclasses
 import '@mj-biz-apps/sales-entities';
-import { LoadSalesDealEntities } from '@mj-biz-apps/sales-entities';
+import { LoadSalesDealEntities, LoadSalesEngineBase } from '@mj-biz-apps/sales-entities';
 
 // Import generated form components (triggers @RegisterClass for form components)
 import './lib/generated/generated-forms.module';
@@ -73,6 +73,10 @@ import { MJSOrderRelatedPanel } from './lib/form-panels/order-related.panel';
 import { MJSAccountContactsPanel } from './lib/form-panels/account-contacts.panel';
 import { MJSDealCompaniesPanel } from './lib/form-panels/deal-companies.panel';
 import { MJSContactAccountsPanel } from './lib/form-panels/contact-accounts.panel';
+import {
+    DealProposalPreviewComponent,
+    MJSDealProposalPanel,
+} from './lib/form-panels/deal-proposal-preview.panel';
 
 // Re-export for consumers
 export { CLASS_REGISTRATIONS } from './lib/generated/class-registrations-manifest';
@@ -149,6 +153,22 @@ export { MJSAccountContactsPanel } from './lib/form-panels/account-contacts.pane
 export { MJSDealCompaniesPanel } from './lib/form-panels/deal-companies.panel';
 export { DealCompanyRows, type DealCompanyRow, type CompanyOption } from './lib/form-panels/deal-companies';
 export { MJSContactAccountsPanel } from './lib/form-panels/contact-accounts.panel';
+export {
+    BuildDealProposalPreviewBatchParams,
+    BuildUnlinkedDealProposalState,
+    DEAL_PROPOSAL_PREVIEW_EXPANDED_PREF_KEY,
+    DealProposalPreviewComponent,
+    LoadDealProposalPreviewState,
+    MJSDealProposalPanel,
+    ReadOwnProperty,
+    ResolveDealProposalIconClass,
+    StripMarkdownToPlainText,
+    type DealProposalArtifactSummary,
+    type DealProposalArtifactVersionSummary,
+    type DealProposalGuestShareLinkSummary,
+    type DealProposalPreviewPhase,
+    type DealProposalPreviewState,
+} from './lib/form-panels/deal-proposal-preview.panel';
 export { AccountContactsWhere, ContactAccountsWhere } from './lib/form-panels/account-contacts';
 export {
     OrderRelatedLinks,
@@ -186,6 +206,7 @@ export function LoadBizAppsSalesClient(): void {
     // generated class — but validates against nothing except the database's own constraints. The user
     // would then get a server rejection where the form should have marked the field.
     LoadSalesDealEntities();
+    LoadSalesEngineBase();
 
     // One anchor PER custom form, for the reason given above: a production build drops an import that
     // nothing references, the priority-2 registration never fires, and the GENERATED form silently wins.
@@ -206,6 +227,8 @@ export function LoadBizAppsSalesClient(): void {
     void MJSDealActivityPanel;
     void MJSDealHistoryPanel;
     void MJSDealSchedulePanel;
+    void MJSDealProposalPanel;
+    void DealProposalPreviewComponent;
     void MJSOrganizationDealsPanel;
     void MJSPersonDealsPanel;
     void MJSOrganizationPromotePanel;

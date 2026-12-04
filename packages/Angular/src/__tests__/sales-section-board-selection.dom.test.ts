@@ -194,10 +194,11 @@ describe('the Board tabs (bc-aidp-next-golive#351)', () => {
         expect(BoardPipelines(PIPELINES, [], []).map((p) => p.ID)).toEqual(['p-a1', 'p-a2', 'p-b1']);
     });
 
-    it("offers the selling companies' pipelines, or the picked pipelines", () => {
-        expect(BoardPipelines(PIPELINES, ['company-b'], []).map((p) => p.ID)).toEqual(['p-b1']);
+    it('narrows tabs only by picked pipelines, keeping every pipeline for any company pick (golive #484)', () => {
+        expect(BoardPipelines(PIPELINES, ['company-b'], []).map((p) => p.ID)).toEqual(['p-a1', 'p-a2', 'p-b1']);
+        expect(BoardPipelines(PIPELINES, ['harbor-house'], []).map((p) => p.ID)).toEqual(['p-a1', 'p-a2', 'p-b1']);
         expect(BoardPipelines(PIPELINES, [], ['P-B1', 'p-a2']).map((p) => p.ID)).toEqual(['p-a2', 'p-b1']);
-        expect(BoardPipelines(PIPELINES, ['company-a'], ['p-b1'])).toEqual([]);
+        expect(BoardPipelines(PIPELINES, ['company-a'], ['p-b1']).map((p) => p.ID)).toEqual(['p-b1']);
     });
 
     function boardWith(selected: string | null, companyIDs: string[], pipelineIDs: string[], pipelines = PIPELINES) {
@@ -205,6 +206,7 @@ describe('the Board tabs (bc-aidp-next-golive#351)', () => {
         Object.assign(b, {
             Pipelines: pipelines,
             Stages: [{ ID: 's1', PipelineID: 'p-a2' }, { ID: 's2', PipelineID: 'p-b1' }],
+            Deals: [],
             CompanyIDs: companyIDs,
             PipelineIDs: pipelineIDs,
             SelectedPipelineID: selected,
@@ -212,10 +214,31 @@ describe('the Board tabs (bc-aidp-next-golive#351)', () => {
         return b;
     }
 
-    it('shows the chosen tab while the filters allow it, else the first tab with stages', () => {
+    it('shows the chosen tab while the pipeline filter allows it, else the first tab with stages', () => {
         expect(boardWith('p-b1', [], []).ActivePipelineID).toBe('p-b1');
-        expect(boardWith('p-b1', ['company-a'], []).ActivePipelineID, 'ruled out by the company filter').toBe('p-a2');
+        expect(boardWith('p-b1', ['company-a'], []).ActivePipelineID, 'company pick does not hide another pipeline').toBe('p-b1');
+        expect(boardWith('p-b1', [], ['p-a2']).ActivePipelineID, 'ruled out by the pipeline filter').toBe('p-a2');
         expect(boardWith(null, [], ['p-b1']).ActivePipelineID).toBe('p-b1');
+    });
+
+    it('shows a deal matched by a listed-only company with no pipeline of its own (golive #484)', () => {
+        const fabPipeline = P('p-fab', 'fabrikam', true);
+        const b = Object.create(DealBoardComponent.prototype) as DealBoardComponent;
+        Object.assign(b, {
+            Pipelines: [fabPipeline],
+            Stages: [{ ID: 's-fab', PipelineID: 'p-fab', Name: 'Qualified', SortOrder: 1, DefaultProbability: 20 }],
+            DealStatusTypes: [],
+            Deals: [{
+                ID: 'd-harbor', Name: 'Harbor Deal', PipelineID: 'p-fab', PipelineStageID: 's-fab',
+                CompanyID: 'fabrikam', IsOpen: true, ExpectedCloseDate: null,
+            }],
+            CompanyIDs: ['harbor-house'],
+            PipelineIDs: [],
+            SelectedPipelineID: null,
+        });
+        expect(b.TabPipelines.map((p) => p.ID)).toEqual(['p-fab']);
+        expect(b.ActivePipelineID).toBe('p-fab');
+        expect(b.Columns.flatMap((c) => c.Cards).map((d) => d.ID)).toEqual(['d-harbor']);
     });
 
     it('selects the chosen tab whatever the case of its ID, and answers with the pipeline\'s own ID', () => {
@@ -225,17 +248,17 @@ describe('the Board tabs (bc-aidp-next-golive#351)', () => {
 
     it('names the company on a tab only when the tabs span companies', () => {
         expect(boardWith(null, [], []).TabLabel(PIPELINES[0])).toBe('p-b1 (company-b)');
-        expect(boardWith(null, ['company-a'], []).TabLabel(PIPELINES[1])).toBe('p-a1');
+        expect(boardWith(null, [], ['p-a1', 'p-a2']).TabLabel(PIPELINES[1])).toBe('p-a1');
     });
 
     /** A pipeline linked to two companies is one lookup row per company; the board shows it as one tab. */
     describe('a pipeline shared by two companies', () => {
         const SHARED = [...PIPELINES, P('p-shared', 'company-a'), P('P-SHARED', 'company-b')];
 
-        it('is one tab, under no filter or either company', () => {
+        it('is one tab, under no filter or any company', () => {
             expect(BoardPipelines(SHARED, [], []).map((p) => p.ID)).toEqual(['p-a1', 'p-a2', 'p-shared', 'p-b1']);
             expect(BoardPipelines(SHARED, ['company-a', 'company-b'], []).filter((p) => p.ID.toLowerCase() === 'p-shared')).toHaveLength(1);
-            expect(BoardPipelines(SHARED, ['company-b'], []).map((p) => p.ID)).toEqual(['p-b1', 'P-SHARED']);
+            expect(BoardPipelines(SHARED, ['company-b'], []).map((p) => p.ID)).toEqual(['p-a1', 'p-a2', 'p-shared', 'p-b1']);
             expect(BoardPipelines(SHARED, [], ['p-shared'])).toHaveLength(1);
         });
 
@@ -277,8 +300,30 @@ describe('the Sales section\'s Pipeline filter, over a pipeline shared by two co
         ]);
     });
 
-    it('offers it under either company', () => {
-        expect(sectionWith(['company-b']).PipelineOptions.map((o) => o.ID)).toEqual(['p-shared', 'p-b1']);
+    it('offers every pipeline once under any company pick (golive #484)', () => {
+        expect(sectionWith(['company-b']).PipelineOptions.map((o) => o.ID)).toEqual(['p-a1', 'p-shared', 'p-b1']);
+    });
+
+    it('folds legacy productCompanies URL values into CompanyIDs (golive #484)', () => {
+        const section = Object.create(MJSSalesSectionComponent.prototype) as unknown as {
+            filtersOf(url: { Companies: string[]; ProductCompanies: string[]; Owners: string[]; Pipelines: string[] }): {
+                CompanyIDs: string[];
+                ProductCompanyIDs: string[];
+                OwnerEmployeeIDs: string[];
+                PipelineIDs: string[];
+            };
+        };
+        expect(section.filtersOf({
+            Companies: ['c1'],
+            ProductCompanies: ['c2', 'C1'],
+            Owners: [],
+            Pipelines: [],
+        })).toEqual({
+            CompanyIDs: ['c1', 'c2'],
+            ProductCompanyIDs: [],
+            OwnerEmployeeIDs: [],
+            PipelineIDs: [],
+        });
     });
 });
 
