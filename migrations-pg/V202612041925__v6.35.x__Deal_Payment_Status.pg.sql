@@ -1,3 +1,4 @@
+-- @mj-pg-provenance: split-bake v1 source=V202612041925__v6.35.x__Deal_Payment_Status.sql source-sha256=5326cfea2875e0cc83188b19660db2d0ce53e3006459a8d1ddec4e302ae04c9b mode=hand-converted
 -- =============================================================================================
 -- PostgreSQL counterpart of V202612041925__v6.35.x__Deal_Payment_Status.sql
 -- =============================================================================================
