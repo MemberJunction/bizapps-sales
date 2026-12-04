@@ -228,6 +228,39 @@ describe('Sales.RecordDiscountConcession', () => {
             expect(get).not.toHaveBeenCalled();
         });
 
+        it('finds an already-withdrawn or rejected retry row by ConcessionID instead of re-inserting it', async () => {
+            const clientID = 'cccccccc-0000-4000-8000-000000000002';
+            const log: string[] = [];
+            const alreadyWithdrawn = {
+                ...earlier(clientID, true, log),
+                Status: 'Withdrawn',
+                DecidedByUserID: null,
+                WithdrawnAt: new Date('2026-11-20T00:00:00Z'),
+            };
+            const entity = concession(true, null);
+            const { provider, runView, get } = providerReturning(entity, [alreadyWithdrawn], log);
+
+            const out = await run({ ConcessionID: clientID }, provider);
+
+            expect(runView).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    ExtraFilter:
+                        `OrderLineID = '${LINE}' AND DeliveryForm IN ('Price', 'Scope') AND SubscriptionTermID IS NULL ` +
+                        `AND (Status IN ('Pending', 'Approved') OR ID = '${clientID}')`,
+                }),
+                USER,
+            );
+            expect(out).toEqual({
+                Success: true,
+                ConcessionID: clientID,
+                AwaitingApproval: false,
+                Message: null,
+            });
+            expect(log).toEqual(['begin', 'commit']);
+            expect(alreadyWithdrawn.Save).not.toHaveBeenCalled();
+            expect(get).not.toHaveBeenCalled();
+        });
+
         it('refuses a malformed ConcessionID before opening a transaction (#512)', async () => {
             const { provider, runView, get } = providerReturning(concession(true, null));
             const out = await run({ ConcessionID: 'not-a-uuid' }, provider);

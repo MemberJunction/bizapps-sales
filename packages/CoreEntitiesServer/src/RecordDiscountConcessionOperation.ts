@@ -94,7 +94,7 @@ export class RecordDiscountConcessionOperation extends SalesRecordDiscountConces
                 return {
                     Success: true,
                     ConcessionID: existing.ID,
-                    AwaitingApproval: !existing.DecidedByUserID,
+                    AwaitingApproval: !existing.DecidedByUserID && !existing.WithdrawnAt,
                     Message: null,
                 };
             }
@@ -126,12 +126,15 @@ export class RecordDiscountConcessionOperation extends SalesRecordDiscountConces
         provider: IMetadataProvider,
         user: UserInfo,
     ): Promise<mjBizAppsOrdersOrderConcessionEntity | null> {
+        const statusFilter = concessionID
+            ? `(Status IN ('Pending', 'Approved') OR ID = '${concessionID}')`
+            : `Status IN ('Pending', 'Approved')`;
         const result = await (provider as unknown as IRunViewProvider).RunView<mjBizAppsOrdersOrderConcessionEntity>(
             {
                 EntityName: ORDER_CONCESSION_ENTITY,
                 ExtraFilter:
                     `OrderLineID = '${orderLineID}' AND DeliveryForm IN ('Price', 'Scope') AND SubscriptionTermID IS NULL ` +
-                    `AND Status IN ('Pending', 'Approved')`,
+                    `AND ${statusFilter}`,
                 ResultType: 'entity_object',
             },
             user,
