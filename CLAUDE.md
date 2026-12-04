@@ -485,7 +485,6 @@ Every data-access path in `bizapps-sales` — across `@mj-biz-apps/sales-entitie
   - `MJSDealLineCardsComponent.loadLinesAndConcessions()` batches `OrderLine` + `OrderConcession` into ONE `RunViews` round trip.
   - `ActivityWriterService.runPreflightReads()` batches `ActivityType` + `Deal` + optional `Activity` external-key dedupe into ONE `RunViews` round trip.
   - `LogActivityAction.verifyCallerReadAccess()` batches `Deal` + `Person` + `Organization` caller-readability checks into ONE `RunViews` round trip.
-  - `SendDealScheduleToOrder()` batches `DealPaymentSchedule` + `OrderLine` into ONE `RunViews` round trip.
   - `RunLapsedCloseDateDigest()` memoizes `ResolveSender` per company to eliminate per-recipient N+1 queries.
 
 ### Rule 4 — Bounded Container Caching Only (No Unbounded Global Transactional Caches)

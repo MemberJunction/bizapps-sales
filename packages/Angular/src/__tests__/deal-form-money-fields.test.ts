@@ -77,6 +77,54 @@ describe('which control draws a money field', () => {
     });
 });
 
+describe('the money box a field is typed into (golive#507)', () => {
+    /** A panel in edit mode whose record remembers what was set. */
+    function editing(values: Record<string, number | null>) {
+        const sets: Array<[string, number | null]> = [];
+        const p = panel({ editMode: true, record: { values } });
+        Object.assign(p.Record, { Set: (name: string, value: number | null) => { sets.push([name, value]); values[name] = value; } });
+        Object.defineProperty(p, 'OnFieldValueChange', { value: async () => undefined, configurable: true });
+        const typed = (text: string) => {
+            const target = { value: text };
+            return { target, event: { target } as unknown as Event };
+        };
+        return { p, sets, typed };
+    }
+
+    it('takes an editable money field, and leaves a locked or non-money one alone', () => {
+        expect(panel({ editMode: true }).EditsOwnMoney(MRR)).toBe(true);
+        expect(panel().EditsOwnMoney(MRR)).toBe(false);
+        expect(panel({ editMode: true, locked: true }).EditsOwnMoney(MRR)).toBe(false);
+        expect(panel({ editMode: true }).EditsOwnMoney(TERM)).toBe(false);
+    });
+
+    it('stores an amount typed with a dollar sign and commas', async () => {
+        const { p, sets, typed } = editing({ MRR: null });
+        await p.OnMoneyChange(MRR, typed('$12,500.00').event);
+        expect(sets).toEqual([['MRR', 12500]]);
+    });
+
+    it('clears the field when the box is emptied', async () => {
+        const { p, sets, typed } = editing({ MRR: 900 });
+        await p.OnMoneyChange(MRR, typed('  ').event);
+        expect(sets).toEqual([['MRR', null]]);
+    });
+
+    it('puts the stored amount back when what was typed is not an amount, and stores nothing', async () => {
+        const { p, sets, typed } = editing({ MRR: 900 });
+        const box = typed('abc');
+        await p.OnMoneyChange(MRR, box.event);
+        expect(sets).toEqual([]);
+        expect(box.target.value).toBe('$900.00');
+    });
+
+    it('does not mark the record changed when the same amount is typed again', async () => {
+        const { p, sets, typed } = editing({ MRR: 900 });
+        await p.OnMoneyChange(MRR, typed('$900.00').event);
+        expect(sets).toEqual([]);
+    });
+});
+
 describe('what a self-drawn money field shows', () => {
     it('formats as currency, with cents', () => {
         const p = panel({ record: { values: { MRR: 12500 } } });
