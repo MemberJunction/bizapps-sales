@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+    ConcessionIsPending,
     LargestStandingConcessionValue,
+    LineConcessionLookupParams,
     LineDiscountNeedsConcession,
     ResolveLineConcessionState,
     type LineConcessionRow,
@@ -87,6 +89,21 @@ describe('LargestStandingConcessionValue', () => {
     it('is 0 with nothing standing', () => {
         expect(LargestStandingConcessionValue([])).toBe(0);
         expect(LargestStandingConcessionValue([row({ Status: 'Rejected' })])).toBe(0);
+        expect(
+            LargestStandingConcessionValue([
+                row({ ID: 'c-w', Status: 'Withdrawn', DecidedByUserID: null, ComputedValue: 200 }),
+                row({ ID: 'c-r', Status: 'Rejected', ComputedValue: 300 }),
+            ]),
+        ).toBe(0);
+    });
+
+    it('ignores Withdrawn concessions when computing standing cover (golive #403)', () => {
+        expect(
+            LargestStandingConcessionValue([
+                row({ ID: 'c-w', Status: 'Withdrawn', DecidedByUserID: null, ComputedValue: 500 }),
+                row({ ID: 'c-a', Status: 'Approved', ComputedValue: 300 }),
+            ]),
+        ).toBe(300);
     });
 });
 
@@ -138,5 +155,53 @@ describe('ResolveLineConcessionState', () => {
         expect(ResolveLineConcessionState({ ...discounted, Rows: [] })).toBe('NotRecorded');
         expect(ResolveLineConcessionState({ ...discounted, OrdersValuesLine: false, Rows: [] })).toBe('NotNeeded');
         expect(ResolveLineConcessionState({ ...discounted, OrdersValuesLine: null, Rows: [] })).toBe('Unknown');
+    });
+
+    it('ignores Withdrawn earlier concessions (even with no decider) after a raise (golive #403)', () => {
+        const withdrawnPending = row({
+            ID: 'earlier',
+            Status: 'Withdrawn',
+            DecidedByUserID: null,
+            ComputedValue: 200,
+            __mj_CreatedAt: '2026-10-01T00:00:00Z',
+        });
+        expect(ConcessionIsPending(withdrawnPending)).toBe(false);
+
+        expect(
+            ResolveLineConcessionState({
+                ...discounted,
+                DiscountValue: 300,
+                Rows: [
+                    withdrawnPending,
+                    row({ ID: 'raised', Status: 'Approved', DecidedByUserID: 'approver-1', ComputedValue: 300, __mj_CreatedAt: '2026-10-02T00:00:00Z' }),
+                ],
+            }),
+        ).toBe('Approved');
+
+        expect(
+            ResolveLineConcessionState({
+                ...discounted,
+                DiscountValue: 300,
+                Rows: [
+                    withdrawnPending,
+                    row({ ID: 'raised', Status: 'Rejected', DecidedByUserID: 'approver-1', ComputedValue: 300, __mj_CreatedAt: '2026-10-02T00:00:00Z' }),
+                ],
+            }),
+        ).toBe('Rejected');
+
+        expect(
+            ResolveLineConcessionState({
+                ...discounted,
+                DiscountValue: 300,
+                Rows: [withdrawnPending],
+            }),
+        ).toBe('NotRecorded');
+    });
+});
+
+describe('LineConcessionLookupParams', () => {
+    it('excludes withdrawn concessions via WithdrawnAt IS NULL (golive #403)', () => {
+        const params = LineConcessionLookupParams('order-1');
+        expect(params.ExtraFilter).toContain('WithdrawnAt IS NULL');
     });
 });

@@ -300,6 +300,20 @@ interface RemoteOperationRouter {
                         }
                     </div>
 
+                    <!-- The line's own wording, for a product whose name does not say what was sold.
+                         It is the order line's Description: the deal's lines are the order's lines, so
+                         nothing copies it at close, and the invoice prints it after the product name.
+                         Stored when the field loses focus, not on each key: the stored text is trimmed,
+                         and writing it back mid-typing would delete the space the rep just reached by
+                         backspacing and move the cursor. Blur comes before the Save click. -->
+                    <div class="mjs-le__field">
+                        <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-description">Description</label><mjs-field-help [Text]="Help.Description" Label="Description"></mjs-field-help></span>
+                        <textarea id="mjs-le-description" data-testid="line-description" rows="2" [attr.maxlength]="DescriptionMaxLength"
+                                  [ngModel]="Working.Description ?? ''" (ngModelChange)="SetDescription($event)"
+                                  [ngModelOptions]="{ updateOn: 'blur' }"
+                                  [disabled]="IsLocked" [title]="IsLocked ? BlockedReason : ''"></textarea>
+                    </div>
+
                     <div class="mjs-le__row">
                         <div class="mjs-le__field">
                             <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-quantity">Quantity</label><mjs-field-help [Text]="Help.Quantity" Label="Quantity"></mjs-field-help></span>
@@ -455,7 +469,7 @@ interface RemoteOperationRouter {
                             @if (ServicePeriodBackwards) {
                                 <small class="mjs-le__error">The service end is before the start.</small>
                             } @else if (ServicePeriodMissing) {
-                                <small class="mjs-le__hint">Both dates are needed before the order can be confirmed.</small>
+                                <small class="mjs-le__hint">Both dates are required before the order can be confirmed.</small>
                             }
                         </div>
                     }
@@ -517,10 +531,8 @@ interface RemoteOperationRouter {
                         <p class="mjs-le__muted">
                             @if (PricingNote) {
                                 {{ PricingNote }}
-                            } @else if (ShowPricePicker) {
-                                Priced by Orders. Choose another of the product's prices above, or record a discount.
                             } @else {
-                                Priced by Orders. Change the price with a discount — it is recorded as one.
+                                <span data-testid="line-price-source">{{ PriceSourceNote }}</span>
                             }
                         </p>
                     </div>
@@ -577,7 +589,7 @@ interface RemoteOperationRouter {
     `,
     styles: [`
         .mjs-le__scrim {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 1000;
+            position: fixed; inset: 0; background: var(--mj-bg-overlay); z-index: 1000;
         }
         .mjs-le:focus { outline: none; }
         .mjs-le {
@@ -586,7 +598,7 @@ interface RemoteOperationRouter {
             display: flex; flex-direction: column;
             background: var(--mj-bg-surface-card); color: var(--mj-text-primary);
             border: 1px solid var(--mj-border-default); border-radius: var(--mj-radius-xl, 16px);
-            box-shadow: var(--mj-shadow-lg, 0 12px 32px rgba(0, 0, 0, .22));
+            box-shadow: var(--mj-shadow-lg);
         }
         .mjs-le__head {
             display: flex; align-items: center; justify-content: space-between; gap: var(--mj-space-3);
@@ -663,12 +675,12 @@ interface RemoteOperationRouter {
         }
         .mjs-le__btn--primary {
             background: var(--mj-brand-primary); border-color: var(--mj-brand-primary);
-            color: #fff;
+            color: var(--mj-brand-on-primary);
         }
         .mjs-le__btn[disabled] { opacity: .55; cursor: not-allowed; }
-        .mjs-le__btn--quiet { margin-left: auto; color: var(--mj-status-error, #b3261e); }
+        .mjs-le__btn--quiet { margin-left: auto; color: var(--mj-status-error); }
         .mjs-le__btn--danger {
-            background: var(--mj-status-error, #b3261e); color: #fff; border-color: transparent;
+            background: var(--mj-status-error); color: var(--mj-brand-on-primary); border-color: transparent;
         }
         .mjs-le__confirm { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
         .mjs-le__labelled { display: inline-flex; align-items: center; }
@@ -688,7 +700,7 @@ interface RemoteOperationRouter {
             font: inherit; font-size: var(--mj-text-xs); font-weight: 700; padding: 2px 10px;
         }
         .mjs-le__unit button + button { border-left: 1px solid var(--mj-border-default); }
-        .mjs-le__unit button.is-selected { background: var(--mj-brand-primary); color: #fff; }
+        .mjs-le__unit button.is-selected { background: var(--mj-brand-primary); color: var(--mj-brand-on-primary); }
         .mjs-le__unit button[disabled] { opacity: .55; cursor: not-allowed; }
         .mjs-le__choices { display: flex; gap: var(--mj-space-2, 8px); flex-wrap: wrap; }
         .mjs-le__choice.is-selected {
@@ -1214,6 +1226,23 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
             'back on Default before the product can be changed.';
     }
 
+    /**
+     * What the note under Unit price says about where the figure came from. It follows the line:
+     * a price moved off its default and a discount each change the sentence, so the note never
+     * says "calculated" about a price somebody set.
+     */
+    public get PriceSourceNote(): string {
+        const discounted = this.DiscountPercent > 0;
+        if (this.ProductLockedByPrice) {
+            const restore = this.ShowPricePicker ? ' To restore the calculated price, select the default price above.' : '';
+            return (discounted ? 'Price overridden, less the discount.' : 'Price overridden.') + restore;
+        }
+        if (discounted) return 'Calculated from the product\'s pricing, less the discount.';
+        return this.ShowPricePicker
+            ? 'Calculated from the product\'s pricing. To change it, select another price above or apply a discount.'
+            : 'Calculated from the product\'s pricing. To change it, apply a discount.';
+    }
+
     /** The default unit price: orders' answer when it has given one, else the unpinned priced figure. */
     public get DefaultUnit(): number | null {
         if (this.EngineDefault !== undefined) return this.EngineDefault?.UnitPrice ?? null;
@@ -1618,6 +1647,24 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         void this.refreshApplicable();
     }
 
+    /** Orders stores `OrderLine.Description` as 500 characters; the input stops there. */
+    public readonly DescriptionMaxLength = 500;
+
+    /**
+     * Free text for the line, stored as one trimmed line: the invoicing rail joins it to the
+     * product name, so a line break or a run of spaces becomes a single space. Blank is stored
+     * as none. Text the line already holds is not written again, so opening the dialog and
+     * tabbing through leaves the order clean. Orders exports the same rule as
+     * `SetLineDescription`; use it here once this app's floor on orders-entities includes it.
+     */
+    public SetDescription(value: string | null): void {
+        if (!this.Working || this.IsLocked) return;
+        const oneLine = (value ?? '').replace(/\s+/g, ' ').trim();
+        const next = oneLine === '' ? null : oneLine;
+        if (next === (this.Working.Description ?? null)) return;
+        this.Working.Description = next;
+    }
+
     /**
      * Debounced because a rep types: a quantity of 12 passes through 1 on its way there, and three
      * round trips to price a number nobody meant is three chances to show them a figure for it.
@@ -1755,7 +1802,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
                 this.pricedTotal = null;
                 this.pricedDiscount = null;
                 this.EngineDefault = undefined;
-                this.PricingNote = 'Orders could not price this line yet. It is priced on save.';
+                this.PricingNote = 'This line could not be priced yet. It is priced on save.';
                 return;
             }
             this.pricedUnit = row.UnitPrice;
@@ -1769,7 +1816,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
             this.pricedTotal = null;
             this.pricedDiscount = null;
             this.EngineDefault = undefined;
-            this.PricingNote = 'Orders could not price this line yet. It is priced on save.';
+            this.PricingNote = 'This line could not be priced yet. It is priced on save.';
         } finally {
             // A superseded ask leaves the spinner and the pending flag to the newer one.
             if (seq === this.priceSeq) {
