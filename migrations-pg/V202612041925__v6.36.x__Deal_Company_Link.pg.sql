@@ -1,3 +1,4 @@
+-- @mj-pg-provenance: split-bake v1 source=V202612041925__v6.36.x__Deal_Company_Link.sql source-sha256=0e11a442c47fb947e85d6c38b8e2dfb438afb9f7ad99cb4e155f5bca6fcd362d mode=needs-hand-rebaked
 -- =============================================================================================
 -- PostgreSQL counterpart of V202612041925__v6.36.x__Deal_Company_Link.sql
 -- =============================================================================================
