@@ -13,13 +13,22 @@
  *
  * @module @mj-biz-apps/sales-ng
  */
-import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation, inject, signal, type DoCheck } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CompositeKey, Metadata, RunView, type EntityInfo, EntitySaveOptions, type RunViewParams } from '@memberjunction/core';
 import { RegisterClassEx } from '@memberjunction/global';
 import { BusinessTimeZoneEngine, FromCalendarDay, ToCalendarDay } from '@mj-biz-apps/common-entities';
 import { PartyFieldComponent, type PartyKind } from '@mj-biz-apps/common-ng';
+import { LoadPaymentScheduleDraft, type PaymentScheduleDraft } from '@mj-biz-apps/orders-entities';
+import {
+    FormatDate,
+    FormatMoney,
+    FormatMoneyInput,
+    MJOMoneyInputDirective,
+    MJOPaymentScheduleEditorComponent,
+    ParseMoneyInput,
+} from '@mj-biz-apps/orders-ng';
 import { MJSPromotePartyDialog, type PromoteKind } from './promote-party-dialog.component';
 import { MJSFieldHelpDirective } from './field-help.component';
 import { DealFieldHelp } from './deal-field-help';
@@ -69,7 +78,13 @@ import { MJSDealLineCardsComponent } from './deal-line-cards.component';
 import { BusinessDayOf, DealCloseDay } from './deal-close-day';
 import { WeightedAmount } from './deal-weighted-amount';
 import { FormatDealMoney } from './deal-money';
-import { ExplainDealScheduleGap, ReadDealScheduleTotal, type DealScheduleRowFigures, type DealScheduleTotal } from './deal-schedule-total';
+import { DealDay, MJSDayPipe } from './deal-day';
+import {
+    DealOrderScheduleGapSentence,
+    DealOrderScheduleRows,
+    type DealOrderScheduleFormat,
+    type DealOrderScheduleRow,
+} from './deal-order-schedule';
 import { StageMoveHintsFor, type StageDefaults, type StageMoveHints } from './deal-stage-preview';
 import { IsFieldReadable } from './field-readable';
 import { DealContactsSummary, type DealContactSummaryPart } from './deal-contacts-summary';
@@ -868,6 +883,40 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
     }
 
     /**
+     * Whether a `currency` field is typed into a money box the panel draws (bc-aidp-next-golive#507).
+     *
+     * The shared control edits it as a bare number (`12500`). The money box shows and accepts
+     * `$12,500.00`; it writes through `Record.Set` and the same field-change path the shared control
+     * uses, so dirty tracking and the lock are the record's and the server's, as before.
+     */
+    public EditsOwnMoney(f: DealFieldSpec): boolean {
+        return f.currency === true && this.EditMode && this.FieldEditable(f.name);
+    }
+
+    /** The stored amount for the money box, or null when empty or not readable. */
+    public MoneyAmount(f: DealFieldSpec): number | null {
+        if (!this.FieldReadable(f.name)) return null;
+        const value = this.Record?.Get(f.name) as number | null | undefined;
+        return value === null || value === undefined || !Number.isFinite(Number(value)) ? null : Number(value);
+    }
+
+    /**
+     * Store what was typed in a money box. An emptied box clears the field; text that is not an amount
+     * is put back to what the field holds, so the box never shows something the record does not.
+     */
+    public async OnMoneyChange(f: DealFieldSpec, event: Event): Promise<void> {
+        const input = event.target as HTMLInputElement;
+        const typed = ParseMoneyInput(input.value);
+        if (typed === null && input.value.trim() !== '') {
+            input.value = FormatMoneyInput(this.MoneyAmount(f));
+            return;
+        }
+        if (typed === this.MoneyAmount(f)) return;
+        this.Record.Set(f.name, typed);
+        await this.OnFieldValueChange({ FieldName: f.name });
+    }
+
+    /**
      * Whether a self-drawn money row appears at all: it hides while empty, exactly as every other
      * empty field hides in read mode (`HideWhenEmptyInReadOnlyMode`, which defaults to true), and it
      * hides for a viewer field-level security will not let read it, exactly as `mj-form-field` does.
@@ -1085,7 +1134,7 @@ interface DealFieldSpec {
      */
     noLink?: boolean;
     /**
-     * A MONEY COLUMN: shown formatted as currency when reading, edited as a plain number.
+     * A MONEY COLUMN: shown formatted as currency when reading, and typed into a money box when editing.
      *
      * ── WHY THE PANEL DRAWS THIS ITSELF (bc-aidp-next-golive#259 item 5) ───────────────────────
      *
@@ -1099,10 +1148,10 @@ interface DealFieldSpec {
      * renders the read side the way the Status control already renders itself a few hundred lines up
      * — this file's established answer to "the shared control cannot express what this field needs".
      *
-     * EDIT MODE STAYS ON `mj-form-field`, which is the important half. Typing into a formatted string
-     * is a parsing problem nobody asked us to solve, and routing the edit through the shared control
-     * keeps its validation, its lock handling and its dirty tracking rather than reimplementing three
-     * things to change one.
+     * EDITING IS A MONEY BOX the panel draws too (bc-aidp-next-golive#507): orders' `mjoMoneyInput`,
+     * which shows and accepts `$12,500.00`. It writes through `Record.Set`, so validation, the lock
+     * and dirty tracking stay the record's and the server's. Edit mode used to stay on `mj-form-field`,
+     * which shows a bare number.
      */
     currency?: boolean;
 }
@@ -1273,7 +1322,7 @@ const FIELD_STYLES = `
     selector: 'mjs-deal-overview-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule],
+    imports: [CommonModule, BaseFormsModule, MJSDayPipe],
     template: `
         <mj-collapsible-panel
             SectionKey="overview"
@@ -1419,7 +1468,7 @@ const FIELD_STYLES = `
                         <header><i class="fa-solid fa-person-walking"></i> Next move</header>
                         <p class="mjs-ov-next">{{ Record.NextStep }}</p>
                         @if (Record.NextStepDate) {
-                            <div class="muted">Due {{ Record.NextStepDate | date: 'd MMM y' : 'UTC' }}
+                            <div class="muted">Due {{ Record.NextStepDate | mjsDay }}
                                 @if (NextStepOverdue) { · overdue }
                             </div>
                         }
@@ -1578,7 +1627,7 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
     }
     public DateLabel(d: Date | string | null | undefined): string {
         if (!d) return '—';
-        return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        return DealDay(d) || '—';
     }
     public get CloseLabel(): string { return this.DateLabel(this.Record?.ExpectedCloseDate); }
     /**
@@ -3071,7 +3120,7 @@ const COMMERCIAL_FIELDS: DealFieldSpec[] = [
     selector: 'mjs-deal-commercial-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, MJSFieldHelpDirective],
+    imports: [CommonModule, BaseFormsModule, MJSFieldHelpDirective, MJOMoneyInputDirective],
     styles: [FIELD_STYLES],
     template: `
         <mj-collapsible-panel SectionKey="commercial" SectionName="Commercial" Icon="fa-solid fa-coins"
@@ -3089,6 +3138,15 @@ const COMMERCIAL_FIELDS: DealFieldSpec[] = [
                                     <span class="mj-forms-field-value mjs-field__money">{{ MoneyValue(f) }}</span>
                                 </div>
                             }
+                        } @else if (EditsOwnMoney(f)) {
+                            <!-- Editable money: a box that shows and accepts $12,500.00, as the order
+                                 form's do (bc-aidp-next-golive#507). The class names are the shared
+                                 control's, so the row sits with the ones around it. -->
+                            <div class="mj-forms-field mj-forms-field--editing">
+                                <label class="mj-forms-field-label" [attr.for]="FieldIdPrefix + '-' + f.name">{{ MoneyLabel(f) }}</label>
+                                <input type="text" mjoMoneyInput class="mj-forms-field-input mjs-field__money" placeholder="$0.00"
+                                    [id]="FieldIdPrefix + '-' + f.name" [mjoMoneyValue]="MoneyAmount(f)" (change)="OnMoneyChange(f, $event)" />
+                            </div>
                         } @else {
                             <mj-form-field [Record]="Record" [ShowLabel]="true" [FieldName]="f.name" [Type]="f.type"
                                 [EditMode]="EditMode && FieldEditable(f.name)" [FormContext]="FormContext" [LinkType]="f.link ?? 'None'"
@@ -4358,147 +4416,183 @@ export class MJSDealHistoryPanel extends BaseFormPanel<DealEntity> {
     }
 }
 
-/** Undated instalments first on every platform, then by date, then by DisplayOrder within a date. */
-export const SCHEDULE_DATE_ORDER = 'CASE WHEN PaymentDate IS NULL THEN 0 ELSE 1 END, PaymentDate ASC, DisplayOrder ASC';
+/** How the Payment schedule panel prints the order's amounts and days: the way the order form does. */
+const SCHEDULE_FORMAT: DealOrderScheduleFormat = {
+    Money: (amount) => FormatMoney(amount),
+    Day: (day) => FormatDate(day, { Numeric: true }),
+};
 
 @RegisterClassEx(BaseFormPanel, {
     key: 'sales:deal-related-payment-schedule',
     skipNullKeyWarning: true,
     metadata: {
         entity: E, slot: 'after-related', sortKey: 88, contributionKey: 'payment-schedule', inclusion: 'Primary',
+        // Still claimed, so the generic grid over the deal's own (now unused) schedule table stays off the form.
         relatedEntity: MJS_ENTITIES.DealPaymentSchedule, relatedJoinField: 'DealID',
     },
 })
 @Component({
     selector: 'mjs-deal-schedule-panel',
     standalone: true,
-    imports: [CommonModule, BaseFormsModule],
+    imports: [CommonModule, BaseFormsModule, MJOPaymentScheduleEditorComponent],
     template: `
         <mj-collapsible-panel SectionKey="payment-schedule" SectionName="Payment schedule" Icon="fa-solid fa-calendar-week"
             Variant="related-entity" [Form]="FormComponent" [FormContext]="FormContext" [DefaultExpanded]="!Record.IsSaved"
             [BadgeCount]="FormComponent.GetSectionRowCount('payment-schedule')">
-            @if (Record.IsSaved) {
-                <mj-explorer-entity-data-grid
-                    [Params]="ScheduleParams"
-                    [NewRecordValues]="FormComponent.NewRecordValues(Entity, 'DealID')"
-                    [AllowLoad]="FormComponent.IsSectionExpanded('payment-schedule')"
-                    [ShowToolbar]="true"
-                    (Navigate)="FormComponent.OnFormNavigate($event)"
-                    (AfterDataLoad)="OnDataLoad($event)">
-                </mj-explorer-entity-data-grid>
-                <!-- Shown whenever there are rows, not only when they are off: a rep adding instalments
-                     watches the remainder fall to zero. -->
-                @if (Total && Total.RowCount > 0) {
-                    <div class="mjs-deal-schedule-total" [class.mjs-deal-schedule-total--off]="!Total.Ties">
-                        <span><strong>{{ Money(Total.Scheduled) }}</strong> scheduled</span>
-                        @if (Total.Remainder !== null) {
-                            <span>of {{ Money(Total.DealAmount) }}</span>
-                            <span>{{ RemainderLabel }}</span>
+            @if (Record.IsSaved && Record.OrderID) {
+                <!-- THE ORDER'S SCHEDULE, not a copy of it (bc-aidp-next-golive#507). The table is read
+                     with orders' loader and the editor below is orders' own, so the deal form and the
+                     order form show and change the same rows. Mounted on first expand and kept, so
+                     collapsing the section does not throw away an edit in progress. -->
+                @if (Opened) {
+                    @if (LoadError) {
+                        <p class="mjs-deal-empty" role="alert" data-testid="deal-schedule-error">
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ LoadError }}
+                        </p>
+                    } @else if (Schedule && !Editing) {
+                        @if (Rows.length) {
+                            <table class="mjs-deal-schedule" data-testid="deal-schedule-table">
+                                <thead>
+                                    <tr>
+                                        <th>Installment</th>
+                                        <th>Due</th>
+                                        <th class="is-num">Amount</th>
+                                        <th>Status</th>
+                                        <th>Invoice</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (row of Rows; track row.Key) {
+                                        <tr>
+                                            <td>{{ row.Number }}</td>
+                                            <td>{{ row.Due }}</td>
+                                            <td class="is-num">{{ row.Amount }}</td>
+                                            <td>{{ row.Status }}</td>
+                                            <td>{{ row.Invoice }}</td>
+                                        </tr>
+                                        @if (row.Note) {
+                                            <tr class="mjs-deal-schedule__note"><td></td><td colspan="4">Internal note: {{ row.Note }}</td></tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                            @if (GapSentence) {
+                                <p class="mjs-deal-schedule-gap" role="status" data-testid="deal-schedule-gap">
+                                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                    <span>{{ GapSentence }} The deal cannot be closed as won until they match.</span>
+                                </p>
+                            }
+                        } @else {
+                            <p class="mjs-deal-empty" data-testid="deal-schedule-none">No installments scheduled. The order is billed in full on one invoice.</p>
                         }
-                        @if (GapSentence) { <span class="mjs-deal-schedule-total__why">{{ GapSentence }}</span> }
+                    }
+                    <div class="mjs-deal-schedule-editor">
+                        <mjo-payment-schedule-editor
+                            [OrderHeaderID]="Record.OrderID"
+                            [RefreshKey]="RefreshKey"
+                            (Saved)="OnScheduleSaved()"
+                            (EditingChange)="OnEditingChange($event)">
+                        </mjo-payment-schedule-editor>
                     </div>
                 }
+            } @else if (!Record.IsSaved) {
+                <p class="mjs-deal-empty">A payment schedule cannot be created until the deal is saved.</p>
             } @else {
-                <p class="mjs-deal-empty">Save the deal first. Payments are scheduled against it once it exists.</p>
+                <!-- Saved with no order: the legacy deal that closed before a save minted one. -->
+                <p class="mjs-deal-empty">This deal has no order, so a payment schedule cannot be created.</p>
             }
         </mj-collapsible-panel>
     `,
     styles: [EMPTY_STATE_STYLES, `
-        .mjs-deal-schedule-total {
-            display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--mj-space-1) var(--mj-space-3);
+        .mjs-deal-schedule { width: 100%; border-collapse: collapse; font-size: var(--mj-text-sm); }
+        .mjs-deal-schedule th, .mjs-deal-schedule td {
+            padding: var(--mj-space-2) var(--mj-space-3); text-align: left; border-bottom: 1px solid var(--mj-border-subtle);
+        }
+        .mjs-deal-schedule th { color: var(--mj-text-muted); font-weight: var(--mj-font-medium); }
+        .mjs-deal-schedule .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+        .mjs-deal-schedule__note td { color: var(--mj-text-muted); padding-top: 0; }
+        .mjs-deal-schedule-gap {
+            display: flex; gap: var(--mj-space-2); align-items: baseline;
             margin: var(--mj-space-3) 0 0; padding: var(--mj-space-2) var(--mj-space-3);
-            border-radius: var(--mj-radius-sm); background: var(--mj-bg-surface-sunken);
-            font-size: var(--mj-text-sm); color: var(--mj-text-secondary);
+            border-radius: var(--mj-radius-sm); border-left: 3px solid var(--mj-status-warning);
+            background: var(--mj-status-warning-bg); color: var(--mj-status-warning-text); font-size: var(--mj-text-sm);
         }
-        .mjs-deal-schedule-total--off {
-            background: var(--mj-status-warning-bg); color: var(--mj-status-warning-text);
-            border-left: 3px solid var(--mj-status-warning);
-        }
-        .mjs-deal-schedule-total__why { flex-basis: 100%; }
+        .mjs-deal-schedule-editor { margin-top: var(--mj-space-3); }
     `],
 })
-export class MJSDealSchedulePanel extends BaseFormPanel<DealEntity> {
-    public readonly Entity = MJS_ENTITIES.DealPaymentSchedule;
+export class MJSDealSchedulePanel extends BaseFormPanel<DealEntity> implements DoCheck {
     private readonly cdr = inject(ChangeDetectorRef);
-    private _readRowsRequestId = 0;
+    private requestId = 0;
+    private loadedKey: string | null = null;
+    private savedCount = 0;
 
-    /**
-     * The deal's instalments as last read, for the running total under the grid (bc-aidp-next-golive#290).
-     * Null before the first read and after a failed one: the panel then says nothing rather than
-     * asserting a total it cannot see.
-     */
-    public Rows: DealScheduleRowFigures[] | null = null;
+    /** The order's schedule as orders last read it. Null before the first read and after a failed one. */
+    public Schedule: PaymentScheduleDraft | null = null;
+    /** Why the schedule could not be read, or null. */
+    public LoadError: string | null = null;
+    /** True while orders' editor is open: it lists every installment itself, so the table is hidden. */
+    public Editing = false;
+    /** True from the first time the section is expanded. Nothing is read for a section nobody opened. */
+    public Opened = false;
 
-    /** Scheduled total and remainder against the deal's current amount, or null with no rows read. */
-    public get Total(): DealScheduleTotal | null {
-        return this.Rows ? ReadDealScheduleTotal(this.Rows, this.Record?.Amount ?? null) : null;
+    /** The installments as the read-only table prints them. */
+    public get Rows(): DealOrderScheduleRow[] {
+        return this.Schedule ? DealOrderScheduleRows(this.Schedule, SCHEDULE_FORMAT) : [];
     }
 
-    /** "Remaining $0.01", "Nothing remaining" or "Over by $0.50". */
-    public get RemainderLabel(): string {
-        const remainder = this.Total?.Remainder ?? null;
-        if (remainder === null) return '';
-        if (remainder === 0) return 'Nothing remaining';
-        return remainder > 0 ? `Remaining ${this.Money(remainder)}` : `Over by ${this.Money(-remainder)}`;
-    }
-
-    /** One sentence on why the schedule does not tie, or null when it does. */
+    /** One sentence on installments that do not add up to the order, or null. */
     public get GapSentence(): string | null {
-        const total = this.Total;
-        return total ? ExplainDealScheduleGap(total, (n) => this.Money(n)) : null;
-    }
-
-    /** A figure in the deal's currency, to the cent. */
-    public Money(amount: number | null): string {
-        return FormatDealMoney(amount, this.Record?.CurrencyID ?? null, 'cents');
+        return this.Schedule ? DealOrderScheduleGapSentence(this.Schedule, SCHEDULE_FORMAT) : null;
     }
 
     /**
-     * Instalments by payment date, then by DisplayOrder within a date (bizapps-sales#314).
+     * Changes whenever the deal is saved or the schedule is, so the table and the editor read again.
      *
-     * The relationship params carry no sort, and with none the grid sends no ORDER BY, so rows came
-     * back in storage order. Undated rows ("on execution") sort first, and the CASE says so rather
-     * than relying on NULL placement: SQL Server puts NULL first ascending, PostgreSQL puts it last.
-     * DisplayOrder is only the tie-break; rows added through this grid skip the collection's
-     * sequencer and save it as 0. The deal workspace keeps entry order on purpose. A rep can still
-     * re-sort by clicking a column header.
+     * A product added or changed on the deal saves the deal (`MJSDealLinesPanel.OnLineSaved`), which
+     * moves `__mj_UpdatedAt`; that is how a new order total reaches this panel.
      */
-    public get ScheduleParams(): RunViewParams {
-        const params = this.FormComponent.BuildRelationshipViewParamsByEntityName(this.Entity, 'DealID');
-        // No relationship found, or one bound to a saved view that carries its own sort.
-        if (!params.EntityName) return params;
-        return { ...params, OrderBy: SCHEDULE_DATE_ORDER };
+    public get RefreshKey(): string {
+        const record = this.Record;
+        const saved = record?.__mj_UpdatedAt instanceof Date ? record.__mj_UpdatedAt.getTime() : '';
+        return `${record?.OrderID ?? ''}|${saved}|${this.savedCount}`;
     }
 
-    public OnDataLoad(event: AfterDataLoadEventArgs): void {
-        this.FormComponent.SetSectionRowCount('payment-schedule', event.totalRowCount);
-        void this.readRows();
+    /** Read on first expand, and again whenever {@link RefreshKey} moves; never under an open editor. */
+    public ngDoCheck(): void {
+        if (!this.Record?.IsSaved || !this.Record.OrderID) return;
+        if (!this.Opened && !this.FormComponent?.IsSectionExpanded('payment-schedule')) return;
+        this.Opened = true;
+        if (this.Editing || this.RefreshKey === this.loadedKey) return;
+        this.loadedKey = this.RefreshKey;
+        void this.read(String(this.Record.OrderID));
+    }
+
+    public OnScheduleSaved(): void {
+        this.savedCount++;
+    }
+
+    public OnEditingChange(editing: boolean): void {
+        this.Editing = editing;
+        this.cdr.detectChanges();
     }
 
     /**
-     * Read the rows again rather than sum the grid: the load event carries counts, not rows, and the
-     * grid pages, so its rows would be one page of a long schedule.
-     *
-     * Guarded by a monotonic request counter (#505) so an earlier in-flight read cannot overwrite a
-     * newer read when grid loads overlap.
+     * Read the order's schedule with orders' loader. Guarded by a request counter so an earlier read
+     * still in flight cannot overwrite a newer one.
      */
-    private async readRows(): Promise<void> {
-        const requestId = ++this._readRowsRequestId;
-        const dealID = this.Record?.ID;
-        if (!dealID) {
-            this.Rows = null;
-            return;
+    private async read(orderID: string): Promise<void> {
+        const requestId = ++this.requestId;
+        let schedule: PaymentScheduleDraft | null = null;
+        let error: string | null = null;
+        try {
+            schedule = await LoadPaymentScheduleDraft(orderID);
+        } catch (err) {
+            error = err instanceof Error ? err.message : String(err);
         }
-        const read = await new RunView().RunView<DealScheduleRowFigures>({
-            EntityName: this.Entity,
-            ExtraFilter: `DealID='${String(dealID).replace(/'/g, "''")}'`,
-            Fields: ['Amount', 'PaymentDate'],
-            ResultType: 'simple',
-        });
-        if (requestId !== this._readRowsRequestId) {
-            return;
-        }
-        this.Rows = read.Success ? read.Results ?? [] : null;
+        if (requestId !== this.requestId) return;
+        this.Schedule = schedule;
+        this.LoadError = error;
+        this.FormComponent.SetSectionRowCount('payment-schedule', schedule?.Rows.length ?? 0);
         this.cdr.detectChanges();
     }
 }

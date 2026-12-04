@@ -42,7 +42,8 @@ export default defineConfig({
                  * them through Vite's resolver so the real modules stay in the graph — nothing is
                  * stubbed away.
                  */
-                inline: [/@mj-biz-apps[\\/][^\\/]+-ng[\\/]/],
+                // `-ng` and `-ng-<name>` (orders-ng 5.56 imports `tasks-ng-widgets`).
+                inline: [/@mj-biz-apps[\\/][^\\/]+-ng(-[^\\/]+)?[\\/]/],
             },
         },
     },
