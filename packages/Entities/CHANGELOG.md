@@ -1,5 +1,7 @@
 # @mj-biz-apps/sales-entities
 
+## 6.34.3
+
 ## 6.34.2
 
 ## 6.34.1
