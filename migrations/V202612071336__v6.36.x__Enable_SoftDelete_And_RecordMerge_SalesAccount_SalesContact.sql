@@ -8,12 +8,6 @@
 --
 -- Both parent and IS-A child entities must use DeleteType = 'Soft' and
 -- AllowRecordMerge = 1 to participate in IS-A-aware MergeRecords.
---
--- Post-migration step:
---   Run `mj codegen` on `next` (after bizapps-common's soft-delete migration
---   and MJ #7122 / #7322) to regenerate vwSalesAccounts,
---   vwSalesContactsGenerated (+ sp_refreshview vwSalesContacts), EntityField
---   rows for __mj_DeletedAt, and Entities/GraphQL/Angular files.
 -- =============================================================================
 
 -- 1. Add __mj_DeletedAt to SalesAccount and SalesContact
@@ -44,7 +38,82 @@ WHERE [Name] IN (
 );
 GO
 
--- 3. Update spDeleteSalesAccount and spDeleteSalesContact to soft-delete
+-- 3. Insert __mj_DeletedAt EntityField metadata rows & keep Sequences contiguous
+IF NOT EXISTS (
+    SELECT 1 FROM [${mjSchema}].[EntityField]
+    WHERE [EntityID] = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A' AND [Name] = N'__mj_DeletedAt'
+)
+BEGIN
+    INSERT INTO [${mjSchema}].[EntityField]
+    (
+        [ID], [EntityID], [Sequence], [Name], [DisplayName], [Description],
+        [Type], [Length], [Precision], [Scale], [AllowsNull], [DefaultValue],
+        [AutoIncrement], [AllowUpdateAPI], [IsVirtual], [RelatedEntityID],
+        [RelatedEntityFieldName], [IsNameField], [IncludeInUserSearchAPI],
+        [IncludeRelatedEntityNameFieldInBaseView], [DefaultInView], [IsPrimaryKey],
+        [IsUnique], [RelatedEntityDisplayType], [IncludeInGeneratedForm]
+    )
+    VALUES
+    (
+        'ac6e7b43-8052-4eb4-bd9c-3fa06b2c4d33',
+        '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A',
+        (SELECT COALESCE(MAX([Sequence]), 0) + 1 FROM [${mjSchema}].[EntityField] WHERE [EntityID] = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'),
+        N'__mj_DeletedAt', N'Deleted At',
+        N'Timestamp when this record was soft-deleted (NULL when active).',
+        N'datetimeoffset', 10, 34, 7, 1, NULL,
+        0, 0, 0, NULL, NULL, 0, 0, 0, 0, 0, 0, N'Search', 1
+    );
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM [${mjSchema}].[EntityField]
+    WHERE [EntityID] = '530174B2-654E-4E14-BF28-3EF29AC9833D' AND [Name] = N'__mj_DeletedAt'
+)
+BEGIN
+    INSERT INTO [${mjSchema}].[EntityField]
+    (
+        [ID], [EntityID], [Sequence], [Name], [DisplayName], [Description],
+        [Type], [Length], [Precision], [Scale], [AllowsNull], [DefaultValue],
+        [AutoIncrement], [AllowUpdateAPI], [IsVirtual], [RelatedEntityID],
+        [RelatedEntityFieldName], [IsNameField], [IncludeInUserSearchAPI],
+        [IncludeRelatedEntityNameFieldInBaseView], [DefaultInView], [IsPrimaryKey],
+        [IsUnique], [RelatedEntityDisplayType], [IncludeInGeneratedForm]
+    )
+    VALUES
+    (
+        'bd7f8c54-9163-4fc5-cead-40b17c3d5e44',
+        '530174B2-654E-4E14-BF28-3EF29AC9833D',
+        (SELECT COALESCE(MAX([Sequence]), 0) + 1 FROM [${mjSchema}].[EntityField] WHERE [EntityID] = '530174B2-654E-4E14-BF28-3EF29AC9833D'),
+        N'__mj_DeletedAt', N'Deleted At',
+        N'Timestamp when this record was soft-deleted (NULL when active).',
+        N'datetimeoffset', 10, 34, 7, 1, NULL,
+        0, 0, 0, NULL, NULL, 0, 0, 0, 0, 0, 0, N'Search', 1
+    );
+END
+GO
+
+;WITH Ordered AS (
+    SELECT
+        [ID],
+        ROW_NUMBER() OVER (
+            PARTITION BY [EntityID]
+            ORDER BY CASE WHEN [IsVirtual] = 0 THEN 0 ELSE 1 END, [Sequence], [Name]
+        ) AS NewSeq
+    FROM [${mjSchema}].[EntityField]
+    WHERE [EntityID] IN (
+        '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A',
+        '530174B2-654E-4E14-BF28-3EF29AC9833D'
+    )
+)
+UPDATE ef
+SET ef.[Sequence] = o.NewSeq
+FROM [${mjSchema}].[EntityField] ef
+INNER JOIN Ordered o ON ef.[ID] = o.[ID]
+WHERE ef.[Sequence] <> o.NewSeq;
+GO
+
+-- 4. Update spDeleteSalesAccount and spDeleteSalesContact to soft-delete
 IF OBJECT_ID('[${flyway:defaultSchema}].[spDeleteSalesAccount]', 'P') IS NOT NULL
     DROP PROCEDURE [${flyway:defaultSchema}].[spDeleteSalesAccount];
 GO
