@@ -79,9 +79,9 @@ describe('which control draws a money field', () => {
 
 describe('the money box a field is typed into (golive#507)', () => {
     /** A panel in edit mode whose record remembers what was set. */
-    function editing(values: Record<string, number | null>) {
+    function editing(values: Record<string, number | null>, deniedRead: string[] = []) {
         const sets: Array<[string, number | null]> = [];
-        const p = panel({ editMode: true, record: { values } });
+        const p = panel({ editMode: true, record: { values, deniedRead } });
         Object.assign(p.Record, { Set: (name: string, value: number | null) => { sets.push([name, value]); values[name] = value; } });
         Object.defineProperty(p, 'OnFieldValueChange', { value: async () => undefined, configurable: true });
         const typed = (text: string) => {
@@ -96,6 +96,19 @@ describe('the money box a field is typed into (golive#507)', () => {
         expect(panel().EditsOwnMoney(MRR)).toBe(false);
         expect(panel({ editMode: true, locked: true }).EditsOwnMoney(MRR)).toBe(false);
         expect(panel({ editMode: true }).EditsOwnMoney(TERM)).toBe(false);
+    });
+
+    it('gives no box for a field the viewer may not read, and leaves it to the read side, which hides it', () => {
+        const p = panel({ editMode: true, record: { values: { MRR: 12500 }, deniedRead: ['MRR'] } });
+        expect(p.EditsOwnMoney(MRR)).toBe(false);
+        expect(p.DrawsOwnMoney(MRR)).toBe(true);
+        expect(p.ShowsMoney(MRR)).toBe(false);
+    });
+
+    it('stores nothing typed into a field the viewer may not read', async () => {
+        const { p, sets, typed } = editing({ MRR: 12500 }, ['MRR']);
+        await p.OnMoneyChange(MRR, typed('$1.00').event);
+        expect(sets).toEqual([]);
     });
 
     it('stores an amount typed with a dollar sign and commas', async () => {
