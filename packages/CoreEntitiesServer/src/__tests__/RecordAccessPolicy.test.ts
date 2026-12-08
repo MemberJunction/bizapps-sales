@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -325,5 +326,14 @@ describe('BizApps Sales — Record Access Slice 6A', () => {
         const pgFlipPos = pg.indexOf(`SET "RecordAccessModel" = 'RecordGrant'`);
         expect(pgBackfillPos).toBeGreaterThan(0);
         expect(pgFlipPos).toBeGreaterThan(pgBackfillPos);
+
+        // PG lowercase schema & split-bake v1 provenance header
+        const sqlSha = createHash('sha256').update(readFileSync(SQL_MIGRATION_PATH)).digest('hex');
+        const firstLine = pg.split('\n', 1)[0];
+        expect(firstLine).toBe(
+            `-- @mj-pg-provenance: split-bake v1 source=V202612081000__v6.36.x__RecordAccess_Sales_Policies_And_Backfill.sql source-sha256=${sqlSha} mode=baked`,
+        );
+        expect(pg).toContain('__mj_bizappssales');
+        expect(pg).not.toContain('"__mj_BizAppsSales"');
     });
 });

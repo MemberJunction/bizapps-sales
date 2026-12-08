@@ -1,3 +1,4 @@
+-- @mj-pg-provenance: split-bake v1 source=V202612081000__v6.36.x__RecordAccess_Sales_Policies_And_Backfill.sql source-sha256=a36fd3956ff87c68591cc232eb39168fc86869a3c41e88c5086aeb052bb2298e mode=baked
 -- ============================================================================
 -- MemberJunction PostgreSQL Migration — V202612081000__v6.36.x__RecordAccess_Sales_Policies_And_Backfill.sql
 -- ============================================================================
@@ -6,8 +7,8 @@
 -- Plan: plans/mj-core-record-access-framework.md (Sections 5.2, 6.1, 7 Slice 6)
 -- ============================================================================
 
-CREATE SCHEMA IF NOT EXISTS "__mj_BizAppsSales";
-SET search_path TO "__mj_BizAppsSales", __mj, public;
+CREATE SCHEMA IF NOT EXISTS __mj_bizappssales;
+SET search_path TO __mj_bizappssales, __mj, public;
 SET standard_conforming_strings = on;
 
 -- -----------------------------------------------------------------------------
@@ -16,19 +17,19 @@ SET standard_conforming_strings = on;
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'mj_rls_bypass') THEN
-        GRANT USAGE ON SCHEMA "__mj_BizAppsSales" TO mj_rls_bypass;
-        GRANT SELECT ON "__mj_BizAppsSales"."Deal" TO mj_rls_bypass;
-        GRANT SELECT ON "__mj_BizAppsSales"."DealTeamMember" TO mj_rls_bypass;
-        GRANT SELECT ON "__mj_BizAppsSales"."SalesAccount" TO mj_rls_bypass;
-        GRANT SELECT ON "__mj_BizAppsSales"."SalesContact" TO mj_rls_bypass;
-        GRANT SELECT ON "__mj_BizAppsSales"."ForecastSnapshot" TO mj_rls_bypass;
+        GRANT USAGE ON SCHEMA __mj_bizappssales TO mj_rls_bypass;
+        GRANT SELECT ON __mj_bizappssales."Deal" TO mj_rls_bypass;
+        GRANT SELECT ON __mj_bizappssales."DealTeamMember" TO mj_rls_bypass;
+        GRANT SELECT ON __mj_bizappssales."SalesAccount" TO mj_rls_bypass;
+        GRANT SELECT ON __mj_bizappssales."SalesContact" TO mj_rls_bypass;
+        GRANT SELECT ON __mj_bizappssales."ForecastSnapshot" TO mj_rls_bypass;
     END IF;
 END $$;
 
 -- -----------------------------------------------------------------------------
 -- 2a. Trigger: Deal -> RecordAccessGrant (Owner + Account/Contact TeamJoin)
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION "__mj_BizAppsSales"."trgDeal_ProjectEntityAccessPolicy_func"()
+CREATE OR REPLACE FUNCTION __mj_bizappssales."trgDeal_ProjectEntityAccessPolicy_func"()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -134,30 +135,30 @@ BEGIN
 END;
 $fn$;
 
-REVOKE ALL ON FUNCTION "__mj_BizAppsSales"."trgDeal_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
-DROP TRIGGER IF EXISTS "trgDeal_ProjectEntityAccessPolicy_ins" ON "__mj_BizAppsSales"."Deal";
-DROP TRIGGER IF EXISTS "trgDeal_ProjectEntityAccessPolicy_upd" ON "__mj_BizAppsSales"."Deal";
-DROP TRIGGER IF EXISTS "trgDeal_ProjectEntityAccessPolicy_del" ON "__mj_BizAppsSales"."Deal";
+REVOKE ALL ON FUNCTION __mj_bizappssales."trgDeal_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
+DROP TRIGGER IF EXISTS "trgDeal_ProjectEntityAccessPolicy_ins" ON __mj_bizappssales."Deal";
+DROP TRIGGER IF EXISTS "trgDeal_ProjectEntityAccessPolicy_upd" ON __mj_bizappssales."Deal";
+DROP TRIGGER IF EXISTS "trgDeal_ProjectEntityAccessPolicy_del" ON __mj_bizappssales."Deal";
 
 CREATE TRIGGER "trgDeal_ProjectEntityAccessPolicy_ins"
-AFTER INSERT ON "__mj_BizAppsSales"."Deal"
+AFTER INSERT ON __mj_bizappssales."Deal"
 REFERENCING NEW TABLE AS new_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgDeal_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgDeal_ProjectEntityAccessPolicy_func"();
 
 CREATE TRIGGER "trgDeal_ProjectEntityAccessPolicy_upd"
-AFTER UPDATE ON "__mj_BizAppsSales"."Deal"
+AFTER UPDATE ON __mj_bizappssales."Deal"
 REFERENCING OLD TABLE AS old_tbl NEW TABLE AS new_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgDeal_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgDeal_ProjectEntityAccessPolicy_func"();
 
 CREATE TRIGGER "trgDeal_ProjectEntityAccessPolicy_del"
-AFTER DELETE ON "__mj_BizAppsSales"."Deal"
+AFTER DELETE ON __mj_bizappssales."Deal"
 REFERENCING OLD TABLE AS old_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgDeal_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgDeal_ProjectEntityAccessPolicy_func"();
 
 -- -----------------------------------------------------------------------------
 -- 2b. Trigger: DealTeamMember -> RecordAccessGrant (Active Employee & Person)
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION "__mj_BizAppsSales"."trgDealTeamMember_ProjectEntityAccessPolicy_func"()
+CREATE OR REPLACE FUNCTION __mj_bizappssales."trgDealTeamMember_ProjectEntityAccessPolicy_func"()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -250,30 +251,30 @@ BEGIN
 END;
 $fn$;
 
-REVOKE ALL ON FUNCTION "__mj_BizAppsSales"."trgDealTeamMember_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
-DROP TRIGGER IF EXISTS "trgDealTeamMember_ProjectEntityAccessPolicy_ins" ON "__mj_BizAppsSales"."DealTeamMember";
-DROP TRIGGER IF EXISTS "trgDealTeamMember_ProjectEntityAccessPolicy_upd" ON "__mj_BizAppsSales"."DealTeamMember";
-DROP TRIGGER IF EXISTS "trgDealTeamMember_ProjectEntityAccessPolicy_del" ON "__mj_BizAppsSales"."DealTeamMember";
+REVOKE ALL ON FUNCTION __mj_bizappssales."trgDealTeamMember_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
+DROP TRIGGER IF EXISTS "trgDealTeamMember_ProjectEntityAccessPolicy_ins" ON __mj_bizappssales."DealTeamMember";
+DROP TRIGGER IF EXISTS "trgDealTeamMember_ProjectEntityAccessPolicy_upd" ON __mj_bizappssales."DealTeamMember";
+DROP TRIGGER IF EXISTS "trgDealTeamMember_ProjectEntityAccessPolicy_del" ON __mj_bizappssales."DealTeamMember";
 
 CREATE TRIGGER "trgDealTeamMember_ProjectEntityAccessPolicy_ins"
-AFTER INSERT ON "__mj_BizAppsSales"."DealTeamMember"
+AFTER INSERT ON __mj_bizappssales."DealTeamMember"
 REFERENCING NEW TABLE AS new_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgDealTeamMember_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgDealTeamMember_ProjectEntityAccessPolicy_func"();
 
 CREATE TRIGGER "trgDealTeamMember_ProjectEntityAccessPolicy_upd"
-AFTER UPDATE ON "__mj_BizAppsSales"."DealTeamMember"
+AFTER UPDATE ON __mj_bizappssales."DealTeamMember"
 REFERENCING OLD TABLE AS old_tbl NEW TABLE AS new_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgDealTeamMember_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgDealTeamMember_ProjectEntityAccessPolicy_func"();
 
 CREATE TRIGGER "trgDealTeamMember_ProjectEntityAccessPolicy_del"
-AFTER DELETE ON "__mj_BizAppsSales"."DealTeamMember"
+AFTER DELETE ON __mj_bizappssales."DealTeamMember"
 REFERENCING OLD TABLE AS old_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgDealTeamMember_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgDealTeamMember_ProjectEntityAccessPolicy_func"();
 
 -- -----------------------------------------------------------------------------
 -- 2c. Trigger: SalesAccount -> RecordAccessGrant (Owner)
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION "__mj_BizAppsSales"."trgSalesAccount_ProjectEntityAccessPolicy_func"()
+CREATE OR REPLACE FUNCTION __mj_bizappssales."trgSalesAccount_ProjectEntityAccessPolicy_func"()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -337,30 +338,30 @@ BEGIN
 END;
 $fn$;
 
-REVOKE ALL ON FUNCTION "__mj_BizAppsSales"."trgSalesAccount_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
-DROP TRIGGER IF EXISTS "trgSalesAccount_ProjectEntityAccessPolicy_ins" ON "__mj_BizAppsSales"."SalesAccount";
-DROP TRIGGER IF EXISTS "trgSalesAccount_ProjectEntityAccessPolicy_upd" ON "__mj_BizAppsSales"."SalesAccount";
-DROP TRIGGER IF EXISTS "trgSalesAccount_ProjectEntityAccessPolicy_del" ON "__mj_BizAppsSales"."SalesAccount";
+REVOKE ALL ON FUNCTION __mj_bizappssales."trgSalesAccount_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
+DROP TRIGGER IF EXISTS "trgSalesAccount_ProjectEntityAccessPolicy_ins" ON __mj_bizappssales."SalesAccount";
+DROP TRIGGER IF EXISTS "trgSalesAccount_ProjectEntityAccessPolicy_upd" ON __mj_bizappssales."SalesAccount";
+DROP TRIGGER IF EXISTS "trgSalesAccount_ProjectEntityAccessPolicy_del" ON __mj_bizappssales."SalesAccount";
 
 CREATE TRIGGER "trgSalesAccount_ProjectEntityAccessPolicy_ins"
-AFTER INSERT ON "__mj_BizAppsSales"."SalesAccount"
+AFTER INSERT ON __mj_bizappssales."SalesAccount"
 REFERENCING NEW TABLE AS new_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgSalesAccount_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgSalesAccount_ProjectEntityAccessPolicy_func"();
 
 CREATE TRIGGER "trgSalesAccount_ProjectEntityAccessPolicy_upd"
-AFTER UPDATE ON "__mj_BizAppsSales"."SalesAccount"
+AFTER UPDATE ON __mj_bizappssales."SalesAccount"
 REFERENCING OLD TABLE AS old_tbl NEW TABLE AS new_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgSalesAccount_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgSalesAccount_ProjectEntityAccessPolicy_func"();
 
 CREATE TRIGGER "trgSalesAccount_ProjectEntityAccessPolicy_del"
-AFTER DELETE ON "__mj_BizAppsSales"."SalesAccount"
+AFTER DELETE ON __mj_bizappssales."SalesAccount"
 REFERENCING OLD TABLE AS old_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgSalesAccount_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgSalesAccount_ProjectEntityAccessPolicy_func"();
 
 -- -----------------------------------------------------------------------------
 -- 2d. Trigger: SalesContact -> RecordAccessGrant (Owner)
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION "__mj_BizAppsSales"."trgSalesContact_ProjectEntityAccessPolicy_func"()
+CREATE OR REPLACE FUNCTION __mj_bizappssales."trgSalesContact_ProjectEntityAccessPolicy_func"()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -424,30 +425,30 @@ BEGIN
 END;
 $fn$;
 
-REVOKE ALL ON FUNCTION "__mj_BizAppsSales"."trgSalesContact_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
-DROP TRIGGER IF EXISTS "trgSalesContact_ProjectEntityAccessPolicy_ins" ON "__mj_BizAppsSales"."SalesContact";
-DROP TRIGGER IF EXISTS "trgSalesContact_ProjectEntityAccessPolicy_upd" ON "__mj_BizAppsSales"."SalesContact";
-DROP TRIGGER IF EXISTS "trgSalesContact_ProjectEntityAccessPolicy_del" ON "__mj_BizAppsSales"."SalesContact";
+REVOKE ALL ON FUNCTION __mj_bizappssales."trgSalesContact_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
+DROP TRIGGER IF EXISTS "trgSalesContact_ProjectEntityAccessPolicy_ins" ON __mj_bizappssales."SalesContact";
+DROP TRIGGER IF EXISTS "trgSalesContact_ProjectEntityAccessPolicy_upd" ON __mj_bizappssales."SalesContact";
+DROP TRIGGER IF EXISTS "trgSalesContact_ProjectEntityAccessPolicy_del" ON __mj_bizappssales."SalesContact";
 
 CREATE TRIGGER "trgSalesContact_ProjectEntityAccessPolicy_ins"
-AFTER INSERT ON "__mj_BizAppsSales"."SalesContact"
+AFTER INSERT ON __mj_bizappssales."SalesContact"
 REFERENCING NEW TABLE AS new_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgSalesContact_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgSalesContact_ProjectEntityAccessPolicy_func"();
 
 CREATE TRIGGER "trgSalesContact_ProjectEntityAccessPolicy_upd"
-AFTER UPDATE ON "__mj_BizAppsSales"."SalesContact"
+AFTER UPDATE ON __mj_bizappssales."SalesContact"
 REFERENCING OLD TABLE AS old_tbl NEW TABLE AS new_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgSalesContact_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgSalesContact_ProjectEntityAccessPolicy_func"();
 
 CREATE TRIGGER "trgSalesContact_ProjectEntityAccessPolicy_del"
-AFTER DELETE ON "__mj_BizAppsSales"."SalesContact"
+AFTER DELETE ON __mj_bizappssales."SalesContact"
 REFERENCING OLD TABLE AS old_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgSalesContact_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgSalesContact_ProjectEntityAccessPolicy_func"();
 
 -- -----------------------------------------------------------------------------
 -- 2e. Trigger: ForecastSnapshot -> RecordAccessGrant (Owner + Company-Wide)
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION "__mj_BizAppsSales"."trgForecastSnapshot_ProjectEntityAccessPolicy_func"()
+CREATE OR REPLACE FUNCTION __mj_bizappssales."trgForecastSnapshot_ProjectEntityAccessPolicy_func"()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -526,36 +527,36 @@ BEGIN
 END;
 $fn$;
 
-REVOKE ALL ON FUNCTION "__mj_BizAppsSales"."trgForecastSnapshot_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
-DROP TRIGGER IF EXISTS "trgForecastSnapshot_ProjectEntityAccessPolicy_ins" ON "__mj_BizAppsSales"."ForecastSnapshot";
-DROP TRIGGER IF EXISTS "trgForecastSnapshot_ProjectEntityAccessPolicy_upd" ON "__mj_BizAppsSales"."ForecastSnapshot";
-DROP TRIGGER IF EXISTS "trgForecastSnapshot_ProjectEntityAccessPolicy_del" ON "__mj_BizAppsSales"."ForecastSnapshot";
+REVOKE ALL ON FUNCTION __mj_bizappssales."trgForecastSnapshot_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
+DROP TRIGGER IF EXISTS "trgForecastSnapshot_ProjectEntityAccessPolicy_ins" ON __mj_bizappssales."ForecastSnapshot";
+DROP TRIGGER IF EXISTS "trgForecastSnapshot_ProjectEntityAccessPolicy_upd" ON __mj_bizappssales."ForecastSnapshot";
+DROP TRIGGER IF EXISTS "trgForecastSnapshot_ProjectEntityAccessPolicy_del" ON __mj_bizappssales."ForecastSnapshot";
 
 CREATE TRIGGER "trgForecastSnapshot_ProjectEntityAccessPolicy_ins"
-AFTER INSERT ON "__mj_BizAppsSales"."ForecastSnapshot"
+AFTER INSERT ON __mj_bizappssales."ForecastSnapshot"
 REFERENCING NEW TABLE AS new_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgForecastSnapshot_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgForecastSnapshot_ProjectEntityAccessPolicy_func"();
 
 CREATE TRIGGER "trgForecastSnapshot_ProjectEntityAccessPolicy_upd"
-AFTER UPDATE ON "__mj_BizAppsSales"."ForecastSnapshot"
+AFTER UPDATE ON __mj_bizappssales."ForecastSnapshot"
 REFERENCING OLD TABLE AS old_tbl NEW TABLE AS new_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgForecastSnapshot_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgForecastSnapshot_ProjectEntityAccessPolicy_func"();
 
 CREATE TRIGGER "trgForecastSnapshot_ProjectEntityAccessPolicy_del"
-AFTER DELETE ON "__mj_BizAppsSales"."ForecastSnapshot"
+AFTER DELETE ON __mj_bizappssales."ForecastSnapshot"
 REFERENCING OLD TABLE AS old_tbl
-FOR EACH STATEMENT EXECUTE FUNCTION "__mj_BizAppsSales"."trgForecastSnapshot_ProjectEntityAccessPolicy_func"();
+FOR EACH STATEMENT EXECUTE FUNCTION __mj_bizappssales."trgForecastSnapshot_ProjectEntityAccessPolicy_func"();
 
 -- Transfer trigger function ownership to mj_rls_bypass when role exists
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'mj_rls_bypass')
        AND pg_has_role(current_user, 'mj_rls_bypass', 'MEMBER') THEN
-        ALTER FUNCTION "__mj_BizAppsSales"."trgDeal_ProjectEntityAccessPolicy_func"() OWNER TO mj_rls_bypass;
-        ALTER FUNCTION "__mj_BizAppsSales"."trgDealTeamMember_ProjectEntityAccessPolicy_func"() OWNER TO mj_rls_bypass;
-        ALTER FUNCTION "__mj_BizAppsSales"."trgSalesAccount_ProjectEntityAccessPolicy_func"() OWNER TO mj_rls_bypass;
-        ALTER FUNCTION "__mj_BizAppsSales"."trgSalesContact_ProjectEntityAccessPolicy_func"() OWNER TO mj_rls_bypass;
-        ALTER FUNCTION "__mj_BizAppsSales"."trgForecastSnapshot_ProjectEntityAccessPolicy_func"() OWNER TO mj_rls_bypass;
+        ALTER FUNCTION __mj_bizappssales."trgDeal_ProjectEntityAccessPolicy_func"() OWNER TO mj_rls_bypass;
+        ALTER FUNCTION __mj_bizappssales."trgDealTeamMember_ProjectEntityAccessPolicy_func"() OWNER TO mj_rls_bypass;
+        ALTER FUNCTION __mj_bizappssales."trgSalesAccount_ProjectEntityAccessPolicy_func"() OWNER TO mj_rls_bypass;
+        ALTER FUNCTION __mj_bizappssales."trgSalesContact_ProjectEntityAccessPolicy_func"() OWNER TO mj_rls_bypass;
+        ALTER FUNCTION __mj_bizappssales."trgForecastSnapshot_ProjectEntityAccessPolicy_func"() OWNER TO mj_rls_bypass;
     END IF;
 END $$;
 
@@ -1152,7 +1153,7 @@ BEGIN
             'Owner'::varchar(30) AS "SourceKind",
             '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'::uuid AS "SourceEntityID",
             lower(d."ID"::text) AS "SourceRecordKey", NULL::timestamptz AS "ExpiresAt"
-        FROM "__mj_BizAppsSales"."Deal" AS d
+        FROM __mj_bizappssales."Deal" AS d
         WHERE d."OwnerEmployeeID" IS NOT NULL
 
         UNION ALL
@@ -1166,7 +1167,7 @@ BEGIN
             'Team'::varchar(30),
             '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'::uuid,
             lower(d."ID"::text), NULL::timestamptz
-        FROM "__mj_BizAppsSales"."Deal" AS d
+        FROM __mj_bizappssales."Deal" AS d
         WHERE d."AccountID" IS NOT NULL AND d."OwnerEmployeeID" IS NOT NULL
 
         UNION ALL
@@ -1180,7 +1181,7 @@ BEGIN
             'Team'::varchar(30),
             '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'::uuid,
             lower(d."ID"::text), NULL::timestamptz
-        FROM "__mj_BizAppsSales"."Deal" AS d
+        FROM __mj_bizappssales."Deal" AS d
         WHERE d."PrimaryContactID" IS NOT NULL AND d."OwnerEmployeeID" IS NOT NULL
     ) AS u
     GROUP BY u."EntityID", u."RecordUUID", u."RecordKey", u."PrincipalType", u."PrincipalID", u."SourceKind", u."SourceEntityID", u."SourceRecordKey";
@@ -1207,7 +1208,7 @@ BEGIN
             'Team'::varchar(30) AS "SourceKind",
             'A5BC9EE5-4C4E-408B-BB07-3C718227B616'::uuid AS "SourceEntityID",
             lower(dtm."ID"::text) AS "SourceRecordKey", NULL::timestamptz AS "ExpiresAt"
-        FROM "__mj_BizAppsSales"."DealTeamMember" AS dtm
+        FROM __mj_bizappssales."DealTeamMember" AS dtm
         WHERE dtm."IsActive" IS TRUE AND dtm."DealID" IS NOT NULL AND dtm."EmployeeID" IS NOT NULL
 
         UNION ALL
@@ -1221,7 +1222,7 @@ BEGIN
             'Team'::varchar(30),
             'A5BC9EE5-4C4E-408B-BB07-3C718227B616'::uuid,
             lower(dtm."ID"::text), NULL::timestamptz
-        FROM "__mj_BizAppsSales"."DealTeamMember" AS dtm
+        FROM __mj_bizappssales."DealTeamMember" AS dtm
         WHERE dtm."IsActive" IS TRUE AND dtm."DealID" IS NOT NULL AND dtm."PersonID" IS NOT NULL
     ) AS u
     GROUP BY u."EntityID", u."RecordUUID", u."RecordKey", u."PrincipalType", u."PrincipalID", u."SourceKind", u."SourceEntityID", u."SourceRecordKey";
@@ -1241,7 +1242,7 @@ BEGIN
         'Owner'::varchar(30),
         '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'::uuid,
         lower(sa."ID"::text), NULL::timestamptz
-    FROM "__mj_BizAppsSales"."SalesAccount" AS sa
+    FROM __mj_bizappssales."SalesAccount" AS sa
     WHERE sa."OwnerEmployeeID" IS NOT NULL;
 
     -- Backfill 4: SalesContact (Owner)
@@ -1259,7 +1260,7 @@ BEGIN
         'Owner'::varchar(30),
         '530174B2-654E-4E14-BF28-3EF29AC9833D'::uuid,
         lower(sc."ID"::text), NULL::timestamptz
-    FROM "__mj_BizAppsSales"."SalesContact" AS sc
+    FROM __mj_bizappssales."SalesContact" AS sc
     WHERE sc."OwnerEmployeeID" IS NOT NULL;
 
     -- Backfill 5: ForecastSnapshot (Owner + Company-Wide)
@@ -1277,7 +1278,7 @@ BEGIN
         'Owner'::varchar(30),
         '4697F309-CD43-42DD-A2B5-2747473E5B98'::uuid,
         lower(fs."ID"::text), NULL::timestamptz
-    FROM "__mj_BizAppsSales"."ForecastSnapshot" AS fs
+    FROM __mj_bizappssales."ForecastSnapshot" AS fs
     WHERE fs."OwnerEmployeeID" IS NOT NULL
 
     UNION ALL
@@ -1291,7 +1292,7 @@ BEGIN
         'Company'::varchar(30),
         '4697F309-CD43-42DD-A2B5-2747473E5B98'::uuid,
         lower(fs."ID"::text), NULL::timestamptz
-    FROM "__mj_BizAppsSales"."ForecastSnapshot" AS fs
+    FROM __mj_bizappssales."ForecastSnapshot" AS fs
     WHERE fs."OwnerEmployeeID" IS NULL AND fs."CompanyID" IS NOT NULL;
 
     -- Atomic model flip AFTER backfill completes
