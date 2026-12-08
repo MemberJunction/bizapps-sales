@@ -23,7 +23,7 @@ Enterprise deals link rich, customer- or leadership-facing deliverables (**Custo
   - `ProposalArtifact: string | null` — read-only virtual name projected from `[__mj].[Artifact].[Name]` in `vwDealsGenerated` / `vwDeals`.
 - **Versioning, Permissions & External Sharing**:
   - Immutable revision snapshots and version pinning live in `[__mj].[ArtifactVersion]` (`MJ: Artifact Versions`).
-  - Host-record permission delegation binds via `[__mj].[Artifact].[DelegateEntityID]` (`MJ_BizApps_Sales: Deals`) and `[__mj].[Artifact].[DelegateRecordID]` (`Deal.ID`), enforced at runtime by `DealArtifactPermissionDelegate` (`@mj-biz-apps/sales-core-entities-server`) and `ArtifactPermissionEngine`.
+  - Host-record permission delegation binds via `[__mj].[Artifact].[DelegateEntityID]` (`MJ_BizApps_Sales: Deals`) and `[__mj].[Artifact].[DelegateRecordID]` (`Deal.ID`), enforced natively in SQL via `[__mj].[RecordAccessGrant]` (`PropagatesToLinked = 1`) and `[__mj].[vwUserEffectivePrincipals]` (`DealArtifactPermissionDelegate` retired in Record Access Slice 6).
   - External prospect sharing binds pinned versions via `[__mj].[ArtifactGuestShareLink]` (`MagicLinkInviteID`, `ArtifactID`, `ArtifactVersionID`, `CreatedByUserID`, `Label`).
 - **Close-Lock Semantics**:
   - `DealFieldLabel('ProposalArtifactID')` derives `'Proposal Artifact'` (matching `metadata/entity-fields/.deal-proposal-artifact.json`).
