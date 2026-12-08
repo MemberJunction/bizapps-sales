@@ -4,13 +4,10 @@ import { join, resolve } from 'node:path';
 import {
     DatabaseProviderBase,
     type EntityInfo,
-    type IMetadataProvider,
     type RunViewParams,
     type RunViewResult,
     type UserInfo,
 } from '@memberjunction/core';
-import type { ArtifactDelegateContext } from '@memberjunction/core-entities';
-import { DealArtifactPermissionDelegate } from '../DealArtifactPermissionDelegate.js';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..', '..', '..');
 const SKILL_DIR = join(REPO_ROOT, 'metadata', 'chief-of-staff-skills');
@@ -372,26 +369,24 @@ describe('BizApps Sales Chief of Staff skill two-user RLS isolation & personal i
         expect(alphaAnswer.totalAmount).not.toBe(betaAnswer.totalAmount);
     });
 
-    it('enforces the same two-user Deal visibility boundary in DealArtifactPermissionDelegate via RunView', async () => {
+    it('retires DealArtifactPermissionDelegate in favor of native RecordAccessGrant Deal visibility', async () => {
         const rlsProvider = createRlsDatabaseProvider();
-        const makeContext = (dealId: string, ownerUserId: string): ArtifactDelegateContext => ({
-            ArtifactID: 'D0C50007-4B26-4E10-A800-000000000001',
-            ArtifactOwnerUserID: ownerUserId,
-            DelegateEntityID: '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
-            DelegateEntityName: 'MJ_BizApps_Sales: Deals',
-            DelegateRecordID: dealId,
-            Provider: rlsProvider as IMetadataProvider,
-            Depth: 0,
-            VisitedArtifactIDs: new Set<string>(),
-        });
+        const alphaOnAlpha = await rlsProvider.RunView<{ ID: string }>(
+            { EntityName: 'MJ_BizApps_Sales: Deals', ExtraFilter: `ID = '${DEAL_ALPHA_1}'`, ResultType: 'simple', Fields: ['ID'] },
+            USER_ALPHA,
+        );
+        const betaOnAlpha = await rlsProvider.RunView<{ ID: string }>(
+            { EntityName: 'MJ_BizApps_Sales: Deals', ExtraFilter: `ID = '${DEAL_ALPHA_1}'`, ResultType: 'simple', Fields: ['ID'] },
+            USER_BETA,
+        );
+        const betaOnBeta = await rlsProvider.RunView<{ ID: string }>(
+            { EntityName: 'MJ_BizApps_Sales: Deals', ExtraFilter: `ID = '${DEAL_BETA_1}'`, ResultType: 'simple', Fields: ['ID'] },
+            USER_BETA,
+        );
 
-        const delegate = new DealArtifactPermissionDelegate();
-        const alphaOnAlpha = await delegate.CanRead(makeContext(DEAL_ALPHA_1, USER_ALPHA.ID), USER_ALPHA);
-        const betaOnAlpha = await delegate.CanRead(makeContext(DEAL_ALPHA_1, USER_ALPHA.ID), USER_BETA);
-        const betaOnBeta = await delegate.CanRead(makeContext(DEAL_BETA_1, USER_BETA.ID), USER_BETA);
-
-        expect(alphaOnAlpha).toBe('Allow');
-        expect(betaOnAlpha).toBe('Deny');
-        expect(betaOnBeta).toBe('Allow');
+        expect(alphaOnAlpha.Results.map((r) => r.ID)).toEqual([DEAL_ALPHA_1]);
+        expect(betaOnAlpha.Results).toEqual([]);
+        expect(betaOnBeta.Results.map((r) => r.ID)).toEqual([DEAL_BETA_1]);
+        expect(existsSync(join(REPO_ROOT, 'packages', 'CoreEntitiesServer', 'src', 'DealArtifactPermissionDelegate.ts'))).toBe(false);
     });
 });
