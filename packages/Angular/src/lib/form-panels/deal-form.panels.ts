@@ -923,7 +923,7 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
 
 
     public DrawsOwnMoney(f: DealFieldSpec): boolean {
-        return f.currency === true && !(this.EditMode && this.FieldEditable(f.name));
+        return f.currency === true && !this.EditsOwnMoney(f);
     }
 
     /**
@@ -932,9 +932,13 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
      * The shared control edits it as a bare number (`12500`). The money box shows and accepts
      * `$12,500.00`; it writes through `Record.Set` and the same field-change path the shared control
      * uses, so dirty tracking and the lock are the record's and the server's, as before.
+     *
+     * A viewer field-level security will not let read the field gets no box: `FieldEditable` does not
+     * ask whether the field is readable, and a blank box would let them type over an amount they
+     * cannot see. The field stays with the read side, where `ShowsMoney` hides it.
      */
     public EditsOwnMoney(f: DealFieldSpec): boolean {
-        return f.currency === true && this.EditMode && this.FieldEditable(f.name);
+        return f.currency === true && this.EditMode && this.FieldEditable(f.name) && this.FieldReadable(f.name);
     }
 
     /** The stored amount for the money box, or null when empty or not readable. */
@@ -949,6 +953,7 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
      * is put back to what the field holds, so the box never shows something the record does not.
      */
     public async OnMoneyChange(f: DealFieldSpec, event: Event): Promise<void> {
+        if (!this.EditsOwnMoney(f)) return;
         const input = event.target as HTMLInputElement;
         const typed = ParseMoneyInput(input.value);
         if (typed === null && input.value.trim() !== '') {
