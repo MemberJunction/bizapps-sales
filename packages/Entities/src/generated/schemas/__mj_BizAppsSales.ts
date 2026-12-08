@@ -121,6 +121,49 @@ export const mjBizAppsSalesBuyingRoleTypeSchema = z.object({
 export type mjBizAppsSalesBuyingRoleTypeEntityType = z.infer<typeof mjBizAppsSalesBuyingRoleTypeSchema>;
 
 /**
+ * zod schema definition for the entity MJ_BizApps_Sales: Deal Companies
+ */
+export const mjBizAppsSalesDealCompanySchema = z.object({
+    ID: z.string().describe(`
+        * * Field Name: ID
+        * * Display Name: ID
+        * * SQL Data Type: uniqueidentifier
+        * * Default Value: newsequentialid()`),
+    DealID: z.string().describe(`
+        * * Field Name: DealID
+        * * Display Name: Deal
+        * * SQL Data Type: uniqueidentifier
+        * * Related Entity/Foreign Key: MJ_BizApps_Sales: Deals (vwDeals.ID)
+        * * Description: The deal.`),
+    CompanyID: z.string().describe(`
+        * * Field Name: CompanyID
+        * * Display Name: Company
+        * * SQL Data Type: uniqueidentifier
+        * * Related Entity/Foreign Key: MJ: Companies (vwCompanies.ID)
+        * * Description: A company the deal involves. The product picker offers this company's products, and the deal matches a filter on this company.`),
+    __mj_CreatedAt: z.date().describe(`
+        * * Field Name: __mj_CreatedAt
+        * * Display Name: Created At
+        * * SQL Data Type: datetimeoffset
+        * * Default Value: getutcdate()`),
+    __mj_UpdatedAt: z.date().describe(`
+        * * Field Name: __mj_UpdatedAt
+        * * Display Name: Updated At
+        * * SQL Data Type: datetimeoffset
+        * * Default Value: getutcdate()`),
+    Deal: z.string().describe(`
+        * * Field Name: Deal
+        * * Display Name: Deal Name
+        * * SQL Data Type: nvarchar(500)`),
+    Company: z.string().describe(`
+        * * Field Name: Company
+        * * Display Name: Company Name
+        * * SQL Data Type: nvarchar(50)`),
+});
+
+export type mjBizAppsSalesDealCompanyEntityType = z.infer<typeof mjBizAppsSalesDealCompanySchema>;
+
+/**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Contact Roles
  */
 export const mjBizAppsSalesDealContactRoleSchema = z.object({

@@ -17,6 +17,7 @@ import { LinkDirectivesModule } from '@memberjunction/ng-link-directives';
 // Import Generated Components
 import { mjBizAppsSalesAccountTypeFormComponent } from "./Entities/mjBizAppsSalesAccountType/mjbizappssalesaccounttype.form.component";
 import { mjBizAppsSalesBuyingRoleTypeFormComponent } from "./Entities/mjBizAppsSalesBuyingRoleType/mjbizappssalesbuyingroletype.form.component";
+import { mjBizAppsSalesDealCompanyFormComponent } from "./Entities/mjBizAppsSalesDealCompany/mjbizappssalesdealcompany.form.component";
 import { mjBizAppsSalesDealContactRoleFormComponent } from "./Entities/mjBizAppsSalesDealContactRole/mjbizappssalesdealcontactrole.form.component";
 import { mjBizAppsSalesDealDigestAudienceTypeFormComponent } from "./Entities/mjBizAppsSalesDealDigestAudienceType/mjbizappssalesdealdigestaudiencetype.form.component";
 import { mjBizAppsSalesDealDigestRecipientFormComponent } from "./Entities/mjBizAppsSalesDealDigestRecipient/mjbizappssalesdealdigestrecipient.form.component";
@@ -244,6 +245,24 @@ export class GeneratedForms_SubModule_18 { }
 
 @NgModule({
 declarations: [
+    mjBizAppsSalesDealCompanyFormComponent
+],
+imports: [
+    CommonModule,
+    FormsModule,
+    BaseFormsModule,
+    EntityViewerModule,
+    LinkDirectivesModule
+],
+exports: [
+]
+})
+export class GeneratedForms_SubModule_19 { }
+    
+
+
+@NgModule({
+declarations: [
     mjBizAppsSalesDealContactRoleFormComponent,
     mjBizAppsSalesDealDigestAudienceTypeFormComponent
 ],
@@ -350,6 +369,7 @@ imports: [
     GeneratedForms_SubModule_15,
     GeneratedForms_SubModule_17,
     GeneratedForms_SubModule_18,
+    GeneratedForms_SubModule_19,
     GeneratedForms_SubModule_22,
     GeneratedForms_SubModule_23,
     GeneratedForms_SubModule_24,
