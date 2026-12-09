@@ -651,5 +651,18 @@
       "lastModified": "2026-08-26T00:25:25.258Z",
       "checksum": "e2a9dbc3a46928a093a19b31418e860cb6740abd46dccdbd3f7a41ac73f0d4b5"
     }
+  },
+  {
+    "_comments": [
+      "Clarify the People -> Deal Team Members (PersonID) relationship label as the internal/partner",
+      "selling team on a deal, distinguishing it from customer buying roles (Deal Contact Roles)",
+      "in related-entity tabs and relationship filter pickers."
+    ],
+    "fields": {
+      "DisplayName": "Internal deal team"
+    },
+    "primaryKey": {
+      "ID": "@lookup:MJ: Entity Relationships.Entity=MJ_BizApps_Common: People&RelatedEntity=MJ_BizApps_Sales: Deal Team Members&RelatedEntityJoinField=PersonID"
+    }
   }
 ]
