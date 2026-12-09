@@ -1,4 +1,4 @@
--- @mj-pg-provenance: split-bake v1 source=V202609291800__v6.9.x__SalesContact_SeniorityLevel.sql source-sha256=ffafa75d996d391889dfdc75e5276fff901ef179f14eb7a6c38bddb4ece154f3 mode=baked
+-- @mj-pg-provenance: split-bake v1 source=V202609291800__v6.9.x__SalesContact_SeniorityLevel.sql source-sha256=ffafa75d996d391889dfdc75e5276fff901ef179f14eb7a6c38bddb4ece154f3 mode=hand-finished
 -- =============================================================================
 -- PostgreSQL counterpart of V202609291800__v6.9.x__SalesContact_SeniorityLevel.sql
 -- Registers inherited SeniorityLevelID on Sales Contacts, PredictedWinRiskBand

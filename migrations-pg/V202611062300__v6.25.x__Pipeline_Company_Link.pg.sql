@@ -5,9 +5,10 @@
 -- finished by hand. The converter reported 0 errors and 18 skipped objects.
 --   * The table, constraints, indexes, views, metadata rows, grants and comments are the
 --     converter's.
---   * CodeGen's CRUD procedures (spCreate/spUpdate/spDelete) and its __mj_UpdatedAt triggers are
---     NOT here: the converter cannot translate T-SQL procedures or triggers. A PostgreSQL host
---     runs `mj codegen` after installing, which generates them natively.
+--   * CodeGen's CRUD functions (spCreatePipelineCompany/spUpdatePipelineCompany/spDeletePipelineCompany)
+--     are WRITTEN BY HAND at the end of this file (OpenApp excludes app schemas from CodeGen at install;
+--     spUpdatePipelineCompany sets "__mj_UpdatedAt" = NOW(), and a schema-wide BEFORE UPDATE trigger is
+--     also attached in V202611191600__v6.33.x__Deal_Digest_Audiences.pg.sql).
 --   * REORDERED BY HAND. The converter groups statements by kind (DDL, then data), which put the
 --     backfill after the column it reads was dropped. The backfill now follows CREATE TABLE.
 --   * vwPipelines is dropped before the column, not after as in the T-SQL: PostgreSQL refuses to
@@ -1860,7 +1861,8 @@ BEGIN
     SET
         "PipelineID" = COALESCE(p_pipelineid, "PipelineID"),
         "CompanyID" = COALESCE(p_companyid, "CompanyID"),
-        "IsActive" = COALESCE(p_isactive, "IsActive")
+        "IsActive" = COALESCE(p_isactive, "IsActive"),
+        "__mj_UpdatedAt" = NOW()
     WHERE "ID" = p_id;
 
     GET DIAGNOSTICS v_updated_count = ROW_COUNT;

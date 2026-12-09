@@ -5,11 +5,12 @@
 -- finished by hand. The converter reported 0 errors, 151 batches converted and 18 skipped.
 --   * The tables, constraints, indexes, views, metadata rows, grants and comments are the
 --     converter's, including the whole CodeGen half of the SQL Server file.
---   * CodeGen's CRUD procedures (spCreate/spUpdate/spDelete) and its __mj_UpdatedAt triggers are
---     NOT here: the converter cannot translate T-SQL procedures or triggers, and marks each place
---     it skipped one. A PostgreSQL host runs `mj codegen` after installing, which generates them
---     natively. Those eight skips are the 18 the summary counts, with the SQL Server-only
---     statements the converter drops by design (sp_addextendedproperty, re-emitted as COMMENT ON).
+--   * CodeGen's CRUD functions (spCreate/spUpdate/spDelete for DealDigestAudienceType and
+--     DealDigestRecipient) and the schema-wide BEFORE UPDATE __mj_UpdatedAt trigger
+--     (fn_trg_update_mj_updated_at) are WRITTEN BY HAND at the end of this file, because the
+--     converter cannot translate T-SQL procedures or triggers and OpenApp excludes app schemas
+--     from CodeGen at install. Those eight converter skips are part of the 18 the summary counts,
+--     alongside SQL Server-only statements dropped by design (sp_addextendedproperty, re-emitted as COMMENT ON).
 --   * UQ_DealDigestRecipient IS `NULLS NOT DISTINCT` (PostgreSQL 15+), WRITTEN BY HAND. The
 --     converter emits a plain UNIQUE. SQL Server treats two NULL CompanyIDs as equal in a UNIQUE
 --     constraint and that is the intended rule — one portfolio-wide row per person per audience —
@@ -3125,7 +3126,8 @@ BEGIN
         "IntroTemplate" = CASE WHEN p_introtemplate_clear THEN NULL ELSE COALESCE(p_introtemplate, "IntroTemplate") END,
         "EmptyMessage" = CASE WHEN p_emptymessage_clear THEN NULL ELSE COALESCE(p_emptymessage, "EmptyMessage") END,
         "DisplayRank" = COALESCE(p_displayrank, "DisplayRank"),
-        "IsActive" = COALESCE(p_isactive, "IsActive")
+        "IsActive" = COALESCE(p_isactive, "IsActive"),
+        "__mj_UpdatedAt" = NOW()
     WHERE "ID" = p_id;
 
     GET DIAGNOSTICS v_updated_count = ROW_COUNT;
@@ -3246,7 +3248,8 @@ BEGIN
         "DealDigestAudienceTypeID" = COALESCE(p_dealdigestaudiencetypeid, "DealDigestAudienceTypeID"),
         "CompanyID" = CASE WHEN p_companyid_clear THEN NULL ELSE COALESCE(p_companyid, "CompanyID") END,
         "EmployeeID" = COALESCE(p_employeeid, "EmployeeID"),
-        "IsActive" = COALESCE(p_isactive, "IsActive")
+        "IsActive" = COALESCE(p_isactive, "IsActive"),
+        "__mj_UpdatedAt" = NOW()
     WHERE "ID" = p_id;
 
     GET DIAGNOSTICS v_updated_count = ROW_COUNT;
@@ -3294,4 +3297,42 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spDeleteDealDigestRecipient" TO "cdp_Developer", "cdp_Integration";
+
+-- =============================================================================================
+-- Schema-wide BEFORE UPDATE trigger to maintain __mj_UpdatedAt on all __mj_bizappssales tables
+-- =============================================================================================
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."fn_trg_update_mj_updated_at"()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW."__mj_UpdatedAt" := NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $do$
+DECLARE
+    v_tbl TEXT;
+BEGIN
+    FOR v_tbl IN
+        SELECT c.table_name
+        FROM information_schema.columns c
+        JOIN information_schema.tables t
+          ON t.table_schema = c.table_schema
+         AND t.table_name = c.table_name
+        WHERE c.table_schema = '__mj_bizappssales'
+          AND c.column_name = '__mj_UpdatedAt'
+          AND t.table_type = 'BASE TABLE'
+        ORDER BY c.table_name
+    LOOP
+        EXECUTE format(
+            'DROP TRIGGER IF EXISTS "trg_update_mj_updated_at" ON "__mj_bizappssales".%I',
+            v_tbl
+        );
+        EXECUTE format(
+            'CREATE TRIGGER "trg_update_mj_updated_at" BEFORE UPDATE ON "__mj_bizappssales".%I FOR EACH ROW EXECUTE FUNCTION "__mj_bizappssales"."fn_trg_update_mj_updated_at"()',
+            v_tbl
+        );
+    END LOOP;
+END
+$do$;
 
