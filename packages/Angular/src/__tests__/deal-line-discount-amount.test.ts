@@ -64,7 +64,7 @@ describe('a discount typed in dollars', () => {
         const e = editor({ net: 240, discount: 0 });
         e.SetDiscountUnit('Amount');
         e.SetDiscountAmount(300);
-        expect(e.DiscountRefusal).toMatch(/more than the line's list amount/);
+        expect(e.DiscountRefusal).toMatch(/exceeds the line's \$[\d,.]+ list amount/);
         expect(e.Working?.DiscountPct).toBeNull();
         expect(e.CanSave).toBe(false);
     });

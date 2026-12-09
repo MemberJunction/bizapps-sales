@@ -19,7 +19,7 @@ paths. The round-by-round narratives behind these results are in this file's his
 | Mutants registered | **113** |
 | Last full campaign | 2026-08-21/22: 68 mutants against a 121-check suite. It recorded totals, not per-mutant results, and its commit (`6d3add4`) is not in this repository |
 | Since then | single mutants only, recorded below |
-| Checks no mutant declares | **84** of 215, listed below the table |
+| Checks no mutant declares | **88** of 215, listed below the table |
 
 ## Per mutant
 
@@ -134,8 +134,8 @@ with nothing mutated: AC6, AC8, AC12, AC13, AC16, AC19, CT1, CT5, CT6, SD6, WT10
 | `M-CD40` | `DealLockOrderLineVeto.ts` | CD40 | — |
 | `M-CD44` | `DealEntityServer.ts` | CD44 | — |
 | `M-BD7` | `DealStageEventEntityServer.ts` | BD7 | — |
-| `M-SCH1` | `deal-schedule-to-order.ts` | CS1, CS2, CS4, CS5 | — |
-| `M-SCH2` | `deal-schedule-to-order.ts` | CS3 | — |
+| `M-SCH1` | `CloseDealOperation.ts` | CS3 | — |
+| `M-SCH2` | `deal-order-schedule-check.ts` | CS3 | — |
 | `M-DC1` | `RecordDiscountConcessionOperation.ts` | DC1, DC2, DC3 | — |
 | `M-DC2` | `RecordDiscountConcessionOperation.ts` | DC4, DC5 | — |
 | `M-CO6` | `subscription-choice.ts` | CO6 | — |
@@ -156,6 +156,7 @@ reached the running code.
 | `product-picker` | PP5 |
 | `close-won-order` | CO2, CO4 |
 | `close-won-contract` | CT1, CT7 |
+| `close-won-schedule` | CS1, CS2, CS4, CS5 |
 | `board-move` | BD1, BD3, BD4 |
 | `close-won-tasks` | WT17, WT18, WT9, WT10 |
 | `activities` | AC1, AC2, AC4, AC5, AC6, AC7, AC9, AC10, AC11, AC12, AC14, AC16, AC18, AC19, AC20, AC21, AC22, AC23, AC24 |
@@ -197,6 +198,6 @@ none: a figure without one describes no tree in particular.
 
 That the suite is adequate. An `OK` here shows that the checks a mutant declares fail for the reason
 they claim, against that one mutation, on the commit it ran against. Most recorded runs predate the
-current tree, and 84 of the 215 checks have no declared mutant. And no mutation run says anything about
+current tree, and 88 of the 215 checks have no declared mutant. And no mutation run says anything about
 behaviour no check covers — for that, see the Explorer specs under `test-harnesses/playwright/specs/`
 (`COVERAGE-MAP.md`).
