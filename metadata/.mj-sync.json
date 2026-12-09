@@ -98,6 +98,8 @@
     "entity-fields",
     "user-views",
     "entity-relationships",
+    "entity-access-policies",
+    "row-level-security-filters",
     "entity-permissions",
     "authorization-roles"
   ],

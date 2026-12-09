@@ -70,18 +70,18 @@ describe('the Term start field when the line adds a term to a held subscription'
         expect(readOnly).toBeGreaterThan(gate);
         expect(input).toBeGreaterThan(readOnly);
         expect(t.slice(gate, readOnly)).toMatch(/@if \(TermStartFollowsHolding/);
-        expect(t.slice(readOnly, input)).toMatch(/HoldingContinuationStart \| mjoDate/);
+        expect(t.slice(readOnly, input)).toMatch(/HoldingContinuationStart \| mjsDay/);
         expect(t.slice(readOnly, input)).toMatch(/next term of \{\{ holding\.SubscriptionNumber \}\}/);
     });
 });
 
 describe('the subscription prompt dates', () => {
-    it('render through orders\' mjoDate pipe, the format the line cards use', () => {
+    it('render through the mjsDay pipe (MM/DD/YYYY), the format the line cards use', () => {
         const t = editorTemplate();
-        expect(t).toContain('which runs through {{ HoldingCoverageEnd | mjoDate }}');
-        expect(t).toContain('starts {{ HoldingContinuationStart | mjoDate }}');
+        expect(t).toContain('which runs through {{ HoldingCoverageEnd | mjsDay }}');
+        expect(t).toContain('starts {{ HoldingContinuationStart | mjsDay }}');
         expect(t).not.toMatch(/\{\{ Holding(CoverageEnd|ContinuationStart) \}\}/);
-        expect(EDITOR).toMatch(/imports: \[[^\]]*MJODatePipe[^\]]*\]/);
+        expect(EDITOR).toMatch(/imports: \[[^\]]*MJSDayPipe[^\]]*\]/);
     });
 });
 
@@ -100,6 +100,6 @@ describe('the subscription prompt wording (golive #480)', () => {
 
     it('puts a start on the new-subscription choice only when the line stores its own', () => {
         const t = editorTemplate();
-        expect(t).toContain("@if (HasExplicitTermStart) { (starts {{ TermStartInput | mjoDate }}) } @else { (keeps this line's dates) }");
+        expect(t).toContain("@if (HasExplicitTermStart) { (starts {{ TermStartInput | mjsDay }}) } @else { (keeps this line's dates) }");
     });
 });

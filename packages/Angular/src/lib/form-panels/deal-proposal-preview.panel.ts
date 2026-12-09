@@ -593,7 +593,7 @@ export async function LoadDealProposalPreviewState(
                         }
                         @if (LatestUpdatedAt) {
                             <span class="mjs-proposal-preview__timestamp">
-                                Updated {{ LatestUpdatedAt | date: 'mediumDate' }}
+                                Updated {{ LatestUpdatedAt | date: 'MM/dd/yyyy' }}
                             </span>
                         }
                     </div>

@@ -102,8 +102,9 @@ import {
 import {
     ContinuationStartFrom,
     GetExistingHolding,
-    MJODatePipe,
     MJOLinePricePickerComponent,
+    MJOMoneyInputDirective,
+    ParseMoneyInput,
     type MJOExistingHolding,
 } from '@mj-biz-apps/orders-ng';
 import { CountDraftMatches, KeepDealCompanyProducts, RankDealProducts } from './deal-product-ranking';
@@ -130,10 +131,11 @@ import {
 } from '@mj-biz-apps/sales-entities';
 import { DealWorkspaceService } from '../workspace/deal-workspace.service';
 import { FormatDealMoney } from './deal-money';
+import { MJSDayPipe } from './deal-day';
 import { MJSFieldHelpComponent } from './field-help.component';
 import { DEAL_LINE_HELP } from './deal-field-help';
 
-/** `<input type="date">` wants `yyyy-MM-dd`, and nothing else renders; `mjoDate` reads the same day value. */
+/** `<input type="date">` wants `yyyy-MM-dd`, and nothing else renders; `mjsDay` reads the same day value. */
 function toDateInput(d: Date | string | null | undefined): string | null {
     if (!d) return null;
     const iso = d instanceof Date
@@ -190,7 +192,7 @@ interface RemoteOperationRouter {
 @Component({
     selector: 'mjs-deal-line-editor',
     standalone: true,
-    imports: [CommonModule, FormsModule, A11yModule, MJOLinePricePickerComponent, MJODatePipe, MJSFieldHelpComponent],
+    imports: [CommonModule, FormsModule, A11yModule, MJOLinePricePickerComponent, MJOMoneyInputDirective, MJSDayPipe, MJSFieldHelpComponent],
     template: `
         <div class="mjs-le__scrim" (click)="Cancel()"></div>
         <!-- Keyboard (#371 item 3): focus is trapped inside while open, Escape cancels, the first
@@ -302,12 +304,12 @@ interface RemoteOperationRouter {
 
                     <!-- The line's own wording, for a product whose name does not say what was sold.
                          It is the order line's Description: the deal's lines are the order's lines, so
-                         nothing copies it at close, and the invoice prints it after the product name.
+                         nothing copies it at close. Orders labels it Internal note and prints it nowhere (orders 5.56).
                          Stored when the field loses focus, not on each key: the stored text is trimmed,
                          and writing it back mid-typing would delete the space the rep just reached by
                          backspacing and move the cursor. Blur comes before the Save click. -->
                     <div class="mjs-le__field">
-                        <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-description">Description</label><mjs-field-help [Text]="Help.Description" Label="Description"></mjs-field-help></span>
+                        <span class="mjs-le__labelled"><label class="mjs-le__label" for="mjs-le-description">Internal note</label><mjs-field-help [Text]="Help.Description" Label="Internal note"></mjs-field-help></span>
                         <textarea id="mjs-le-description" data-testid="line-description" rows="2" [attr.maxlength]="DescriptionMaxLength"
                                   [ngModel]="Working.Description ?? ''" (ngModelChange)="SetDescription($event)"
                                   [ngModelOptions]="{ updateOn: 'blur' }"
@@ -360,8 +362,8 @@ interface RemoteOperationRouter {
                             } @else {
                                 <!-- Dollars off the whole line, converted to a percent of orders' list
                                      amount and stored as DiscountPct, so the percent rules still apply. -->
-                                <input id="mjs-le-discount-amount" type="number" data-testid="line-discount-amount" min="0" step="0.01"
-                                       [ngModel]="DiscountAmountInput" (ngModelChange)="SetDiscountAmount($event)"
+                                <input id="mjs-le-discount-amount" type="text" mjoMoneyInput data-testid="line-discount-amount" placeholder="$0.00"
+                                       [mjoMoneyValue]="DiscountAmountInput" (input)="OnDiscountAmountTyped($event)"
                                        [disabled]="IsLocked" [title]="BlockedReason" />
                                 @if (!DiscountRefusal && DiscountAmountInput !== null && ListAmount !== null) {
                                     <small class="mjs-le__hint" data-testid="line-discount-derived">
@@ -432,7 +434,7 @@ interface RemoteOperationRouter {
                                  The line's own start is kept for a switch back to a new subscription. -->
                             <div class="mjs-le__field" data-testid="line-term-start-continuation">
                                 <span class="mjs-le__labelled"><span class="mjs-le__label">Term start</span><mjs-field-help [Text]="Help.TermStartRenewal" Label="Term start"></mjs-field-help></span>
-                                <span class="mjs-le__ro-val">{{ HoldingContinuationStart | mjoDate }}</span>
+                                <span class="mjs-le__ro-val">{{ HoldingContinuationStart | mjsDay }}</span>
                                 <small class="mjs-le__hint">next term of {{ holding.SubscriptionNumber }}</small>
                             </div>
                         } @else {
@@ -482,7 +484,7 @@ interface RemoteOperationRouter {
                              [attr.aria-label]="'Existing subscription ' + holding.SubscriptionNumber">
                             <span class="mjs-le__labelled"><span class="mjs-le__label">Existing subscription</span><mjs-field-help [Text]="Help.ExistingSubscription" Label="Existing subscription"></mjs-field-help></span>
                             <span class="mjs-le__muted">
-                                This customer already has this product on {{ holding.SubscriptionNumber }}@if (HoldingCoverageEnd) {, which runs through {{ HoldingCoverageEnd | mjoDate }}}.
+                                This customer already has this product on {{ holding.SubscriptionNumber }}@if (HoldingCoverageEnd) {, which runs through {{ HoldingCoverageEnd | mjsDay }}}.
                                 Is this line a renewal of that subscription, or a new one?
                             </span>
                             <div class="mjs-le__choices">
@@ -492,7 +494,7 @@ interface RemoteOperationRouter {
                                         [disabled]="IsLocked" [title]="BlockedReason"
                                         (click)="SetSubscriptionAction('ExtendExisting')">
                                     Renew {{ holding.SubscriptionNumber }}
-                                    @if (HoldingContinuationStart) { (starts {{ HoldingContinuationStart | mjoDate }}) }
+                                    @if (HoldingContinuationStart) { (starts {{ HoldingContinuationStart | mjsDay }}) }
                                 </button>
                                 <button type="button" class="mjs-le__btn mjs-le__choice" data-testid="line-subscription-new"
                                         [class.is-selected]="Working.SubscriptionAction === 'CreateNew'"
@@ -500,7 +502,7 @@ interface RemoteOperationRouter {
                                         [disabled]="IsLocked" [title]="BlockedReason"
                                         (click)="SetSubscriptionAction('CreateNew')">
                                     Create new subscription
-                                    @if (HasExplicitTermStart) { (starts {{ TermStartInput | mjoDate }}) } @else { (keeps this line's dates) }
+                                    @if (HasExplicitTermStart) { (starts {{ TermStartInput | mjsDay }}) } @else { (keeps this line's dates) }
                                 </button>
                             </div>
                             <small class="mjs-le__hint" [class.mjs-le__error]="!Working.SubscriptionAction">
@@ -1355,6 +1357,11 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         if (unit === 'Amount' && this.pricedTotal === null) this.SchedulePrice();
     }
 
+    /** The discount amount box is a money box (`$1,250.00`); what it holds is read as an amount. */
+    public OnDiscountAmountTyped(event: Event): void {
+        this.SetDiscountAmount(ParseMoneyInput((event.target as HTMLInputElement).value));
+    }
+
     public SetDiscountAmount(amount: number | null): void {
         this.DiscountAmountInput = amount === null || amount === undefined || String(amount) === '' ? null : Number(amount);
         this.applyDiscountAmount();
@@ -1529,7 +1536,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         this.cdr.detectChanges();
     }
 
-    /** Where the existing coverage ends, for the prompt: a `yyyy-MM-dd` day, displayed with `mjoDate`. */
+    /** Where the existing coverage ends, for the prompt: a `yyyy-MM-dd` day, displayed with `mjsDay`. */
     public get HoldingCoverageEnd(): string | null {
         return toDateInput(this.Holding?.LatestTermEnd ?? null);
     }

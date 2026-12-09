@@ -1046,3 +1046,31 @@ has returned nothing, so it is the last resort rather than the first.
 > A single word cannot produce a last name, so Create stays disabled and says so rather than
 > inventing one. Splitting is a guess, and this is the one place the app makes it; a rep who needs a
 > different split edits the contact, where the fields are separate.
+
+
+## D-PS1 — A deal's payment schedule is its order's schedule (golive#507, 2026-12-04)
+
+**Decision:** the deal form shows and edits the installments on the deal's own order, in orders'
+payment schedule editor (`mjo-payment-schedule-editor`). Nothing copies rows from
+`DealPaymentSchedule` to the order any more: not at Close Won, not on a save of a won deal, not when a
+single row is saved. The table, its entity and the `PaymentSchedule` collection stay, unused, and can be
+dropped in a later release.
+
+**Why:** the deal's lines were already the order's lines; the schedule was the one thing a deal still
+kept a second copy of (golive#290). The copy held only a date, an amount and a description, so every
+re-send overwrote what the order's schedule knows beyond that: which lines an installment bills and what
+its invoice says (golive#505). And the two could be edited in different places and disagree.
+
+**Close Won checks the order's schedule.** While the order is a draft or a quote, orders accepts a
+schedule that does not add up yet, so a rep can enter installments before the lines are final. A won
+stage that books the order would be refused by orders for such a schedule, but that refusal is only a
+warning on the deal (D-OS1). So `Sales.CloseDeal` asks first and refuses the close, with orders' own
+figures and sentences (`ScheduleGap`, `ScheduleDraftProblems`); sales adds up nothing (rule 1). An order
+with no installments passes: it is billed in full.
+
+> `PaymentSchedule` is still listed in `LOCK_EDITABLE_COMPANIONS`. It no longer matters to billing; it is
+> left so rows written before this change can still be corrected or removed on a closed deal.
+
+> **Not done here:** `vwDeals.HasPaymentSchedule` still reads the deal's own table, so it is false for a
+> deal scheduled after this change. Repointing it needs a migration and is a separate change. The demo
+> and showcase seeds still write their schedules to the deal's own table.

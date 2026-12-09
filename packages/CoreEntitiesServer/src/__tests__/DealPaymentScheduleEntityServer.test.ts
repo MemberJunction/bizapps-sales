@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DealPaymentScheduleEntity } from '@mj-biz-apps/sales-entities';
-import * as scheduleSync from '../deal-schedule-to-order.js';
 import { DealPaymentScheduleEntityServer } from '../DealPaymentScheduleEntityServer.js';
 
 describe('DealPaymentScheduleEntityServer DisplayOrder numbering (#444)', () => {
@@ -46,7 +45,6 @@ describe('DealPaymentScheduleEntityServer DisplayOrder numbering (#444)', () => 
 
     it('numbers the first inserted row with DisplayOrder 0 as 1', async () => {
         const superSave = vi.spyOn(DealPaymentScheduleEntity.prototype, 'Save').mockResolvedValue(true);
-        const wonSpy = vi.spyOn(scheduleSync, 'WonDealOrderID').mockResolvedValue(null);
         try {
             const { row, getDisplayOrder } = buildRow({
                 isSaved: false,
@@ -57,14 +55,12 @@ describe('DealPaymentScheduleEntityServer DisplayOrder numbering (#444)', () => 
             expect(await row.Save()).toBe(true);
             expect(getDisplayOrder()).toBe(1);
         } finally {
-            wonSpy.mockRestore();
             superSave.mockRestore();
         }
     });
 
     it('numbers subsequent inserted rows with max(DisplayOrder) + 1 for the deal', async () => {
         const superSave = vi.spyOn(DealPaymentScheduleEntity.prototype, 'Save').mockResolvedValue(true);
-        const wonSpy = vi.spyOn(scheduleSync, 'WonDealOrderID').mockResolvedValue(null);
         try {
             const { row, getDisplayOrder } = buildRow({
                 isSaved: false,
@@ -75,14 +71,12 @@ describe('DealPaymentScheduleEntityServer DisplayOrder numbering (#444)', () => 
             expect(await row.Save()).toBe(true);
             expect(getDisplayOrder()).toBe(4);
         } finally {
-            wonSpy.mockRestore();
             superSave.mockRestore();
         }
     });
 
     it('leaves an explicit non-zero DisplayOrder untouched on insert and update', async () => {
         const superSave = vi.spyOn(DealPaymentScheduleEntity.prototype, 'Save').mockResolvedValue(true);
-        const wonSpy = vi.spyOn(scheduleSync, 'WonDealOrderID').mockResolvedValue(null);
         try {
             const { row, getDisplayOrder, runViewCalls } = buildRow({
                 isSaved: false,
@@ -94,7 +88,6 @@ describe('DealPaymentScheduleEntityServer DisplayOrder numbering (#444)', () => 
             expect(getDisplayOrder()).toBe(7);
             expect(runViewCalls.some((c) => c.EntityName === 'MJ_BizApps_Sales: Deal Payment Schedules')).toBe(false);
         } finally {
-            wonSpy.mockRestore();
             superSave.mockRestore();
         }
     });
