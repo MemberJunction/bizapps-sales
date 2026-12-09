@@ -713,3 +713,140 @@ COMMENT ON COLUMN __mj_BizAppsSales."Pipeline"."CloseWonAssigneePersonID" IS 'Pe
 -- ===================== Skipped by the converter, translated by hand =====================
 -- CodeGen's related-entity name-field map update.
 SELECT __mj."spUpdateEntityFieldRelatedEntityNameFieldMap"('7492F4EC-A889-4CC7-9082-29652DA221F4'::uuid, 'CloseWonAssigneePerson');
+
+
+-- ============================================================
+-- Restore/create CRUD functions for PostgreSQL catalog parity
+-- ============================================================
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreatePipeline'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreatePipeline"(
+    p_id uuid DEFAULT NULL,
+    p_companyid uuid DEFAULT NULL,
+    p_name character varying(200) DEFAULT NULL,
+    p_code character varying(40) DEFAULT NULL,
+    p_description_clear BOOLEAN DEFAULT FALSE,
+    p_description text DEFAULT NULL,
+    p_dealtypeid_clear BOOLEAN DEFAULT FALSE,
+    p_dealtypeid uuid DEFAULT NULL,
+    p_defaultforecastcategorytypeid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultforecastcategorytypeid uuid DEFAULT NULL,
+    p_requiresdeallines boolean DEFAULT NULL,
+    p_closewonpolicy_clear BOOLEAN DEFAULT FALSE,
+    p_closewonpolicy text DEFAULT NULL,
+    p_isdefault boolean DEFAULT NULL,
+    p_displayrank integer DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL,
+    p_includeinforecast boolean DEFAULT NULL,
+    p_closewonassigneepersonid_clear BOOLEAN DEFAULT FALSE,
+    p_closewonassigneepersonid uuid DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwPipelines" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."Pipeline" (
+        "ID", "CompanyID", "Name", "Code", "Description", "DealTypeID", "DefaultForecastCategoryTypeID", "RequiresDealLines", "CloseWonPolicy", "IsDefault", "DisplayRank", "IsActive", "IncludeInForecast", "CloseWonAssigneePersonID"
+    ) VALUES (
+        v_new_id,
+        p_companyid,
+        p_name,
+        p_code,
+        CASE WHEN p_description_clear THEN NULL ELSE p_description END,
+        CASE WHEN p_dealtypeid_clear THEN NULL ELSE p_dealtypeid END,
+        CASE WHEN p_defaultforecastcategorytypeid_clear THEN NULL ELSE p_defaultforecastcategorytypeid END,
+        COALESCE(p_requiresdeallines, true),
+        CASE WHEN p_closewonpolicy_clear THEN NULL ELSE p_closewonpolicy END,
+        COALESCE(p_isdefault, false),
+        COALESCE(p_displayrank, 0),
+        COALESCE(p_isactive, true),
+        COALESCE(p_includeinforecast, true),
+        CASE WHEN p_closewonassigneepersonid_clear THEN NULL ELSE p_closewonassigneepersonid END
+    );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwPipelines"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreatePipeline" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdatePipeline'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdatePipeline"(
+    p_id uuid,
+    p_companyid uuid DEFAULT NULL,
+    p_name character varying(200) DEFAULT NULL,
+    p_code character varying(40) DEFAULT NULL,
+    p_description_clear BOOLEAN DEFAULT FALSE,
+    p_description text DEFAULT NULL,
+    p_dealtypeid_clear BOOLEAN DEFAULT FALSE,
+    p_dealtypeid uuid DEFAULT NULL,
+    p_defaultforecastcategorytypeid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultforecastcategorytypeid uuid DEFAULT NULL,
+    p_requiresdeallines boolean DEFAULT NULL,
+    p_closewonpolicy_clear BOOLEAN DEFAULT FALSE,
+    p_closewonpolicy text DEFAULT NULL,
+    p_isdefault boolean DEFAULT NULL,
+    p_displayrank integer DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL,
+    p_includeinforecast boolean DEFAULT NULL,
+    p_closewonassigneepersonid_clear BOOLEAN DEFAULT FALSE,
+    p_closewonassigneepersonid uuid DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwPipelines" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."Pipeline"
+    SET
+        "CompanyID" = COALESCE(p_companyid, "CompanyID"),
+        "Name" = COALESCE(p_name, "Name"),
+        "Code" = COALESCE(p_code, "Code"),
+        "Description" = CASE WHEN p_description_clear THEN NULL ELSE COALESCE(p_description, "Description") END,
+        "DealTypeID" = CASE WHEN p_dealtypeid_clear THEN NULL ELSE COALESCE(p_dealtypeid, "DealTypeID") END,
+        "DefaultForecastCategoryTypeID" = CASE WHEN p_defaultforecastcategorytypeid_clear THEN NULL ELSE COALESCE(p_defaultforecastcategorytypeid, "DefaultForecastCategoryTypeID") END,
+        "RequiresDealLines" = COALESCE(p_requiresdeallines, "RequiresDealLines"),
+        "CloseWonPolicy" = CASE WHEN p_closewonpolicy_clear THEN NULL ELSE COALESCE(p_closewonpolicy, "CloseWonPolicy") END,
+        "IsDefault" = COALESCE(p_isdefault, "IsDefault"),
+        "DisplayRank" = COALESCE(p_displayrank, "DisplayRank"),
+        "IsActive" = COALESCE(p_isactive, "IsActive"),
+        "IncludeInForecast" = COALESCE(p_includeinforecast, "IncludeInForecast"),
+        "CloseWonAssigneePersonID" = CASE WHEN p_closewonassigneepersonid_clear THEN NULL ELSE COALESCE(p_closewonassigneepersonid, "CloseWonAssigneePersonID") END
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwPipelines"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdatePipeline" TO "cdp_Developer", "cdp_Integration";
+

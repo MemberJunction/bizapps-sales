@@ -2111,3 +2111,635 @@ DO $$ BEGIN GRANT EXECUTE ON FUNCTION __mj_BizAppsSales."spUpdatePipelineStage" 
 /* spUpdate Permissions for MJ_BizApps_Sales: Sales Contacts */
 
 /* spUpdate Permissions for MJ_BizApps_Sales: Pipeline Stages */
+
+
+-- ============================================================
+-- Restore/create CRUD functions for PostgreSQL catalog parity
+-- ============================================================
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateSalesAccount'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateSalesAccount"(
+    p_id uuid DEFAULT NULL,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_accounttypeid_clear BOOLEAN DEFAULT FALSE,
+    p_accounttypeid uuid DEFAULT NULL,
+    p_lifecyclestagetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_lifecyclestagetypeid uuid DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_territory_clear BOOLEAN DEFAULT FALSE,
+    p_territory character varying(100) DEFAULT NULL,
+    p_tier_clear BOOLEAN DEFAULT FALSE,
+    p_tier character varying(50) DEFAULT NULL,
+    p_icpfitscore_clear BOOLEAN DEFAULT FALSE,
+    p_icpfitscore integer DEFAULT NULL,
+    p_industrycode_clear BOOLEAN DEFAULT FALSE,
+    p_industrycode character varying(50) DEFAULT NULL,
+    p_employeecountband_clear BOOLEAN DEFAULT FALSE,
+    p_employeecountband character varying(50) DEFAULT NULL,
+    p_annualrevenueband_clear BOOLEAN DEFAULT FALSE,
+    p_annualrevenueband character varying(50) DEFAULT NULL,
+    p_healthstatus_clear BOOLEAN DEFAULT FALSE,
+    p_healthstatus character varying(50) DEFAULT NULL,
+    p_firstclosedwondate_clear BOOLEAN DEFAULT FALSE,
+    p_firstclosedwondate date DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL,
+    p_defaultprimarycontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultprimarycontactid uuid DEFAULT NULL,
+    p_defaultbillingcontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultbillingcontactid uuid DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwSalesAccounts" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."SalesAccount" (
+        "ID", "OwnerEmployeeID", "AccountTypeID", "LifecycleStageTypeID", "LeadSourceTypeID", "Territory", "Tier", "ICPFitScore", "IndustryCode", "EmployeeCountBand", "AnnualRevenueBand", "HealthStatus", "FirstClosedWonDate", "IsActive", "DefaultPrimaryContactID", "DefaultBillingContactID"
+    ) VALUES (
+        v_new_id,
+        CASE WHEN p_owneremployeeid_clear THEN NULL ELSE p_owneremployeeid END,
+        CASE WHEN p_accounttypeid_clear THEN NULL ELSE p_accounttypeid END,
+        CASE WHEN p_lifecyclestagetypeid_clear THEN NULL ELSE p_lifecyclestagetypeid END,
+        CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE p_leadsourcetypeid END,
+        CASE WHEN p_territory_clear THEN NULL ELSE p_territory END,
+        CASE WHEN p_tier_clear THEN NULL ELSE p_tier END,
+        CASE WHEN p_icpfitscore_clear THEN NULL ELSE p_icpfitscore END,
+        CASE WHEN p_industrycode_clear THEN NULL ELSE p_industrycode END,
+        CASE WHEN p_employeecountband_clear THEN NULL ELSE p_employeecountband END,
+        CASE WHEN p_annualrevenueband_clear THEN NULL ELSE p_annualrevenueband END,
+        CASE WHEN p_healthstatus_clear THEN NULL ELSE p_healthstatus END,
+        CASE WHEN p_firstclosedwondate_clear THEN NULL ELSE p_firstclosedwondate END,
+        COALESCE(p_isactive, true),
+        CASE WHEN p_defaultprimarycontactid_clear THEN NULL ELSE p_defaultprimarycontactid END,
+        CASE WHEN p_defaultbillingcontactid_clear THEN NULL ELSE p_defaultbillingcontactid END
+    );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwSalesAccounts"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateSalesAccount" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateSalesAccount'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateSalesAccount"(
+    p_id uuid,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_accounttypeid_clear BOOLEAN DEFAULT FALSE,
+    p_accounttypeid uuid DEFAULT NULL,
+    p_lifecyclestagetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_lifecyclestagetypeid uuid DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_territory_clear BOOLEAN DEFAULT FALSE,
+    p_territory character varying(100) DEFAULT NULL,
+    p_tier_clear BOOLEAN DEFAULT FALSE,
+    p_tier character varying(50) DEFAULT NULL,
+    p_icpfitscore_clear BOOLEAN DEFAULT FALSE,
+    p_icpfitscore integer DEFAULT NULL,
+    p_industrycode_clear BOOLEAN DEFAULT FALSE,
+    p_industrycode character varying(50) DEFAULT NULL,
+    p_employeecountband_clear BOOLEAN DEFAULT FALSE,
+    p_employeecountband character varying(50) DEFAULT NULL,
+    p_annualrevenueband_clear BOOLEAN DEFAULT FALSE,
+    p_annualrevenueband character varying(50) DEFAULT NULL,
+    p_healthstatus_clear BOOLEAN DEFAULT FALSE,
+    p_healthstatus character varying(50) DEFAULT NULL,
+    p_firstclosedwondate_clear BOOLEAN DEFAULT FALSE,
+    p_firstclosedwondate date DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL,
+    p_defaultprimarycontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultprimarycontactid uuid DEFAULT NULL,
+    p_defaultbillingcontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultbillingcontactid uuid DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwSalesAccounts" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."SalesAccount"
+    SET
+        "OwnerEmployeeID" = CASE WHEN p_owneremployeeid_clear THEN NULL ELSE COALESCE(p_owneremployeeid, "OwnerEmployeeID") END,
+        "AccountTypeID" = CASE WHEN p_accounttypeid_clear THEN NULL ELSE COALESCE(p_accounttypeid, "AccountTypeID") END,
+        "LifecycleStageTypeID" = CASE WHEN p_lifecyclestagetypeid_clear THEN NULL ELSE COALESCE(p_lifecyclestagetypeid, "LifecycleStageTypeID") END,
+        "LeadSourceTypeID" = CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE COALESCE(p_leadsourcetypeid, "LeadSourceTypeID") END,
+        "Territory" = CASE WHEN p_territory_clear THEN NULL ELSE COALESCE(p_territory, "Territory") END,
+        "Tier" = CASE WHEN p_tier_clear THEN NULL ELSE COALESCE(p_tier, "Tier") END,
+        "ICPFitScore" = CASE WHEN p_icpfitscore_clear THEN NULL ELSE COALESCE(p_icpfitscore, "ICPFitScore") END,
+        "IndustryCode" = CASE WHEN p_industrycode_clear THEN NULL ELSE COALESCE(p_industrycode, "IndustryCode") END,
+        "EmployeeCountBand" = CASE WHEN p_employeecountband_clear THEN NULL ELSE COALESCE(p_employeecountband, "EmployeeCountBand") END,
+        "AnnualRevenueBand" = CASE WHEN p_annualrevenueband_clear THEN NULL ELSE COALESCE(p_annualrevenueband, "AnnualRevenueBand") END,
+        "HealthStatus" = CASE WHEN p_healthstatus_clear THEN NULL ELSE COALESCE(p_healthstatus, "HealthStatus") END,
+        "FirstClosedWonDate" = CASE WHEN p_firstclosedwondate_clear THEN NULL ELSE COALESCE(p_firstclosedwondate, "FirstClosedWonDate") END,
+        "IsActive" = COALESCE(p_isactive, "IsActive"),
+        "DefaultPrimaryContactID" = CASE WHEN p_defaultprimarycontactid_clear THEN NULL ELSE COALESCE(p_defaultprimarycontactid, "DefaultPrimaryContactID") END,
+        "DefaultBillingContactID" = CASE WHEN p_defaultbillingcontactid_clear THEN NULL ELSE COALESCE(p_defaultbillingcontactid, "DefaultBillingContactID") END
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwSalesAccounts"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateSalesAccount" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateSalesContact'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateSalesContact"(
+    p_id uuid DEFAULT NULL,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_lifecyclestagetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_lifecyclestagetypeid uuid DEFAULT NULL,
+    p_buyingroletypeid_clear BOOLEAN DEFAULT FALSE,
+    p_buyingroletypeid uuid DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_seniority_clear BOOLEAN DEFAULT FALSE,
+    p_seniority character varying(50) DEFAULT NULL,
+    p_optedoutofoutreach boolean DEFAULT NULL,
+    p_donotcontactreason_clear BOOLEAN DEFAULT FALSE,
+    p_donotcontactreason character varying(500) DEFAULT NULL,
+    p_lastengagedat_clear BOOLEAN DEFAULT FALSE,
+    p_lastengagedat timestamp with time zone DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwSalesContacts" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."SalesContact" (
+        "ID", "OwnerEmployeeID", "LifecycleStageTypeID", "BuyingRoleTypeID", "LeadSourceTypeID", "Seniority", "OptedOutOfOutreach", "DoNotContactReason", "LastEngagedAt"
+    ) VALUES (
+        v_new_id,
+        CASE WHEN p_owneremployeeid_clear THEN NULL ELSE p_owneremployeeid END,
+        CASE WHEN p_lifecyclestagetypeid_clear THEN NULL ELSE p_lifecyclestagetypeid END,
+        CASE WHEN p_buyingroletypeid_clear THEN NULL ELSE p_buyingroletypeid END,
+        CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE p_leadsourcetypeid END,
+        CASE WHEN p_seniority_clear THEN NULL ELSE p_seniority END,
+        COALESCE(p_optedoutofoutreach, false),
+        CASE WHEN p_donotcontactreason_clear THEN NULL ELSE p_donotcontactreason END,
+        CASE WHEN p_lastengagedat_clear THEN NULL ELSE p_lastengagedat END
+    );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwSalesContacts"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateSalesContact" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateSalesContact'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateSalesContact"(
+    p_id uuid,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_lifecyclestagetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_lifecyclestagetypeid uuid DEFAULT NULL,
+    p_buyingroletypeid_clear BOOLEAN DEFAULT FALSE,
+    p_buyingroletypeid uuid DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_seniority_clear BOOLEAN DEFAULT FALSE,
+    p_seniority character varying(50) DEFAULT NULL,
+    p_optedoutofoutreach boolean DEFAULT NULL,
+    p_donotcontactreason_clear BOOLEAN DEFAULT FALSE,
+    p_donotcontactreason character varying(500) DEFAULT NULL,
+    p_lastengagedat_clear BOOLEAN DEFAULT FALSE,
+    p_lastengagedat timestamp with time zone DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwSalesContacts" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."SalesContact"
+    SET
+        "OwnerEmployeeID" = CASE WHEN p_owneremployeeid_clear THEN NULL ELSE COALESCE(p_owneremployeeid, "OwnerEmployeeID") END,
+        "LifecycleStageTypeID" = CASE WHEN p_lifecyclestagetypeid_clear THEN NULL ELSE COALESCE(p_lifecyclestagetypeid, "LifecycleStageTypeID") END,
+        "BuyingRoleTypeID" = CASE WHEN p_buyingroletypeid_clear THEN NULL ELSE COALESCE(p_buyingroletypeid, "BuyingRoleTypeID") END,
+        "LeadSourceTypeID" = CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE COALESCE(p_leadsourcetypeid, "LeadSourceTypeID") END,
+        "Seniority" = CASE WHEN p_seniority_clear THEN NULL ELSE COALESCE(p_seniority, "Seniority") END,
+        "OptedOutOfOutreach" = COALESCE(p_optedoutofoutreach, "OptedOutOfOutreach"),
+        "DoNotContactReason" = CASE WHEN p_donotcontactreason_clear THEN NULL ELSE COALESCE(p_donotcontactreason, "DoNotContactReason") END,
+        "LastEngagedAt" = CASE WHEN p_lastengagedat_clear THEN NULL ELSE COALESCE(p_lastengagedat, "LastEngagedAt") END
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwSalesContacts"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateSalesContact" TO "cdp_Developer", "cdp_Integration";
+
+
+
+-- ============================================================
+-- Restore Deal CRUD functions dropped via vwSalesAccounts/vwSalesContacts -> vwDealsGenerated -> vwDeals CASCADE
+-- ============================================================
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateDeal'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateDeal"(
+    p_id uuid DEFAULT NULL,
+    p_dealnumber_clear BOOLEAN DEFAULT FALSE,
+    p_dealnumber character varying(50) DEFAULT NULL,
+    p_name character varying(500) DEFAULT NULL,
+    p_pipelineid uuid DEFAULT NULL,
+    p_pipelinestageid_clear BOOLEAN DEFAULT FALSE,
+    p_pipelinestageid uuid DEFAULT NULL,
+    p_dealtypeid_clear BOOLEAN DEFAULT FALSE,
+    p_dealtypeid uuid DEFAULT NULL,
+    p_dealstatustypeid_clear BOOLEAN DEFAULT FALSE,
+    p_dealstatustypeid uuid DEFAULT NULL,
+    p_accountid_clear BOOLEAN DEFAULT FALSE,
+    p_accountid uuid DEFAULT NULL,
+    p_primarycontactid_clear BOOLEAN DEFAULT FALSE,
+    p_primarycontactid uuid DEFAULT NULL,
+    p_billingcontactid_clear BOOLEAN DEFAULT FALSE,
+    p_billingcontactid uuid DEFAULT NULL,
+    p_companyid uuid DEFAULT NULL,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_amount_clear BOOLEAN DEFAULT FALSE,
+    p_amount numeric(19,4) DEFAULT NULL,
+    p_amountiscomputed boolean DEFAULT NULL,
+    p_amountcomputedat_clear BOOLEAN DEFAULT FALSE,
+    p_amountcomputedat timestamp with time zone DEFAULT NULL,
+    p_amountsourcehash_clear BOOLEAN DEFAULT FALSE,
+    p_amountsourcehash character varying(128) DEFAULT NULL,
+    p_currencyid_clear BOOLEAN DEFAULT FALSE,
+    p_currencyid uuid DEFAULT NULL,
+    p_mrr_clear BOOLEAN DEFAULT FALSE,
+    p_mrr numeric(19,4) DEFAULT NULL,
+    p_arr_clear BOOLEAN DEFAULT FALSE,
+    p_arr numeric(19,4) DEFAULT NULL,
+    p_termmonths_clear BOOLEAN DEFAULT FALSE,
+    p_termmonths integer DEFAULT NULL,
+    p_estimatedprojectweeks_clear BOOLEAN DEFAULT FALSE,
+    p_estimatedprojectweeks integer DEFAULT NULL,
+    p_executiondate_clear BOOLEAN DEFAULT FALSE,
+    p_executiondate date DEFAULT NULL,
+    p_startdate_clear BOOLEAN DEFAULT FALSE,
+    p_startdate date DEFAULT NULL,
+    p_expectedclosedate_clear BOOLEAN DEFAULT FALSE,
+    p_expectedclosedate date DEFAULT NULL,
+    p_actualclosedate_clear BOOLEAN DEFAULT FALSE,
+    p_actualclosedate date DEFAULT NULL,
+    p_probability_clear BOOLEAN DEFAULT FALSE,
+    p_probability numeric(5,2) DEFAULT NULL,
+    p_forecastcategorytypeid_clear BOOLEAN DEFAULT FALSE,
+    p_forecastcategorytypeid uuid DEFAULT NULL,
+    p_lossreasonid_clear BOOLEAN DEFAULT FALSE,
+    p_lossreasonid uuid DEFAULT NULL,
+    p_lossnotes_clear BOOLEAN DEFAULT FALSE,
+    p_lossnotes text DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_campaignid_clear BOOLEAN DEFAULT FALSE,
+    p_campaignid uuid DEFAULT NULL,
+    p_contractid_clear BOOLEAN DEFAULT FALSE,
+    p_contractid uuid DEFAULT NULL,
+    p_renewscontractid_clear BOOLEAN DEFAULT FALSE,
+    p_renewscontractid uuid DEFAULT NULL,
+    p_autorenew boolean DEFAULT NULL,
+    p_annualincreasepctoverride_clear BOOLEAN DEFAULT FALSE,
+    p_annualincreasepctoverride numeric(5,2) DEFAULT NULL,
+    p_cancellationnoticedaysoverride_clear BOOLEAN DEFAULT FALSE,
+    p_cancellationnoticedaysoverride integer DEFAULT NULL,
+    p_paymentmethod_clear BOOLEAN DEFAULT FALSE,
+    p_paymentmethod character varying(50) DEFAULT NULL,
+    p_standardagreementmodified boolean DEFAULT NULL,
+    p_contractvariances_clear BOOLEAN DEFAULT FALSE,
+    p_contractvariances text DEFAULT NULL,
+    p_description_clear BOOLEAN DEFAULT FALSE,
+    p_description text DEFAULT NULL,
+    p_nextstep_clear BOOLEAN DEFAULT FALSE,
+    p_nextstep character varying(1000) DEFAULT NULL,
+    p_nextstepdate_clear BOOLEAN DEFAULT FALSE,
+    p_nextstepdate date DEFAULT NULL,
+    p_closedat_clear BOOLEAN DEFAULT FALSE,
+    p_closedat timestamp with time zone DEFAULT NULL,
+    p_closedbyuserid_clear BOOLEAN DEFAULT FALSE,
+    p_closedbyuserid uuid DEFAULT NULL,
+    p_orderid_clear BOOLEAN DEFAULT FALSE,
+    p_orderid uuid DEFAULT NULL,
+    p_predictedwinprobability_clear BOOLEAN DEFAULT FALSE,
+    p_predictedwinprobability numeric(5,4) DEFAULT NULL,
+    p_predictedwinriskband_clear BOOLEAN DEFAULT FALSE,
+    p_predictedwinriskband character varying(20) DEFAULT NULL,
+    p_predictedwinscoredat_clear BOOLEAN DEFAULT FALSE,
+    p_predictedwinscoredat timestamp with time zone DEFAULT NULL,
+    p_leadsourcedetail_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcedetail character varying(500) DEFAULT NULL,
+    p_creationdate timestamp with time zone DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDeals" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."Deal" (
+        "ID", "DealNumber", "Name", "PipelineID", "PipelineStageID", "DealTypeID", "DealStatusTypeID", "AccountID", "PrimaryContactID", "BillingContactID", "CompanyID", "OwnerEmployeeID", "Amount", "AmountIsComputed", "AmountComputedAt", "AmountSourceHash", "CurrencyID", "MRR", "ARR", "TermMonths", "EstimatedProjectWeeks", "ExecutionDate", "StartDate", "ExpectedCloseDate", "ActualCloseDate", "Probability", "ForecastCategoryTypeID", "LossReasonID", "LossNotes", "LeadSourceTypeID", "CampaignID", "ContractID", "RenewsContractID", "AutoRenew", "AnnualIncreasePctOverride", "CancellationNoticeDaysOverride", "PaymentMethod", "StandardAgreementModified", "ContractVariances", "Description", "NextStep", "NextStepDate", "ClosedAt", "ClosedByUserID", "OrderID", "PredictedWinProbability", "PredictedWinRiskBand", "PredictedWinScoredAt", "LeadSourceDetail", "CreationDate"
+    ) VALUES (
+        v_new_id,
+        CASE WHEN p_dealnumber_clear THEN NULL ELSE p_dealnumber END,
+        p_name,
+        p_pipelineid,
+        CASE WHEN p_pipelinestageid_clear THEN NULL ELSE p_pipelinestageid END,
+        CASE WHEN p_dealtypeid_clear THEN NULL ELSE p_dealtypeid END,
+        CASE WHEN p_dealstatustypeid_clear THEN NULL ELSE p_dealstatustypeid END,
+        CASE WHEN p_accountid_clear THEN NULL ELSE p_accountid END,
+        CASE WHEN p_primarycontactid_clear THEN NULL ELSE p_primarycontactid END,
+        CASE WHEN p_billingcontactid_clear THEN NULL ELSE p_billingcontactid END,
+        p_companyid,
+        CASE WHEN p_owneremployeeid_clear THEN NULL ELSE p_owneremployeeid END,
+        CASE WHEN p_amount_clear THEN NULL ELSE p_amount END,
+        COALESCE(p_amountiscomputed, false),
+        CASE WHEN p_amountcomputedat_clear THEN NULL ELSE p_amountcomputedat END,
+        CASE WHEN p_amountsourcehash_clear THEN NULL ELSE p_amountsourcehash END,
+        CASE WHEN p_currencyid_clear THEN NULL ELSE p_currencyid END,
+        CASE WHEN p_mrr_clear THEN NULL ELSE p_mrr END,
+        CASE WHEN p_arr_clear THEN NULL ELSE p_arr END,
+        CASE WHEN p_termmonths_clear THEN NULL ELSE p_termmonths END,
+        CASE WHEN p_estimatedprojectweeks_clear THEN NULL ELSE p_estimatedprojectweeks END,
+        CASE WHEN p_executiondate_clear THEN NULL ELSE p_executiondate END,
+        CASE WHEN p_startdate_clear THEN NULL ELSE p_startdate END,
+        CASE WHEN p_expectedclosedate_clear THEN NULL ELSE p_expectedclosedate END,
+        CASE WHEN p_actualclosedate_clear THEN NULL ELSE p_actualclosedate END,
+        CASE WHEN p_probability_clear THEN NULL ELSE p_probability END,
+        CASE WHEN p_forecastcategorytypeid_clear THEN NULL ELSE p_forecastcategorytypeid END,
+        CASE WHEN p_lossreasonid_clear THEN NULL ELSE p_lossreasonid END,
+        CASE WHEN p_lossnotes_clear THEN NULL ELSE p_lossnotes END,
+        CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE p_leadsourcetypeid END,
+        CASE WHEN p_campaignid_clear THEN NULL ELSE p_campaignid END,
+        CASE WHEN p_contractid_clear THEN NULL ELSE p_contractid END,
+        CASE WHEN p_renewscontractid_clear THEN NULL ELSE p_renewscontractid END,
+        COALESCE(p_autorenew, false),
+        CASE WHEN p_annualincreasepctoverride_clear THEN NULL ELSE p_annualincreasepctoverride END,
+        CASE WHEN p_cancellationnoticedaysoverride_clear THEN NULL ELSE p_cancellationnoticedaysoverride END,
+        CASE WHEN p_paymentmethod_clear THEN NULL ELSE COALESCE(p_paymentmethod, 'ACH'::character varying) END,
+        COALESCE(p_standardagreementmodified, false),
+        CASE WHEN p_contractvariances_clear THEN NULL ELSE p_contractvariances END,
+        CASE WHEN p_description_clear THEN NULL ELSE p_description END,
+        CASE WHEN p_nextstep_clear THEN NULL ELSE p_nextstep END,
+        CASE WHEN p_nextstepdate_clear THEN NULL ELSE p_nextstepdate END,
+        CASE WHEN p_closedat_clear THEN NULL ELSE p_closedat END,
+        CASE WHEN p_closedbyuserid_clear THEN NULL ELSE p_closedbyuserid END,
+        CASE WHEN p_orderid_clear THEN NULL ELSE p_orderid END,
+        CASE WHEN p_predictedwinprobability_clear THEN NULL ELSE p_predictedwinprobability END,
+        CASE WHEN p_predictedwinriskband_clear THEN NULL ELSE p_predictedwinriskband END,
+        CASE WHEN p_predictedwinscoredat_clear THEN NULL ELSE p_predictedwinscoredat END,
+        CASE WHEN p_leadsourcedetail_clear THEN NULL ELSE p_leadsourcedetail END,
+        COALESCE(p_creationdate, now())
+    );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDeals"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateDeal" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateDeal'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateDeal"(
+    p_id uuid,
+    p_dealnumber_clear BOOLEAN DEFAULT FALSE,
+    p_dealnumber character varying(50) DEFAULT NULL,
+    p_name character varying(500) DEFAULT NULL,
+    p_pipelineid uuid DEFAULT NULL,
+    p_pipelinestageid_clear BOOLEAN DEFAULT FALSE,
+    p_pipelinestageid uuid DEFAULT NULL,
+    p_dealtypeid_clear BOOLEAN DEFAULT FALSE,
+    p_dealtypeid uuid DEFAULT NULL,
+    p_dealstatustypeid_clear BOOLEAN DEFAULT FALSE,
+    p_dealstatustypeid uuid DEFAULT NULL,
+    p_accountid_clear BOOLEAN DEFAULT FALSE,
+    p_accountid uuid DEFAULT NULL,
+    p_primarycontactid_clear BOOLEAN DEFAULT FALSE,
+    p_primarycontactid uuid DEFAULT NULL,
+    p_billingcontactid_clear BOOLEAN DEFAULT FALSE,
+    p_billingcontactid uuid DEFAULT NULL,
+    p_companyid uuid DEFAULT NULL,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_amount_clear BOOLEAN DEFAULT FALSE,
+    p_amount numeric(19,4) DEFAULT NULL,
+    p_amountiscomputed boolean DEFAULT NULL,
+    p_amountcomputedat_clear BOOLEAN DEFAULT FALSE,
+    p_amountcomputedat timestamp with time zone DEFAULT NULL,
+    p_amountsourcehash_clear BOOLEAN DEFAULT FALSE,
+    p_amountsourcehash character varying(128) DEFAULT NULL,
+    p_currencyid_clear BOOLEAN DEFAULT FALSE,
+    p_currencyid uuid DEFAULT NULL,
+    p_mrr_clear BOOLEAN DEFAULT FALSE,
+    p_mrr numeric(19,4) DEFAULT NULL,
+    p_arr_clear BOOLEAN DEFAULT FALSE,
+    p_arr numeric(19,4) DEFAULT NULL,
+    p_termmonths_clear BOOLEAN DEFAULT FALSE,
+    p_termmonths integer DEFAULT NULL,
+    p_estimatedprojectweeks_clear BOOLEAN DEFAULT FALSE,
+    p_estimatedprojectweeks integer DEFAULT NULL,
+    p_executiondate_clear BOOLEAN DEFAULT FALSE,
+    p_executiondate date DEFAULT NULL,
+    p_startdate_clear BOOLEAN DEFAULT FALSE,
+    p_startdate date DEFAULT NULL,
+    p_expectedclosedate_clear BOOLEAN DEFAULT FALSE,
+    p_expectedclosedate date DEFAULT NULL,
+    p_actualclosedate_clear BOOLEAN DEFAULT FALSE,
+    p_actualclosedate date DEFAULT NULL,
+    p_probability_clear BOOLEAN DEFAULT FALSE,
+    p_probability numeric(5,2) DEFAULT NULL,
+    p_forecastcategorytypeid_clear BOOLEAN DEFAULT FALSE,
+    p_forecastcategorytypeid uuid DEFAULT NULL,
+    p_lossreasonid_clear BOOLEAN DEFAULT FALSE,
+    p_lossreasonid uuid DEFAULT NULL,
+    p_lossnotes_clear BOOLEAN DEFAULT FALSE,
+    p_lossnotes text DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_campaignid_clear BOOLEAN DEFAULT FALSE,
+    p_campaignid uuid DEFAULT NULL,
+    p_contractid_clear BOOLEAN DEFAULT FALSE,
+    p_contractid uuid DEFAULT NULL,
+    p_renewscontractid_clear BOOLEAN DEFAULT FALSE,
+    p_renewscontractid uuid DEFAULT NULL,
+    p_autorenew boolean DEFAULT NULL,
+    p_annualincreasepctoverride_clear BOOLEAN DEFAULT FALSE,
+    p_annualincreasepctoverride numeric(5,2) DEFAULT NULL,
+    p_cancellationnoticedaysoverride_clear BOOLEAN DEFAULT FALSE,
+    p_cancellationnoticedaysoverride integer DEFAULT NULL,
+    p_paymentmethod_clear BOOLEAN DEFAULT FALSE,
+    p_paymentmethod character varying(50) DEFAULT NULL,
+    p_standardagreementmodified boolean DEFAULT NULL,
+    p_contractvariances_clear BOOLEAN DEFAULT FALSE,
+    p_contractvariances text DEFAULT NULL,
+    p_description_clear BOOLEAN DEFAULT FALSE,
+    p_description text DEFAULT NULL,
+    p_nextstep_clear BOOLEAN DEFAULT FALSE,
+    p_nextstep character varying(1000) DEFAULT NULL,
+    p_nextstepdate_clear BOOLEAN DEFAULT FALSE,
+    p_nextstepdate date DEFAULT NULL,
+    p_closedat_clear BOOLEAN DEFAULT FALSE,
+    p_closedat timestamp with time zone DEFAULT NULL,
+    p_closedbyuserid_clear BOOLEAN DEFAULT FALSE,
+    p_closedbyuserid uuid DEFAULT NULL,
+    p_orderid_clear BOOLEAN DEFAULT FALSE,
+    p_orderid uuid DEFAULT NULL,
+    p_predictedwinprobability_clear BOOLEAN DEFAULT FALSE,
+    p_predictedwinprobability numeric(5,4) DEFAULT NULL,
+    p_predictedwinriskband_clear BOOLEAN DEFAULT FALSE,
+    p_predictedwinriskband character varying(20) DEFAULT NULL,
+    p_predictedwinscoredat_clear BOOLEAN DEFAULT FALSE,
+    p_predictedwinscoredat timestamp with time zone DEFAULT NULL,
+    p_leadsourcedetail_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcedetail character varying(500) DEFAULT NULL,
+    p_creationdate timestamp with time zone DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDeals" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."Deal"
+    SET
+        "DealNumber" = CASE WHEN p_dealnumber_clear THEN NULL ELSE COALESCE(p_dealnumber, "DealNumber") END,
+        "Name" = COALESCE(p_name, "Name"),
+        "PipelineID" = COALESCE(p_pipelineid, "PipelineID"),
+        "PipelineStageID" = CASE WHEN p_pipelinestageid_clear THEN NULL ELSE COALESCE(p_pipelinestageid, "PipelineStageID") END,
+        "DealTypeID" = CASE WHEN p_dealtypeid_clear THEN NULL ELSE COALESCE(p_dealtypeid, "DealTypeID") END,
+        "DealStatusTypeID" = CASE WHEN p_dealstatustypeid_clear THEN NULL ELSE COALESCE(p_dealstatustypeid, "DealStatusTypeID") END,
+        "AccountID" = CASE WHEN p_accountid_clear THEN NULL ELSE COALESCE(p_accountid, "AccountID") END,
+        "PrimaryContactID" = CASE WHEN p_primarycontactid_clear THEN NULL ELSE COALESCE(p_primarycontactid, "PrimaryContactID") END,
+        "BillingContactID" = CASE WHEN p_billingcontactid_clear THEN NULL ELSE COALESCE(p_billingcontactid, "BillingContactID") END,
+        "CompanyID" = COALESCE(p_companyid, "CompanyID"),
+        "OwnerEmployeeID" = CASE WHEN p_owneremployeeid_clear THEN NULL ELSE COALESCE(p_owneremployeeid, "OwnerEmployeeID") END,
+        "Amount" = CASE WHEN p_amount_clear THEN NULL ELSE COALESCE(p_amount, "Amount") END,
+        "AmountIsComputed" = COALESCE(p_amountiscomputed, "AmountIsComputed"),
+        "AmountComputedAt" = CASE WHEN p_amountcomputedat_clear THEN NULL ELSE COALESCE(p_amountcomputedat, "AmountComputedAt") END,
+        "AmountSourceHash" = CASE WHEN p_amountsourcehash_clear THEN NULL ELSE COALESCE(p_amountsourcehash, "AmountSourceHash") END,
+        "CurrencyID" = CASE WHEN p_currencyid_clear THEN NULL ELSE COALESCE(p_currencyid, "CurrencyID") END,
+        "MRR" = CASE WHEN p_mrr_clear THEN NULL ELSE COALESCE(p_mrr, "MRR") END,
+        "ARR" = CASE WHEN p_arr_clear THEN NULL ELSE COALESCE(p_arr, "ARR") END,
+        "TermMonths" = CASE WHEN p_termmonths_clear THEN NULL ELSE COALESCE(p_termmonths, "TermMonths") END,
+        "EstimatedProjectWeeks" = CASE WHEN p_estimatedprojectweeks_clear THEN NULL ELSE COALESCE(p_estimatedprojectweeks, "EstimatedProjectWeeks") END,
+        "ExecutionDate" = CASE WHEN p_executiondate_clear THEN NULL ELSE COALESCE(p_executiondate, "ExecutionDate") END,
+        "StartDate" = CASE WHEN p_startdate_clear THEN NULL ELSE COALESCE(p_startdate, "StartDate") END,
+        "ExpectedCloseDate" = CASE WHEN p_expectedclosedate_clear THEN NULL ELSE COALESCE(p_expectedclosedate, "ExpectedCloseDate") END,
+        "ActualCloseDate" = CASE WHEN p_actualclosedate_clear THEN NULL ELSE COALESCE(p_actualclosedate, "ActualCloseDate") END,
+        "Probability" = CASE WHEN p_probability_clear THEN NULL ELSE COALESCE(p_probability, "Probability") END,
+        "ForecastCategoryTypeID" = CASE WHEN p_forecastcategorytypeid_clear THEN NULL ELSE COALESCE(p_forecastcategorytypeid, "ForecastCategoryTypeID") END,
+        "LossReasonID" = CASE WHEN p_lossreasonid_clear THEN NULL ELSE COALESCE(p_lossreasonid, "LossReasonID") END,
+        "LossNotes" = CASE WHEN p_lossnotes_clear THEN NULL ELSE COALESCE(p_lossnotes, "LossNotes") END,
+        "LeadSourceTypeID" = CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE COALESCE(p_leadsourcetypeid, "LeadSourceTypeID") END,
+        "CampaignID" = CASE WHEN p_campaignid_clear THEN NULL ELSE COALESCE(p_campaignid, "CampaignID") END,
+        "ContractID" = CASE WHEN p_contractid_clear THEN NULL ELSE COALESCE(p_contractid, "ContractID") END,
+        "RenewsContractID" = CASE WHEN p_renewscontractid_clear THEN NULL ELSE COALESCE(p_renewscontractid, "RenewsContractID") END,
+        "AutoRenew" = COALESCE(p_autorenew, "AutoRenew"),
+        "AnnualIncreasePctOverride" = CASE WHEN p_annualincreasepctoverride_clear THEN NULL ELSE COALESCE(p_annualincreasepctoverride, "AnnualIncreasePctOverride") END,
+        "CancellationNoticeDaysOverride" = CASE WHEN p_cancellationnoticedaysoverride_clear THEN NULL ELSE COALESCE(p_cancellationnoticedaysoverride, "CancellationNoticeDaysOverride") END,
+        "PaymentMethod" = CASE WHEN p_paymentmethod_clear THEN NULL ELSE COALESCE(p_paymentmethod, "PaymentMethod") END,
+        "StandardAgreementModified" = COALESCE(p_standardagreementmodified, "StandardAgreementModified"),
+        "ContractVariances" = CASE WHEN p_contractvariances_clear THEN NULL ELSE COALESCE(p_contractvariances, "ContractVariances") END,
+        "Description" = CASE WHEN p_description_clear THEN NULL ELSE COALESCE(p_description, "Description") END,
+        "NextStep" = CASE WHEN p_nextstep_clear THEN NULL ELSE COALESCE(p_nextstep, "NextStep") END,
+        "NextStepDate" = CASE WHEN p_nextstepdate_clear THEN NULL ELSE COALESCE(p_nextstepdate, "NextStepDate") END,
+        "ClosedAt" = CASE WHEN p_closedat_clear THEN NULL ELSE COALESCE(p_closedat, "ClosedAt") END,
+        "ClosedByUserID" = CASE WHEN p_closedbyuserid_clear THEN NULL ELSE COALESCE(p_closedbyuserid, "ClosedByUserID") END,
+        "OrderID" = CASE WHEN p_orderid_clear THEN NULL ELSE COALESCE(p_orderid, "OrderID") END,
+        "PredictedWinProbability" = CASE WHEN p_predictedwinprobability_clear THEN NULL ELSE COALESCE(p_predictedwinprobability, "PredictedWinProbability") END,
+        "PredictedWinRiskBand" = CASE WHEN p_predictedwinriskband_clear THEN NULL ELSE COALESCE(p_predictedwinriskband, "PredictedWinRiskBand") END,
+        "PredictedWinScoredAt" = CASE WHEN p_predictedwinscoredat_clear THEN NULL ELSE COALESCE(p_predictedwinscoredat, "PredictedWinScoredAt") END,
+        "LeadSourceDetail" = CASE WHEN p_leadsourcedetail_clear THEN NULL ELSE COALESCE(p_leadsourcedetail, "LeadSourceDetail") END,
+        "CreationDate" = COALESCE(p_creationdate, "CreationDate")
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDeals"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateDeal" TO "cdp_Developer", "cdp_Integration";
+

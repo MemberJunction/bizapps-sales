@@ -3035,3 +3035,231 @@ BEGIN
     RETURN QUERY SELECT * FROM __mj_bizappssales."vwDealDigestAudienceTypes" WHERE "ID" = v_id;
 END;
 $$;
+
+
+-- ============================================================
+-- Restore/create CRUD functions for PostgreSQL catalog parity
+-- ============================================================
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateDealDigestAudienceType'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateDealDigestAudienceType"(
+    p_id uuid,
+    p_code character varying(50) DEFAULT NULL,
+    p_name character varying(100) DEFAULT NULL,
+    p_description_clear BOOLEAN DEFAULT FALSE,
+    p_description text DEFAULT NULL,
+    p_isportfoliowide boolean DEFAULT NULL,
+    p_mindayslapsed_clear BOOLEAN DEFAULT FALSE,
+    p_mindayslapsed integer DEFAULT NULL,
+    p_includemissingclosedate boolean DEFAULT NULL,
+    p_sendwhenempty boolean DEFAULT NULL,
+    p_groupbycompany boolean DEFAULT NULL,
+    p_subjecttemplate_clear BOOLEAN DEFAULT FALSE,
+    p_subjecttemplate character varying(255) DEFAULT NULL,
+    p_introtemplate_clear BOOLEAN DEFAULT FALSE,
+    p_introtemplate text DEFAULT NULL,
+    p_emptymessage_clear BOOLEAN DEFAULT FALSE,
+    p_emptymessage character varying(500) DEFAULT NULL,
+    p_displayrank integer DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealDigestAudienceTypes" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."DealDigestAudienceType"
+    SET
+        "Code" = COALESCE(p_code, "Code"),
+        "Name" = COALESCE(p_name, "Name"),
+        "Description" = CASE WHEN p_description_clear THEN NULL ELSE COALESCE(p_description, "Description") END,
+        "IsPortfolioWide" = COALESCE(p_isportfoliowide, "IsPortfolioWide"),
+        "MinDaysLapsed" = CASE WHEN p_mindayslapsed_clear THEN NULL ELSE COALESCE(p_mindayslapsed, "MinDaysLapsed") END,
+        "IncludeMissingCloseDate" = COALESCE(p_includemissingclosedate, "IncludeMissingCloseDate"),
+        "SendWhenEmpty" = COALESCE(p_sendwhenempty, "SendWhenEmpty"),
+        "GroupByCompany" = COALESCE(p_groupbycompany, "GroupByCompany"),
+        "SubjectTemplate" = CASE WHEN p_subjecttemplate_clear THEN NULL ELSE COALESCE(p_subjecttemplate, "SubjectTemplate") END,
+        "IntroTemplate" = CASE WHEN p_introtemplate_clear THEN NULL ELSE COALESCE(p_introtemplate, "IntroTemplate") END,
+        "EmptyMessage" = CASE WHEN p_emptymessage_clear THEN NULL ELSE COALESCE(p_emptymessage, "EmptyMessage") END,
+        "DisplayRank" = COALESCE(p_displayrank, "DisplayRank"),
+        "IsActive" = COALESCE(p_isactive, "IsActive")
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealDigestAudienceTypes"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateDealDigestAudienceType" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spDeleteDealDigestAudienceType'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spDeleteDealDigestAudienceType"(
+    p_id uuid
+) RETURNS TABLE("ID" uuid) AS $$
+#variable_conflict use_column
+DECLARE
+    v_affected_count INTEGER;
+BEGIN
+    DELETE FROM "__mj_bizappssales"."DealDigestAudienceType"
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_affected_count = ROW_COUNT;
+    IF v_affected_count = 0 THEN
+        RETURN QUERY SELECT NULL::uuid AS "ID";
+    ELSE
+        RETURN QUERY SELECT p_id AS "ID";
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spDeleteDealDigestAudienceType" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateDealDigestRecipient'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateDealDigestRecipient"(
+    p_id uuid DEFAULT NULL,
+    p_dealdigestaudiencetypeid uuid DEFAULT NULL,
+    p_companyid_clear BOOLEAN DEFAULT FALSE,
+    p_companyid uuid DEFAULT NULL,
+    p_employeeid uuid DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealDigestRecipients" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."DealDigestRecipient" (
+        "ID", "DealDigestAudienceTypeID", "CompanyID", "EmployeeID", "IsActive"
+    ) VALUES (
+        v_new_id,
+        p_dealdigestaudiencetypeid,
+        CASE WHEN p_companyid_clear THEN NULL ELSE p_companyid END,
+        p_employeeid,
+        COALESCE(p_isactive, true)
+    );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealDigestRecipients"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateDealDigestRecipient" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateDealDigestRecipient'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateDealDigestRecipient"(
+    p_id uuid,
+    p_dealdigestaudiencetypeid uuid DEFAULT NULL,
+    p_companyid_clear BOOLEAN DEFAULT FALSE,
+    p_companyid uuid DEFAULT NULL,
+    p_employeeid uuid DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealDigestRecipients" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."DealDigestRecipient"
+    SET
+        "DealDigestAudienceTypeID" = COALESCE(p_dealdigestaudiencetypeid, "DealDigestAudienceTypeID"),
+        "CompanyID" = CASE WHEN p_companyid_clear THEN NULL ELSE COALESCE(p_companyid, "CompanyID") END,
+        "EmployeeID" = COALESCE(p_employeeid, "EmployeeID"),
+        "IsActive" = COALESCE(p_isactive, "IsActive")
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealDigestRecipients"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateDealDigestRecipient" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spDeleteDealDigestRecipient'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spDeleteDealDigestRecipient"(
+    p_id uuid
+) RETURNS TABLE("ID" uuid) AS $$
+#variable_conflict use_column
+DECLARE
+    v_affected_count INTEGER;
+BEGIN
+    DELETE FROM "__mj_bizappssales"."DealDigestRecipient"
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_affected_count = ROW_COUNT;
+    IF v_affected_count = 0 THEN
+        RETURN QUERY SELECT NULL::uuid AS "ID";
+    ELSE
+        RETURN QUERY SELECT p_id AS "ID";
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spDeleteDealDigestRecipient" TO "cdp_Developer", "cdp_Integration";
+

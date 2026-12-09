@@ -352,3 +352,166 @@ DO $$ BEGIN GRANT EXECUTE ON FUNCTION __mj_BizAppsSales."spDeleteSalesAccount" T
 /* Create IS-A parent field Acronym on MJ_BizApps_Sales: Sales Accounts */
 
 /* spUpdate Permissions for MJ_BizApps_Sales: Sales Accounts */
+
+
+-- ============================================================
+-- Restore/create CRUD functions for PostgreSQL catalog parity
+-- ============================================================
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateSalesAccount'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateSalesAccount"(
+    p_id uuid DEFAULT NULL,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_accounttypeid_clear BOOLEAN DEFAULT FALSE,
+    p_accounttypeid uuid DEFAULT NULL,
+    p_lifecyclestagetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_lifecyclestagetypeid uuid DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_territory_clear BOOLEAN DEFAULT FALSE,
+    p_territory character varying(100) DEFAULT NULL,
+    p_tier_clear BOOLEAN DEFAULT FALSE,
+    p_tier character varying(50) DEFAULT NULL,
+    p_icpfitscore_clear BOOLEAN DEFAULT FALSE,
+    p_icpfitscore integer DEFAULT NULL,
+    p_industrycode_clear BOOLEAN DEFAULT FALSE,
+    p_industrycode character varying(50) DEFAULT NULL,
+    p_employeecountband_clear BOOLEAN DEFAULT FALSE,
+    p_employeecountband character varying(50) DEFAULT NULL,
+    p_annualrevenueband_clear BOOLEAN DEFAULT FALSE,
+    p_annualrevenueband character varying(50) DEFAULT NULL,
+    p_healthstatus_clear BOOLEAN DEFAULT FALSE,
+    p_healthstatus character varying(50) DEFAULT NULL,
+    p_firstclosedwondate_clear BOOLEAN DEFAULT FALSE,
+    p_firstclosedwondate date DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL,
+    p_defaultprimarycontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultprimarycontactid uuid DEFAULT NULL,
+    p_defaultbillingcontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultbillingcontactid uuid DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwSalesAccounts" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."SalesAccount" (
+        "ID", "OwnerEmployeeID", "AccountTypeID", "LifecycleStageTypeID", "LeadSourceTypeID", "Territory", "Tier", "ICPFitScore", "IndustryCode", "EmployeeCountBand", "AnnualRevenueBand", "HealthStatus", "FirstClosedWonDate", "IsActive", "DefaultPrimaryContactID", "DefaultBillingContactID"
+    ) VALUES (
+        v_new_id,
+        CASE WHEN p_owneremployeeid_clear THEN NULL ELSE p_owneremployeeid END,
+        CASE WHEN p_accounttypeid_clear THEN NULL ELSE p_accounttypeid END,
+        CASE WHEN p_lifecyclestagetypeid_clear THEN NULL ELSE p_lifecyclestagetypeid END,
+        CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE p_leadsourcetypeid END,
+        CASE WHEN p_territory_clear THEN NULL ELSE p_territory END,
+        CASE WHEN p_tier_clear THEN NULL ELSE p_tier END,
+        CASE WHEN p_icpfitscore_clear THEN NULL ELSE p_icpfitscore END,
+        CASE WHEN p_industrycode_clear THEN NULL ELSE p_industrycode END,
+        CASE WHEN p_employeecountband_clear THEN NULL ELSE p_employeecountband END,
+        CASE WHEN p_annualrevenueband_clear THEN NULL ELSE p_annualrevenueband END,
+        CASE WHEN p_healthstatus_clear THEN NULL ELSE p_healthstatus END,
+        CASE WHEN p_firstclosedwondate_clear THEN NULL ELSE p_firstclosedwondate END,
+        COALESCE(p_isactive, true),
+        CASE WHEN p_defaultprimarycontactid_clear THEN NULL ELSE p_defaultprimarycontactid END,
+        CASE WHEN p_defaultbillingcontactid_clear THEN NULL ELSE p_defaultbillingcontactid END
+    );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwSalesAccounts"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateSalesAccount" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateSalesAccount'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateSalesAccount"(
+    p_id uuid,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_accounttypeid_clear BOOLEAN DEFAULT FALSE,
+    p_accounttypeid uuid DEFAULT NULL,
+    p_lifecyclestagetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_lifecyclestagetypeid uuid DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_territory_clear BOOLEAN DEFAULT FALSE,
+    p_territory character varying(100) DEFAULT NULL,
+    p_tier_clear BOOLEAN DEFAULT FALSE,
+    p_tier character varying(50) DEFAULT NULL,
+    p_icpfitscore_clear BOOLEAN DEFAULT FALSE,
+    p_icpfitscore integer DEFAULT NULL,
+    p_industrycode_clear BOOLEAN DEFAULT FALSE,
+    p_industrycode character varying(50) DEFAULT NULL,
+    p_employeecountband_clear BOOLEAN DEFAULT FALSE,
+    p_employeecountband character varying(50) DEFAULT NULL,
+    p_annualrevenueband_clear BOOLEAN DEFAULT FALSE,
+    p_annualrevenueband character varying(50) DEFAULT NULL,
+    p_healthstatus_clear BOOLEAN DEFAULT FALSE,
+    p_healthstatus character varying(50) DEFAULT NULL,
+    p_firstclosedwondate_clear BOOLEAN DEFAULT FALSE,
+    p_firstclosedwondate date DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL,
+    p_defaultprimarycontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultprimarycontactid uuid DEFAULT NULL,
+    p_defaultbillingcontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultbillingcontactid uuid DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwSalesAccounts" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."SalesAccount"
+    SET
+        "OwnerEmployeeID" = CASE WHEN p_owneremployeeid_clear THEN NULL ELSE COALESCE(p_owneremployeeid, "OwnerEmployeeID") END,
+        "AccountTypeID" = CASE WHEN p_accounttypeid_clear THEN NULL ELSE COALESCE(p_accounttypeid, "AccountTypeID") END,
+        "LifecycleStageTypeID" = CASE WHEN p_lifecyclestagetypeid_clear THEN NULL ELSE COALESCE(p_lifecyclestagetypeid, "LifecycleStageTypeID") END,
+        "LeadSourceTypeID" = CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE COALESCE(p_leadsourcetypeid, "LeadSourceTypeID") END,
+        "Territory" = CASE WHEN p_territory_clear THEN NULL ELSE COALESCE(p_territory, "Territory") END,
+        "Tier" = CASE WHEN p_tier_clear THEN NULL ELSE COALESCE(p_tier, "Tier") END,
+        "ICPFitScore" = CASE WHEN p_icpfitscore_clear THEN NULL ELSE COALESCE(p_icpfitscore, "ICPFitScore") END,
+        "IndustryCode" = CASE WHEN p_industrycode_clear THEN NULL ELSE COALESCE(p_industrycode, "IndustryCode") END,
+        "EmployeeCountBand" = CASE WHEN p_employeecountband_clear THEN NULL ELSE COALESCE(p_employeecountband, "EmployeeCountBand") END,
+        "AnnualRevenueBand" = CASE WHEN p_annualrevenueband_clear THEN NULL ELSE COALESCE(p_annualrevenueband, "AnnualRevenueBand") END,
+        "HealthStatus" = CASE WHEN p_healthstatus_clear THEN NULL ELSE COALESCE(p_healthstatus, "HealthStatus") END,
+        "FirstClosedWonDate" = CASE WHEN p_firstclosedwondate_clear THEN NULL ELSE COALESCE(p_firstclosedwondate, "FirstClosedWonDate") END,
+        "IsActive" = COALESCE(p_isactive, "IsActive"),
+        "DefaultPrimaryContactID" = CASE WHEN p_defaultprimarycontactid_clear THEN NULL ELSE COALESCE(p_defaultprimarycontactid, "DefaultPrimaryContactID") END,
+        "DefaultBillingContactID" = CASE WHEN p_defaultbillingcontactid_clear THEN NULL ELSE COALESCE(p_defaultbillingcontactid, "DefaultBillingContactID") END
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwSalesAccounts"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateSalesAccount" TO "cdp_Developer", "cdp_Integration";
+
