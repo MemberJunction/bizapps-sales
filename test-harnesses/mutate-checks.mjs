@@ -94,7 +94,7 @@ const FSJ = 'packages/CoreEntitiesServer/src/forecast/ForecastSnapshotJob.ts';
 const QFS = 'packages/CoreEntitiesServer/src/forecast/QueryForecastSource.ts';
 const DLV = 'packages/CoreEntitiesServer/src/DealLockOrderLineVeto.ts';
 const DSE = 'packages/CoreEntitiesServer/src/DealStageEventEntityServer.ts';
-const DSO = 'packages/CoreEntitiesServer/src/deal-schedule-to-order.ts';
+const DSO = 'packages/CoreEntitiesServer/src/deal-order-schedule-check.ts';
 const RDC = 'packages/CoreEntitiesServer/src/RecordDiscountConcessionOperation.ts';
 const PSE = 'packages/CoreEntitiesServer/src/PipelineStageEntityServer.ts';
 const SUB = 'packages/CoreEntitiesServer/src/subscription-choice.ts';
@@ -868,8 +868,8 @@ const MUTATIONS = [
     // Half one: the warning stops reaching Issues. Routing still carries the reason, the workspace still
     // renders it, and a programmatic caller is blind again -- which is exactly the state before the fix.
     { id: 'M-RI1', file: CDO, expect: ['CD23'],
-      from: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...scheduleNotes,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                    ...routingIssues(routing, false),\n                ],',
-      to: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...scheduleNotes,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                ],',
+      from: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                    ...routingIssues(routing, false),\n                ],',
+      to: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                ],',
       note: 'a refused downstream route is reported in Routing only, so a caller reading Success and Issues sees unqualified success' },
 
     // Half two: THE ONE THAT MATTERS. Somebody reads a warning-severity Issue as a defect and "fixes" it
@@ -975,14 +975,14 @@ const MUTATIONS = [
       from: '        if (this.IsSaved) {\n            return this.refuse(\'update\');\n        }',
       to: '        if (false && this.IsSaved) {\n            return this.refuse(\'update\');\n        }',
       note: 'an appended DealStageEvent can be updated in place (#348)' },
-    { id: 'M-SCH1', file: DSO, expect: ['CS1', 'CS2', 'CS4', 'CS5'],
-      from: '    if (!orderID || !OrdersIsInstalled()) return { Kind: \'Skipped\' };',
-      to: '    if (true || !orderID || !OrdersIsInstalled()) return { Kind: \'Skipped\' };',
-      note: 'the deal schedule is never sent to the order at Close Won or on post-Won edits (#290)' },
+    { id: 'M-SCH1', file: CDO, expect: ['CS3'],
+      from: '            if (target.IsWon) await this.requireBillableSchedule(',
+      to: '            if (false && target.IsWon) await this.requireBillableSchedule(',
+      note: 'Close Won no longer checks the order\'s payment schedule, so a deal wins on installments that do not add up (#507)' },
     { id: 'M-SCH2', file: DSO, expect: ['CS3'],
-      from: 'const SOFT_REFUSALS = new Set([\'TIE_FAILED\', \'INVALID_ROW\']);',
-      to: 'const SOFT_REFUSALS = new Set<string>();',
-      note: 'an incomplete or untied deal schedule edit is treated as a hard refusal instead of staying on the deal (#290)' },
+      from: '    if (gap < 0) problems.push(',
+      to: '    if (false && gap < 0) problems.push(',
+      note: 'a schedule short of the order total is not reported, so Close Won lets it through (#507)' },
     { id: 'M-DC1', file: RDC, expect: ['DC1', 'DC2', 'DC3'],
       from: '        concession.OrderLineID = input.OrderLineID;\n        concession.DeliveryForm = \'Price\';',
       to: '        concession.OrderLineID = input.OrderLineID;\n        concession.DeliveryForm = \'Price\';\n        return refused(\'mutant refused\');',

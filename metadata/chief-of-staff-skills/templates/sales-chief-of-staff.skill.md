@@ -23,7 +23,7 @@ All Sales entities use the `MJ_BizApps_Sales:` prefix:
 - **`MJ_BizApps_Sales: Forecast Category Types`** — Authoritative forecast inclusion flags: `IncludeInCommit`, `IncludeInBestCase`, `IncludeInPipeline`.
 - **`MJ_BizApps_Sales: Deal Team Members`** & **`MJ_BizApps_Sales: Deal Roles`** — Rep assignments and credit splits (`DealID`, `EmployeeID`, `PersonID`, `DealRoleID`, `AttributionPct`, `IsActive`).
 - **`MJ_BizApps_Sales: Deal Stage Events`** — Stage transition history (`DealID`, `FromStageID`, `ToStageID`, `ChangedAt`, `DaysInPreviousStage`, `AmountAtTransition`, `ProbabilityAtTransition`).
-- **`MJ_BizApps_Sales: Deal Payment Schedules`** — Milestone payment schedule rows (`DealID`, `PaymentDate`, `Amount`, `Description`, `DisplayOrder`).
+- **`MJ_BizApps_Orders: Order Header Payment Schedules`** — A deal's payment schedule is its order's: installment rows on the order (`OrderHeaderID` = the deal's `OrderID`, `InstallmentNumber`, `DueDate`, `Amount`, `Status`, `Description`). `MJ_BizApps_Sales: Deal Payment Schedules` is no longer used.
 - **`MJ_BizApps_Sales: Forecast Snapshots`** — Point-in-time historical forecast rollups (`CompanyID`, `PipelineID`, `OwnerEmployeeID`, `PeriodStart`, `PeriodEnd`, `CapturedAt`, `CommitAmount`, `BestCaseAmount`, `PipelineAmount`, `ClosedAmount`).
 - **`MJ_BizApps_Sales: Loss Reasons`** — Structured closed-lost taxonomy (`Code`, `Name`, `Category`, `IsCompetitive`).
 
