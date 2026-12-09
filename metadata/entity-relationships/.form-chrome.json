@@ -654,12 +654,14 @@
   },
   {
     "_comments": [
-      "Clarify the People -> Deal Team Members (PersonID) relationship label as the internal/partner",
-      "selling team on a deal, distinguishing it from customer buying roles (Deal Contact Roles)",
-      "in related-entity tabs and relationship filter pickers."
+      "Clarify the People -> Deal Team Members (PersonID) relationship label: this relationship lists",
+      "deals where the person is a non-employee team member (such as a partner rep or contractor;",
+      "CK_DealTeamMember_EmployeeXorPerson enforces that employees link via EmployeeID instead),",
+      "separating it from customer buying roles (Deal Contact Roles) in related-entity tabs and",
+      "relationship filter pickers."
     ],
     "fields": {
-      "DisplayName": "Internal deal team"
+      "DisplayName": "Partner deal team"
     },
     "primaryKey": {
       "ID": "@lookup:MJ: Entity Relationships.Entity=MJ_BizApps_Common: People&RelatedEntity=MJ_BizApps_Sales: Deal Team Members&RelatedEntityJoinField=PersonID"
