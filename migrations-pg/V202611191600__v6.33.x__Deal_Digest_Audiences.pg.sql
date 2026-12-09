@@ -3002,39 +3002,71 @@ COMMENT ON COLUMN __mj_BizAppsSales."DealDigestRecipient"."IsActive" IS 'Whether
 SELECT * FROM ${mjSchema}."spUpdateExistingEntityFieldsFromSchema"(''::text, 'B16A4047-9415-4F1B-9F6C-59104E788C53,84246B5D-4431-489A-9186-DF3C6DE711EA'::text);
 
 
--- Native PG spCreateDealDigestAudienceType (required by V202611231318__v6.33.x__Metadata_Sync.pg.sql)
-CREATE OR REPLACE FUNCTION __mj_bizappssales."spCreateDealDigestAudienceType"(
-    p_data JSONB
-)
-RETURNS SETOF __mj_bizappssales."vwDealDigestAudienceTypes"
-LANGUAGE plpgsql
-AS $$
-DECLARE
-    v_id UUID := COALESCE((p_data->>'ID')::UUID, gen_random_uuid());
+-- Native PG spCreateDealDigestAudienceType (typed named args matching the 19-parameter metadata shape)
+DO $do$
+DECLARE r RECORD;
 BEGIN
-    INSERT INTO __mj_bizappssales."DealDigestAudienceType" (
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateDealDigestAudienceType'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateDealDigestAudienceType"(
+    p_id uuid DEFAULT NULL,
+    p_code character varying(50) DEFAULT NULL,
+    p_name character varying(100) DEFAULT NULL,
+    p_description_clear BOOLEAN DEFAULT FALSE,
+    p_description text DEFAULT NULL,
+    p_isportfoliowide boolean DEFAULT NULL,
+    p_mindayslapsed_clear BOOLEAN DEFAULT FALSE,
+    p_mindayslapsed integer DEFAULT NULL,
+    p_includemissingclosedate boolean DEFAULT NULL,
+    p_sendwhenempty boolean DEFAULT NULL,
+    p_groupbycompany boolean DEFAULT NULL,
+    p_subjecttemplate_clear BOOLEAN DEFAULT FALSE,
+    p_subjecttemplate character varying(255) DEFAULT NULL,
+    p_introtemplate_clear BOOLEAN DEFAULT FALSE,
+    p_introtemplate text DEFAULT NULL,
+    p_emptymessage_clear BOOLEAN DEFAULT FALSE,
+    p_emptymessage character varying(500) DEFAULT NULL,
+    p_displayrank integer DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealDigestAudienceTypes" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."DealDigestAudienceType" (
         "ID", "Code", "Name", "Description", "IsPortfolioWide",
         "MinDaysLapsed", "IncludeMissingCloseDate", "SendWhenEmpty", "GroupByCompany",
         "SubjectTemplate", "IntroTemplate", "EmptyMessage", "DisplayRank", "IsActive"
     ) VALUES (
-        v_id,
-        p_data->>'Code',
-        p_data->>'Name',
-        p_data->>'Description',
-        COALESCE((p_data->>'IsPortfolioWide')::BOOLEAN, FALSE),
-        (p_data->>'MinDaysLapsed')::INT,
-        COALESCE((p_data->>'IncludeMissingCloseDate')::BOOLEAN, FALSE),
-        COALESCE((p_data->>'SendWhenEmpty')::BOOLEAN, FALSE),
-        COALESCE((p_data->>'GroupByCompany')::BOOLEAN, FALSE),
-        p_data->>'SubjectTemplate',
-        p_data->>'IntroTemplate',
-        p_data->>'EmptyMessage',
-        COALESCE((p_data->>'DisplayRank')::INT, 0),
-        COALESCE((p_data->>'IsActive')::BOOLEAN, TRUE)
+        v_new_id,
+        p_code,
+        p_name,
+        CASE WHEN p_description_clear THEN NULL ELSE p_description END,
+        COALESCE(p_isportfoliowide, FALSE),
+        CASE WHEN p_mindayslapsed_clear THEN NULL ELSE p_mindayslapsed END,
+        COALESCE(p_includemissingclosedate, FALSE),
+        COALESCE(p_sendwhenempty, FALSE),
+        COALESCE(p_groupbycompany, FALSE),
+        CASE WHEN p_subjecttemplate_clear THEN NULL ELSE p_subjecttemplate END,
+        CASE WHEN p_introtemplate_clear THEN NULL ELSE p_introtemplate END,
+        CASE WHEN p_emptymessage_clear THEN NULL ELSE p_emptymessage END,
+        COALESCE(p_displayrank, 0),
+        COALESCE(p_isactive, TRUE)
     );
-    RETURN QUERY SELECT * FROM __mj_bizappssales."vwDealDigestAudienceTypes" WHERE "ID" = v_id;
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealDigestAudienceTypes"
+    WHERE "ID" = v_new_id;
 END;
-$$;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateDealDigestAudienceType" TO "cdp_Developer", "cdp_Integration";
 
 
 -- ============================================================

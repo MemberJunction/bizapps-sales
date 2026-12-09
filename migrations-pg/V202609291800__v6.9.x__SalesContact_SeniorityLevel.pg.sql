@@ -115,3 +115,134 @@ BEGIN
     VALUES ('9bdd5f7e-f0c4-4ff0-bb0b-957f537be95f', '862535EB-36DD-4434-8B4E-E256363E781F', (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM ${mjSchema}."EntityField" WHERE "EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'), 'SalesContact', 'Sales Contact', NULL, 'nvarchar', 1408, 0, 0, FALSE, NULL, FALSE, FALSE, TRUE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
+
+-- Rebuild vwDealContactRoles to expose the SalesContact lookup column and restore its CRUD functions
+DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealContactRoles" CASCADE;
+
+CREATE VIEW "__mj_bizappssales"."vwDealContactRoles"
+AS
+SELECT
+    d.*,
+    "mjBizAppsSalesDeal_DealID"."Name" AS "Deal",
+    "mjBizAppsSalesSalesContact_SalesContactID"."DisplayNameAndEmail" AS "SalesContact",
+    "mjBizAppsSalesBuyingRoleType_BuyingRoleTypeID"."Name" AS "BuyingRoleType"
+FROM
+    "__mj_bizappssales"."DealContactRole" AS d
+INNER JOIN
+    "__mj_bizappssales"."Deal" AS "mjBizAppsSalesDeal_DealID"
+  ON
+    d."DealID" = "mjBizAppsSalesDeal_DealID"."ID"
+INNER JOIN
+    "__mj_bizappssales"."vwSalesContacts" AS "mjBizAppsSalesSalesContact_SalesContactID"
+  ON
+    d."SalesContactID" = "mjBizAppsSalesSalesContact_SalesContactID"."ID"
+LEFT OUTER JOIN
+    "__mj_bizappssales"."BuyingRoleType" AS "mjBizAppsSalesBuyingRoleType_BuyingRoleTypeID"
+  ON
+    d."BuyingRoleTypeID" = "mjBizAppsSalesBuyingRoleType_BuyingRoleTypeID"."ID";
+
+GRANT SELECT ON "__mj_bizappssales"."vwDealContactRoles" TO "cdp_UI", "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spCreateDealContactRole'
+               AND pronamespace = '__mj_bizappssales'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateDealContactRole"(
+    p_id UUID DEFAULT NULL,
+    p_dealid UUID DEFAULT NULL,
+    p_salescontactid UUID DEFAULT NULL,
+    p_buyingroletypeid_clear boolean DEFAULT false,
+    p_buyingroletypeid UUID DEFAULT NULL,
+    p_influence_clear boolean DEFAULT false,
+    p_influence decimal(5, 2) DEFAULT NULL,
+    p_notes_clear boolean DEFAULT false,
+    p_notes TEXT DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealContactRoles" AS $$
+DECLARE
+    v_new_id UUID;
+BEGIN
+    v_new_id := COALESCE(p_id, gen_random_uuid());
+    INSERT INTO "__mj_bizappssales"."DealContactRole"
+        (
+            "ID",
+            "DealID",
+            "SalesContactID",
+            "BuyingRoleTypeID",
+            "Influence",
+            "Notes"
+        )
+    VALUES
+        (
+            v_new_id,
+            p_dealid,
+            p_salescontactid,
+            CASE WHEN p_buyingroletypeid_clear = true THEN NULL ELSE COALESCE(p_buyingroletypeid, NULL) END,
+            CASE WHEN p_influence_clear = true THEN NULL ELSE COALESCE(p_influence, NULL) END,
+            CASE WHEN p_notes_clear = true THEN NULL ELSE COALESCE(p_notes, NULL) END
+        );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealContactRoles"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateDealContactRole" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spUpdateDealContactRole'
+               AND pronamespace = '__mj_bizappssales'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateDealContactRole"(
+    p_id UUID,
+    p_dealid UUID DEFAULT NULL,
+    p_salescontactid UUID DEFAULT NULL,
+    p_buyingroletypeid_clear boolean DEFAULT false,
+    p_buyingroletypeid UUID DEFAULT NULL,
+    p_influence_clear boolean DEFAULT false,
+    p_influence decimal(5, 2) DEFAULT NULL,
+    p_notes_clear boolean DEFAULT false,
+    p_notes TEXT DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealContactRoles" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."DealContactRole"
+    SET
+        "DealID" = COALESCE(p_dealid, "DealID"),
+        "SalesContactID" = COALESCE(p_salescontactid, "SalesContactID"),
+        "BuyingRoleTypeID" = CASE WHEN p_buyingroletypeid_clear = true THEN NULL ELSE COALESCE(p_buyingroletypeid, "BuyingRoleTypeID") END,
+        "Influence" = CASE WHEN p_influence_clear = true THEN NULL ELSE COALESCE(p_influence, "Influence") END,
+        "Notes" = CASE WHEN p_notes_clear = true THEN NULL ELSE COALESCE(p_notes, "Notes") END
+    WHERE
+        "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealContactRoles"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateDealContactRole" TO "cdp_Developer", "cdp_Integration";

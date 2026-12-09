@@ -1,4 +1,4 @@
--- @mj-pg-provenance: split-bake v1 source=V202609202353__v6.4.0__Predictive_Deal_Win_Fields.sql source-sha256=1bb7b9cab0b6f3c55668584763eac3084e1720c9837446e54d5b7df54d7e040a mode=baked
+-- @mj-pg-provenance: split-bake v1 source=V202609202353__v6.4.0__Predictive_Deal_Win_Fields.sql source-sha256=1bb7b9cab0b6f3c55668584763eac3084e1720c9837446e54d5b7df54d7e040a mode=hand-finished
 -- =============================================================================
 -- PostgreSQL counterpart of V202609202353__v6.4.0__Predictive_Deal_Win_Fields.sql
 -- Adds materialized prediction write-back columns on Deal, establishes layered
