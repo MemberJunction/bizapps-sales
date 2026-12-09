@@ -46,11 +46,11 @@ function withRecord<T extends object>(proto: T, record: DealEntity): T {
 const overview = (r: DealEntity) => withRecord(MJSDealOverviewPanel.prototype, r) as MJSDealOverviewPanel;
 const hero = (r: DealEntity) => withRecord(MJSDealHeroPanel.prototype, r) as MJSDealHeroPanel;
 
-/** What `DateLabel` prints for a calendar day, in this runtime's default locale. */
-const label = (iso: string): string =>
-    new Date(`${iso}T00:00:00.000Z`).toLocaleDateString(undefined, {
-        day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-    });
+/** What `DateLabel` prints for a calendar day: MM/DD/YYYY, as the order form writes it (golive#507). */
+const label = (iso: string): string => {
+    const [year, month, day] = iso.split('-');
+    return `${month}/${day}/${year}`;
+};
 
 describe('a ClosedAt-only deal shows the business close day in every label', () => {
     const originalTZ = process.env.TZ;
