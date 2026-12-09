@@ -36,6 +36,7 @@ import { DealCloseDay } from './deal-close-day';
 import { IsFieldReadable } from './field-readable';
 import { WeightedAmount } from './deal-weighted-amount';
 import { FormatDealMoney, RefreshDealCurrencyCodes } from './deal-money';
+import { DealDay, MJSDayPipe } from './deal-day';
 import { SalesSettings } from '../data/sales-settings';
 
 
@@ -101,7 +102,7 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
     selector: 'mjs-deal-hero-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, RelatedChipsComponent],
+    imports: [CommonModule, BaseFormsModule, RelatedChipsComponent, MJSDayPipe],
     template: `
         <div class="mjs-deal-hero" [class.mjs-deal-hero--collapsed]="Collapsed">
             <div class="mjs-deal-hero__identity">
@@ -294,7 +295,7 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
                         <span class="mjs-deal-hero__stat-label">Next step</span>
                         <span class="mjs-deal-hero__next-val">{{ Record.NextStep }}</span>
                         @if (Record.NextStepDate) {
-                            <span class="mjs-deal-hero__next-when">{{ Record.NextStepDate | date: 'd MMM y' : 'UTC' }}</span>
+                            <span class="mjs-deal-hero__next-when">{{ Record.NextStepDate | mjsDay }}</span>
                         }
                     </div>
                 }
@@ -738,9 +739,7 @@ export class MJSDealHeroPanel extends BaseFormPanel<DealEntity> implements After
     public get CloseStatValue(): string {
         const when = this.IsClosed ? DealCloseDay(this.Record) : this.Record?.ExpectedCloseDate;
         if (!when) return '—';
-        return new Date(when).toLocaleDateString(undefined, {
-            day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-        });
+        return DealDay(when) || '—';
     }
 
     /**

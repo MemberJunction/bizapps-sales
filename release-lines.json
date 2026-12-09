@@ -2,7 +2,8 @@
   "$comment": "The line status record. Each release line, the MJ version it was cut for, and whether it is open or LTS. CI reads the copy on next; have one of its CODEOWNERS review changes. See guides/RELEASE_LINES.md.",
   "next": {
     "edgeOnlyMigrations": [
-      "V202611261800__v6.35.x__Deal_ProposalArtifactID.sql"
+      "V202611261800__v6.35.x__Deal_ProposalArtifactID.sql",
+      "V202612081000__v6.36.x__RecordAccess_Sales_Policies_And_Backfill.sql"
     ]
   },
   "lines": {
