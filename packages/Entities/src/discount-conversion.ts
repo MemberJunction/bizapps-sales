@@ -143,6 +143,11 @@ export function DiscountFractionToPercent(fraction: number | null | undefined): 
     return RoundDiscountPercent(fraction * 100);
 }
 
+/** Dollars as the forms print them: `$12,500.00`. For messages only; nothing is computed from it. */
+function usd(amount: number): string {
+    return amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+}
+
 /**
  * Converts a rep-entered DOLLAR discount on a line into the PERCENT the line records.
  *
@@ -188,13 +193,13 @@ export function DiscountAmountToPercent(
         };
     }
     if (amount > listAmount) {
-        return { Ok: false, Reason: `A discount of ${amount} is more than the line's list amount of ${listAmount}.` };
+        return { Ok: false, Reason: `The ${usd(amount)} discount exceeds the line's ${usd(listAmount)} list amount.` };
     }
     const percent = RoundDiscountPercent((amount / listAmount) * 100); // money-grep-allow: dollar-to-percent unit conversion, the one place D-DL2 allows it
     if (amount > 0 && percent === 0) {
         return {
             Ok: false,
-            Reason: `A discount of ${amount} is under 0.01% of the line, the smallest discount a line can record.`,
+            Reason: `The ${usd(amount)} discount is below 0.01% of the line, the smallest discount allowed.`,
         };
     }
     return { Ok: true, Percent: percent, Fraction: round(percent / 100, DISCOUNT_FRACTION_DECIMALS) };

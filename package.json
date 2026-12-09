@@ -113,6 +113,6 @@
     "npm": ">=10.0.0"
   },
   "dependencies": {
-    "@mj-biz-apps/orders-entities": "^5.50.0"
+    "@mj-biz-apps/orders-entities": "^5.56.0"
   }
 }
