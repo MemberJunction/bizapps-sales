@@ -145,7 +145,7 @@ CREATE INDEX IF NOT EXISTS "IDX_AUTO_MJ_FKEY_Deal_OrderID" ON __mj_BizAppsSales.
 
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsSales';
+  v_target_schema CONSTANT TEXT := '__mj_bizappssales';
   v_target_name CONSTANT TEXT := 'vwDealsGenerated';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsSales."vwDealsGenerated"
 AS SELECT
@@ -388,20 +388,20 @@ BEGIN
         10,
         34,
         7,
-        0,
+        FALSE,
         'NOW()',
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()

@@ -36,8 +36,16 @@ BEGIN
       'CloseWonPolicy', p_CloseWonPolicy_fe14f2d9033a,
       'ID', p_ID_fe14f2d9033a
     ));
-    ELSE
+    ELSIF EXISTS (
+      SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname = '__mj_bizappssales' AND p.proname = 'spUpdatePipeline'
+    ) THEN
       PERFORM __mj_BizAppsSales."spUpdatePipeline"(p_CloseWonPolicy := p_CloseWonPolicy_fe14f2d9033a, p_ID := p_ID_fe14f2d9033a);
+    ELSE
+      UPDATE __mj_BizAppsSales."Pipeline"
+         SET "CloseWonPolicy" = p_CloseWonPolicy_fe14f2d9033a,
+             "__mj_UpdatedAt" = NOW() AT TIME ZONE 'UTC'
+       WHERE "ID" = p_ID_fe14f2d9033a;
     END IF;
   END IF;
 END $mj$;

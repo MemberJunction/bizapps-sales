@@ -106,7 +106,7 @@ CREATE INDEX IF NOT EXISTS "IDX_AUTO_MJ_FKEY_Pipeline_CloseWonAssigneeRoleID" ON
 
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsSales';
+  v_target_schema CONSTANT TEXT := '__mj_bizappssales';
   v_target_name CONSTANT TEXT := 'vwPipelines';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsSales."vwPipelines"
 AS SELECT

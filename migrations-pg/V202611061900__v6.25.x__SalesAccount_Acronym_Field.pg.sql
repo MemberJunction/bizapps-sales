@@ -59,7 +59,7 @@ SET standard_conforming_strings = on;
 
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsSales';
+  v_target_schema CONSTANT TEXT := '__mj_bizappssales';
   v_target_name CONSTANT TEXT := 'vwSalesAccounts';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsSales."vwSalesAccounts"
 AS SELECT
@@ -235,9 +235,9 @@ INSERT INTO __mj."EntityField" (
                   "__mj_CreatedAt", "__mj_UpdatedAt")
                VALUES (
                   '6139528b-32ab-4bf5-89c5-fd66070fd897', '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A', 'Acronym',
-                  'TEXT', 1,
+                  'TEXT', TRUE,
                   40, 0, 0,
-                  (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'), 1, 1, 0, 0,
+                  (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'), TRUE, TRUE, FALSE, FALSE,
                   NOW(), NOW());
 
 /* Update entity timestamp for MJ_BizApps_Sales: Sales Accounts after IS-A field sync */

@@ -114,7 +114,7 @@ CREATE TABLE __mj_BizAppsSales."PipelineCompany" (
 -- The two seeded pipelines, where they still sit on the seeded Default Company, take
 -- the link IDs metadata/pipelines declares for that same pair. Otherwise the next
 -- metadata push would insert its own row for the pair and fail on the unique key.
-INSERT INTO "__mj_BizAppsSales"."PipelineCompany" ("ID", "PipelineID", "CompanyID", "IsActive")
+INSERT INTO __mj_BizAppsSales."PipelineCompany" ("ID", "PipelineID", "CompanyID", "IsActive")
 SELECT
     CASE
         WHEN c."Name" = 'Default Company' AND p."ID" = '90111111-0000-4000-A000-000000000001'
@@ -124,7 +124,7 @@ SELECT
         ELSE gen_random_uuid()
     END,
     p."ID", p."CompanyID", TRUE
-FROM "__mj_BizAppsSales"."Pipeline" p
+FROM __mj_BizAppsSales."Pipeline" p
 JOIN ${mjSchema}."Company" c ON c."ID" = p."CompanyID";
 
 -- vwPipelines selects the column being dropped, and PostgreSQL refuses to drop a column a
@@ -162,7 +162,7 @@ CREATE INDEX IF NOT EXISTS "IDX_AUTO_MJ_FKEY_Pipeline_CloseWonAssigneePersonID" 
 
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsSales';
+  v_target_schema CONSTANT TEXT := '__mj_bizappssales';
   v_target_name CONSTANT TEXT := 'vwPipelines';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsSales."vwPipelines"
 AS SELECT
@@ -241,7 +241,7 @@ $do$;
 
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsSales';
+  v_target_schema CONSTANT TEXT := '__mj_bizappssales';
   v_target_name CONSTANT TEXT := 'vwPipelineCompanies';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsSales."vwPipelineCompanies"
 AS SELECT
@@ -514,7 +514,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 /* SQL text to add special date field __mj_CreatedAt to entity __mj_BizAppsSales."PipelineCompany" */
 
 /* SQL text to add special date field __mj_CreatedAt to entity __mj_BizAppsSales."PipelineCompany" */
-UPDATE "__mj_BizAppsSales"."PipelineCompany" SET "__mj_CreatedAt" = NOW() WHERE "__mj_CreatedAt" IS NULL;
+UPDATE __mj_BizAppsSales."PipelineCompany" SET "__mj_CreatedAt" = NOW() WHERE "__mj_CreatedAt" IS NULL;
 
 /* SQL text to add special date field __mj_CreatedAt to entity __mj_BizAppsSales.PipelineCompany */
 ALTER TABLE __mj_BizAppsSales."PipelineCompany" ALTER COLUMN "__mj_CreatedAt" SET NOT NULL;
@@ -523,7 +523,7 @@ ALTER TABLE __mj_BizAppsSales."PipelineCompany"
   ALTER COLUMN "__mj_CreatedAt" SET DEFAULT NOW();
 
 /* SQL text to add special date field __mj_UpdatedAt to entity __mj_BizAppsSales."PipelineCompany" */
-UPDATE "__mj_BizAppsSales"."PipelineCompany" SET "__mj_UpdatedAt" = NOW() WHERE "__mj_UpdatedAt" IS NULL;
+UPDATE __mj_BizAppsSales."PipelineCompany" SET "__mj_UpdatedAt" = NOW() WHERE "__mj_UpdatedAt" IS NULL;
 
 /* SQL text to add special date field __mj_UpdatedAt to entity __mj_BizAppsSales.PipelineCompany */
 ALTER TABLE __mj_BizAppsSales."PipelineCompany" ALTER COLUMN "__mj_UpdatedAt" SET NOT NULL;
@@ -1660,4 +1660,4 @@ COMMENT ON COLUMN __mj_BizAppsSales."Deal"."CompanyID" IS 'The SELLING company, 
 -- =============================================================================
 -- Entity-scoped field sync for PipelineCompany, as in the T-SQL file (written by hand: it follows
 -- the CodeGen block the converter emitted).
-SELECT * FROM ${mjSchema}."spUpdateExistingEntityFieldsFromSchema"('', '521B0001-BBDC-4E58-9140-84684053E091', '__mj_BizAppsSales');
+SELECT * FROM ${mjSchema}."spUpdateExistingEntityFieldsFromSchema"(''::text, '521B0001-BBDC-4E58-9140-84684053E091'::text);
