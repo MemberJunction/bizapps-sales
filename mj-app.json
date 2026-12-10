@@ -53,6 +53,10 @@
         "name": "@mj-biz-apps/sales-server",
         "role": "bootstrap",
         "startupExport": "LoadBizAppsSalesServer"
+      },
+      {
+        "name": "@mj-biz-apps/sales-actions",
+        "role": "library"
       }
     ],
     "client": [
@@ -65,10 +69,6 @@
     "shared": [
       {
         "name": "@mj-biz-apps/sales-entities",
-        "role": "library"
-      },
-      {
-        "name": "@mj-biz-apps/sales-actions",
         "role": "library"
       }
     ]
