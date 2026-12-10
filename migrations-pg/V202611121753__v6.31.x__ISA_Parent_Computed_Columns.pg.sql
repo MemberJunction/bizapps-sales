@@ -63,7 +63,7 @@ CREATE INDEX IF NOT EXISTS "IDX_AUTO_MJ_FKEY_SalesContact_LeadSourceTypeID" ON _
 
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsSales';
+  v_target_schema CONSTANT TEXT := '__mj_bizappssales';
   v_target_name CONSTANT TEXT := 'vwSalesAccounts';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsSales."vwSalesAccounts"
 AS SELECT
@@ -175,7 +175,7 @@ $do$;
 
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsSales';
+  v_target_schema CONSTANT TEXT := '__mj_bizappssales';
   v_target_name CONSTANT TEXT := 'vwSalesContactsGenerated';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsSales."vwSalesContactsGenerated"
 AS SELECT
@@ -279,6 +279,97 @@ EXCEPTION WHEN invalid_table_definition THEN
 END;
 $do$;
 
+-- Rebuild app-owned layered outer view vwSalesContacts so its column list/order
+-- matches vwSalesContactsGenerated (SeniorityLevelID before DisplayName, plus EmailDomain).
+-- Without this, vwSalesContacts retains the pre-reorder column order from pg_get_viewdef,
+-- causing __mj."spRebindLayeredOuterViewsInSchema"('__mj_bizappssales') to hit
+-- invalid_table_definition and fall back to DROP VIEW ... CASCADE.
+DO $do$
+DECLARE
+  v_target_schema CONSTANT TEXT := '__mj_bizappssales';
+  v_target_name CONSTANT TEXT := 'vwSalesContacts';
+  vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_bizappssales."vwSalesContacts"
+AS SELECT
+    g.*,
+    CASE
+        WHEN NULLIF(BTRIM(p."PrimaryEmail"), '') IS NULL
+            THEN p."DisplayName"
+        ELSE CONCAT(p."DisplayName", ' (', BTRIM(p."PrimaryEmail"), ')')
+    END AS "DisplayNameAndEmail"
+FROM
+    __mj_bizappssales."vwSalesContactsGenerated" AS g
+INNER JOIN
+    __mj_bizappscommon."vwPeople" AS p
+  ON
+    g."ID" = p."ID"$vsql$;
+  v_target_oid OID;
+  v_dep RECORD;
+  v_captured JSONB[] := ARRAY[]::JSONB[];
+  v_n INTEGER;
+BEGIN
+  EXECUTE vsql;
+EXCEPTION WHEN invalid_table_definition THEN
+  -- Column list/order changed; need CASCADE. Preserve dependent views first.
+  SELECT c.oid INTO v_target_oid
+  FROM pg_class c JOIN pg_namespace n ON c.relnamespace = n.oid
+  WHERE n.nspname = v_target_schema AND c.relname = v_target_name AND c.relkind = 'v';
+  IF v_target_oid IS NOT NULL THEN
+    FOR v_dep IN
+      WITH RECURSIVE deps AS (
+        SELECT c.oid, c.relname AS name, n.nspname AS schema, 1 AS depth
+        FROM pg_rewrite r
+        JOIN pg_depend d ON d.objid = r.oid
+        JOIN pg_class c ON c.oid = r.ev_class
+        JOIN pg_namespace n ON c.relnamespace = n.oid
+        WHERE d.refobjid = v_target_oid AND d.deptype = 'n'
+          AND c.oid <> v_target_oid AND c.relkind = 'v'
+        UNION
+        SELECT c.oid, c.relname, n.nspname, p.depth + 1
+        FROM deps p
+        JOIN pg_rewrite r ON TRUE
+        JOIN pg_depend d ON d.objid = r.oid AND d.refobjid = p.oid
+        JOIN pg_class c ON c.oid = r.ev_class
+        JOIN pg_namespace n ON c.relnamespace = n.oid
+        WHERE c.relkind = 'v' AND c.oid <> p.oid
+      )
+      SELECT oid, name, schema, MAX(depth) AS max_depth,
+             pg_catalog.pg_get_viewdef(oid, true) AS viewdef
+      FROM deps GROUP BY oid, name, schema
+      ORDER BY MAX(depth) ASC
+    LOOP
+      v_captured := v_captured || jsonb_build_object(
+        'schema', v_dep.schema, 'name', v_dep.name, 'def', v_dep.viewdef);
+    END LOOP;
+  END IF;
+  EXECUTE format('DROP VIEW IF EXISTS %I.%I CASCADE', v_target_schema, v_target_name);
+  EXECUTE vsql;
+  IF v_captured IS NOT NULL AND array_length(v_captured, 1) > 0 THEN
+    FOR v_n IN 1..array_length(v_captured, 1) LOOP
+      BEGIN
+        EXECUTE format('CREATE VIEW %I.%I AS %s',
+          v_captured[v_n]->>'schema', v_captured[v_n]->>'name', v_captured[v_n]->>'def');
+      EXCEPTION WHEN others THEN
+        RAISE WARNING 'Could not restore dependent view %.%: %',
+          v_captured[v_n]->>'schema', v_captured[v_n]->>'name', SQLERRM;
+      END;
+    END LOOP;
+  END IF;
+END;
+$do$;
+
+DO $mj$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cdp_UI') THEN
+    GRANT SELECT ON __mj_bizappssales."vwSalesContacts" TO "cdp_UI";
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cdp_Developer') THEN
+    GRANT SELECT ON __mj_bizappssales."vwSalesContacts" TO "cdp_Developer";
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cdp_Integration') THEN
+    GRANT SELECT ON __mj_bizappssales."vwSalesContacts" TO "cdp_Integration";
+  END IF;
+END $mj$;
+
 
 -- ===================== Stored Procedures (sp*) =====================
 
@@ -370,38 +461,38 @@ $do$;
 
 -- SKIPPED: trigger (auto-conversion not supported)
 -- CREATE TRIGGER [__mj_BizAppsSales].trgUpdateSalesAccount
-ON "__mj_BizAppsSales"."SalesAccount"
-AFTER UPDATE
-AS
-BEGIN
-    SET NOCOUNT ON;
-    UPDATE
-        "__mj_BizAppsSales"."SalesAccount"
-    SET
+-- ON "__mj_BizAppsSales"."SalesAccount"
+-- AFTER UPDATE
+-- AS
+-- BEGIN
+--     SET NOCOUNT ON;
+--     UPDATE
+--         "__mj_BizAppsSales"."SalesAccount"
+--     SET
  
 
 -- SKIPPED: trigger (auto-conversion not supported)
 -- CREATE TRIGGER [__mj_BizAppsSales].trgUpdateSalesContact
-ON "__mj_BizAppsSales"."SalesContact"
-AFTER UPDATE
-AS
-BEGIN
-    SET NOCOUNT ON;
-    UPDATE
-        "__mj_BizAppsSales"."SalesContact"
-    SET
+-- ON "__mj_BizAppsSales"."SalesContact"
+-- AFTER UPDATE
+-- AS
+-- BEGIN
+--     SET NOCOUNT ON;
+--     UPDATE
+--         "__mj_BizAppsSales"."SalesContact"
+--     SET
  
 
 -- SKIPPED: trigger (auto-conversion not supported)
 -- CREATE TRIGGER [__mj_BizAppsSales].trgUpdatePipelineStage
-ON "__mj_BizAppsSales"."PipelineStage"
-AFTER UPDATE
-AS
-BEGIN
-    SET NOCOUNT ON;
-    UPDATE
-        "__mj_BizAppsSales"."PipelineStage"
-    SE
+-- ON "__mj_BizAppsSales"."PipelineStage"
+-- AFTER UPDATE
+-- AS
+-- BEGIN
+--     SET NOCOUNT ON;
+--     UPDATE
+--         "__mj_BizAppsSales"."PipelineStage"
+--     SE
 
 
 -- ===================== Data (INSERT/UPDATE/DELETE) =====================
@@ -505,20 +596,20 @@ BEGIN
         510,
         0,
         0,
-        1,
+        TRUE,
         NULL,
-        0,
-        0,
-        1,
-        0,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -573,20 +664,20 @@ BEGIN
         500,
         0,
         0,
-        0,
+        FALSE,
         NULL,
-        0,
-        0,
-        1,
-        0,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -641,20 +732,20 @@ BEGIN
         510,
         0,
         0,
-        1,
+        TRUE,
         NULL,
-        0,
-        0,
-        1,
-        0,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -2111,3 +2202,593 @@ DO $$ BEGIN GRANT EXECUTE ON FUNCTION __mj_BizAppsSales."spUpdatePipelineStage" 
 /* spUpdate Permissions for MJ_BizApps_Sales: Sales Contacts */
 
 /* spUpdate Permissions for MJ_BizApps_Sales: Pipeline Stages */
+
+
+-- ============================================================
+-- Restore/create CRUD functions for PostgreSQL catalog parity
+-- ============================================================
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateSalesAccount'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateSalesAccount"(
+    p_id uuid DEFAULT NULL,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_accounttypeid_clear BOOLEAN DEFAULT FALSE,
+    p_accounttypeid uuid DEFAULT NULL,
+    p_lifecyclestagetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_lifecyclestagetypeid uuid DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_territory_clear BOOLEAN DEFAULT FALSE,
+    p_territory character varying(100) DEFAULT NULL,
+    p_tier_clear BOOLEAN DEFAULT FALSE,
+    p_tier character varying(50) DEFAULT NULL,
+    p_icpfitscore_clear BOOLEAN DEFAULT FALSE,
+    p_icpfitscore integer DEFAULT NULL,
+    p_industrycode_clear BOOLEAN DEFAULT FALSE,
+    p_industrycode character varying(50) DEFAULT NULL,
+    p_employeecountband_clear BOOLEAN DEFAULT FALSE,
+    p_employeecountband character varying(50) DEFAULT NULL,
+    p_annualrevenueband_clear BOOLEAN DEFAULT FALSE,
+    p_annualrevenueband character varying(50) DEFAULT NULL,
+    p_healthstatus_clear BOOLEAN DEFAULT FALSE,
+    p_healthstatus character varying(50) DEFAULT NULL,
+    p_firstclosedwondate_clear BOOLEAN DEFAULT FALSE,
+    p_firstclosedwondate date DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL,
+    p_defaultprimarycontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultprimarycontactid uuid DEFAULT NULL,
+    p_defaultbillingcontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultbillingcontactid uuid DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwSalesAccounts" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."SalesAccount" (
+        "ID", "OwnerEmployeeID", "AccountTypeID", "LifecycleStageTypeID", "LeadSourceTypeID", "Territory", "Tier", "ICPFitScore", "IndustryCode", "EmployeeCountBand", "AnnualRevenueBand", "HealthStatus", "FirstClosedWonDate", "IsActive", "DefaultPrimaryContactID", "DefaultBillingContactID"
+    ) VALUES (
+        v_new_id,
+        CASE WHEN p_owneremployeeid_clear THEN NULL ELSE p_owneremployeeid END,
+        CASE WHEN p_accounttypeid_clear THEN NULL ELSE p_accounttypeid END,
+        CASE WHEN p_lifecyclestagetypeid_clear THEN NULL ELSE p_lifecyclestagetypeid END,
+        CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE p_leadsourcetypeid END,
+        CASE WHEN p_territory_clear THEN NULL ELSE p_territory END,
+        CASE WHEN p_tier_clear THEN NULL ELSE p_tier END,
+        CASE WHEN p_icpfitscore_clear THEN NULL ELSE p_icpfitscore END,
+        CASE WHEN p_industrycode_clear THEN NULL ELSE p_industrycode END,
+        CASE WHEN p_employeecountband_clear THEN NULL ELSE p_employeecountband END,
+        CASE WHEN p_annualrevenueband_clear THEN NULL ELSE p_annualrevenueband END,
+        CASE WHEN p_healthstatus_clear THEN NULL ELSE p_healthstatus END,
+        CASE WHEN p_firstclosedwondate_clear THEN NULL ELSE p_firstclosedwondate END,
+        COALESCE(p_isactive, true),
+        CASE WHEN p_defaultprimarycontactid_clear THEN NULL ELSE p_defaultprimarycontactid END,
+        CASE WHEN p_defaultbillingcontactid_clear THEN NULL ELSE p_defaultbillingcontactid END
+    );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwSalesAccounts"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateSalesAccount" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateSalesAccount'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateSalesAccount"(
+    p_id uuid,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_accounttypeid_clear BOOLEAN DEFAULT FALSE,
+    p_accounttypeid uuid DEFAULT NULL,
+    p_lifecyclestagetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_lifecyclestagetypeid uuid DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_territory_clear BOOLEAN DEFAULT FALSE,
+    p_territory character varying(100) DEFAULT NULL,
+    p_tier_clear BOOLEAN DEFAULT FALSE,
+    p_tier character varying(50) DEFAULT NULL,
+    p_icpfitscore_clear BOOLEAN DEFAULT FALSE,
+    p_icpfitscore integer DEFAULT NULL,
+    p_industrycode_clear BOOLEAN DEFAULT FALSE,
+    p_industrycode character varying(50) DEFAULT NULL,
+    p_employeecountband_clear BOOLEAN DEFAULT FALSE,
+    p_employeecountband character varying(50) DEFAULT NULL,
+    p_annualrevenueband_clear BOOLEAN DEFAULT FALSE,
+    p_annualrevenueband character varying(50) DEFAULT NULL,
+    p_healthstatus_clear BOOLEAN DEFAULT FALSE,
+    p_healthstatus character varying(50) DEFAULT NULL,
+    p_firstclosedwondate_clear BOOLEAN DEFAULT FALSE,
+    p_firstclosedwondate date DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL,
+    p_defaultprimarycontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultprimarycontactid uuid DEFAULT NULL,
+    p_defaultbillingcontactid_clear BOOLEAN DEFAULT FALSE,
+    p_defaultbillingcontactid uuid DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwSalesAccounts" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."SalesAccount"
+    SET
+        "OwnerEmployeeID" = CASE WHEN p_owneremployeeid_clear THEN NULL ELSE COALESCE(p_owneremployeeid, "OwnerEmployeeID") END,
+        "AccountTypeID" = CASE WHEN p_accounttypeid_clear THEN NULL ELSE COALESCE(p_accounttypeid, "AccountTypeID") END,
+        "LifecycleStageTypeID" = CASE WHEN p_lifecyclestagetypeid_clear THEN NULL ELSE COALESCE(p_lifecyclestagetypeid, "LifecycleStageTypeID") END,
+        "LeadSourceTypeID" = CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE COALESCE(p_leadsourcetypeid, "LeadSourceTypeID") END,
+        "Territory" = CASE WHEN p_territory_clear THEN NULL ELSE COALESCE(p_territory, "Territory") END,
+        "Tier" = CASE WHEN p_tier_clear THEN NULL ELSE COALESCE(p_tier, "Tier") END,
+        "ICPFitScore" = CASE WHEN p_icpfitscore_clear THEN NULL ELSE COALESCE(p_icpfitscore, "ICPFitScore") END,
+        "IndustryCode" = CASE WHEN p_industrycode_clear THEN NULL ELSE COALESCE(p_industrycode, "IndustryCode") END,
+        "EmployeeCountBand" = CASE WHEN p_employeecountband_clear THEN NULL ELSE COALESCE(p_employeecountband, "EmployeeCountBand") END,
+        "AnnualRevenueBand" = CASE WHEN p_annualrevenueband_clear THEN NULL ELSE COALESCE(p_annualrevenueband, "AnnualRevenueBand") END,
+        "HealthStatus" = CASE WHEN p_healthstatus_clear THEN NULL ELSE COALESCE(p_healthstatus, "HealthStatus") END,
+        "FirstClosedWonDate" = CASE WHEN p_firstclosedwondate_clear THEN NULL ELSE COALESCE(p_firstclosedwondate, "FirstClosedWonDate") END,
+        "IsActive" = COALESCE(p_isactive, "IsActive"),
+        "DefaultPrimaryContactID" = CASE WHEN p_defaultprimarycontactid_clear THEN NULL ELSE COALESCE(p_defaultprimarycontactid, "DefaultPrimaryContactID") END,
+        "DefaultBillingContactID" = CASE WHEN p_defaultbillingcontactid_clear THEN NULL ELSE COALESCE(p_defaultbillingcontactid, "DefaultBillingContactID") END
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwSalesAccounts"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateSalesAccount" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateSalesContact'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateSalesContact"(
+    p_id uuid DEFAULT NULL,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_lifecyclestagetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_lifecyclestagetypeid uuid DEFAULT NULL,
+    p_buyingroletypeid_clear BOOLEAN DEFAULT FALSE,
+    p_buyingroletypeid uuid DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_seniority_clear BOOLEAN DEFAULT FALSE,
+    p_seniority character varying(50) DEFAULT NULL,
+    p_optedoutofoutreach boolean DEFAULT NULL,
+    p_donotcontactreason_clear BOOLEAN DEFAULT FALSE,
+    p_donotcontactreason character varying(500) DEFAULT NULL,
+    p_lastengagedat_clear BOOLEAN DEFAULT FALSE,
+    p_lastengagedat timestamp with time zone DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwSalesContacts" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."SalesContact" (
+        "ID", "OwnerEmployeeID", "LifecycleStageTypeID", "BuyingRoleTypeID", "LeadSourceTypeID", "Seniority", "OptedOutOfOutreach", "DoNotContactReason", "LastEngagedAt"
+    ) VALUES (
+        v_new_id,
+        CASE WHEN p_owneremployeeid_clear THEN NULL ELSE p_owneremployeeid END,
+        CASE WHEN p_lifecyclestagetypeid_clear THEN NULL ELSE p_lifecyclestagetypeid END,
+        CASE WHEN p_buyingroletypeid_clear THEN NULL ELSE p_buyingroletypeid END,
+        CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE p_leadsourcetypeid END,
+        CASE WHEN p_seniority_clear THEN NULL ELSE p_seniority END,
+        COALESCE(p_optedoutofoutreach, false),
+        CASE WHEN p_donotcontactreason_clear THEN NULL ELSE p_donotcontactreason END,
+        CASE WHEN p_lastengagedat_clear THEN NULL ELSE p_lastengagedat END
+    );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwSalesContacts"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateSalesContact" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateSalesContact'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateSalesContact"(
+    p_id uuid,
+    p_owneremployeeid_clear BOOLEAN DEFAULT FALSE,
+    p_owneremployeeid uuid DEFAULT NULL,
+    p_lifecyclestagetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_lifecyclestagetypeid uuid DEFAULT NULL,
+    p_buyingroletypeid_clear BOOLEAN DEFAULT FALSE,
+    p_buyingroletypeid uuid DEFAULT NULL,
+    p_leadsourcetypeid_clear BOOLEAN DEFAULT FALSE,
+    p_leadsourcetypeid uuid DEFAULT NULL,
+    p_seniority_clear BOOLEAN DEFAULT FALSE,
+    p_seniority character varying(50) DEFAULT NULL,
+    p_optedoutofoutreach boolean DEFAULT NULL,
+    p_donotcontactreason_clear BOOLEAN DEFAULT FALSE,
+    p_donotcontactreason character varying(500) DEFAULT NULL,
+    p_lastengagedat_clear BOOLEAN DEFAULT FALSE,
+    p_lastengagedat timestamp with time zone DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwSalesContacts" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."SalesContact"
+    SET
+        "OwnerEmployeeID" = CASE WHEN p_owneremployeeid_clear THEN NULL ELSE COALESCE(p_owneremployeeid, "OwnerEmployeeID") END,
+        "LifecycleStageTypeID" = CASE WHEN p_lifecyclestagetypeid_clear THEN NULL ELSE COALESCE(p_lifecyclestagetypeid, "LifecycleStageTypeID") END,
+        "BuyingRoleTypeID" = CASE WHEN p_buyingroletypeid_clear THEN NULL ELSE COALESCE(p_buyingroletypeid, "BuyingRoleTypeID") END,
+        "LeadSourceTypeID" = CASE WHEN p_leadsourcetypeid_clear THEN NULL ELSE COALESCE(p_leadsourcetypeid, "LeadSourceTypeID") END,
+        "Seniority" = CASE WHEN p_seniority_clear THEN NULL ELSE COALESCE(p_seniority, "Seniority") END,
+        "OptedOutOfOutreach" = COALESCE(p_optedoutofoutreach, "OptedOutOfOutreach"),
+        "DoNotContactReason" = CASE WHEN p_donotcontactreason_clear THEN NULL ELSE COALESCE(p_donotcontactreason, "DoNotContactReason") END,
+        "LastEngagedAt" = CASE WHEN p_lastengagedat_clear THEN NULL ELSE COALESCE(p_lastengagedat, "LastEngagedAt") END
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwSalesContacts"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateSalesContact" TO "cdp_Developer", "cdp_Integration";
+
+
+
+-- ============================================================
+-- Restore Deal CRUD functions dropped via vwSalesAccounts/vwSalesContacts -> vwDealsGenerated -> vwDeals CASCADE
+-- ============================================================
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateDeal'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateDeal"(p_data JSONB)
+RETURNS SETOF "__mj_bizappssales"."vwDeals"
+AS $$
+DECLARE
+    v_id UUID;
+    v_field_name TEXT;
+    v_cast_expr  TEXT;
+    v_col_list   TEXT;
+    v_val_list   TEXT;
+    v_sql        TEXT;
+BEGIN
+    IF p_data ? 'ID' AND p_data->>'ID' IS NOT NULL THEN
+        v_id := (p_data->>'ID')::UUID;
+    ELSE
+        v_id := gen_random_uuid();
+    END IF;
+
+    v_col_list := quote_ident('ID');
+    v_val_list := quote_literal(v_id) || '::UUID';
+
+    -- Build column / value lists from keys present in p_data. Absent keys are
+    -- omitted entirely so the column's DEFAULT applies.
+    FOREACH v_field_name IN ARRAY ARRAY['DealNumber', 'Name', 'PipelineID', 'PipelineStageID', 'DealTypeID', 'DealStatusTypeID', 'AccountID', 'PrimaryContactID', 'BillingContactID', 'CompanyID', 'OwnerEmployeeID', 'Amount', 'AmountIsComputed', 'AmountComputedAt', 'AmountSourceHash', 'CurrencyID', 'MRR', 'ARR', 'TermMonths', 'EstimatedProjectWeeks', 'ExecutionDate', 'StartDate', 'ExpectedCloseDate', 'ActualCloseDate', 'Probability', 'ForecastCategoryTypeID', 'LossReasonID', 'LossNotes', 'LeadSourceTypeID', 'CampaignID', 'ContractID', 'RenewsContractID', 'AutoRenew', 'AnnualIncreasePctOverride', 'CancellationNoticeDaysOverride', 'PaymentMethod', 'StandardAgreementModified', 'ContractVariances', 'Description', 'NextStep', 'NextStepDate', 'ClosedAt', 'ClosedByUserID', 'OrderID', 'PredictedWinProbability', 'PredictedWinRiskBand', 'PredictedWinScoredAt', 'LeadSourceDetail', 'CreationDate']
+    LOOP
+        IF p_data ? v_field_name OR COALESCE((p_data->>(v_field_name || '_Clear'))::BOOLEAN, FALSE) THEN
+            v_cast_expr := CASE v_field_name
+        WHEN 'DealNumber' THEN 'CASE WHEN COALESCE(($1->>''DealNumber_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''DealNumber'') END'
+        WHEN 'Name' THEN '($1->>''Name'')'
+        WHEN 'PipelineID' THEN '($1->>''PipelineID'')::UUID'
+        WHEN 'PipelineStageID' THEN 'CASE WHEN COALESCE(($1->>''PipelineStageID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''PipelineStageID'')::UUID END'
+        WHEN 'DealTypeID' THEN 'CASE WHEN COALESCE(($1->>''DealTypeID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''DealTypeID'')::UUID END'
+        WHEN 'DealStatusTypeID' THEN 'CASE WHEN COALESCE(($1->>''DealStatusTypeID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''DealStatusTypeID'')::UUID END'
+        WHEN 'AccountID' THEN 'CASE WHEN COALESCE(($1->>''AccountID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''AccountID'')::UUID END'
+        WHEN 'PrimaryContactID' THEN 'CASE WHEN COALESCE(($1->>''PrimaryContactID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''PrimaryContactID'')::UUID END'
+        WHEN 'BillingContactID' THEN 'CASE WHEN COALESCE(($1->>''BillingContactID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''BillingContactID'')::UUID END'
+        WHEN 'CompanyID' THEN '($1->>''CompanyID'')::UUID'
+        WHEN 'OwnerEmployeeID' THEN 'CASE WHEN COALESCE(($1->>''OwnerEmployeeID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''OwnerEmployeeID'')::UUID END'
+        WHEN 'Amount' THEN 'CASE WHEN COALESCE(($1->>''Amount_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''Amount'')::DECIMAL(19, 4) END'
+        WHEN 'AmountIsComputed' THEN 'COALESCE(($1->>''AmountIsComputed'')::BOOLEAN, FALSE)'
+        WHEN 'AmountComputedAt' THEN 'CASE WHEN COALESCE(($1->>''AmountComputedAt_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''AmountComputedAt'')::TIMESTAMPTZ END'
+        WHEN 'AmountSourceHash' THEN 'CASE WHEN COALESCE(($1->>''AmountSourceHash_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''AmountSourceHash'') END'
+        WHEN 'CurrencyID' THEN 'CASE WHEN COALESCE(($1->>''CurrencyID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''CurrencyID'')::UUID END'
+        WHEN 'MRR' THEN 'CASE WHEN COALESCE(($1->>''MRR_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''MRR'')::DECIMAL(19, 4) END'
+        WHEN 'ARR' THEN 'CASE WHEN COALESCE(($1->>''ARR_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''ARR'')::DECIMAL(19, 4) END'
+        WHEN 'TermMonths' THEN 'CASE WHEN COALESCE(($1->>''TermMonths_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''TermMonths'')::INT END'
+        WHEN 'EstimatedProjectWeeks' THEN 'CASE WHEN COALESCE(($1->>''EstimatedProjectWeeks_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''EstimatedProjectWeeks'')::INT END'
+        WHEN 'ExecutionDate' THEN 'CASE WHEN COALESCE(($1->>''ExecutionDate_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''ExecutionDate'')::DATE END'
+        WHEN 'StartDate' THEN 'CASE WHEN COALESCE(($1->>''StartDate_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''StartDate'')::DATE END'
+        WHEN 'ExpectedCloseDate' THEN 'CASE WHEN COALESCE(($1->>''ExpectedCloseDate_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''ExpectedCloseDate'')::DATE END'
+        WHEN 'ActualCloseDate' THEN 'CASE WHEN COALESCE(($1->>''ActualCloseDate_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''ActualCloseDate'')::DATE END'
+        WHEN 'Probability' THEN 'CASE WHEN COALESCE(($1->>''Probability_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''Probability'')::DECIMAL(5, 2) END'
+        WHEN 'ForecastCategoryTypeID' THEN 'CASE WHEN COALESCE(($1->>''ForecastCategoryTypeID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''ForecastCategoryTypeID'')::UUID END'
+        WHEN 'LossReasonID' THEN 'CASE WHEN COALESCE(($1->>''LossReasonID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''LossReasonID'')::UUID END'
+        WHEN 'LossNotes' THEN 'CASE WHEN COALESCE(($1->>''LossNotes_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''LossNotes'') END'
+        WHEN 'LeadSourceTypeID' THEN 'CASE WHEN COALESCE(($1->>''LeadSourceTypeID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''LeadSourceTypeID'')::UUID END'
+        WHEN 'CampaignID' THEN 'CASE WHEN COALESCE(($1->>''CampaignID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''CampaignID'')::UUID END'
+        WHEN 'ContractID' THEN 'CASE WHEN COALESCE(($1->>''ContractID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''ContractID'')::UUID END'
+        WHEN 'RenewsContractID' THEN 'CASE WHEN COALESCE(($1->>''RenewsContractID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''RenewsContractID'')::UUID END'
+        WHEN 'AutoRenew' THEN 'COALESCE(($1->>''AutoRenew'')::BOOLEAN, FALSE)'
+        WHEN 'AnnualIncreasePctOverride' THEN 'CASE WHEN COALESCE(($1->>''AnnualIncreasePctOverride_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''AnnualIncreasePctOverride'')::DECIMAL(5, 2) END'
+        WHEN 'CancellationNoticeDaysOverride' THEN 'CASE WHEN COALESCE(($1->>''CancellationNoticeDaysOverride_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''CancellationNoticeDaysOverride'')::INT END'
+        WHEN 'PaymentMethod' THEN 'CASE WHEN COALESCE(($1->>''PaymentMethod_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''PaymentMethod'') END'
+        WHEN 'StandardAgreementModified' THEN 'COALESCE(($1->>''StandardAgreementModified'')::BOOLEAN, FALSE)'
+        WHEN 'ContractVariances' THEN 'CASE WHEN COALESCE(($1->>''ContractVariances_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''ContractVariances'') END'
+        WHEN 'Description' THEN 'CASE WHEN COALESCE(($1->>''Description_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''Description'') END'
+        WHEN 'NextStep' THEN 'CASE WHEN COALESCE(($1->>''NextStep_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''NextStep'') END'
+        WHEN 'NextStepDate' THEN 'CASE WHEN COALESCE(($1->>''NextStepDate_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''NextStepDate'')::DATE END'
+        WHEN 'ClosedAt' THEN 'CASE WHEN COALESCE(($1->>''ClosedAt_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''ClosedAt'')::TIMESTAMPTZ END'
+        WHEN 'ClosedByUserID' THEN 'CASE WHEN COALESCE(($1->>''ClosedByUserID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''ClosedByUserID'')::UUID END'
+        WHEN 'OrderID' THEN 'CASE WHEN COALESCE(($1->>''OrderID_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''OrderID'')::UUID END'
+        WHEN 'PredictedWinProbability' THEN 'CASE WHEN COALESCE(($1->>''PredictedWinProbability_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''PredictedWinProbability'')::DECIMAL(5, 4) END'
+        WHEN 'PredictedWinRiskBand' THEN 'CASE WHEN COALESCE(($1->>''PredictedWinRiskBand_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''PredictedWinRiskBand'') END'
+        WHEN 'PredictedWinScoredAt' THEN 'CASE WHEN COALESCE(($1->>''PredictedWinScoredAt_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''PredictedWinScoredAt'')::TIMESTAMPTZ END'
+        WHEN 'LeadSourceDetail' THEN 'CASE WHEN COALESCE(($1->>''LeadSourceDetail_Clear'')::BOOLEAN, FALSE) THEN NULL ELSE ($1->>''LeadSourceDetail'') END'
+        WHEN 'CreationDate' THEN 'COALESCE(($1->>''CreationDate'')::TIMESTAMPTZ, NOW() AT TIME ZONE ''UTC'')'
+            END;
+            v_col_list := v_col_list || ', ' || quote_ident(v_field_name);
+            v_val_list := v_val_list || ', ' || v_cast_expr;
+        END IF;
+    END LOOP;
+
+    v_sql := format(
+        'INSERT INTO "__mj_bizappssales"."Deal" (%s) VALUES (%s)',
+        v_col_list,
+        v_val_list
+    );
+    EXECUTE v_sql USING p_data;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDeals"
+    WHERE "ID" = v_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateDeal" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateDeal'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateDeal"(p_data JSONB)
+RETURNS SETOF "__mj_bizappssales"."vwDeals"
+AS $$
+DECLARE
+    v_id UUID := (p_data->>'ID')::UUID;
+    v_updated_count INTEGER;
+BEGIN
+    IF p_data IS NULL OR NOT (p_data ? 'ID') THEN
+        RAISE EXCEPTION 'spUpdateDeal: p_data must include "ID"';
+    END IF;
+
+    UPDATE "__mj_bizappssales"."Deal"
+    SET
+        "DealNumber" = CASE WHEN COALESCE((p_data->>'DealNumber_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'DealNumber' THEN (p_data->>'DealNumber') ELSE "DealNumber" END,
+        "Name" = CASE WHEN p_data ? 'Name' THEN (p_data->>'Name') ELSE "Name" END,
+        "PipelineID" = CASE WHEN p_data ? 'PipelineID' THEN (p_data->>'PipelineID')::UUID ELSE "PipelineID" END,
+        "PipelineStageID" = CASE WHEN COALESCE((p_data->>'PipelineStageID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'PipelineStageID' THEN (p_data->>'PipelineStageID')::UUID ELSE "PipelineStageID" END,
+        "DealTypeID" = CASE WHEN COALESCE((p_data->>'DealTypeID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'DealTypeID' THEN (p_data->>'DealTypeID')::UUID ELSE "DealTypeID" END,
+        "DealStatusTypeID" = CASE WHEN COALESCE((p_data->>'DealStatusTypeID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'DealStatusTypeID' THEN (p_data->>'DealStatusTypeID')::UUID ELSE "DealStatusTypeID" END,
+        "AccountID" = CASE WHEN COALESCE((p_data->>'AccountID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'AccountID' THEN (p_data->>'AccountID')::UUID ELSE "AccountID" END,
+        "PrimaryContactID" = CASE WHEN COALESCE((p_data->>'PrimaryContactID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'PrimaryContactID' THEN (p_data->>'PrimaryContactID')::UUID ELSE "PrimaryContactID" END,
+        "BillingContactID" = CASE WHEN COALESCE((p_data->>'BillingContactID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'BillingContactID' THEN (p_data->>'BillingContactID')::UUID ELSE "BillingContactID" END,
+        "CompanyID" = CASE WHEN p_data ? 'CompanyID' THEN (p_data->>'CompanyID')::UUID ELSE "CompanyID" END,
+        "OwnerEmployeeID" = CASE WHEN COALESCE((p_data->>'OwnerEmployeeID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'OwnerEmployeeID' THEN (p_data->>'OwnerEmployeeID')::UUID ELSE "OwnerEmployeeID" END,
+        "Amount" = CASE WHEN COALESCE((p_data->>'Amount_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'Amount' THEN (p_data->>'Amount')::DECIMAL(19, 4) ELSE "Amount" END,
+        "AmountIsComputed" = CASE WHEN p_data ? 'AmountIsComputed' THEN (p_data->>'AmountIsComputed')::BOOLEAN ELSE "AmountIsComputed" END,
+        "AmountComputedAt" = CASE WHEN COALESCE((p_data->>'AmountComputedAt_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'AmountComputedAt' THEN (p_data->>'AmountComputedAt')::TIMESTAMPTZ ELSE "AmountComputedAt" END,
+        "AmountSourceHash" = CASE WHEN COALESCE((p_data->>'AmountSourceHash_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'AmountSourceHash' THEN (p_data->>'AmountSourceHash') ELSE "AmountSourceHash" END,
+        "CurrencyID" = CASE WHEN COALESCE((p_data->>'CurrencyID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'CurrencyID' THEN (p_data->>'CurrencyID')::UUID ELSE "CurrencyID" END,
+        "MRR" = CASE WHEN COALESCE((p_data->>'MRR_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'MRR' THEN (p_data->>'MRR')::DECIMAL(19, 4) ELSE "MRR" END,
+        "ARR" = CASE WHEN COALESCE((p_data->>'ARR_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'ARR' THEN (p_data->>'ARR')::DECIMAL(19, 4) ELSE "ARR" END,
+        "TermMonths" = CASE WHEN COALESCE((p_data->>'TermMonths_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'TermMonths' THEN (p_data->>'TermMonths')::INT ELSE "TermMonths" END,
+        "EstimatedProjectWeeks" = CASE WHEN COALESCE((p_data->>'EstimatedProjectWeeks_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'EstimatedProjectWeeks' THEN (p_data->>'EstimatedProjectWeeks')::INT ELSE "EstimatedProjectWeeks" END,
+        "ExecutionDate" = CASE WHEN COALESCE((p_data->>'ExecutionDate_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'ExecutionDate' THEN (p_data->>'ExecutionDate')::DATE ELSE "ExecutionDate" END,
+        "StartDate" = CASE WHEN COALESCE((p_data->>'StartDate_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'StartDate' THEN (p_data->>'StartDate')::DATE ELSE "StartDate" END,
+        "ExpectedCloseDate" = CASE WHEN COALESCE((p_data->>'ExpectedCloseDate_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'ExpectedCloseDate' THEN (p_data->>'ExpectedCloseDate')::DATE ELSE "ExpectedCloseDate" END,
+        "ActualCloseDate" = CASE WHEN COALESCE((p_data->>'ActualCloseDate_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'ActualCloseDate' THEN (p_data->>'ActualCloseDate')::DATE ELSE "ActualCloseDate" END,
+        "Probability" = CASE WHEN COALESCE((p_data->>'Probability_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'Probability' THEN (p_data->>'Probability')::DECIMAL(5, 2) ELSE "Probability" END,
+        "ForecastCategoryTypeID" = CASE WHEN COALESCE((p_data->>'ForecastCategoryTypeID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'ForecastCategoryTypeID' THEN (p_data->>'ForecastCategoryTypeID')::UUID ELSE "ForecastCategoryTypeID" END,
+        "LossReasonID" = CASE WHEN COALESCE((p_data->>'LossReasonID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'LossReasonID' THEN (p_data->>'LossReasonID')::UUID ELSE "LossReasonID" END,
+        "LossNotes" = CASE WHEN COALESCE((p_data->>'LossNotes_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'LossNotes' THEN (p_data->>'LossNotes') ELSE "LossNotes" END,
+        "LeadSourceTypeID" = CASE WHEN COALESCE((p_data->>'LeadSourceTypeID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'LeadSourceTypeID' THEN (p_data->>'LeadSourceTypeID')::UUID ELSE "LeadSourceTypeID" END,
+        "CampaignID" = CASE WHEN COALESCE((p_data->>'CampaignID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'CampaignID' THEN (p_data->>'CampaignID')::UUID ELSE "CampaignID" END,
+        "ContractID" = CASE WHEN COALESCE((p_data->>'ContractID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'ContractID' THEN (p_data->>'ContractID')::UUID ELSE "ContractID" END,
+        "RenewsContractID" = CASE WHEN COALESCE((p_data->>'RenewsContractID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'RenewsContractID' THEN (p_data->>'RenewsContractID')::UUID ELSE "RenewsContractID" END,
+        "AutoRenew" = CASE WHEN p_data ? 'AutoRenew' THEN (p_data->>'AutoRenew')::BOOLEAN ELSE "AutoRenew" END,
+        "AnnualIncreasePctOverride" = CASE WHEN COALESCE((p_data->>'AnnualIncreasePctOverride_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'AnnualIncreasePctOverride' THEN (p_data->>'AnnualIncreasePctOverride')::DECIMAL(5, 2) ELSE "AnnualIncreasePctOverride" END,
+        "CancellationNoticeDaysOverride" = CASE WHEN COALESCE((p_data->>'CancellationNoticeDaysOverride_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'CancellationNoticeDaysOverride' THEN (p_data->>'CancellationNoticeDaysOverride')::INT ELSE "CancellationNoticeDaysOverride" END,
+        "PaymentMethod" = CASE WHEN COALESCE((p_data->>'PaymentMethod_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'PaymentMethod' THEN (p_data->>'PaymentMethod') ELSE "PaymentMethod" END,
+        "StandardAgreementModified" = CASE WHEN p_data ? 'StandardAgreementModified' THEN (p_data->>'StandardAgreementModified')::BOOLEAN ELSE "StandardAgreementModified" END,
+        "ContractVariances" = CASE WHEN COALESCE((p_data->>'ContractVariances_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'ContractVariances' THEN (p_data->>'ContractVariances') ELSE "ContractVariances" END,
+        "Description" = CASE WHEN COALESCE((p_data->>'Description_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'Description' THEN (p_data->>'Description') ELSE "Description" END,
+        "NextStep" = CASE WHEN COALESCE((p_data->>'NextStep_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'NextStep' THEN (p_data->>'NextStep') ELSE "NextStep" END,
+        "NextStepDate" = CASE WHEN COALESCE((p_data->>'NextStepDate_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'NextStepDate' THEN (p_data->>'NextStepDate')::DATE ELSE "NextStepDate" END,
+        "ClosedAt" = CASE WHEN COALESCE((p_data->>'ClosedAt_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'ClosedAt' THEN (p_data->>'ClosedAt')::TIMESTAMPTZ ELSE "ClosedAt" END,
+        "ClosedByUserID" = CASE WHEN COALESCE((p_data->>'ClosedByUserID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'ClosedByUserID' THEN (p_data->>'ClosedByUserID')::UUID ELSE "ClosedByUserID" END,
+        "OrderID" = CASE WHEN COALESCE((p_data->>'OrderID_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'OrderID' THEN (p_data->>'OrderID')::UUID ELSE "OrderID" END,
+        "PredictedWinProbability" = CASE WHEN COALESCE((p_data->>'PredictedWinProbability_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'PredictedWinProbability' THEN (p_data->>'PredictedWinProbability')::DECIMAL(5, 4) ELSE "PredictedWinProbability" END,
+        "PredictedWinRiskBand" = CASE WHEN COALESCE((p_data->>'PredictedWinRiskBand_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'PredictedWinRiskBand' THEN (p_data->>'PredictedWinRiskBand') ELSE "PredictedWinRiskBand" END,
+        "PredictedWinScoredAt" = CASE WHEN COALESCE((p_data->>'PredictedWinScoredAt_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'PredictedWinScoredAt' THEN (p_data->>'PredictedWinScoredAt')::TIMESTAMPTZ ELSE "PredictedWinScoredAt" END,
+        "LeadSourceDetail" = CASE WHEN COALESCE((p_data->>'LeadSourceDetail_Clear')::BOOLEAN, FALSE) THEN NULL WHEN p_data ? 'LeadSourceDetail' THEN (p_data->>'LeadSourceDetail') ELSE "LeadSourceDetail" END,
+        "CreationDate" = CASE WHEN p_data ? 'CreationDate' THEN (p_data->>'CreationDate')::TIMESTAMPTZ ELSE "CreationDate" END,
+        "__mj_UpdatedAt" = NOW()
+    WHERE "ID" = v_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDeals"
+    WHERE "ID" = v_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateDeal" TO "cdp_Developer", "cdp_Integration";
+
+-- ============================================================
+-- Restore DealContactRole CRUD functions dropped via vwSalesContacts -> vwDealContactRoles CASCADE
+-- ============================================================
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateDealContactRole'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateDealContactRole"(
+    p_id UUID DEFAULT NULL,
+    p_dealid UUID DEFAULT NULL,
+    p_salescontactid UUID DEFAULT NULL,
+    p_buyingroletypeid_clear boolean DEFAULT false,
+    p_buyingroletypeid UUID DEFAULT NULL,
+    p_influence_clear boolean DEFAULT false,
+    p_influence decimal(5, 2) DEFAULT NULL,
+    p_notes_clear boolean DEFAULT false,
+    p_notes TEXT DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealContactRoles" AS $$
+DECLARE
+    v_new_id UUID;
+BEGIN
+    v_new_id := COALESCE(p_id, gen_random_uuid());
+    INSERT INTO "__mj_bizappssales"."DealContactRole"
+        (
+            "ID",
+            "DealID",
+            "SalesContactID",
+            "BuyingRoleTypeID",
+            "Influence",
+            "Notes"
+        )
+    VALUES
+        (
+            v_new_id,
+            p_dealid,
+            p_salescontactid,
+            CASE WHEN p_buyingroletypeid_clear = true THEN NULL ELSE COALESCE(p_buyingroletypeid, NULL) END,
+            CASE WHEN p_influence_clear = true THEN NULL ELSE COALESCE(p_influence, NULL) END,
+            CASE WHEN p_notes_clear = true THEN NULL ELSE COALESCE(p_notes, NULL) END
+        );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealContactRoles"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateDealContactRole" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateDealContactRole'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateDealContactRole"(
+    p_id UUID,
+    p_dealid UUID DEFAULT NULL,
+    p_salescontactid UUID DEFAULT NULL,
+    p_buyingroletypeid_clear boolean DEFAULT false,
+    p_buyingroletypeid UUID DEFAULT NULL,
+    p_influence_clear boolean DEFAULT false,
+    p_influence decimal(5, 2) DEFAULT NULL,
+    p_notes_clear boolean DEFAULT false,
+    p_notes TEXT DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealContactRoles" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."DealContactRole"
+    SET
+        "DealID" = COALESCE(p_dealid, "DealID"),
+        "SalesContactID" = COALESCE(p_salescontactid, "SalesContactID"),
+        "BuyingRoleTypeID" = CASE WHEN p_buyingroletypeid_clear = true THEN NULL ELSE COALESCE(p_buyingroletypeid, "BuyingRoleTypeID") END,
+        "Influence" = CASE WHEN p_influence_clear = true THEN NULL ELSE COALESCE(p_influence, "Influence") END,
+        "Notes" = CASE WHEN p_notes_clear = true THEN NULL ELSE COALESCE(p_notes, "Notes") END
+    WHERE
+        "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealContactRoles"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateDealContactRole" TO "cdp_Developer", "cdp_Integration";
