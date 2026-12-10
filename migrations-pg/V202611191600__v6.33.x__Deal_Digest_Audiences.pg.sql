@@ -5,11 +5,12 @@
 -- finished by hand. The converter reported 0 errors, 151 batches converted and 18 skipped.
 --   * The tables, constraints, indexes, views, metadata rows, grants and comments are the
 --     converter's, including the whole CodeGen half of the SQL Server file.
---   * CodeGen's CRUD procedures (spCreate/spUpdate/spDelete) and its __mj_UpdatedAt triggers are
---     NOT here: the converter cannot translate T-SQL procedures or triggers, and marks each place
---     it skipped one. A PostgreSQL host runs `mj codegen` after installing, which generates them
---     natively. Those eight skips are the 18 the summary counts, with the SQL Server-only
---     statements the converter drops by design (sp_addextendedproperty, re-emitted as COMMENT ON).
+--   * CodeGen's CRUD functions (spCreate/spUpdate/spDelete for DealDigestAudienceType and
+--     DealDigestRecipient) and the schema-wide BEFORE UPDATE __mj_UpdatedAt trigger
+--     (fn_trg_update_mj_updated_at) are WRITTEN BY HAND at the end of this file, because the
+--     converter cannot translate T-SQL procedures or triggers and OpenApp excludes app schemas
+--     from CodeGen at install. Those eight converter skips are part of the 18 the summary counts,
+--     alongside SQL Server-only statements dropped by design (sp_addextendedproperty, re-emitted as COMMENT ON).
 --   * UQ_DealDigestRecipient IS `NULLS NOT DISTINCT` (PostgreSQL 15+), WRITTEN BY HAND. The
 --     converter emits a plain UNIQUE. SQL Server treats two NULL CompanyIDs as equal in a UNIQUE
 --     constraint and that is the intended rule — one portfolio-wide row per person per audience —
@@ -157,7 +158,7 @@ CREATE INDEX IF NOT EXISTS "IDX_AUTO_MJ_FKEY_DealDigestRecipient_EmployeeID" ON 
 
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsSales';
+  v_target_schema CONSTANT TEXT := '__mj_bizappssales';
   v_target_name CONSTANT TEXT := 'vwDealDigestAudienceTypes';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsSales."vwDealDigestAudienceTypes"
 AS SELECT
@@ -221,7 +222,7 @@ $do$;
 
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsSales';
+  v_target_schema CONSTANT TEXT := '__mj_bizappssales';
   v_target_name CONSTANT TEXT := 'vwDealDigestRecipients';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsSales."vwDealDigestRecipients"
 AS SELECT
@@ -359,23 +360,23 @@ $do$;
 
 -- SKIPPED: trigger (auto-conversion not supported)
 -- CREATE TRIGGER [__mj_BizAppsSales].trgUpdateDealDigestAudienceType
-ON "__mj_BizAppsSales"."DealDigestAudienceType"
-AFTER UPDATE
-AS
-BEGIN
-    SET NOCOUNT ON;
-    UPDATE
-        "__mj_BizAppsSales"."Dea
+-- ON __mj_BizAppsSales."DealDigestAudienceType"
+-- AFTER UPDATE
+-- AS
+-- BEGIN
+--     SET NOCOUNT ON;
+--     UPDATE
+--         __mj_BizAppsSales."Dea
 
 -- SKIPPED: trigger (auto-conversion not supported)
 -- CREATE TRIGGER [__mj_BizAppsSales".trgUpdateDealDigestRecipient
-ON "__mj_BizAppsSales"."DealDigestRecipient"
-AFTER UPDATE
-AS
-BEGIN
-    SET NOCOUNT ON;
-    UPDATE
-        "__mj_BizAppsSales".[DealDiges
+-- ON __mj_BizAppsSales."DealDigestRecipient"
+-- AFTER UPDATE
+-- AS
+-- BEGIN
+--     SET NOCOUNT ON;
+--     UPDATE
+--         __mj_BizAppsSales.[DealDiges
 
 
 -- ===================== Data (INSERT/UPDATE/DELETE) =====================
@@ -411,17 +412,17 @@ INSERT INTO ${mjSchema}."Entity" (
          NULL,
          'DealDigestAudienceType',
          'vwDealDigestAudienceTypes',
-         '__mj_BizAppsSales',
-         1,
-         1,
-         0,
-         1,
-         0,
-         0,
-         0,
-         1,
-         1,
-         1,
+         '__mj_bizappssales',
+         TRUE,
+         TRUE,
+         FALSE,
+         TRUE,
+         FALSE,
+         FALSE,
+         FALSE,
+         TRUE,
+         TRUE,
+         TRUE,
          1000
          , NOW()
          , NOW()
@@ -437,7 +438,7 @@ INSERT INTO ${mjSchema}."ApplicationEntity"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('b16a4047-9415-4f1b-9f6c-59104e788c53' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 0, 0, 0, NOW(), NOW()
+              SELECT CAST('b16a4047-9415-4f1b-9f6c-59104e788c53' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, FALSE, FALSE, FALSE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('b16a4047-9415-4f1b-9f6c-59104e788c53' AS UUID) AND "RoleID" = CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -447,7 +448,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('b16a4047-9415-4f1b-9f6c-59104e788c53' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('b16a4047-9415-4f1b-9f6c-59104e788c53' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('b16a4047-9415-4f1b-9f6c-59104e788c53' AS UUID) AND "RoleID" = CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -457,7 +458,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('b16a4047-9415-4f1b-9f6c-59104e788c53' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('b16a4047-9415-4f1b-9f6c-59104e788c53' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('b16a4047-9415-4f1b-9f6c-59104e788c53' AS UUID) AND "RoleID" = CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -496,17 +497,17 @@ INSERT INTO ${mjSchema}."Entity" (
          NULL,
          'DealDigestRecipient',
          'vwDealDigestRecipients',
-         '__mj_BizAppsSales',
-         1,
-         1,
-         0,
-         1,
-         0,
-         0,
-         0,
-         1,
-         1,
-         1,
+         '__mj_bizappssales',
+         TRUE,
+         TRUE,
+         FALSE,
+         TRUE,
+         FALSE,
+         FALSE,
+         FALSE,
+         TRUE,
+         TRUE,
+         TRUE,
          1000
          , NOW()
          , NOW()
@@ -522,7 +523,7 @@ INSERT INTO ${mjSchema}."ApplicationEntity"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('84246b5d-4431-489a-9186-df3c6de711ea' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 0, 0, 0, NOW(), NOW()
+              SELECT CAST('84246b5d-4431-489a-9186-df3c6de711ea' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, FALSE, FALSE, FALSE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('84246b5d-4431-489a-9186-df3c6de711ea' AS UUID) AND "RoleID" = CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -532,7 +533,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('84246b5d-4431-489a-9186-df3c6de711ea' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('84246b5d-4431-489a-9186-df3c6de711ea' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('84246b5d-4431-489a-9186-df3c6de711ea' AS UUID) AND "RoleID" = CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -542,7 +543,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('84246b5d-4431-489a-9186-df3c6de711ea' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('84246b5d-4431-489a-9186-df3c6de711ea' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('84246b5d-4431-489a-9186-df3c6de711ea' AS UUID) AND "RoleID" = CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -551,7 +552,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 /* SQL text to add special date field __mj_CreatedAt to entity __mj_BizAppsSales."DealDigestAudienceType" */
 
 /* SQL text to add special date field __mj_CreatedAt to entity __mj_BizAppsSales."DealDigestAudienceType" */
-UPDATE "__mj_BizAppsSales"."DealDigestAudienceType" SET "__mj_CreatedAt" = NOW() WHERE "__mj_CreatedAt" IS NULL;
+UPDATE __mj_BizAppsSales."DealDigestAudienceType" SET "__mj_CreatedAt" = NOW() WHERE "__mj_CreatedAt" IS NULL;
 
 /* SQL text to add special date field __mj_CreatedAt to entity __mj_BizAppsSales.DealDigestAudienceType */
 ALTER TABLE __mj_BizAppsSales."DealDigestAudienceType" ALTER COLUMN "__mj_CreatedAt" SET NOT NULL;
@@ -560,7 +561,7 @@ ALTER TABLE __mj_BizAppsSales."DealDigestAudienceType"
   ALTER COLUMN "__mj_CreatedAt" SET DEFAULT NOW();
 
 /* SQL text to add special date field __mj_UpdatedAt to entity __mj_BizAppsSales."DealDigestAudienceType" */
-UPDATE "__mj_BizAppsSales"."DealDigestAudienceType" SET "__mj_UpdatedAt" = NOW() WHERE "__mj_UpdatedAt" IS NULL;
+UPDATE __mj_BizAppsSales."DealDigestAudienceType" SET "__mj_UpdatedAt" = NOW() WHERE "__mj_UpdatedAt" IS NULL;
 
 /* SQL text to add special date field __mj_UpdatedAt to entity __mj_BizAppsSales.DealDigestAudienceType */
 ALTER TABLE __mj_BizAppsSales."DealDigestAudienceType" ALTER COLUMN "__mj_UpdatedAt" SET NOT NULL;
@@ -569,7 +570,7 @@ ALTER TABLE __mj_BizAppsSales."DealDigestAudienceType"
   ALTER COLUMN "__mj_UpdatedAt" SET DEFAULT NOW();
 
 /* SQL text to add special date field __mj_CreatedAt to entity __mj_BizAppsSales."DealDigestRecipient" */
-UPDATE "__mj_BizAppsSales"."DealDigestRecipient" SET "__mj_CreatedAt" = NOW() WHERE "__mj_CreatedAt" IS NULL;
+UPDATE __mj_BizAppsSales."DealDigestRecipient" SET "__mj_CreatedAt" = NOW() WHERE "__mj_CreatedAt" IS NULL;
 
 /* SQL text to add special date field __mj_CreatedAt to entity __mj_BizAppsSales.DealDigestRecipient */
 ALTER TABLE __mj_BizAppsSales."DealDigestRecipient" ALTER COLUMN "__mj_CreatedAt" SET NOT NULL;
@@ -578,7 +579,7 @@ ALTER TABLE __mj_BizAppsSales."DealDigestRecipient"
   ALTER COLUMN "__mj_CreatedAt" SET DEFAULT NOW();
 
 /* SQL text to add special date field __mj_UpdatedAt to entity __mj_BizAppsSales."DealDigestRecipient" */
-UPDATE "__mj_BizAppsSales"."DealDigestRecipient" SET "__mj_UpdatedAt" = NOW() WHERE "__mj_UpdatedAt" IS NULL;
+UPDATE __mj_BizAppsSales."DealDigestRecipient" SET "__mj_UpdatedAt" = NOW() WHERE "__mj_UpdatedAt" IS NULL;
 
 /* SQL text to add special date field __mj_UpdatedAt to entity __mj_BizAppsSales.DealDigestRecipient */
 ALTER TABLE __mj_BizAppsSales."DealDigestRecipient" ALTER COLUMN "__mj_UpdatedAt" SET NOT NULL;
@@ -633,20 +634,20 @@ BEGIN
         16,
         0,
         0,
-        0,
+        FALSE,
         'gen_random_uuid()',
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        TRUE,
+        TRUE,
         'Search',
         NOW(),
         NOW()
@@ -701,20 +702,20 @@ BEGIN
         100,
         0,
         0,
-        0,
+        FALSE,
         NULL,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        1,
-        0,
-        1,
+        FALSE,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
+        TRUE,
         'Search',
         NOW(),
         NOW()
@@ -769,20 +770,20 @@ BEGIN
         200,
         0,
         0,
-        0,
+        FALSE,
         NULL,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        1,
-        1,
-        0,
-        1,
-        0,
-        0,
+        TRUE,
+        TRUE,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -837,20 +838,20 @@ BEGIN
         -1,
         0,
         0,
-        1,
+        TRUE,
         NULL,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -905,20 +906,20 @@ BEGIN
         1,
         1,
         0,
-        0,
+        FALSE,
         '(0)',
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -973,20 +974,20 @@ BEGIN
         4,
         10,
         0,
-        1,
+        TRUE,
         NULL,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1041,20 +1042,20 @@ BEGIN
         1,
         1,
         0,
-        0,
+        FALSE,
         '(1)',
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1109,20 +1110,20 @@ BEGIN
         1,
         1,
         0,
-        0,
+        FALSE,
         '(0)',
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1177,20 +1178,20 @@ BEGIN
         1,
         1,
         0,
-        0,
+        FALSE,
         '(1)',
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1245,20 +1246,20 @@ BEGIN
         510,
         0,
         0,
-        1,
+        TRUE,
         NULL,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1313,20 +1314,20 @@ BEGIN
         -1,
         0,
         0,
-        1,
+        TRUE,
         NULL,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1381,20 +1382,20 @@ BEGIN
         1000,
         0,
         0,
-        1,
+        TRUE,
         NULL,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1449,20 +1450,20 @@ BEGIN
         4,
         10,
         0,
-        0,
+        FALSE,
         '(0)',
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1517,20 +1518,20 @@ BEGIN
         1,
         1,
         0,
-        0,
+        FALSE,
         '(1)',
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1585,20 +1586,20 @@ BEGIN
         10,
         34,
         7,
-        0,
+        FALSE,
         'NOW()',
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1653,20 +1654,20 @@ BEGIN
         10,
         34,
         7,
-        0,
+        FALSE,
         'NOW()',
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -1721,20 +1722,20 @@ BEGIN
         16,
         0,
         0,
-        0,
+        FALSE,
         'gen_random_uuid()',
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        TRUE,
+        TRUE,
         'Search',
         NOW(),
         NOW()
@@ -1789,20 +1790,20 @@ BEGIN
         16,
         0,
         0,
-        0,
+        FALSE,
         NULL,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         'B16A4047-9415-4F1B-9F6C-59104E788C53',
         'ID',
-        0,
-        0,
-        1,
-        0,
-        0,
-        1,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
+        TRUE,
         'Search',
         NOW(),
         NOW()
@@ -1857,20 +1858,20 @@ BEGIN
         16,
         0,
         0,
-        1,
+        TRUE,
         NULL,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         'D4238F34-2837-EF11-86D4-6045BDEE16E6',
         'ID',
-        0,
-        0,
-        1,
-        0,
-        0,
-        1,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
+        TRUE,
         'Search',
         NOW(),
         NOW()
@@ -1925,20 +1926,20 @@ BEGIN
         16,
         0,
         0,
-        0,
+        FALSE,
         NULL,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         'D5238F34-2837-EF11-86D4-6045BDEE16E6',
         'ID',
-        0,
-        0,
-        1,
-        0,
-        0,
-        1,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
+        TRUE,
         'Search',
         NOW(),
         NOW()
@@ -1993,20 +1994,20 @@ BEGIN
         1,
         1,
         0,
-        0,
+        FALSE,
         '(1)',
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -2061,20 +2062,20 @@ BEGIN
         10,
         34,
         7,
-        0,
+        FALSE,
         'NOW()',
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -2129,20 +2130,20 @@ BEGIN
         10,
         34,
         7,
-        0,
+        FALSE,
         'NOW()',
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -2156,7 +2157,7 @@ BEGIN
         SELECT 1 FROM ${mjSchema}."EntityRelationship" WHERE "ID" = 'c82d6c0e-845f-4f87-899e-81745ebe10e0' OR ("EntityID" = 'B16A4047-9415-4F1B-9F6C-59104E788C53' AND "RelatedEntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA' AND "RelatedEntityJoinField" = 'DealDigestAudienceTypeID')
     ) THEN
         INSERT INTO ${mjSchema}."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt")
-        VALUES ('c82d6c0e-845f-4f87-899e-81745ebe10e0', 'B16A4047-9415-4F1B-9F6C-59104E788C53', '84246B5D-4431-489A-9186-DF3C6DE711EA', 'DealDigestAudienceTypeID', 'One To Many', 1, 1, 1, NOW(), NOW());
+        VALUES ('c82d6c0e-845f-4f87-899e-81745ebe10e0', 'B16A4047-9415-4F1B-9F6C-59104E788C53', '84246B5D-4431-489A-9186-DF3C6DE711EA', 'DealDigestAudienceTypeID', 'One To Many', TRUE, TRUE, 1, NOW(), NOW());
     END IF;
 END $$;
 
@@ -2166,7 +2167,7 @@ BEGIN
         SELECT 1 FROM ${mjSchema}."EntityRelationship" WHERE "ID" = '393d542a-8506-405a-9224-8744e05634d7' OR ("EntityID" = 'D4238F34-2837-EF11-86D4-6045BDEE16E6' AND "RelatedEntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA' AND "RelatedEntityJoinField" = 'CompanyID')
     ) THEN
         INSERT INTO ${mjSchema}."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt")
-        VALUES ('393d542a-8506-405a-9224-8744e05634d7', 'D4238F34-2837-EF11-86D4-6045BDEE16E6', '84246B5D-4431-489A-9186-DF3C6DE711EA', 'CompanyID', 'One To Many', 1, 1, 43, NOW(), NOW());
+        VALUES ('393d542a-8506-405a-9224-8744e05634d7', 'D4238F34-2837-EF11-86D4-6045BDEE16E6', '84246B5D-4431-489A-9186-DF3C6DE711EA', 'CompanyID', 'One To Many', TRUE, TRUE, 43, NOW(), NOW());
     END IF;
 END $$;
 
@@ -2176,7 +2177,7 @@ BEGIN
         SELECT 1 FROM ${mjSchema}."EntityRelationship" WHERE "ID" = '5d3ac9f4-ed5b-4506-821c-c86f69a07082' OR ("EntityID" = 'D5238F34-2837-EF11-86D4-6045BDEE16E6' AND "RelatedEntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA' AND "RelatedEntityJoinField" = 'EmployeeID')
     ) THEN
         INSERT INTO ${mjSchema}."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt")
-        VALUES ('5d3ac9f4-ed5b-4506-821c-c86f69a07082', 'D5238F34-2837-EF11-86D4-6045BDEE16E6', '84246B5D-4431-489A-9186-DF3C6DE711EA', 'EmployeeID', 'One To Many', 1, 1, 11, NOW(), NOW());
+        VALUES ('5d3ac9f4-ed5b-4506-821c-c86f69a07082', 'D5238F34-2837-EF11-86D4-6045BDEE16E6', '84246B5D-4431-489A-9186-DF3C6DE711EA', 'EmployeeID', 'One To Many', TRUE, TRUE, 11, NOW(), NOW());
     END IF;
 END $$;
 
@@ -2227,20 +2228,20 @@ BEGIN
         200,
         0,
         0,
-        0,
+        FALSE,
         NULL,
-        0,
-        0,
-        1,
-        0,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -2295,20 +2296,20 @@ BEGIN
         100,
         0,
         0,
-        1,
+        TRUE,
         NULL,
-        0,
-        0,
-        1,
-        0,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -2363,20 +2364,20 @@ BEGIN
         162,
         0,
         0,
-        1,
+        TRUE,
         NULL,
-        0,
-        0,
-        1,
-        0,
+        FALSE,
+        FALSE,
+        TRUE,
+        FALSE,
         NULL,
         NULL,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
         'Search',
         NOW(),
         NOW()
@@ -2999,4 +3000,339 @@ COMMENT ON COLUMN __mj_BizAppsSales."DealDigestRecipient"."IsActive" IS 'Whether
 -- SQL Server file's call is what keeps __mj.EntityField's nullability in step with the
 -- __mj_CreatedAt / __mj_UpdatedAt columns this migration alters to NOT NULL. Function form and
 -- argument order follow V202611062300__v6.25.x__Pipeline_Company_Link.pg.sql.
-SELECT * FROM ${mjSchema}."spUpdateExistingEntityFieldsFromSchema"('', 'B16A4047-9415-4F1B-9F6C-59104E788C53,84246B5D-4431-489A-9186-DF3C6DE711EA', '__mj_BizAppsSales');
+SELECT * FROM ${mjSchema}."spUpdateExistingEntityFieldsFromSchema"(''::text, 'B16A4047-9415-4F1B-9F6C-59104E788C53,84246B5D-4431-489A-9186-DF3C6DE711EA'::text);
+
+
+-- Native PG spCreateDealDigestAudienceType (typed named args matching the 19-parameter metadata shape)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateDealDigestAudienceType'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateDealDigestAudienceType"(
+    p_id uuid DEFAULT NULL,
+    p_code character varying(50) DEFAULT NULL,
+    p_name character varying(100) DEFAULT NULL,
+    p_description_clear BOOLEAN DEFAULT FALSE,
+    p_description text DEFAULT NULL,
+    p_isportfoliowide boolean DEFAULT NULL,
+    p_mindayslapsed_clear BOOLEAN DEFAULT FALSE,
+    p_mindayslapsed integer DEFAULT NULL,
+    p_includemissingclosedate boolean DEFAULT NULL,
+    p_sendwhenempty boolean DEFAULT NULL,
+    p_groupbycompany boolean DEFAULT NULL,
+    p_subjecttemplate_clear BOOLEAN DEFAULT FALSE,
+    p_subjecttemplate character varying(255) DEFAULT NULL,
+    p_introtemplate_clear BOOLEAN DEFAULT FALSE,
+    p_introtemplate text DEFAULT NULL,
+    p_emptymessage_clear BOOLEAN DEFAULT FALSE,
+    p_emptymessage character varying(500) DEFAULT NULL,
+    p_displayrank integer DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealDigestAudienceTypes" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."DealDigestAudienceType" (
+        "ID", "Code", "Name", "Description", "IsPortfolioWide",
+        "MinDaysLapsed", "IncludeMissingCloseDate", "SendWhenEmpty", "GroupByCompany",
+        "SubjectTemplate", "IntroTemplate", "EmptyMessage", "DisplayRank", "IsActive"
+    ) VALUES (
+        v_new_id,
+        p_code,
+        p_name,
+        CASE WHEN p_description_clear THEN NULL ELSE p_description END,
+        COALESCE(p_isportfoliowide, FALSE),
+        CASE WHEN p_mindayslapsed_clear THEN NULL ELSE p_mindayslapsed END,
+        COALESCE(p_includemissingclosedate, FALSE),
+        COALESCE(p_sendwhenempty, FALSE),
+        COALESCE(p_groupbycompany, FALSE),
+        CASE WHEN p_subjecttemplate_clear THEN NULL ELSE p_subjecttemplate END,
+        CASE WHEN p_introtemplate_clear THEN NULL ELSE p_introtemplate END,
+        CASE WHEN p_emptymessage_clear THEN NULL ELSE p_emptymessage END,
+        COALESCE(p_displayrank, 0),
+        COALESCE(p_isactive, TRUE)
+    );
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealDigestAudienceTypes"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateDealDigestAudienceType" TO "cdp_Developer", "cdp_Integration";
+
+
+-- ============================================================
+-- Restore/create CRUD functions for PostgreSQL catalog parity
+-- ============================================================
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateDealDigestAudienceType'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateDealDigestAudienceType"(
+    p_id uuid,
+    p_code character varying(50) DEFAULT NULL,
+    p_name character varying(100) DEFAULT NULL,
+    p_description_clear BOOLEAN DEFAULT FALSE,
+    p_description text DEFAULT NULL,
+    p_isportfoliowide boolean DEFAULT NULL,
+    p_mindayslapsed_clear BOOLEAN DEFAULT FALSE,
+    p_mindayslapsed integer DEFAULT NULL,
+    p_includemissingclosedate boolean DEFAULT NULL,
+    p_sendwhenempty boolean DEFAULT NULL,
+    p_groupbycompany boolean DEFAULT NULL,
+    p_subjecttemplate_clear BOOLEAN DEFAULT FALSE,
+    p_subjecttemplate character varying(255) DEFAULT NULL,
+    p_introtemplate_clear BOOLEAN DEFAULT FALSE,
+    p_introtemplate text DEFAULT NULL,
+    p_emptymessage_clear BOOLEAN DEFAULT FALSE,
+    p_emptymessage character varying(500) DEFAULT NULL,
+    p_displayrank integer DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealDigestAudienceTypes" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."DealDigestAudienceType"
+    SET
+        "Code" = COALESCE(p_code, "Code"),
+        "Name" = COALESCE(p_name, "Name"),
+        "Description" = CASE WHEN p_description_clear THEN NULL ELSE COALESCE(p_description, "Description") END,
+        "IsPortfolioWide" = COALESCE(p_isportfoliowide, "IsPortfolioWide"),
+        "MinDaysLapsed" = CASE WHEN p_mindayslapsed_clear THEN NULL ELSE COALESCE(p_mindayslapsed, "MinDaysLapsed") END,
+        "IncludeMissingCloseDate" = COALESCE(p_includemissingclosedate, "IncludeMissingCloseDate"),
+        "SendWhenEmpty" = COALESCE(p_sendwhenempty, "SendWhenEmpty"),
+        "GroupByCompany" = COALESCE(p_groupbycompany, "GroupByCompany"),
+        "SubjectTemplate" = CASE WHEN p_subjecttemplate_clear THEN NULL ELSE COALESCE(p_subjecttemplate, "SubjectTemplate") END,
+        "IntroTemplate" = CASE WHEN p_introtemplate_clear THEN NULL ELSE COALESCE(p_introtemplate, "IntroTemplate") END,
+        "EmptyMessage" = CASE WHEN p_emptymessage_clear THEN NULL ELSE COALESCE(p_emptymessage, "EmptyMessage") END,
+        "DisplayRank" = COALESCE(p_displayrank, "DisplayRank"),
+        "IsActive" = COALESCE(p_isactive, "IsActive"),
+        "__mj_UpdatedAt" = NOW()
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealDigestAudienceTypes"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateDealDigestAudienceType" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spDeleteDealDigestAudienceType'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spDeleteDealDigestAudienceType"(
+    p_id uuid
+) RETURNS TABLE("ID" uuid) AS $$
+#variable_conflict use_column
+DECLARE
+    v_affected_count INTEGER;
+BEGIN
+    DELETE FROM "__mj_bizappssales"."DealDigestAudienceType"
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_affected_count = ROW_COUNT;
+    IF v_affected_count = 0 THEN
+        RETURN QUERY SELECT NULL::uuid AS "ID";
+    ELSE
+        RETURN QUERY SELECT p_id AS "ID";
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spDeleteDealDigestAudienceType" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spCreateDealDigestRecipient'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreateDealDigestRecipient"(
+    p_id uuid DEFAULT NULL,
+    p_dealdigestaudiencetypeid uuid DEFAULT NULL,
+    p_companyid_clear BOOLEAN DEFAULT FALSE,
+    p_companyid uuid DEFAULT NULL,
+    p_employeeid uuid DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealDigestRecipients" AS $$
+DECLARE
+    v_new_id UUID := COALESCE(p_id, gen_random_uuid());
+BEGIN
+    INSERT INTO "__mj_bizappssales"."DealDigestRecipient" (
+        "ID", "DealDigestAudienceTypeID", "CompanyID", "EmployeeID", "IsActive"
+    ) VALUES (
+        v_new_id,
+        p_dealdigestaudiencetypeid,
+        CASE WHEN p_companyid_clear THEN NULL ELSE p_companyid END,
+        p_employeeid,
+        COALESCE(p_isactive, true)
+    );
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealDigestRecipients"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spCreateDealDigestRecipient" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spUpdateDealDigestRecipient'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdateDealDigestRecipient"(
+    p_id uuid,
+    p_dealdigestaudiencetypeid uuid DEFAULT NULL,
+    p_companyid_clear BOOLEAN DEFAULT FALSE,
+    p_companyid uuid DEFAULT NULL,
+    p_employeeid uuid DEFAULT NULL,
+    p_isactive boolean DEFAULT NULL
+) RETURNS SETOF "__mj_bizappssales"."vwDealDigestRecipients" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "__mj_bizappssales"."DealDigestRecipient"
+    SET
+        "DealDigestAudienceTypeID" = COALESCE(p_dealdigestaudiencetypeid, "DealDigestAudienceTypeID"),
+        "CompanyID" = CASE WHEN p_companyid_clear THEN NULL ELSE COALESCE(p_companyid, "CompanyID") END,
+        "EmployeeID" = COALESCE(p_employeeid, "EmployeeID"),
+        "IsActive" = COALESCE(p_isactive, "IsActive"),
+        "__mj_UpdatedAt" = NOW()
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM "__mj_bizappssales"."vwDealDigestRecipients"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spUpdateDealDigestRecipient" TO "cdp_Developer", "cdp_Integration";
+
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT p.oid::regprocedure AS sig
+             FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+             WHERE p.proname = 'spDeleteDealDigestRecipient'
+               AND n.nspname = '__mj_bizappssales'
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spDeleteDealDigestRecipient"(
+    p_id uuid
+) RETURNS TABLE("ID" uuid) AS $$
+#variable_conflict use_column
+DECLARE
+    v_affected_count INTEGER;
+BEGIN
+    DELETE FROM "__mj_bizappssales"."DealDigestRecipient"
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_affected_count = ROW_COUNT;
+    IF v_affected_count = 0 THEN
+        RETURN QUERY SELECT NULL::uuid AS "ID";
+    ELSE
+        RETURN QUERY SELECT p_id AS "ID";
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+GRANT EXECUTE ON FUNCTION "__mj_bizappssales"."spDeleteDealDigestRecipient" TO "cdp_Developer", "cdp_Integration";
+
+-- =============================================================================================
+-- Schema-wide BEFORE UPDATE trigger to maintain __mj_UpdatedAt on all __mj_bizappssales tables
+-- =============================================================================================
+CREATE OR REPLACE FUNCTION "__mj_bizappssales"."fn_trg_update_mj_updated_at"()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW."__mj_UpdatedAt" := NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $do$
+DECLARE
+    v_tbl TEXT;
+BEGIN
+    FOR v_tbl IN
+        SELECT c.table_name
+        FROM information_schema.columns c
+        JOIN information_schema.tables t
+          ON t.table_schema = c.table_schema
+         AND t.table_name = c.table_name
+        WHERE c.table_schema = '__mj_bizappssales'
+          AND c.column_name = '__mj_UpdatedAt'
+          AND t.table_type = 'BASE TABLE'
+        ORDER BY c.table_name
+    LOOP
+        EXECUTE format(
+            'DROP TRIGGER IF EXISTS "trg_update_mj_updated_at" ON "__mj_bizappssales".%I',
+            v_tbl
+        );
+        EXECUTE format(
+            'CREATE TRIGGER "trg_update_mj_updated_at" BEFORE UPDATE ON "__mj_bizappssales".%I FOR EACH ROW EXECUTE FUNCTION "__mj_bizappssales"."fn_trg_update_mj_updated_at"()',
+            v_tbl
+        );
+    END LOOP;
+END
+$do$;
+
