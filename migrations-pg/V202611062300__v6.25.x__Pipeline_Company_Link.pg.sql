@@ -460,7 +460,7 @@ INSERT INTO ${mjSchema}."Entity" (
          NULL,
          'PipelineCompany',
          'vwPipelineCompanies',
-         '__mj_BizAppsSales',
+         '__mj_bizappssales',
          TRUE,
          TRUE,
          FALSE
