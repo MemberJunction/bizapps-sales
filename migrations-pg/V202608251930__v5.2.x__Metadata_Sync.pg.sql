@@ -2906,30 +2906,36 @@ BEGIN
   p_DefaultPriority_592480b9 := 'High';
   p_IsActive_592480b9 := TRUE;
   p_Code_592480b9 := 'ORDER_REVIEW';
-  IF EXISTS (
-    SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = '__mj_bizappstasks' AND p.proname = 'spCreateTaskType'
-       AND p.pronargs = 1 AND p.proargtypes[0] = 'jsonb'::regtype
+  -- Guard against cross-app collision when bizapps-orders (which owns 'Order Review') is already installed
+  IF NOT EXISTS (
+    SELECT 1 FROM __mj_BizAppsTasks."TaskType"
+     WHERE "ID" = p_ID_592480b9 OR "Name" = p_Name_592480b9
   ) THEN
-    PERFORM __mj_BizAppsTasks."spCreateTaskType"(p_data := jsonb_build_object(
-    'ID', p_ID_592480b9,
-    'Name', p_Name_592480b9,
-    'Description', p_Description_592480b9,
-    'IconClass', p_IconClass_592480b9,
-    'DefaultPriority', p_DefaultPriority_592480b9,
-    'OnAssignActionID', p_OnAssignActionID_592480b9,
-    'OnCompleteActionID', p_OnCompleteActionID_592480b9,
-    'OnOverdueActionID', p_OnOverdueActionID_592480b9,
-    'OnPercentChangeActionID', p_OnPercentChangeActionID_592480b9,
-    'IsActive', p_IsActive_592480b9,
-    'OnRejectActionID', p_OnRejectActionID_592480b9,
-    'OnCancelActionID', p_OnCancelActionID_592480b9,
-    'Code', p_Code_592480b9,
-    'OnCreateActionID', p_OnCreateActionID_592480b9,
-    'OnStatusChangeActionID', p_OnStatusChangeActionID_592480b9
-  ));
-  ELSE
-    PERFORM __mj_BizAppsTasks."spCreateTaskType"(p_ID := p_ID_592480b9, p_Name := p_Name_592480b9, p_Description := p_Description_592480b9, p_IconClass := p_IconClass_592480b9, p_DefaultPriority := p_DefaultPriority_592480b9, p_OnAssignActionID := p_OnAssignActionID_592480b9, p_OnAssignActionID_Clear := TRUE, p_OnCompleteActionID := p_OnCompleteActionID_592480b9, p_OnCompleteActionID_Clear := TRUE, p_OnOverdueActionID := p_OnOverdueActionID_592480b9, p_OnOverdueActionID_Clear := TRUE, p_OnPercentChangeActionID := p_OnPercentChangeActionID_592480b9, p_OnPercentChangeActionID_Clear := TRUE, p_IsActive := p_IsActive_592480b9, p_OnRejectActionID := p_OnRejectActionID_592480b9, p_OnRejectActionID_Clear := TRUE, p_OnCancelActionID := p_OnCancelActionID_592480b9, p_OnCancelActionID_Clear := TRUE, p_Code := p_Code_592480b9, p_OnCreateActionID := p_OnCreateActionID_592480b9, p_OnCreateActionID_Clear := TRUE, p_OnStatusChangeActionID := p_OnStatusChangeActionID_592480b9, p_OnStatusChangeActionID_Clear := TRUE);
+    IF EXISTS (
+      SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname = '__mj_bizappstasks' AND p.proname = 'spCreateTaskType'
+         AND p.pronargs = 1 AND p.proargtypes[0] = 'jsonb'::regtype
+    ) THEN
+      PERFORM __mj_BizAppsTasks."spCreateTaskType"(p_data := jsonb_build_object(
+      'ID', p_ID_592480b9,
+      'Name', p_Name_592480b9,
+      'Description', p_Description_592480b9,
+      'IconClass', p_IconClass_592480b9,
+      'DefaultPriority', p_DefaultPriority_592480b9,
+      'OnAssignActionID', p_OnAssignActionID_592480b9,
+      'OnCompleteActionID', p_OnCompleteActionID_592480b9,
+      'OnOverdueActionID', p_OnOverdueActionID_592480b9,
+      'OnPercentChangeActionID', p_OnPercentChangeActionID_592480b9,
+      'IsActive', p_IsActive_592480b9,
+      'OnRejectActionID', p_OnRejectActionID_592480b9,
+      'OnCancelActionID', p_OnCancelActionID_592480b9,
+      'Code', p_Code_592480b9,
+      'OnCreateActionID', p_OnCreateActionID_592480b9,
+      'OnStatusChangeActionID', p_OnStatusChangeActionID_592480b9
+    ));
+    ELSE
+      PERFORM __mj_BizAppsTasks."spCreateTaskType"(p_ID := p_ID_592480b9, p_Name := p_Name_592480b9, p_Description := p_Description_592480b9, p_IconClass := p_IconClass_592480b9, p_DefaultPriority := p_DefaultPriority_592480b9, p_OnAssignActionID := p_OnAssignActionID_592480b9, p_OnAssignActionID_Clear := TRUE, p_OnCompleteActionID := p_OnCompleteActionID_592480b9, p_OnCompleteActionID_Clear := TRUE, p_OnOverdueActionID := p_OnOverdueActionID_592480b9, p_OnOverdueActionID_Clear := TRUE, p_OnPercentChangeActionID := p_OnPercentChangeActionID_592480b9, p_OnPercentChangeActionID_Clear := TRUE, p_IsActive := p_IsActive_592480b9, p_OnRejectActionID := p_OnRejectActionID_592480b9, p_OnRejectActionID_Clear := TRUE, p_OnCancelActionID := p_OnCancelActionID_592480b9, p_OnCancelActionID_Clear := TRUE, p_Code := p_Code_592480b9, p_OnCreateActionID := p_OnCreateActionID_592480b9, p_OnCreateActionID_Clear := TRUE, p_OnStatusChangeActionID := p_OnStatusChangeActionID_592480b9, p_OnStatusChangeActionID_Clear := TRUE);
+    END IF;
   END IF;
 END $mj$;
 
