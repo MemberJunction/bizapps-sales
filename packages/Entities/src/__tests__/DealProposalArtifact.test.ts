@@ -11,8 +11,8 @@ import {
 } from '../index.js';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
-const MIGRATION_SQL_NAME = 'V202611261800__v6.35.x__Deal_ProposalArtifactID.sql';
-const MIGRATION_PG_NAME = 'V202611261800__v6.35.x__Deal_ProposalArtifactID.pg.sql';
+const MIGRATION_SQL_NAME = 'V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.sql';
+const MIGRATION_PG_NAME = 'V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.pg.sql';
 
 interface ProposalDealSimpleRow {
     ID: string;

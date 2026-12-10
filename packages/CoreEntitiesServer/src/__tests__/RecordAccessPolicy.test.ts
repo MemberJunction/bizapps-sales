@@ -10,8 +10,8 @@ const POLICIES_PATH = join(REPO_ROOT, 'metadata', 'entity-access-policies', '.sa
 const RLS_FILTERS_PATH = join(REPO_ROOT, 'metadata', 'row-level-security-filters', '.sales-rls-filters.json');
 const ENTITY_PERMS_PATH = join(REPO_ROOT, 'metadata', 'entity-permissions', '.entity-permissions.json');
 const SYNC_CONFIG_PATH = join(REPO_ROOT, 'metadata', '.mj-sync.json');
-const SQL_MIGRATION_PATH = join(REPO_ROOT, 'migrations', 'V202612081000__v6.36.x__RecordAccess_Sales_Policies_And_Backfill.sql');
-const PG_MIGRATION_PATH = join(REPO_ROOT, 'migrations-pg', 'V202612081000__v6.36.x__RecordAccess_Sales_Policies_And_Backfill.pg.sql');
+const SQL_MIGRATION_PATH = join(REPO_ROOT, 'migrations', 'V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.sql');
+const PG_MIGRATION_PATH = join(REPO_ROOT, 'migrations-pg', 'V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.pg.sql');
 
 const VALID_UUID_REGEX = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
 const VALID_POLICY_KINDS = new Set(['Owner', 'Company', 'Organization', 'TeamJoin', 'ParentInherit', 'CustomProjector']);
@@ -331,7 +331,7 @@ describe('BizApps Sales — Record Access Slice 6A', () => {
         const sqlSha = createHash('sha256').update(readFileSync(SQL_MIGRATION_PATH)).digest('hex');
         const firstLine = pg.split('\n', 1)[0];
         expect(firstLine).toBe(
-            `-- @mj-pg-provenance: split-bake v1 source=V202612081000__v6.36.x__RecordAccess_Sales_Policies_And_Backfill.sql source-sha256=${sqlSha} mode=baked`,
+            `-- @mj-pg-provenance: split-bake v1 source=V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.sql source-sha256=${sqlSha} mode=baked`,
         );
         expect(pg).toContain('__mj_bizappssales');
         expect(pg).not.toContain('"__mj_BizAppsSales"');
