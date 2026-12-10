@@ -63,12 +63,6 @@ const PANELS: Panel[] = [
         message: 'Save the deal first. Stage changes are recorded from then on.',
     },
     {
-        label: 'Payment schedule',
-        source: DEAL,
-        anchor: 'SectionKey="payment-schedule"',
-        message: 'Save the deal first. Payments are scheduled against it once it exists.',
-    },
-    {
         label: 'Deals, on an organization',
         source: PARTY,
         anchor: "selector: 'mjs-organization-deals-panel'",

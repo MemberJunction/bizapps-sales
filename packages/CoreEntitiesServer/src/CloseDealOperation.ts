@@ -65,7 +65,7 @@ import {
 
 import { ActivityWriterService } from './activities/ActivityWriterService.js';
 import { DealEntityServer } from './DealEntityServer.js';
-import { SendDealScheduleToOrder } from './deal-schedule-to-order.js';
+import { ReadOrderScheduleProblems } from './deal-order-schedule-check.js';
 import { OrdersIsInstalled } from './orders-availability.js';
 import { ContractsIsInstalled, LiveContractsSeam } from './LiveContractsSeam.js';
 import { CloseWonTaskDueAt, CloseWonTaskService, RaisesOrderReviewTask, ReadCloseWonTaskConfig, WithPipelineAssignee } from './CloseWonTaskService.js';
@@ -614,6 +614,17 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             await db.BeginTransaction();
             transactionOpen = true;
 
+            /**
+             * THE ORDER'S PAYMENT SCHEDULE MUST BE ONE IT CAN BILL (bc-aidp-next-golive#507).
+             *
+             * The installments are the order's own, edited from the deal form, and orders lets a draft
+             * or quoted order hold a schedule that does not add up yet. FIRST in the transaction, before
+             * any route runs and before the deal's save tells the order about the closing stage: a won
+             * stage that books the order would otherwise be refused there, and that refusal is only a
+             * warning on the deal (D-OS1). A deal with no installments passes: its order is billed in full.
+             */
+            if (target.IsWon) await this.requireBillableSchedule(deal.OrderID ? String(deal.OrderID) : null, provider, user);
+
             // Before the deal's save, which is what confirms the order and applies the answer.
             await AnswerAsNextTerm(validation.RenewalNextTerm);
 
@@ -650,33 +661,11 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                 validation.LossReasonName,
             );
 
-            /**
-             * THE DEAL'S PAYMENT SCHEDULE GOES ONTO ITS ORDER (bc-aidp-next-golive#290).
-             *
-             * BEFORE the deal's save when the order already exists, because that save is what tells
-             * the order about the closing stage: a pipeline whose won stage moves the order further
-             * would otherwise do so with no schedule on it. A deal whose order is provisioned by the
-             * save itself is sent after it. Orders refusing (an incomplete row, rows that do not tie
-             * to the order) refuses the close, in orders' words: a deal must not win with a schedule
-             * its order cannot bill. A deal with no rows leaves the order's own schedule alone.
-             */
-            const orderBeforeSave = deal.OrderID ? String(deal.OrderID) : null;
-            const scheduleNotes: SalesCloseIssue[] = [];
-            const noteSchedule = (note: string | null): void => {
-                if (note) scheduleNotes.push({ Section: 'deal', Field: null, Severity: 'info', Message: note });
-            };
-            if (target.IsWon && orderBeforeSave) {
-                noteSchedule(await this.sendScheduleToOrder(deal.ID, orderBeforeSave, provider, user));
-            }
-
             // The close stamps are writable only inside this call (#252); every other save refuses them.
             if (!(await deal.BeginClose(() => deal.Save()))) {
                 throw new Error(
                     `the deal could not be saved: ${deal.LatestResult?.CompleteMessage ?? 'unknown error'}`,
                 );
-            }
-            if (target.IsWon && !orderBeforeSave && deal.OrderID) {
-                noteSchedule(await this.sendScheduleToOrder(deal.ID, String(deal.OrderID), provider, user));
             }
 
             // The save appended the close's `DealStageEvent` — one row, whether or not the stage moved.
@@ -839,7 +828,6 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                     ...closing.Issues,
                     ...routeIssues,
                     ...taskIssues,
-                    ...scheduleNotes,
                     ...linkIssues,
                     ...orderStatusIssues(deal),
                     ...routingIssues(routing, false),
@@ -870,15 +858,19 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
     }
 
     /**
-     * Send the deal's schedule to its order at Close Won; throw orders' refusal so the close rolls back.
-     * Returns a note for the close's issues when the schedule was deliberately left on the deal.
+     * Refuse a Close Won whose order carries a schedule it cannot bill, in orders' own words.
+     * A schedule that cannot be read refuses too: nothing was checked.
      */
-    private async sendScheduleToOrder(dealID: string, orderID: string, provider: IMetadataProvider, user: UserInfo): Promise<string | null> {
-        const outcome = await SendDealScheduleToOrder(dealID, orderID, provider, user, true);
-        if (outcome.Kind === 'Hard' || outcome.Kind === 'Soft') {
-            throw new Error(`its payment schedule could not be put on the order: ${outcome.Message}`);
+    private async requireBillableSchedule(orderID: string | null, provider: IMetadataProvider, user: UserInfo): Promise<void> {
+        let problems: string[];
+        try {
+            problems = await ReadOrderScheduleProblems(orderID, provider, user);
+        } catch (err) {
+            throw new CloseRefusal(`Deal not closed: the order's payment schedule could not be checked. ${err instanceof Error ? err.message : String(err)}`);
         }
-        return outcome.Kind === 'Skipped' ? (outcome.Note ?? null) : null;
+        if (problems.length) {
+            throw new CloseRefusal(`Deal not closed: the payment schedule does not match the order. ${problems.join(' ')} Update the payment schedule, then close the deal.`);
+        }
     }
 
     /* ── Validation (§7.2 step 1–2) ─────────────────────────────────────────── */
