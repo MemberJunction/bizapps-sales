@@ -1164,7 +1164,7 @@ VALUES
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM "__mj"."Application" WHERE "ID" = '60ee99ab-09d0-4a6c-98ab-5cd0f3e9738d') THEN
-    INSERT INTO "__mj"."Application" ("ID", "Name", "Description", "SchemaAutoAddNewEntities", "Path", "AutoUpdatePath", "DefaultForNewUser") VALUES ('60ee99ab-09d0-4a6c-98ab-5cd0f3e9738d', '__mj_bizappssales', 'Generated for schema', '__mj_bizappssales', 'mjbizappssales', TRUE, FALSE);
+    INSERT INTO "__mj"."Application" ("ID", "Name", "Description", "SchemaAutoAddNewEntities", "Path", "AutoUpdatePath", "DefaultForNewUser") VALUES ('60ee99ab-09d0-4a6c-98ab-5cd0f3e9738d', '__mj_BizAppsSales', 'Generated for schema', '__mj_bizappssales', 'mjbizappssales', TRUE, FALSE);
   END IF;
 END $$;
 

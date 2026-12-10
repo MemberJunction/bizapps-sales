@@ -20,6 +20,7 @@ BEGIN
     (
       "ID",
       "SchemaName",
+      "CanonicalSchemaName",
       "EntityIDMin",
       "EntityIDMax",
       "Comments",
@@ -31,6 +32,7 @@ BEGIN
     (
       'D4F1C86B-3A57-4E09-B21D-7C5E8F0A9B43',
       '__mj_bizappssales',
+      '__mj_BizAppsSales',
       1,
       1000000,
       NULL,
@@ -38,5 +40,10 @@ BEGIN
       'MJ_BizApps_Sales: ',
       NULL
     );
+  ELSE
+    UPDATE "__mj"."SchemaInfo"
+    SET "CanonicalSchemaName" = '__mj_BizAppsSales'
+    WHERE "SchemaName" = '__mj_bizappssales'
+      AND "CanonicalSchemaName" IS DISTINCT FROM '__mj_BizAppsSales';
   END IF;
 END $$;
