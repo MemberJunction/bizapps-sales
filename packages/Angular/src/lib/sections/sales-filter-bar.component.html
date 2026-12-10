@@ -3,6 +3,7 @@
   the Period dropdown's tooltip, because a period whose boundaries are invisible is a figure that looks
   settled while meaning something else.
 -->
+<mj-surface Level="sunken" Padding="xs" Radius="surface" class="filterbar-surface">
 <div class="filterbar" role="group" aria-label="Sales filters">
   <!-- All Deals lists every deal, so it shows no period (bc-aidp-next-golive#453). -->
   @if (!State.HidePeriod) {
@@ -61,9 +62,10 @@
     </button>
   }
   @if (State.NoLinesLeftOut) {
-    <span class="filterbar__chip" data-testid="sales-filter-no-lines"
-          title="These deals have no products yet, so the Product company filter leaves them out.">
+    <mj-badge Tone="warning" Variant="subtle" Size="sm" [Pill]="true" Icon="info" data-testid="sales-filter-no-lines"
+              title="These deals have no products yet, so the Product company filter leaves them out.">
       {{ State.NoLinesLeftOut }} {{ State.NoLinesLeftOut === 1 ? 'deal' : 'deals' }} with no products left out
-    </span>
+    </mj-badge>
   }
 </div>
+</mj-surface>

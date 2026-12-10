@@ -164,21 +164,76 @@
     overflow-wrap: anywhere;
 }
 
-/* ── KPI strip ─────────────────────────────────────────────────────────────── */
+/* ── Overview surface + KPI strip + pipeline metric strip ─────────────────── */
+
+.dash-overview-surface {
+    margin-bottom: 1rem;
+    background: var(--mj-bg-surface-card);
+    border: 1px solid var(--mj-border-default);
+    border-radius: var(--mj-radius-md);
+}
+
+.dash-overview-surface__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mj-space-2);
+    flex-wrap: wrap;
+}
+
+.dash-overview-surface__title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--mj-text-primary);
+}
+
+.dash-overview-surface__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mj-space-3);
+}
+
+.dash-overview-surface__foot {
+    width: 100%;
+}
+
+.pipeline-strip {
+    width: 100%;
+    background: var(--mj-bg-surface-sunken);
+    border: 1px solid var(--mj-border-subtle);
+    border-radius: var(--mj-radius-md);
+    padding: var(--mj-space-2) var(--mj-space-3);
+}
 
 .kpis {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     gap: 0.75rem;
-    margin-bottom: 1.1rem;
 }
 
 .kpi {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     padding: 0.7rem 0.85rem;
     border: 1px solid var(--mj-border-default);
-    border-radius: 8px;
+    border-radius: var(--mj-radius-md);
     background: var(--mj-bg-surface-card);
     min-width: 0;
+    cursor: pointer;
+}
+
+.kpi__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mj-space-2);
+}
+
+.kpi__foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mj-space-0-5);
 }
 
 .kpi .l {
@@ -210,6 +265,16 @@
     margin-top: 0.15rem;
     font-size: 0.75rem;
     color: var(--mj-text-secondary);
+}
+
+.pipeline-strip__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: var(--mj-space-3);
+}
+
+.pipeline-strip__item {
+    min-width: 0;
 }
 
 /* ── Cards ─────────────────────────────────────────────────────────────────── */
@@ -449,6 +514,7 @@ button.kpi {
     border-radius: 2px;
 }
 .stack__undated {
+    align-self: flex-start;
     margin-top: 0.5rem;
     font-size: 0.78rem;
 }
@@ -545,21 +611,18 @@ button.kpi {
     overflow: hidden;
 }
 
+.queues {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mj-space-2);
+}
 .queue {
     display: flex;
     align-items: center;
     gap: 0.65rem;
     width: 100%;
-    padding: 0.55rem 0;
-    border: 0;
-    border-bottom: 1px solid var(--mj-border-subtle);
-    background: transparent;
-    text-align: left;
-    font: inherit;
-    color: inherit;
     cursor: pointer;
 }
-.queue:last-child { border-bottom: 0; }
 .queue:hover { color: var(--mj-brand-primary); }
 .qico {
     width: 1.85rem;
@@ -571,7 +634,7 @@ button.kpi {
     color: var(--mj-brand-primary);
     flex: none;
 }
-.qbody { display: flex; flex-direction: column; min-width: 0; }
+.qbody { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 .qbody b { font-size: 0.85rem; }
 .qcount { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -581,25 +644,16 @@ button.kpi {
     gap: 0.5rem;
 }
 .bucket {
-    font: inherit;
-    text-align: left;
-    color: inherit;
+    display: flex;
+    flex-direction: column;
     background: var(--mj-bg-page);
     border: 1px solid var(--mj-border-default);
-    border-radius: 8px;
+    border-radius: var(--mj-radius-md);
     padding: 0.65rem 0.75rem;
     cursor: pointer;
+    min-width: 0;
 }
 .bucket:hover { border-color: var(--mj-brand-primary); }
-.bucket .l {
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--mj-text-muted);
-}
-.bucket .v { font-size: 1.05rem; font-weight: 700; margin-top: 0.2rem; }
-.bucket .f { font-size: 0.75rem; color: var(--mj-text-secondary); }
 
 .barlist { display: flex; flex-direction: column; gap: 0.5rem; }
 .barrow {
@@ -608,15 +662,14 @@ button.kpi {
     gap: 0.5rem;
     align-items: center;
     font-size: 0.8rem;
-    /* A button, so an owner's row lists their Commit deals. */
     width: 100%;
-    padding: 0.2rem 0;
-    border: 0;
-    background: transparent;
-    font-family: inherit;
-    color: inherit;
-    text-align: left;
+    padding: 0.25rem 0;
     cursor: pointer;
+}
+.barrow__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .barrow .track { display: block; }
 .barrow .fill { display: block; }
@@ -630,6 +683,10 @@ button.kpi {
     height: 100%;
     background: var(--mj-brand-primary);
     border-radius: 99px;
+}
+
+.legend--badges {
+    gap: var(--mj-space-2);
 }
 
 .filter-bar {
