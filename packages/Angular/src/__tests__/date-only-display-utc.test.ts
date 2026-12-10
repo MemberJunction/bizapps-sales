@@ -15,6 +15,7 @@
  * the defect it exists for. Node re-reads `process.env.TZ` on assignment.
  */
 import '@angular/compiler';
+import { DealDay } from '../lib/form-panels/deal-day';
 import { formatDate } from '@angular/common';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -50,11 +51,10 @@ describe('the templates pass a zone for DATE columns and none for instants', () 
         expect(BOARD).toMatch(/class="db-card__day">\{\{\s*CardDayLabel\(deal\)/);
     });
 
-    it('formats NextStepDate in UTC on the overview and on the hero', () => {
+    it('prints NextStepDate through mjsDay, which reads the stored day by its UTC parts, on the overview and on the hero', () => {
         for (const [name, src] of [['deal-form.panels', FORM], ['deal-hero.panel', HERO]] as const) {
-            const pipes = pipesOn(src, 'Record.NextStepDate');
-            expect(pipes.length, `${name} must still render NextStepDate`).toBeGreaterThan(0);
-            for (const p of pipes) expect(p, name).toMatch(/'UTC'$/);
+            expect(src, `${name} must still render NextStepDate`).toContain('{{ Record.NextStepDate | mjsDay }}');
+            expect(src, `${name} must not go back to a zone-less date pipe`).not.toMatch(/Record\.NextStepDate \| date\b/);
         }
     });
 
@@ -79,6 +79,12 @@ describe('what those arguments do, west of Greenwich', () => {
 
     it('premise: with no zone, a stored 30 September reads as the 29th in Chicago', () => {
         expect(formatDate(STORED_DAY, 'd MMM y', 'en-US')).toBe('29 Sep 2026');
+    });
+
+    it('mjsDay prints the stored day, MM/DD/YYYY, whatever the viewer\'s zone', () => {
+        expect(DealDay(STORED_DAY)).toBe('09/30/2026');
+        expect(DealDay('2026-09-30')).toBe('09/30/2026');
+        expect(DealDay(null)).toBe('');
     });
 
     it("with 'UTC', it reads as the 30th", () => {
