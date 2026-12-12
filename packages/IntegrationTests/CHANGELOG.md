@@ -1,5 +1,62 @@
 # @mj-biz-apps/sales-integration-tests
 
+## 6.35.0
+
+### Patch Changes
+
+- Updated dependencies [4152e32]
+- Updated dependencies [b88f687]
+  - @mj-biz-apps/sales-core-entities-server@6.35.0
+  - @mj-biz-apps/sales-entities@6.35.0
+  - @mj-biz-apps/sales-server@6.35.0
+
+## 6.34.3
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.3
+- @mj-biz-apps/sales-entities@6.34.3
+- @mj-biz-apps/sales-server@6.34.3
+
+## 6.34.2
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.2
+- @mj-biz-apps/sales-entities@6.34.2
+- @mj-biz-apps/sales-server@6.34.2
+
+## 6.34.1
+
+### Patch Changes
+
+- Updated dependencies [6116bc5]
+- Updated dependencies [da7a6b0]
+  - @mj-biz-apps/sales-core-entities-server@6.34.1
+  - @mj-biz-apps/sales-entities@6.34.1
+  - @mj-biz-apps/sales-server@6.34.1
+
+## 6.34.0
+
+### Patch Changes
+
+- Updated dependencies [7846ada]
+  - @mj-biz-apps/sales-entities@6.34.0
+  - @mj-biz-apps/sales-core-entities-server@6.34.0
+  - @mj-biz-apps/sales-server@6.34.0
+
+## 6.33.0
+
+### Patch Changes
+
+- Updated dependencies [af98090]
+- Updated dependencies [bd7548c]
+- Updated dependencies [92683d6]
+- Updated dependencies [ec48344]
+  - @mj-biz-apps/sales-entities@6.33.0
+  - @mj-biz-apps/sales-core-entities-server@6.33.0
+  - @mj-biz-apps/sales-server@6.33.0
+
 ## 6.32.0
 
 ### Minor Changes

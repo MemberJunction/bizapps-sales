@@ -1,5 +1,46 @@
 # @mj-biz-apps/sales-actions
 
+## 6.35.0
+
+### Patch Changes
+
+- Updated dependencies [4152e32]
+  - @mj-biz-apps/sales-core-entities-server@6.35.0
+
+## 6.34.3
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.3
+
+## 6.34.2
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.2
+
+## 6.34.1
+
+### Patch Changes
+
+- Updated dependencies [6116bc5]
+- Updated dependencies [da7a6b0]
+  - @mj-biz-apps/sales-core-entities-server@6.34.1
+
+## 6.34.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.0
+
+## 6.33.0
+
+### Patch Changes
+
+- Updated dependencies [bd7548c]
+- Updated dependencies [92683d6]
+  - @mj-biz-apps/sales-core-entities-server@6.33.0
+
 ## 6.32.0
 
 ### Patch Changes

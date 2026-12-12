@@ -1,5 +1,47 @@
 # @mj-biz-apps/sales-entities
 
+## 6.35.0
+
+### Minor Changes
+
+- 4152e32: A deal's payment schedule is its order's schedule (bc-aidp-next-golive#507).
+
+  - **Deal form.** The Payment schedule section shows the order's installments (number, due date, amount, status, invoice) and edits them in the orders app's payment schedule editor, where an installment can also be tied to specific lines and given its own invoice text. The grid over the deal's own schedule table is gone. When the installments do not add up to the order, the section says by how much and that the deal cannot be closed as won until they match.
+  - **No more copy.** The deal's schedule rows are no longer sent to the order at Close Won, on a save of a won deal, or when a single row is saved. `SendDealScheduleToOrder`, `ToOrderRow`, `ReadOutcome`, `KeptOnDealNote`, `WonDealOrderID` and `StatusIsWon` are removed from `@mj-biz-apps/sales-core-entities-server`. The `Deal Payment Schedules` table and entity stay, unused, so existing rows remain readable.
+  - **Close Won** refuses a deal whose order has installments that do not add up to the order, or an installment that is incomplete or whose lines do not add up to it. An order with no installments closes as before.
+  - **Dates and money on the deal record** follow the order form: dates read MM/DD/YYYY (header, Overview, next step, line cards, line editor, proposal, activity timeline), and Amount, MRR, ARR and a line's dollar discount are typed into boxes that show and accept `$12,500.00`. Discount refusals print dollar amounts.
+  - **Line note.** A line's Description is labelled Internal note, as on the order form, and its help says it is not printed on the invoice.
+  - Requires bizapps-orders 5.56.0 or later (`mj-app.json` and the `@mj-biz-apps/orders-*` peer ranges).
+  - The Chief of Staff skill template points at the order's schedule rows.
+
+- b88f687: Achieve 100% PostgreSQL migration parity for `lts/6.2` / `lts/6.1` (all missing `migrations-pg/*.pg.sql` counterparts added and verified on clean-room PostgreSQL 17).
+
+## 6.34.3
+
+## 6.34.2
+
+## 6.34.1
+
+## 6.34.0
+
+### Minor Changes
+
+- 7846ada: Installed databases now get this release's metadata (V202611241945 Metadata_Sync): the Contract Processing task type's description says to upload the signed agreement in the contract's Executed agreement section and mark it as the executed agreement. The update runs only while the row still holds the previous release's description, so a host that edited it keeps its own.
+
+## 6.33.0
+
+### Minor Changes
+
+- 92683d6: A weekly Lapsed Close Date Digest emails each audience the open deals whose expected close date has passed or was never set. Who receives it, and how each email reads, is data: Company Leader, CEO, CFO and CTO audiences carry their own rules (portfolio-wide or per company, a minimum number of days lapsed, whether deals with no close date are listed, whether to send when nothing is lapsed), and recipients are chosen per audience and company. Adds the Deal Digest Audience Types and Deal Digest Recipients entities.
+
+  Emails are sent as the company's default Mailbox identity, display name included, falling back to the `DigestFromAddress` setting. The job's `StartingPayload` fails closed: an absent field takes its default, but a field that is present and unreadable — `{"dryRun": "true"}`, say — ends the run `Failed` without sending, rather than being ignored and mailing the real roster.
+
+- ec48344: Installed databases now get this release's metadata (V202611231318 Metadata_Sync) for the Lapsed Close Date Digest: the four Deal Digest Audience Types (Company Leader, CEO, CFO, CTO), the `Sales — Lapsed Close Date Digest` agent, its weekly job (created Disabled), the three blank Sales settings ExplorerBaseUrl, DigestFromAddress and DigestProvider, and Sales Admin / Sales User permissions on Deal Digest Recipients and Deal Digest Audience Types. Every row is create-only: a host that already has it keeps its own values.
+
+### Patch Changes
+
+- af98090: Accept bizapps-accounting and bizapps-contracts 1.x as well as 0.x. Both apps leave 0.x with their first release-line release (1.0.0), so `mj-app.json`'s `dependencies` on them, and the integration tests' ranges on their packages, are widened from `<1.0.0` to `<2.0.0` with the same floors. No resolved version changes. No published package declares these ranges; the change ships in `mj-app.json`, which the installer reads.
+
 ## 6.32.0
 
 ### Minor Changes

@@ -1,5 +1,68 @@
 # @mj-biz-apps/sales-core-entities-server
 
+## 6.35.0
+
+### Minor Changes
+
+- 4152e32: A deal's payment schedule is its order's schedule (bc-aidp-next-golive#507).
+
+  - **Deal form.** The Payment schedule section shows the order's installments (number, due date, amount, status, invoice) and edits them in the orders app's payment schedule editor, where an installment can also be tied to specific lines and given its own invoice text. The grid over the deal's own schedule table is gone. When the installments do not add up to the order, the section says by how much and that the deal cannot be closed as won until they match.
+  - **No more copy.** The deal's schedule rows are no longer sent to the order at Close Won, on a save of a won deal, or when a single row is saved. `SendDealScheduleToOrder`, `ToOrderRow`, `ReadOutcome`, `KeptOnDealNote`, `WonDealOrderID` and `StatusIsWon` are removed from `@mj-biz-apps/sales-core-entities-server`. The `Deal Payment Schedules` table and entity stay, unused, so existing rows remain readable.
+  - **Close Won** refuses a deal whose order has installments that do not add up to the order, or an installment that is incomplete or whose lines do not add up to it. An order with no installments closes as before.
+  - **Dates and money on the deal record** follow the order form: dates read MM/DD/YYYY (header, Overview, next step, line cards, line editor, proposal, activity timeline), and Amount, MRR, ARR and a line's dollar discount are typed into boxes that show and accept `$12,500.00`. Discount refusals print dollar amounts.
+  - **Line note.** A line's Description is labelled Internal note, as on the order form, and its help says it is not printed on the invoice.
+  - Requires bizapps-orders 5.56.0 or later (`mj-app.json` and the `@mj-biz-apps/orders-*` peer ranges).
+  - The Chief of Staff skill template points at the order's schedule rows.
+
+### Patch Changes
+
+- Updated dependencies [4152e32]
+- Updated dependencies [b88f687]
+  - @mj-biz-apps/sales-entities@6.35.0
+
+## 6.34.3
+
+### Patch Changes
+
+- @mj-biz-apps/sales-entities@6.34.3
+
+## 6.34.2
+
+### Patch Changes
+
+- @mj-biz-apps/sales-entities@6.34.2
+
+## 6.34.1
+
+### Patch Changes
+
+- 6116bc5: A pipeline's Close Won Policy check now refuses keys named after built-in object properties (`constructor`, `toString`, `hasOwnProperty`, `__proto__`) with the normal "has a setting the close does not use" message. Before, `{"constructor": null}` saved as valid and `{"constructor": 1}` failed with "must be a undefined" (#474).
+- da7a6b0: A deal now takes its order's total when it closes or reopens, even when its amount was typed before the order had lines (#643). Before, a deal whose lines were edited from the order form kept the typed figure through the close, and the close lock then froze it. A locked deal's amount still does not change on a permitted edit (#351).
+  - @mj-biz-apps/sales-entities@6.34.1
+
+## 6.34.0
+
+### Patch Changes
+
+- Updated dependencies [7846ada]
+  - @mj-biz-apps/sales-entities@6.34.0
+
+## 6.33.0
+
+### Minor Changes
+
+- bd7548c: Adds the `Sales.OwnedAccounts` consent source for Activity Sync. A connection whose `Settings.Consent.Sources` names it captures email and meetings with a salesperson's own accounts without a tag: the source returns the website domain of each active account the mailbox owner's employee owns, and the email domain of each active contact employed at one of those accounts, so an account with no website still counts. Free-mail contact domains are left out. A user with no linked employee, or an employee who owns nothing, gets an empty list with the reason and tag capture continues; a failed read throws, so the run fails closed. More than 5,000 accounts or 20,000 account-and-domain pairs is reported. Needs the `@mj-biz-apps/common-activity-sync` release that adds `BaseActivityConsentSource`.
+- 92683d6: A weekly Lapsed Close Date Digest emails each audience the open deals whose expected close date has passed or was never set. Who receives it, and how each email reads, is data: Company Leader, CEO, CFO and CTO audiences carry their own rules (portfolio-wide or per company, a minimum number of days lapsed, whether deals with no close date are listed, whether to send when nothing is lapsed), and recipients are chosen per audience and company. Adds the Deal Digest Audience Types and Deal Digest Recipients entities.
+
+  Emails are sent as the company's default Mailbox identity, display name included, falling back to the `DigestFromAddress` setting. The job's `StartingPayload` fails closed: an absent field takes its default, but a field that is present and unreadable — `{"dryRun": "true"}`, say — ends the run `Failed` without sending, rather than being ignored and mailing the real roster.
+
+### Patch Changes
+
+- Updated dependencies [af98090]
+- Updated dependencies [92683d6]
+- Updated dependencies [ec48344]
+  - @mj-biz-apps/sales-entities@6.33.0
+
 ## 6.32.0
 
 ### Minor Changes
