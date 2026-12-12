@@ -75,6 +75,9 @@ watches for this; it is a heuristic, not a proof.
 - `Deal.Amount` is a **cached copy of `OrderHeader.TotalGross`** with provenance: `AmountIsComputed`,
   `AmountComputedAt`, `AmountSourceHash` (`DealEntityServer.refreshAmountFromOrder`). Lined deals always
   take the order total (sales never sums lines). A typed figure survives only on a header-only deal.
+- `Deal.MRR` and `Deal.ARR` are copies of `OrderHeader.RecurringMonthlyTotal` / `RecurringAnnualTotal`,
+  written beside `Amount` by the same refresh (golive #485). Once the deal's amount comes from its order,
+  all three are read-only (`order-priced-fields.ts`, read by the form and the save).
 - An override price on a line is an **input** to orders' pricing, never a replacement for the totals
   orders computes on top of it.
 - A rep enters a discount as a **percent** or a **dollar amount**; `OrderLine.DiscountPct` stores a
@@ -311,15 +314,15 @@ CHANGELOG entry, not which packages move.
 
 ## Release lines
 
-`next` is built on MJ Edge and never publishes. Production releases come from release lines (`lts/<MJ major.minor>`), listed in `release-lines.json`. Land every change on `next` first, then add a `backport lts/X.Y` label; a PR that adds a migration needs a label for every open line, or its files listed as edge-only in `release-lines.json`. Never open a PR straight into a line or into `main`. Full rules, publishing and the line cut: [guides/RELEASE_LINES.md](guides/RELEASE_LINES.md).
+By default, `next` is built on MJ Edge and never publishes; production releases come from release lines (`lts/<MJ major.minor>`), listed in `release-lines.json`. As a documented exception, the newest line (such as MJ `6.3` / app major `v7.0.0`) may release directly from `next` through `main` when `release-lines.json` sets `"branch": "next"` and `"releasesThrough": "main"`. Land every change on `next` first, then add a `backport lts/X.Y` label for older lines that need it; a PR that adds a migration needs a label for every open `lts/*` line, or its files listed as edge-only in `release-lines.json`. Never open a PR straight into an LTS line or into `main`. Full rules, direct-from-next publishing, and the direct-cut path: [guides/RELEASE_LINES.md](guides/RELEASE_LINES.md).
 
-## MemberJunction versions — the LTS line AIDP Next runs
+## MemberJunction versions — `next` follows MJ `next`; release lines pin what hosts run
 
-AIDP Next runs MemberJunction's 6.2 LTS line, pinned exactly in `aidp-next/package.json`. This repo builds, tests and runs CodeGen against that same version, so what passes here is what runs there (bc-aidp-next-golive#298).
+AIDP Next runs MemberJunction's 6.2 LTS line (or 6.3 line on `main`), pinned exactly in `aidp-next/package.json`. This repo releases to 6.2 hosts from `lts/6.2` and to 6.3 hosts directly from `next` through `main` (`release-lines.json`). Release PRs and the release lines install the committed lockfile, i.e. the published MJ their ranges claim. While `next` is the active `6.3` releasing line (`branch: "next"`), published `@memberjunction/*` peer ranges are capped to the line (`>=6.3.0-edge.4 <6.4.0`), exact `devDependencies` anchor `6.3.0-edge.4`, and `mj-app.json` carries `"line": "6.3"` with `mjVersionRange` `>=6.3.0-edge.4 <6.4.0`.
 
-- **Declared ranges.** A published package lists `@memberjunction/*` only in `peerDependencies`, as `^6.2.N`, where 6.2.N is the LTS release AIDP Next runs: a floor, not a cap. Its `devDependencies` anchor the same 6.2.N exactly for local builds; nothing goes in `dependencies` (CI's dependency model gate). Never an edge or prerelease range (`6.2.0-edge.x` sorts *before* 6.2.0 and has none of the LTS fixes). Packages MJ versions separately (`@memberjunction/connector-*`, `@memberjunction/skyway-*`) keep their own ranges.
-- **On the release line.** On `lts/6.2` and in release PRs into `main`, the `lines: mj pin` gate caps MJ at the line: peers are exactly `>=6.2.1 <6.3.0`, overrides and devDependencies an exact 6.2.x or that range, and `mj-app.json` carries `"line": "6.2"` with `mjVersionRange` `>=6.2.1 <6.3.0`. The line cut writes these with `node .github/scripts/check-mj-line.mjs --line 6.2 --fix` (guides/RELEASE_LINES.md).
-- **Overrides (`overrides:` in `pnpm-workspace.yaml`).** `@memberjunction/core` and `@memberjunction/global` carry the same floor (for example `"^6.2.1"`), so every request in the graph resolves to one copy. Two copies of `core` split the ClassFactory: registrations land in one factory while the resolver reads the other, and nothing errors. Overrides are workspace-local and never published. They do not go under `package.json`'s `pnpm` field: pnpm 10.33 warns that it no longer reads that field, and the field is deprecated. Do not exact-pin sibling `@mj-biz-apps/*` packages here; how the apps declare each other is bc-aidp-next-golive#265.
+- **Declared ranges.** A published package lists `@memberjunction/*` only in `peerDependencies` (capped to the line's MJ minor: `>=6.3.0-edge.4 <6.4.0` on `6.3`, `>=6.2.1 <6.3.0` on `lts/6.2`). Its `devDependencies` anchor the exact MJ version for local builds; nothing goes in `dependencies` (CI's dependency model gate). On an `lts/*` branch, never use a prerelease range (`6.2.0-edge.x` sorts *before* 6.2.0 and has none of the LTS fixes). Packages MJ versions separately (`@memberjunction/connector-*`, `@memberjunction/skyway-*`) keep their own ranges.
+- **On the release line.** On `lts/6.2`, on `next` while it releases `6.3`, and in release PRs into `main`, the `lines: mj pin` gate caps MJ at the line: peers are `>=<mjVersion> <nextMinor>`, overrides and devDependencies an exact version or that range, and `mj-app.json` carries `"line"` and the matching `mjVersionRange`. Use `node .github/scripts/check-mj-line.mjs --line <X.Y> --fix` (guides/RELEASE_LINES.md).
+- **Overrides (`overrides:` in `pnpm-workspace.yaml`).** `@memberjunction/core` and `@memberjunction/global` carry the line range (for example `">=6.3.0-edge.4 <6.4.0"`), so every request in the graph resolves to one copy. Two copies of `core` split the ClassFactory: registrations land in one factory while the resolver reads the other, and nothing errors. Overrides are workspace-local and never published. They do not go under `package.json`'s `pnpm` field: pnpm 10.33 warns that it no longer reads that field, and the field is deprecated. Do not exact-pin sibling `@mj-biz-apps/*` packages here; how the apps declare each other is bc-aidp-next-golive#265.
 - **One copy of each.** After any install, `pnpm why @memberjunction/core` must show a single version. A sibling app package that exact-pins an old MJ build brings a second copy in (for example `@mj-biz-apps/common-ng@5.37.0` pinned edge.3 packages); fix it by raising that package's floor, not with more overrides.
 - **Bumping to a new 6.2.N**, when AIDP Next moves: raise every `^6.2.N` floor, every exact `6.2.N` devDependencies anchor and both overrides; `pnpm install`; confirm one copy; run `node scripts/refresh-mj-tokens.mjs` (the token gate fails until `scripts/mj-tokens.json` matches the new anchor); set `mjVersionRange` in `mj-app.json` to `>=6.2.N <7.0.0` (`>=6.2.N <6.3.0` on the line; the Version Packages PR re-derives it from `packages/Entities`' `@memberjunction/core` peer via `ci/sync-mj-app-version.mjs`, so the two must agree); rebuild the database from migrations on MJ core `v6.2.N` and regenerate (below); run the full test suite; add a `patch` changeset; commit the lockfile. If CI then fails on the lockfile although a clean local install works, GitHub is testing the merge with `next`: merge `next` in, run `pnpm install --no-frozen-lockfile`, and commit the lockfile.
 - **Never patch MemberJunction.** No `pnpm patch`, `patchedDependencies`, patch-package or `sed` against `@memberjunction/*` `dist/`. That is AIDP Next's hard rule (`.github/workflows/MJ_PATCH_REGISTER.md` in aidp-next). Fix MJ on its `next` branch and bring the fix to the line with the `backport lts/6.2` label, or with a hand-port PR against `lts/6.2` when the fix can't be isolated; then wait for the patch release.
@@ -453,9 +456,70 @@ Recorded in full in `docs/DECISIONS.md`; listed here so nobody "fixes" them:
 - MJ-core bugs go to `MemberJunction/MJ` (always pass `--repo`); mjdev-tool bugs to
   `MemberJunction/MJDev`. Say which repo you chose and why under "Duplicate search".
 
-## Performance
-- Batch with `RunViews`; never per-item queries in loops; use denormalized view fields over lookups.
+## Performance & Caching Standard (Canonical 5 Rules)
+
+Every data-access path in `bizapps-sales` — across `@mj-biz-apps/sales-entities`, `@mj-biz-apps/sales-ng`, `@mj-biz-apps/sales-core-entities-server`, and `@mj-biz-apps/sales-server` — MUST follow the BizApps 5-Rule Performance & Caching Standard:
+
+### Rule 1 — Use `SalesEngineBase` for Bounded Reference & Taxonomy Tables
+- **NEVER** issue ad-hoc `RunView` queries against the 13 bounded non-RLS sales reference/taxonomy tables when `SalesEngineBase.Instance` is available:
+  `Pipelines`, `Pipeline Stages`, `Pipeline Companies`, `Deal Status Types`, `Deal Types`, `Forecast Category Types`, `Loss Reasons`, `Deal Roles`, `Account Types`, `Buying Role Types`, `Lead Source Types`, `Lifecycle Stage Types`, `Deal Digest Audience Types`.
+- `SalesEngineBase` extends `BaseEngine<SalesEngineBase>` (via `BaseSingleton`, decorated with `@RegisterForStartup()`) in `packages/Entities/src/sales-engine-base.ts`, loads all 13 tables in a single batched engine load with `AutoRefresh: true` and `CacheLocal: true`, and exposes O(1) lookup helpers (`PipelineById`, `PipelineStageById`, `StagesForPipeline`, `PipelineCompaniesForPipeline`, `DealStatusTypeById`, `OpenDealStatusTypes`, `WonDealStatusTypes`, `LostDealStatusTypes`, `LockingDealStatusTypes`, `NonClosedDealStatusTypes`, `OwnerDealRole`, `ProspectAccountType`, `LossReasonById`, `DealDigestAudienceTypeById`, etc.).
+- Keep `LoadSalesEngineBase()` anchored in both `packages/Angular/src/public-api.ts` (`LoadBizAppsSalesClient`) and `packages/Server/src/index.ts` (`LoadBizAppsSalesServer`) so `@RegisterForStartup()` survives tree-shaking.
+- Example:
+  ```typescript
+  const engine = SalesEngineBase.Instance;
+  await engine.EnsurePropertyLoaded('_DealStatusTypes', contextUser, provider);
+  const statusRow = engine.DealStatusTypeById(deal.DealStatusTypeID);
+  const openStatuses = engine.OpenDealStatusTypes;
+  ```
+
+### Rule 2 — Multi-Provider & Impersonation Safety (`ProviderToUse`, `CanRead`, User-Switch Eviction, `InvalidateCache`)
+- `BaseEngine` instances MUST override `protected override get ProviderToUse(): IMetadataProvider` to return the active provider (`this._activeProvider ?? Metadata.Provider`) instead of letting `BaseEngine.Load()` latch a stale startup provider.
+- Gate every entity config in `Config()` on `CanRead` (via `EntityInfo.GetUserPermisions(contextUser).CanRead`) so restricted callers do not fail engine startup or read unauthorized entities.
+- Evict cached arrays and O(1) indexes and force a reload whenever `contextUser.ID` changes across `Config()` calls (e.g., server impersonation or multi-user test runs).
+- Expose `InvalidateCache()` to clear all cached arrays and indexes and force the next `Config(false)` call to reload.
+- Set `CacheLocal: true` ONLY on shared non-RLS reference tables (all 13 `SalesEngineBase` tables have no RLS); any RLS-scoped entity cached on an engine MUST use `CacheLocal: false`.
+
+### Rule 3 — Batch Independent Queries with `RunViews([...])` (Zero Waterfalls)
+- **NEVER** issue sequential `await rv.RunView(...)` calls or `Promise.all([rv.RunView(...), rv.RunView(...)])` when multiple independent reads share the same provider and user context. Collapse them into a single **`rv.RunViews([...], contextUser)`** call (one GraphQL / DB round trip), preferring `ResultType: 'simple'` whenever entity mutation is not needed.
+- **NEVER** execute `RunView` inside a `for` / `map` loop (N+1 queries). Collect IDs first, run a single batched `ID IN (...)` read, and join in memory.
+- Concrete examples in this repo:
+  - `MJSDealHeroPanel.resolvePostLockNoticesBatched()` batches `OrderHeader` (reversals), `Contract` (executed agreement warning), and `OrderHeader` (`TotalGross` amount freshness) into ONE `RunViews` round trip.
+  - `MJSDealLineCardsComponent.loadLinesAndConcessions()` batches `OrderLine` + `OrderConcession` into ONE `RunViews` round trip.
+  - `ActivityWriterService.runPreflightReads()` batches `ActivityType` + `Deal` + optional `Activity` external-key dedupe into ONE `RunViews` round trip.
+  - `LogActivityAction.verifyCallerReadAccess()` batches `Deal` + `Person` + `Organization` caller-readability checks into ONE `RunViews` round trip.
+  - `RunLapsedCloseDateDigest()` memoizes `ResolveSender` per company to eliminate per-recipient N+1 queries.
+
+### Rule 4 — Bounded Container Caching Only (No Unbounded Global Transactional Caches)
+- **NEVER** cache unbounded transactional tables (`Deals`, `DealLines`, `DealStageEvents`, `DealTeamMembers`, `SalesAccounts`, `SalesContacts`, `Orders`, `Contracts`, `Activities`) in `SalesEngineBase` or module-level global maps.
+- Transactional lookups belong in scoped, lifecycle-bound containers (e.g., `DealWorkspaceService` per-workspace lookup cache or a single-run `Map` inside `RunLapsedCloseDateDigest`) that are cleared on context change or run completion.
+
+### Rule 5 — RLS-Safe Two-Step Entity Reads (No `vw*` Subqueries in `ExtraFilter`)
+- **NEVER** write cross-entity `EXISTS (SELECT 1 FROM [schema].[vwOtherTable] ...)` subqueries inside `ExtraFilter`. Raw SQL view subqueries bypass MJ entity-level RLS, field-level security, and cross-DB portability (SQL Server vs. PostgreSQL).
+- Always resolve filter IDs via `SalesEngineBase` (for reference tables) or an explicit first-step `RunView` / `RunViews` (which enforces RLS for `contextUser`), then pass the resolved IDs into a clean `IN (...)` filter on the target entity (e.g., `LoadLapsedDeals` resolving non-closed status IDs and excluded pipeline IDs before querying `Deals`).
+- Use denormalized view fields already projected on the entity view (e.g., `Deal.Pipeline`, `Deal.PipelineStage`, `Deal.DealStatusType`) instead of extra round-trip lookups.
+
+---
+
+## MJ Docs (`MJ: Artifacts`) vs. `MJ: Comments` vs. Quick Notes Rubric
+
+Before adding any narrative field, attachment table, or note surface in `bizapps-sales`, choose the storage primitive using this 3-way rubric (full specification: [`.mj/specs/mj-docs-deal-proposal-integration.md`](.mj/specs/mj-docs-deal-proposal-integration.md)):
+
+| Storage Primitive | Use For in BizApps Sales | Key Capabilities & Wiring |
+|---|---|---|
+| **MJ Docs (`MJ: Artifacts`)** | **Customer Proposals**, **Executive Deal Briefs**, and **Mutual Action Plans** — rich, multi-section, customer- or leadership-facing deliverables | Full immutable version history (`MJ: Artifact Versions`), version pinning, external sharing via `ArtifactGuestShareLink` (`[__mj].[ArtifactGuestShareLink]`), delegated host-record permissions (`Artifact.DelegateEntityID` / `DelegateRecordID`), and inline rendering via `@memberjunction/ng-artifacts`. Primary Deal deliverable links via nullable `[__mj_BizAppsSales].[Deal].[ProposalArtifactID]` (`UNIQUEIDENTIFIER NULL FK -> [__mj].[Artifact]([ID])`). |
+| **`MJ: Comments`** | Threaded collaborative discussion, deal-desk Q&A, review commentary, `@mentions`, and field suggestions attached to records | Anchored conversations (`MJ: Comments` IS-A `MJ: Conversations`) with automatic RLS and two-stage FLS — never invent a bespoke comment table. |
+| **Quick Notes / Lightweight Relational Rows** | **`DealStageEvent`** provenance, quick call/activity logs (**`Common.Activity`**), and close-reason / follow-up notes (`Deal.LossNotes`, `Deal.Description`, `Deal.NextStep`) | Structured, low-latency relational columns/rows optimized for pipeline filtering, close-lock auditing, and SQL reporting — never migrate these into `MJ: Artifacts`. |
+
+### Additive Schema, Dual-DBMS Parity & `@memberjunction/ng-artifacts` Rules
+- **Strict `PUBLISH_NO_BREAK_POLICY.md` compliance**: Schema changes within the published `6.x` era are **additive only** (nullable columns or columns with database defaults, new tables, new indexes/FKs — never drop, rename, narrow, or add `NOT NULL` columns without a default).
+- **4-part T-SQL + deterministic PostgreSQL split-bake parity**: Author new SQL Server migrations in `migrations/` using the 4-part structure (hand-written additive DDL → 50+ blank lines → CodeGen banner → CodeGen-emitted `EntityField`/view/CRUD SPs/triggers). Generate the matching PostgreSQL file in `migrations-pg/` strictly via `mj migrate convert --split --bake-codegen` (using bounded `.needs-hand` + `mj migrate rebake --capture-only` only when required; never freehand LLM SQL or legacy `mj sql-convert`) and stamp line 1 with `-- @mj-pg-provenance: split-bake v1`.
+- **`@memberjunction/ng-artifacts` (`@memberjunction/*@6.3.0-edge.4`) integration**: Declare `@memberjunction/ng-artifacts` as a line-capped peer (`>=6.3.0-edge.4 <6.4.0`) and exact devDep (`6.3.0-edge.4`) in `packages/Angular/package.json`. Proposal preview components must use `ChangeDetectionStrategy.OnPush`, guard async artifact/version loads against stale responses on rapid Deal switching (request token or `switchMap`), render exclusively with semantic `--mj-*` CSS tokens (`pnpm run test:token-gate`, zero raw `#hex`/`rgb`/`hsl`), persist preferences via `UserInfoEngine.Instance` (zero `localStorage`), preserve Dual Form Registration Parity (`BaseFormComponent` + `BaseFormPanel` anchored in `LoadBizAppsSalesClient()`), and never call `window.print()`.
 
 **VERY IMPORTANT** Whenever you need to spin up tasks — if they do not require interaction with the
 user and are not interdependent — ALWAYS spin up multiple parallel tasks. **NEVER** process
 parallelizable tasks sequentially.
+
+## Reusable Skills
+
+- **Refresh README Screenshots** (`.claude/skills/refresh-readme-screenshots/SKILL.md`, mirrored in `.agents/skills/refresh-readme-screenshots/SKILL.md`): Idempotently re-seeds the public More Cheese (ICF) showcase world (`pnpm run seed:showcase`), runs live GraphQL/AI verification (`pnpm run test:integration:live`), and captures all 6 HiDPI marketing screenshots (`pnpm run screenshots:refresh`) documented in `docs/README_SCREENSHOTS_PLAYBOOK.md`.

@@ -17,6 +17,11 @@ import { defineConfig } from 'vitest/config';
  * behaves identically across the family rather than becoming a per-repo dialect.
  */
 export default defineConfig({
+    oxc: {
+        decorator: {
+            legacy: true,
+        },
+    },
     test: {
         /**
          * BOTH SUFFIXES, because three files disagreed about what a unit test is and the gap was silent.

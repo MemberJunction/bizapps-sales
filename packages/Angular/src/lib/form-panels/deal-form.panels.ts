@@ -43,9 +43,12 @@ import {
 } from '@memberjunction/ng-entity-viewer';
 import {
     DealEntity,
+    DealMoneyComesFromOrder,
     IsDealCloseStamp,
     IsDealFieldEditableWhileLocked,
+    IsDealOrderPricedField,
     LoadDealStatusOptions,
+    SalesEngineBase,
     type DealStatusOption,
     type SalesCloseDealInput,
     type SalesCloseDealOutput,
@@ -114,6 +117,14 @@ export interface LossReasonOption {
  * way to find out the table was never seeded.
  */
 async function LoadLossReasons(): Promise<LossReasonOption[]> {
+    const engine = SalesEngineBase.Instance;
+    if (await engine.EnsurePropertyLoaded('_LossReasons')) {
+        return engine.ActiveLossReasons.map((r) => ({
+            ID: String(r.ID),
+            Name: String(r.Name),
+            RequiresNotes: r.RequiresNotes === true,
+        }));
+    }
     const result = await new RunView().RunView<{ ID: string; Name: string; RequiresNotes: boolean }>({
         EntityName: E_LOSS_REASON,
         ExtraFilter: 'IsActive = 1',
@@ -193,6 +204,29 @@ export interface PipelineStageOption extends StageDefaults {
  * the board use too, so the three lists still agree.
  */
 async function LoadPipelines(): Promise<PipelineOption[]> {
+    const engine = SalesEngineBase.Instance;
+    const [pipelinesReady, linksReady] = await Promise.all([
+        engine.EnsurePropertyLoaded('_Pipelines'),
+        engine.EnsurePropertyLoaded('_PipelineCompanies'),
+    ]);
+    if (pipelinesReady && linksReady) {
+        const pipelineRows: PipelineRow[] = engine.Pipelines.map((p) => ({
+            ID: String(p.ID),
+            Name: String(p.Name),
+            Code: String(p.Code ?? ''),
+            IsDefault: p.IsDefault === true,
+            DisplayRank: Number(p.DisplayRank ?? 0),
+            IsActive: p.IsActive === true,
+        }));
+        const linkRows: PipelineLinkRow[] = engine.PipelineCompanies.map((l) => ({
+            PipelineID: String(l.PipelineID),
+            CompanyID: String(l.CompanyID),
+            Company: l.Company ?? null,
+            IsActive: l.IsActive === true,
+        }));
+        return OrderPipelinesByCompany(ToPipelineOptions(pipelineRows, linkRows));
+    }
+
     const [pipelines, links] = await new RunView().RunViews([
         {
             EntityName: MJS_ENTITIES.Pipeline,
@@ -267,6 +301,18 @@ function ToPipelineOptions(pipelines: readonly PipelineRow[], links: readonly Pi
  * alphabetically -- Discovery, Lost, Negotiation, Proposal, Qualification, Signed.
  */
 async function LoadPipelineStages(): Promise<PipelineStageOption[]> {
+    const engine = SalesEngineBase.Instance;
+    if (await engine.EnsurePropertyLoaded('_PipelineStages')) {
+        return engine.ActivePipelineStages.map((r) => ({
+            ID: String(r.ID),
+            Name: String(r.Name),
+            PipelineID: String(r.PipelineID),
+            Probability: r.Probability == null ? null : Number(r.Probability),
+            ForecastCategoryTypeID: r.ForecastCategoryTypeID ?? null,
+            ForecastCategoryType: r.ForecastCategoryType ?? null,
+            DealStatusTypeID: r.DealStatusTypeID ?? null,
+        }));
+    }
     const result = await new RunView().RunView<{
         ID: string; Name: string; PipelineID: string;
         Probability: number | null; ForecastCategoryTypeID: string | null; ForecastCategoryType: string | null;
@@ -981,6 +1027,9 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
         if (this.Fields?.find((f) => f.name === fieldName)?.serverMaintained === true) return false;
         // The close stamps likewise, from the set the entity server refuses writes against (#252).
         if (IsDealCloseStamp(fieldName)) return false;
+        // Amount, MRR and ARR come from the order once the deal has products (golive #485); the save
+        // refuses a typed one by the same rule.
+        if (IsDealOrderPricedField(fieldName) && DealMoneyComesFromOrder(this.persistedAmountIsComputed())) return false;
 
         const form = this.FormComponent as unknown as Partial<DealFormLockState> | undefined;
         const locked = form?.IsLocked === true;
@@ -993,6 +1042,12 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
         // Notes editable on a LOST deal and frozen on a won one; golive#306 keeps Account editable when
         // the closed deal was saved without one.
         return !locked || IsDealFieldEditableWhileLocked(fieldName, form?.IsLost === true, accountBlank);
+    }
+
+    /** `AmountIsComputed` as the saved row holds it, which is what the order-priced rule reads. */
+    private persistedAmountIsComputed(): boolean | null {
+        const field = this.Record?.GetFieldByName?.('AmountIsComputed');
+        return (field ? field.OldValue : this.Record?.AmountIsComputed) as boolean | null;
     }
 
     /**

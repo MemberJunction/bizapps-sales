@@ -24,7 +24,7 @@ const PIPELINES = [P('p-a', 'company-a', 1), P('p-b', 'company-b', 2), P('p-c', 
 const STAGES = [S('a1', 'p-a', 1), S('a2', 'p-a', 2), S('b1', 'p-b', 1), S('c1', 'p-c', 1)];
 const DEALS = [D('d1', 'p-a', 'a2'), D('d2', 'p-b', 'b1'), D('d3', 'p-b', null)];
 
-function boardWith(selected: string | null, companyIDs: string[] = []): DealBoardComponent {
+function boardWith(selected: string | null, companyIDs: string[] = [], stageIDs: string[] = []): DealBoardComponent {
     const b = Object.create(DealBoardComponent.prototype) as DealBoardComponent;
     Object.assign(b, {
         Pipelines: PIPELINES,
@@ -33,6 +33,7 @@ function boardWith(selected: string | null, companyIDs: string[] = []): DealBoar
         Deals: DEALS,
         CompanyIDs: companyIDs,
         PipelineIDs: [],
+        StageIDs: stageIDs,
         HidePipelines: false,
         SelectedPipelineID: selected,
         columnIDCache: new Map(),
@@ -103,5 +104,20 @@ describe('the Board All tab', () => {
 
     it('leaves headings alone while pipelines are shown', () => {
         expect(boardWith(ALL_PIPELINES).Lanes.map((l) => l.Label)).toEqual(['p-a (company-a)', 'p-b (company-b)']);
+    });
+
+    it('narrows lanes and columns to the picked stages', () => {
+        const both = boardWith(ALL_PIPELINES, [], ['a2', 'b1']);
+        expect(both.ShowingAll).toBe(true);
+        expect(both.Lanes.map((l) => [l.PipelineID, l.Columns.map((c) => c.StageID)])).toEqual([
+            ['p-a', ['a2']],
+            ['p-b', ['b1']],
+        ]);
+
+        const single = boardWith(ALL_PIPELINES, [], ['a2']);
+        expect(single.ShowingAll).toBe(false);
+        expect(single.Lanes.map((l) => [l.PipelineID, l.Columns.map((c) => c.StageID)])).toEqual([
+            ['p-a', ['a2']],
+        ]);
     });
 });

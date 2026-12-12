@@ -1,0 +1,313 @@
+[
+  {
+    "primaryKey": {
+      "ID": "701335CF-1519-485D-9737-ED0EB8B3E320"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "Name": "Sales: Deal Owner",
+      "Description": "Grants full access on a Deal to its OwnerEmployeeID and propagates up the employee reporting chain and to linked polymorphic records (Activities, Comments, Files, Artifacts, Tasks, Meetings).",
+      "PolicyKind": "Owner",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "Employee",
+      "PrincipalIDField": "OwnerEmployeeID",
+      "DefaultMaxVisibilityTier": 0,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": true,
+      "CanShare": true,
+      "IsActive": true,
+      "Sequence": 10
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "3778E439-768D-43C4-B07A-A73608249BC6"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "Name": "Sales: Deal Team Member (Employee)",
+      "Description": "Grants read/update access on a Deal to active internal Employee DealTeamMember rows (Tier 1), inheriting up the reporting chain and propagating to internal linked records.",
+      "PolicyKind": "TeamJoin",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deal Team Members",
+      "TargetRecordField": "DealID",
+      "PrincipalSourceType": "Employee",
+      "PrincipalIDField": "EmployeeID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "ConditionRulesJSON": "[{\"Field\":\"IsActive\",\"Op\":\"=\",\"Values\":[true]}]",
+      "IsActive": true,
+      "Sequence": 20
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "C78F993E-3DAC-403C-9D48-7E3914B08C43"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "Name": "Sales: Deal Team Member (Person)",
+      "Description": "Grants read/update access on a Deal to active Person DealTeamMember rows (Tier 1), inheriting up the Person reporting chain and propagating to internal linked records.",
+      "PolicyKind": "TeamJoin",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deal Team Members",
+      "TargetRecordField": "DealID",
+      "PrincipalSourceType": "Person",
+      "PrincipalIDField": "PersonID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "ConditionRulesJSON": "[{\"Field\":\"IsActive\",\"Op\":\"=\",\"Values\":[true]}]",
+      "IsActive": true,
+      "Sequence": 30
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "F0CDE110-9B76-4960-AC25-0915D929375C"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deal Team Members",
+      "Name": "Sales: Deal Team Members Inherit Deal",
+      "Description": "Inherits record access on DealTeamMember rows from the parent Deal via DealID.",
+      "PolicyKind": "ParentInherit",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "TargetRecordField": "ID",
+      "ParentEntityField": "DealID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 10
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "CF75BF67-6D66-4012-9A1A-D931B3FDF250"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deal Payment Schedules",
+      "Name": "Sales: Deal Payment Schedules Inherit Deal",
+      "Description": "Inherits record access on DealPaymentSchedule rows from the parent Deal via DealID.",
+      "PolicyKind": "ParentInherit",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "TargetRecordField": "ID",
+      "ParentEntityField": "DealID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 10
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "4F385490-C757-4657-A0B4-8AF0B2F3BD12"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deal Contact Roles",
+      "Name": "Sales: Deal Contact Roles Inherit Deal",
+      "Description": "Inherits record access on DealContactRole rows from the parent Deal via DealID.",
+      "PolicyKind": "ParentInherit",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "TargetRecordField": "ID",
+      "ParentEntityField": "DealID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 10
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "CC8CFA45-1975-4E92-915B-DB748B30A996"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deal Stage Events",
+      "Name": "Sales: Deal Stage Events Inherit Deal",
+      "Description": "Inherits read access on append-only DealStageEvent rows from the parent Deal via DealID.",
+      "PolicyKind": "ParentInherit",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "TargetRecordField": "ID",
+      "ParentEntityField": "DealID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": false,
+      "CanDelete": false,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 10
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "3965D246-98E6-4DD6-A7BA-3A5615790FDA"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Accounts",
+      "Name": "Sales: Sales Account Owner",
+      "Description": "Grants full access on a SalesAccount to its OwnerEmployeeID, inheriting up the employee reporting chain and propagating to linked records.",
+      "PolicyKind": "Owner",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Accounts",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "Employee",
+      "PrincipalIDField": "OwnerEmployeeID",
+      "DefaultMaxVisibilityTier": 0,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": true,
+      "CanShare": true,
+      "IsActive": true,
+      "Sequence": 10
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "86B42F3B-B7F0-49B0-BBAE-27F88E33AFA7"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Accounts",
+      "Name": "Sales: Sales Account via Deal Owner",
+      "Description": "Grants read access on a SalesAccount to the OwnerEmployeeID (and reporting chain) of any Deal referencing it via AccountID.",
+      "PolicyKind": "TeamJoin",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "TargetRecordField": "AccountID",
+      "PrincipalSourceType": "Employee",
+      "PrincipalIDField": "OwnerEmployeeID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": false,
+      "CanDelete": false,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 20
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "5533F427-F0E0-4787-BA70-AA7EC85928A6"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Contacts",
+      "Name": "Sales: Sales Contact Owner",
+      "Description": "Grants full access on a SalesContact to its OwnerEmployeeID, inheriting up the employee reporting chain and propagating to linked records.",
+      "PolicyKind": "Owner",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Contacts",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "Employee",
+      "PrincipalIDField": "OwnerEmployeeID",
+      "DefaultMaxVisibilityTier": 0,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": true,
+      "CanShare": true,
+      "IsActive": true,
+      "Sequence": 10
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "E1EBAF8E-099C-46C4-A5D6-AAA35E5C2780"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Contacts",
+      "Name": "Sales: Sales Contact via Deal Owner",
+      "Description": "Grants read access on a SalesContact to the OwnerEmployeeID (and reporting chain) of any Deal referencing it via PrimaryContactID.",
+      "PolicyKind": "TeamJoin",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "TargetRecordField": "PrimaryContactID",
+      "PrincipalSourceType": "Employee",
+      "PrincipalIDField": "OwnerEmployeeID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": false,
+      "CanDelete": false,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 20
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "C156E629-D995-42B1-A6E3-F7B77473BD30"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Forecast Snapshots",
+      "Name": "Sales: Forecast Snapshot Owner",
+      "Description": "Grants access on rep-scoped ForecastSnapshot rows to OwnerEmployeeID and their reporting chain.",
+      "PolicyKind": "Owner",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Forecast Snapshots",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "Employee",
+      "PrincipalIDField": "OwnerEmployeeID",
+      "DefaultMaxVisibilityTier": 0,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": true,
+      "CanShare": true,
+      "IsActive": true,
+      "Sequence": 10
+    }
+  },
+  {
+    "primaryKey": {
+      "ID": "B8B1BFE2-C0A7-44E7-AD1B-FFDF023AD3CE"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Forecast Snapshots",
+      "Name": "Sales: Forecast Snapshot Company-Wide",
+      "Description": "Grants read access on company-level ForecastSnapshot rows (where OwnerEmployeeID IS NULL) to active employees of CompanyID.",
+      "PolicyKind": "Company",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Forecast Snapshots",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "Company",
+      "PrincipalIDField": "CompanyID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": false,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": false,
+      "CanDelete": false,
+      "CanShare": false,
+      "ConditionRulesJSON": "[{\"Field\":\"OwnerEmployeeID\",\"Op\":\"IS NULL\"}]",
+      "IsActive": true,
+      "Sequence": 20
+    }
+  }
+]

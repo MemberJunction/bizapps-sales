@@ -55,6 +55,12 @@ export * from './close-lock';
 export * from './amount-freshness';
 
 /**
+ * Which deal money fields (Amount, MRR, ARR) are copied from the order once the deal has products, and
+ * the refusal for typing one then (golive #485). Shared by the Deal form and `DealEntityServer.Save()`.
+ */
+export * from './order-priced-fields';
+
+/**
  * The refusal a stage event edit or delete gets, shared by `DealStageEventEntityServer` and the Explorer
  * form so both say the same thing (#348).
  */
@@ -75,3 +81,6 @@ export * from './discount-concession.js';
 
 /** Activity vocabulary — shared, because the deal-activity pane needs the codes too. */
 export * from './activities/activity-vocabulary.js';
+
+/** Shared bounded reference & taxonomy engine (`BaseSingleton` + `@RegisterForStartup()`). */
+export * from './sales-engine-base.js';
