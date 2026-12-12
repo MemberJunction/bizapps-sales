@@ -1,5 +1,68 @@
 # @mj-biz-apps/sales-ng
 
+## 6.35.0
+
+### Minor Changes
+
+- 4152e32: A deal's payment schedule is its order's schedule (bc-aidp-next-golive#507).
+
+  - **Deal form.** The Payment schedule section shows the order's installments (number, due date, amount, status, invoice) and edits them in the orders app's payment schedule editor, where an installment can also be tied to specific lines and given its own invoice text. The grid over the deal's own schedule table is gone. When the installments do not add up to the order, the section says by how much and that the deal cannot be closed as won until they match.
+  - **No more copy.** The deal's schedule rows are no longer sent to the order at Close Won, on a save of a won deal, or when a single row is saved. `SendDealScheduleToOrder`, `ToOrderRow`, `ReadOutcome`, `KeptOnDealNote`, `WonDealOrderID` and `StatusIsWon` are removed from `@mj-biz-apps/sales-core-entities-server`. The `Deal Payment Schedules` table and entity stay, unused, so existing rows remain readable.
+  - **Close Won** refuses a deal whose order has installments that do not add up to the order, or an installment that is incomplete or whose lines do not add up to it. An order with no installments closes as before.
+  - **Dates and money on the deal record** follow the order form: dates read MM/DD/YYYY (header, Overview, next step, line cards, line editor, proposal, activity timeline), and Amount, MRR, ARR and a line's dollar discount are typed into boxes that show and accept `$12,500.00`. Discount refusals print dollar amounts.
+  - **Line note.** A line's Description is labelled Internal note, as on the order form, and its help says it is not printed on the invoice.
+  - Requires bizapps-orders 5.56.0 or later (`mj-app.json` and the `@mj-biz-apps/orders-*` peer ranges).
+  - The Chief of Staff skill template points at the order's schedule rows.
+
+### Patch Changes
+
+- Updated dependencies [4152e32]
+- Updated dependencies [b88f687]
+  - @mj-biz-apps/sales-entities@6.35.0
+
+## 6.34.3
+
+### Patch Changes
+
+- 889a94b: Wording on the Deal form and the Board. Two lines of explanatory text are gone from the Deal form: the note under the Selling company list that only companies with a pipeline are listed, and the Status hint on a deal that has not been saved yet. A deal whose company has no pipeline still says why it cannot be saved and whom to ask. In the line editor, the service period hint says both dates are required, and the note under Unit price no longer says "Priced by Orders": it says the price is calculated from the product's pricing and how to change it, and it follows the line, saying the price was overridden once it is off the default and mentioning a discount once one is applied. Where a deal's amount comes from reads "Calculated automatically", "Entered manually" or "Amount not set" on the Deal form and the Board cards, and "entered manually" on the dashboard pipeline tile. A Board stage total says how many of its deals have an amount entered manually and how many have no amount set. Help text for Amount, MRR, ARR and Quantity no longer names the Orders app.
+  - @mj-biz-apps/sales-entities@6.34.3
+
+## 6.34.2
+
+### Patch Changes
+
+- 621fa6f: A deal's product line now has a Description field in the line editor, for a product whose name does not say what was sold. It is the order line's own description, so the invoice shows it after the product name, and the line card shows it under the product. The field takes up to 500 characters and locks with the rest of the line when the deal is locked.
+  - @mj-biz-apps/sales-entities@6.34.2
+
+## 6.34.1
+
+### Patch Changes
+
+- ea734c9: With the Hide pipelines setting on, the Board no longer shows its row of tabs or the Company label above the columns (golive #498). Each tab was named by its pipeline's company, so a company with two pipelines appeared twice. The Board now shows every pipeline the Selling company and Product company filters allow, one lane each. A lane's heading adds its pipeline's name only when two lanes in view belong to the same company. The Dashboard's Open deals by stage tabs follow the same rule. The Sales header, the Dashboard, Board and Settings menu items, and the All deals, Accounts and Contacts headings no longer carry a line of explanatory text. Several dashboard labels and tooltips are shorter: the Needs attention and Expected to close headings, the stalled-in-stage row and board flag (formerly idle), the No owner and product company tooltips, and the Hide pipelines description.
+  - @mj-biz-apps/sales-entities@6.34.1
+
+## 6.34.0
+
+### Minor Changes
+
+- 75ee0ce: A won deal whose contract has no file marked as its executed agreement shows a "No executed agreement" chip in the deal header, with a button that opens the contract. The deal and the order header now find the contract and decide the warning with one shared rule; the deal does not warn when there is no contract. The Contract Processing task type's description now says to upload the signed agreement and mark it as the executed agreement.
+
+### Patch Changes
+
+- 7e6476f: The deal's "Buying team" section is now "Customer contacts" (golive #428). Above its list it shows the deal's primary and billing contacts and says that anyone else on the customer side can be added, with a buying role optional. Account & people points to it and to Internal team for adding more people. When logging an activity, a deal contact with no role is listed as "Customer contact".
+- Updated dependencies [7846ada]
+  - @mj-biz-apps/sales-entities@6.34.0
+
+## 6.33.0
+
+### Patch Changes
+
+- 02db74c: The fields on the deal form's panels and in the deal line editor have a help icon beside the label that says what the field is and what setting it does, starting with Term start (golive #421). A line that asks for a service period no longer also shows Term start once its service start is entered: both wrote the same date. Several tooltips and hints that no longer matched the behaviour are corrected: the win rate, Best case and Pipeline forecast tooltips, the Close and Reopen hints, the board's unpriced-total note, the activity source badges and the discount approval hint.
+- Updated dependencies [af98090]
+- Updated dependencies [92683d6]
+- Updated dependencies [ec48344]
+  - @mj-biz-apps/sales-entities@6.33.0
+
 ## 6.32.0
 
 ### Minor Changes
