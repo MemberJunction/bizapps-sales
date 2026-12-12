@@ -1,5 +1,36 @@
 # @mj-biz-apps/sales-ng
 
+## 7.0.0
+
+### Major Changes
+
+- 16b8c08: Release BizApps Sales `v7.0.0` for MemberJunction `6.3` (`>=6.3.0-edge.4 <6.4.0`), aligning with upstream BizApps `7.0.0` (`common`, `tasks`, `accounting`, `orders`, and `contracts`), direct-from-`next` release-line configuration, and consolidated MJ 6.3 / PostgreSQL parity migrations and metadata sync.
+
+### Minor Changes
+
+- da7e5a6: Set `Sales` application to `DefaultForNewUser: false` and `DefaultSequence: 500`, and declaratively disable the generated `__mj_BizAppsSales` schema application via `metadata/applications/.schema-app-disabled.json`.
+- 58670e0: Add nullable `Deal.ProposalArtifactID` FK to MJ Docs (`MJ: Artifacts`) with filtered index `IX_Deal_ProposalArtifactID`, deterministic split-bake v1 PostgreSQL parity migration, entity/GraphQL/form CodeGen regeneration, `DealArtifactPermissionDelegate` for delegated artifact authorization, dual-DBMS seeded integration verification, and the optional `@memberjunction/ng-artifacts` `DealProposalPreviewComponent` / `MJSDealProposalPanel` UI preview with OpenApp v3 readiness and unit/Playwright verification.
+- 35cc6dc: The Sales filter bar has a Stage list (golive #488). Stages are listed under each pipeline the Selling company and Pipeline filters allow (under the companies a pipeline serves while pipelines are hidden), each pipeline with a "No stage" entry for its deals that have no stage, and an "Open stages" button picks the listed stages whose status is open. The pick narrows every dashboard figure (Won and the win rate included), the deal lists, All Deals and the Board, where tabs and columns of stages not picked are hidden. It is kept in the URL as `stages`. `Sales: Dashboard Summary`, `Sales: Win Rate by Count and Value` and `Sales: Deal Roster` take two new optional parameters, `StageIDs` and `UnstagedPipelineIDs`.
+- 5919dcf: Raising a deal line's discount now withdraws the line's earlier concession instead of deleting it (golive #403). The earlier Pending or Approved Price/Scope concession is set to Withdrawn, so orders keeps it as a record and counts it toward nothing, and an Account Director, who may record concessions but not delete them, can raise a discount. If orders refuses the withdrawal, the new concession is not recorded and the refusal is returned, instead of being logged while both concessions stayed counted.
+
+  Sales depends on Orders releases containing the `Withdrawn` concession status (introduced in Orders 5.50.0 / Accounting 0.24.0; in v7.0.0 Sales targets Orders `>=7.0.0 <8.0.0` and Accounting `>=7.0.0 <8.0.0`).
+
+### Patch Changes
+
+- 670d8ec: A deal's MRR and ARR now come from its order, beside Amount (golive #485). Each deal save that refreshes Amount from the order's total also copies the order's recurring monthly and annual totals onto MRR and ARR. Those totals arrive with the orders release that adds `OrderHeader.RecurringMonthlyTotal` and `RecurringAnnualTotal`; on a host running an older orders release, MRR and ARR stay as typed. Once a deal's amount comes from its order, Amount, MRR and ARR are read-only on the deal form and a save that types one is refused; a deal without products keeps all three typed.
+- c3ced4d: Add `SalesEngineBase` (`@RegisterForStartup()`, `BaseEngine` / `BaseSingleton`) in `@mj-biz-apps/sales-entities` to cache all 13 bounded non-RLS sales reference and taxonomy tables (`Pipelines`, `Pipeline Stages`, `Pipeline Companies`, `Deal Status Types`, `Deal Types`, `Forecast Category Types`, `Loss Reasons`, `Deal Roles`, `Account Types`, `Buying Role Types`, `Lead Source Types`, `Lifecycle Stage Types`, `Deal Digest Audience Types`) with active `ProviderToUse` override, `CanRead` gating, user-switch eviction, `InvalidateCache()`, and O(1) lookup helpers. Wire `SalesEngineBase` across forms, panels, workspace lookups, entity servers, remote operations, and digest runs, and collapse multi-query `RunView` waterfalls into single `RunViews` batches in `MJSDealHeroPanel`, `MJSDealLineCardsComponent`, `ActivityWriterService`, `LogActivityAction`, `SendDealScheduleToOrder`, and `LoadLapsedDeals`. Document the Canonical 5-Rule BizApps Performance & Caching Standard in `CLAUDE.md` and `AGENTS.md`.
+- Updated dependencies [670d8ec]
+- Updated dependencies [3d1863c]
+- Updated dependencies [cde4c0d]
+- Updated dependencies [c30d83e]
+- Updated dependencies [567dd67]
+- Updated dependencies [16b8c08]
+- Updated dependencies [58670e0]
+- Updated dependencies [497d45b]
+- Updated dependencies [c3ced4d]
+- Updated dependencies [5919dcf]
+  - @mj-biz-apps/sales-entities@7.0.0
+
 ## 6.35.0
 
 ### Minor Changes
