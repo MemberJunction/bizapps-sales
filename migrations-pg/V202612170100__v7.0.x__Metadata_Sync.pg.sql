@@ -1,4 +1,4 @@
--- @mj-pg-provenance: split-bake v1 source=migrations/V202612170100__v7.0.x__Metadata_Sync.sql sha256=5ee2ecf5249cfad981c4033f21cab8b7feaf491d939908d50e40eb4d66f49a98 mode=hand-authored
+-- @mj-pg-provenance: split-bake v1 source=migrations/V202612170100__v7.0.x__Metadata_Sync.sql sha256=a52513ba2d4656b93ef33be566b8c25174ddb1db5361d06acc3763a627bc543a mode=hand-authored
 -- =============================================================================
 -- PostgreSQL counterpart of V202612170100__v7.0.x__Metadata_Sync.sql
 -- =============================================================================
@@ -10,6 +10,9 @@
 --   5. People -> Deal Team Members (PersonID) relationship label ("Partner deal team")
 --   6. Stage filter (StageIDs, UnstagedPipelineIDs) on Dashboard Summary, Deal
 --      Roster, and Win Rate queries + QueryParameter rows
+--   7. UI-role EntityPermission grants for Deals, Sales Accounts, Sales
+--      Contacts (create/update) and Deal Team Members, Deal Payment Schedules,
+--      Deal Contact Roles (create/update/delete) (Record Access Slice 6A)
 --
 -- Idempotent: safe to re-run on both fresh installs and upgrades from v6.35.0.
 -- =============================================================================
@@ -825,3 +828,38 @@ ORDER BY
         END IF;
     END IF;
 END $mj$;
+
+-- 7. UI-role entity permission grants (Record Access Slice 6A)
+UPDATE ${mjSchema}."EntityPermission" AS ep
+SET "CanCreate" = true,
+    "CanRead"   = true,
+    "CanUpdate" = true,
+    "CanDelete" = false
+FROM ${mjSchema}."Entity" AS e,
+     ${mjSchema}."Role"   AS r
+WHERE e."ID" = ep."EntityID"
+  AND r."ID" = ep."RoleID"
+  AND e."Name" IN (
+        'MJ_BizApps_Sales: Deals',
+        'MJ_BizApps_Sales: Sales Accounts',
+        'MJ_BizApps_Sales: Sales Contacts'
+      )
+  AND r."Name" = 'UI'
+  AND (ep."Type" IS NULL OR ep."Type" = 'Allow');
+
+UPDATE ${mjSchema}."EntityPermission" AS ep
+SET "CanCreate" = true,
+    "CanRead"   = true,
+    "CanUpdate" = true,
+    "CanDelete" = true
+FROM ${mjSchema}."Entity" AS e,
+     ${mjSchema}."Role"   AS r
+WHERE e."ID" = ep."EntityID"
+  AND r."ID" = ep."RoleID"
+  AND e."Name" IN (
+        'MJ_BizApps_Sales: Deal Team Members',
+        'MJ_BizApps_Sales: Deal Payment Schedules',
+        'MJ_BizApps_Sales: Deal Contact Roles'
+      )
+  AND r."Name" = 'UI'
+  AND (ep."Type" IS NULL OR ep."Type" = 'Allow');

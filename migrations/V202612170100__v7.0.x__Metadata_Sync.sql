@@ -9,6 +9,9 @@
 --   5. People -> Deal Team Members (PersonID) relationship label ("Partner deal team")
 --   6. Stage filter (StageIDs, UnstagedPipelineIDs) on Dashboard Summary, Deal
 --      Roster, and Win Rate queries + QueryParameter rows
+--   7. UI-role EntityPermission grants for Deals, Sales Accounts, Sales
+--      Contacts (create/update) and Deal Team Members, Deal Payment Schedules,
+--      Deal Contact Roles (create/update/delete) (Record Access Slice 6A)
 --
 -- Idempotent: safe to re-run on both fresh installs and upgrades from v6.35.0.
 -- =============================================================================
@@ -825,4 +828,38 @@ BEGIN
         INSERT INTO [${mjSchema}].[QueryParameter] ([QueryID], [Name], [Type], [IsRequired], [Description], [DetectionMethod])
         VALUES (@ID_winrate, N'UnstagedPipelineIDs', N'array', 0, N'Optional list of Pipeline IDs whose unstaged deals (PipelineStageID IS NULL) should be included.', N'Manual');
 END
+GO
+
+-- 7. UI-role entity permission grants (Record Access Slice 6A)
+UPDATE ep
+SET ep.[CanCreate] = 1,
+    ep.[CanRead]   = 1,
+    ep.[CanUpdate] = 1,
+    ep.[CanDelete] = 0
+FROM [${mjSchema}].[EntityPermission] AS ep
+INNER JOIN [${mjSchema}].[Entity] AS e ON e.[ID] = ep.[EntityID]
+INNER JOIN [${mjSchema}].[Role]   AS r ON r.[ID] = ep.[RoleID]
+WHERE e.[Name] IN (
+        N'MJ_BizApps_Sales: Deals',
+        N'MJ_BizApps_Sales: Sales Accounts',
+        N'MJ_BizApps_Sales: Sales Contacts'
+      )
+  AND r.[Name] = N'UI'
+  AND (ep.[Type] IS NULL OR ep.[Type] = N'Allow');
+
+UPDATE ep
+SET ep.[CanCreate] = 1,
+    ep.[CanRead]   = 1,
+    ep.[CanUpdate] = 1,
+    ep.[CanDelete] = 1
+FROM [${mjSchema}].[EntityPermission] AS ep
+INNER JOIN [${mjSchema}].[Entity] AS e ON e.[ID] = ep.[EntityID]
+INNER JOIN [${mjSchema}].[Role]   AS r ON r.[ID] = ep.[RoleID]
+WHERE e.[Name] IN (
+        N'MJ_BizApps_Sales: Deal Team Members',
+        N'MJ_BizApps_Sales: Deal Payment Schedules',
+        N'MJ_BizApps_Sales: Deal Contact Roles'
+      )
+  AND r.[Name] = N'UI'
+  AND (ep.[Type] IS NULL OR ep.[Type] = N'Allow');
 GO
