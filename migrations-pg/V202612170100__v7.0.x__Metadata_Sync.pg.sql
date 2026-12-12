@@ -1,3 +1,4 @@
+-- @mj-pg-provenance: split-bake v1 source=migrations/V202612170100__v7.0.x__Metadata_Sync.sql sha256=5ee2ecf5249cfad981c4033f21cab8b7feaf491d939908d50e40eb4d66f49a98 mode=hand-authored
 -- =============================================================================
 -- PostgreSQL counterpart of V202612170100__v7.0.x__Metadata_Sync.sql
 -- =============================================================================
