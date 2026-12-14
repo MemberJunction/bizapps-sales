@@ -132,6 +132,43 @@ to an employee who holds grants on 3 of the 8 deals.
   "promotable" party lookups and the "has lines" checks would give wrong answers through a filtered
   view.
 
+### Review round 1 (PR 691, 2026-12-13)
+
+The review blocked the PR: once the three queries pass the gate, MJ runs them for every user, and a
+saved query gets no row filter, so a rep would read every deal through the Board and the dashboard
+figures. The choice made (option (a), as bizapps-orders#1227 did):
+
+- **The three queries carry `MJ: Query Permissions` for Developer and Integration only.** Those are
+  the only roles that read every entity the queries touch unfiltered: on the smoke host, Order Lines
+  and Order Headers are filtered for every other role that reads them, and Sales Admin has no read
+  of either, so it is left out too.
+- **A rep gets a plain reason, not MJ's refusal.** `DealWorkspaceService` checks the role list first
+  (`assertCallerCanRun`, MJ's `UserHasRunPermissions`) and throws "The Board and dashboard figures
+  are not available for your roles yet (bizapps-sales#692)", or the Product company version.
+  - The first version read `Metadata.Queries`. The unit tests passed, but the live run showed the
+    list is empty on MJ 6.3 ("query metadata is not loaded into the metadata object. Use
+    QueryEngine"), so the check never ran. It now reads `QueryEngine`.
+- **`saved-queries-respect-record-access.test.ts`** fails any query that reads a filtered entity
+  without such a role list. All 23 queries read one; the 20 that shipped that way are listed and
+  tracked in bizapps-sales#692.
+- **The relation-gate test now checks against real registrations**: this app's entities from its
+  migrations plus a listed set of other apps' entities (each checked on the smoke host). Pointing
+  `deal-roster.sql` at `vwDealsGenerated` now fails it.
+- **The Product company `IN` list stays unchunked.** MJ sets no length cap on ExtraFilter, and
+  splitting it into OR'd `IN` lists would not make it shorter. Since the roster is now Developer and
+  Integration only, the lookup runs only for them; the filtered-user design is #692.
+
+Live, on the smoke host (`mj sync push` refused as `dbo` while RLS policies are active, so the six
+permission rows were inserted with the IDs in `metadata/queries/`, then MJAPI was restarted):
+
+| As | Check | Result |
+|---|---|---|
+| Sales User + UI (grants on 4 of 8 deals) | Dashboard | "The Board and dashboard figures are not available for your roles yet (bizapps-sales#692)"; figures read "figures unavailable"; the roster is not sent |
+| Same | Board | "The deals could not be loaded." with the same reason |
+| Same | All deals + Product company | "The deal list could not be loaded." with the Product company reason, and Retry |
+| Same, 390 px | All deals, no filter | 4 records, the 4 granted deals; lays out correctly |
+| Sales User + UI + Developer | Dashboard, Board, Product company | load with 0 console errors; the filter lists 1 record, the right deal |
+
 ### Seen, outside this change
 
 - The aidp-next baseline creates `DealSequence`, `OrderSequence`, `PaymentSequence` and
