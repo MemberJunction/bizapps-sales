@@ -1,6 +1,7 @@
 import '@angular/compiler';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Metadata, RunQuery, RunView, type EntityInfo } from '@memberjunction/core';
+import { QueryEngine } from '@memberjunction/core-entities';
 
 import { SingleCurrencyOf } from '../lib/board/deal-board.component';
 import { DEAL_ROSTER_COLUMNS } from '../lib/workspace/deal-roster.columns';
@@ -27,6 +28,13 @@ const CODES = new Map([
 ]);
 
 afterEach(() => vi.restoreAllMocks());
+
+// LoadRoster asks MJ's QueryEngine whether the caller may run the roster (PR 691); here it lists no
+// queries, so the server's answer (the RunQuery mock) decides.
+beforeEach(() => {
+    vi.spyOn(QueryEngine.Instance, 'Config').mockResolvedValue(undefined);
+    vi.spyOn(QueryEngine.Instance, 'Queries', 'get').mockReturnValue([]);
+});
 
 function card(code: string): DealRosterRow {
     return { CurrencyCode: code } as DealRosterRow;

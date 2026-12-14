@@ -92,7 +92,7 @@ SELECT
     d.ExpectedCloseDate,
     d.ActualCloseDate,
     -- "Past its expected close and still open" — the slipped flag the dashboard shows. "Today" is
-    -- the BUSINESS day from fnBusinessToday(), not the UTC day: from 6 PM Central (7 PM in daylight
+    -- the BUSINESS day (bt.Today, below), not the UTC day: from 6 PM Central (7 PM in daylight
     -- time) the UTC day is already tomorrow, and a deal due today read as past due all evening (bc-aidp-next-golive#168).
     CASE WHEN ISNULL(st.IsOpen, 0) = 1
           AND d.ExpectedCloseDate IS NOT NULL
@@ -133,7 +133,11 @@ LEFT OUTER JOIN [__mj_BizAppsSales].PipelineStage ps
         ON ps.ID = d.PipelineStageID
 LEFT OUTER JOIN [__mj_BizAppsSales].ForecastCategoryType fc
         ON fc.ID = d.ForecastCategoryTypeID
-CROSS JOIN [__mj_BizAppsCommon].[fnBusinessToday]() AS bt
+-- One row: the business day. The scalar fnBusinessDayOf(now), never FROM fnBusinessToday(): MJ 6.3
+-- refuses a saved query that reads a table function to every user but Owner and System, and the
+-- roster then came back empty (bizapps-sales#690). fnBusinessDayOf reads its zone from
+-- fnBusinessToday, so the two name the same day.
+CROSS JOIN (SELECT [__mj_BizAppsCommon].[fnBusinessDayOf](SYSDATETIMEOFFSET()) AS Today) AS bt
 WHERE 1 = 1
   {% if CompanyID %}
   AND d.CompanyID = {{ CompanyID | sqlString }}
