@@ -157,7 +157,7 @@
     position: sticky;
     left: 0;
     width: fit-content;
-    max-width: 48rem;
+    max-width: min(48rem, calc(100vw - 3rem));
     margin: 0 0 0.5rem;
     font-size: 0.875rem;
     font-weight: 600;
@@ -290,6 +290,7 @@
     font-weight: 600;
     color: var(--mj-text-primary);
     line-height: 1.25;
+    overflow-wrap: anywhere;
     /* A button for the keyboard; it reads as the card's title. */
     background: none;
     border: 0;
@@ -351,6 +352,8 @@
     display: flex;
     align-items: center;
     gap: 0.3rem;
+    overflow-wrap: anywhere;
+    min-width: 0;
 }
 
 .db-card__figures {
@@ -451,4 +454,10 @@
 
 .db-chip:hover {
     background: var(--mj-bg-surface-hover);
+}
+
+@media (max-width: 600px) {
+    .db-col {
+        flex: 0 0 min(15rem, calc(100vw - 2.5rem));
+    }
 }

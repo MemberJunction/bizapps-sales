@@ -692,6 +692,7 @@ export async function LoadDealProposalPreviewState(
             display: flex;
             align-items: center;
             gap: var(--mj-space-3);
+            flex: 1 1 200px;
             min-width: 0;
         }
         .mjs-proposal-preview__icon {
@@ -725,6 +726,7 @@ export async function LoadDealProposalPreviewState(
         }
         .mjs-proposal-preview__actions {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: var(--mj-space-2);
         }
@@ -806,6 +808,11 @@ export async function LoadDealProposalPreviewState(
             font-size: var(--mj-text-base);
             margin-top: var(--mj-space-0-5);
         }
+        .mjs-proposal-preview__empty > div,
+        .mjs-proposal-preview__fallback-body {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
         .mjs-proposal-preview__empty p,
         .mjs-proposal-preview__fallback-body p {
             margin: var(--mj-space-1) 0 0;
@@ -839,8 +846,11 @@ export async function LoadDealProposalPreviewState(
         }
         .mjs-proposal-share-pill {
             display: inline-flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: var(--mj-space-1-5);
+            max-width: 100%;
+            overflow-wrap: anywhere;
             padding: var(--mj-space-1) var(--mj-space-2-5);
             border-radius: var(--mj-radius-sm);
             background: var(--mj-bg-surface-sunken);
@@ -893,6 +903,11 @@ export async function LoadDealProposalPreviewState(
             border-radius: var(--mj-radius-md);
             background: var(--mj-bg-surface);
             overflow: hidden;
+        }
+        @media (max-width: 600px) {
+            .mjs-proposal-preview {
+                padding: var(--mj-space-3);
+            }
         }
     `],
 })
@@ -1253,6 +1268,12 @@ export class DealProposalPreviewComponent implements OnInit, OnChanges, OnDestro
         }
         .mjs-proposal-panel-field {
             max-width: 480px;
+            width: 100%;
+        }
+        @media (max-width: 600px) {
+            .mjs-proposal-panel-body {
+                padding: var(--mj-space-3);
+            }
         }
     `],
 })
