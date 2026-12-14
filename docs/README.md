@@ -69,6 +69,7 @@ Work that is designed but not built. A plan becomes current documentation when i
 |---|---|---|
 | [`docs/superpowers/plans/2026-11-17-lapsed-close-date-digest.md`](superpowers/plans/2026-11-17-lapsed-close-date-digest.md) | The task-by-task plan the digest was built from; read it for the order of work, not for the current shape | History |
 | [`docs/history/agent-working-rules.md`](history/agent-working-rules.md) | The incidents behind `CLAUDE.md` critical rules 5–8 | History |
+| [`docs/history/690-relation-gate-table-function.md`](history/690-relation-gate-table-function.md) | Why MJ 6.3 refused three Sales queries that read `fnBusinessToday()`, and the gate test added for it (#690) | History |
 | [`docs/history/codegen-one-pass-lag.md`](history/codegen-one-pass-lag.md) | The measurements behind "run CodeGen until it reports `success: true`" | History |
 | [`docs/history/migrations-baseline-in-place.md`](history/migrations-baseline-in-place.md) | The pre-release practice of editing the baseline migration in place, and why it ended | History |
 | [`docs/history/mj-core-edge-versions.md`](history/mj-core-edge-versions.md) | The MJ core edge-version pins used before the 6.1 LTS line | History |

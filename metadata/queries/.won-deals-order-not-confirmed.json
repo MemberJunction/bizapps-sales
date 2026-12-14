@@ -9,11 +9,33 @@
       "UserQuestion": "Which won deals have an order that was never confirmed, and so will never be billed?",
       "Description": "Won deals whose order is not yet Confirmed, including voided orders and deals with no order. Closing a deal as won does not confirm its order.",
       "SQL": "@file:SQL/won-deals-order-not-confirmed.sql",
-      "TechnicalDescription": "Grain: Deal. Won is DealStatusType.IsWon. The order is reached through Deal.OrderID and read from __mj_BizAppsOrders.vwOrderHeaders; a deal qualifies when the order is missing or its Status is not Confirmed. Date dimension: ActualCloseDate, falling back to ClosedAt's business day from __mj_BizAppsCommon.fnBusinessDayOf() (not its UTC day, bc-aidp-next-golive#168). DaysSinceClose counts to __mj_BizAppsCommon.fnBusinessToday(). Optional parameters: CompanyID; MinDaysSinceClose (grace period, omitted = no grace); PeriodStart/PeriodEnd bound the close date inclusively.",
+      "TechnicalDescription": "Grain: Deal. Won is DealStatusType.IsWon. The order is reached through Deal.OrderID and read from __mj_BizAppsOrders.vwOrderHeaders; a deal qualifies when the order is missing or its Status is not Confirmed. Date dimension: ActualCloseDate, falling back to ClosedAt's business day from __mj_BizAppsCommon.fnBusinessDayOf() (not its UTC day, bc-aidp-next-golive#168). DaysSinceClose counts to today's business day, __mj_BizAppsCommon.fnBusinessDayOf(SYSDATETIMEOFFSET()) (bizapps-sales#690). Optional parameters: CompanyID; MinDaysSinceClose (grace period, omitted = no grace); PeriodStart/PeriodEnd bound the close date inclusively.",
       "Status": "Approved",
       "QualityRank": 8,
       "ExecutionCostRank": 2,
       "UsesTemplate": true
+    },
+    "relatedEntities": {
+      "MJ: Query Permissions": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Developer"
+          },
+          "primaryKey": {
+            "ID": "03DF58E4-2459-42B1-851C-105672EA124E"
+          }
+        },
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Integration"
+          },
+          "primaryKey": {
+            "ID": "9F30B9E6-9349-4EC1-A4FF-534B6229B890"
+          }
+        }
+      ]
     },
     "primaryKey": {
       "ID": "5A1E5000-0001-4000-A000-000000000010"
