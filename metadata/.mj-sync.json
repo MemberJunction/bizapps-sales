@@ -101,7 +101,10 @@
     "entity-access-policies",
     "row-level-security-filters",
     "entity-permissions",
-    "authorization-roles"
+    "authorization-roles",
+    "tours",
+    "learning-paths",
+    "tour-publications"
   ],
   "sqlLogging": {
     "enabled": true,
