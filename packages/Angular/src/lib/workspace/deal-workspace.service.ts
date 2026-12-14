@@ -345,6 +345,32 @@ export function StageEntryDays(events: readonly StageEventRow[], deals: readonly
     return days;
 }
 
+/** At most this many deal IDs go into one stage-event read's `IN` list, to bound the SQL MJ builds. */
+const STAGE_EVENT_ID_CHUNK = 500;
+
+/** `values` in consecutive slices of at most `size`. */
+function chunksOf<T>(values: readonly T[], size: number): T[][] {
+    const out: T[][] = [];
+    for (let i = 0; i < values.length; i += size) {
+        out.push(values.slice(i, i + size));
+    }
+    return out;
+}
+
+/**
+ * The rows of one stage-history read, or a throw: a failed read with its reason, and a short read as
+ * incomplete. A short read is unknown history, not old history, so the caller flags nothing.
+ */
+function completeRows<T>(result: RunViewResult | undefined): T[] {
+    if (!result?.Success) {
+        throw new Error(result?.ErrorMessage || 'The deals\' stage history could not be read.');
+    }
+    if (IsTruncatedRead(result)) {
+        throw new Error('The deals\' stage history came back incomplete.');
+    }
+    return (result.Results ?? []) as T[];
+}
+
 /**
  * Whether a successful read returned fewer rows than matched its filter. A row cap reports success
  * and returns the first N, so `Success` alone cannot tell a short read from a complete one.
@@ -728,40 +754,81 @@ export class DealWorkspaceService {
      * The day each OPEN deal entered its current stage, by deal ID (bizapps-sales#450). The Board flags
      * a card that has sat in its stage past the stage's `RottingDays`.
      *
-     * One `RunViews` batch: the stage events of open deals, newest first, and the open deals' creation
-     * times. A deal's day is its newest event INTO its current stage; a deal with no event has been in
+     * Two reads: the open deals with their creation times, then the stage events of those deals, newest
+     * first. A deal's day is its newest event INTO its current stage; a deal with no event has been in
      * its stage since it was created (a new deal's first stage records no event). A deal whose newest
      * event names a different stage is left out rather than guessed.
+     *
+     * WHY TWO READS AND NOT ONE BATCH: the events cannot be filtered with a subquery over the Deals view.
+     * Deals is row-level-security filtered for a Sales User, and MJ 6.3 refuses any ExtraFilter whose
+     * subquery reads such an entity, because the subquery would see rows the caller's own RunView may
+     * not (found in the bizapps-sales#690 smoke: every Sales User lost every idle flag). The deal IDs come
+     * from RunView, which applies the caller's filter, and go into a plain `IN` list. The status subquery
+     * stays: Deal Status Types is a reference table with no row filter.
      *
      * "Open" is the status's `IsOpen` FLAG. Throws when either read fails or comes back short, so the caller can say the
      * flags are unavailable instead of showing none.
      */
     public async LoadStageEntries(): Promise<Map<string, string>> {
         const md = new Metadata();
-        const deal = md.Entities.find((e) => e.Name === E_DEAL);
         const status = md.Entities.find((e) => e.Name === E_STATUS_TYPE);
-        if (!deal || !status) {
+        if (!status) {
             return new Map();
         }
-        const openDeals = `SELECT ID FROM [${deal.SchemaName}].[${deal.BaseView}] WHERE DealStatusTypeID IN `
-            + `(SELECT ID FROM [${status.SchemaName}].[${status.BaseView}] WHERE IsOpen = 1)`;
         // IgnoreMaxRows: both entities carry a UserViewMaxRows cap, and a capped event read drops a
         // deal's newest event, so the deal would date from its creation and be flagged as long idle.
-        const [events, deals] = await new RunView().RunViews([
-            { EntityName: E_STAGE_EVENT, ExtraFilter: `DealID IN (${openDeals})`, OrderBy: 'ChangedAt DESC', ResultType: 'simple', Fields: ['DealID', 'ToStageID', 'ChangedAt'], IgnoreMaxRows: true },
-            { EntityName: E_DEAL, ExtraFilter: `ID IN (${openDeals})`, ResultType: 'simple', Fields: ['ID', 'PipelineStageID', '__mj_CreatedAt'], IgnoreMaxRows: true },
+        const rv = new RunView();
+        const [deals] = await rv.RunViews([
+            { EntityName: E_DEAL, ExtraFilter: `DealStatusTypeID IN (SELECT ID FROM [${status.SchemaName}].[${status.BaseView}] WHERE IsOpen = 1)`, ResultType: 'simple', Fields: ['ID', 'PipelineStageID', '__mj_CreatedAt'], IgnoreMaxRows: true },
         ]);
-        if (!events?.Success || !deals?.Success) {
-            throw new Error(events?.ErrorMessage || deals?.ErrorMessage || 'The deals\' stage history could not be read.');
+        const openDeals = completeRows<StageDealRow>(deals);
+        if (!openDeals.length) {
+            return new Map();
         }
-        // A read that still came back short is unknown history, not old history: flag nothing.
-        if (IsTruncatedRead(events) || IsTruncatedRead(deals)) {
-            throw new Error('The deals\' stage history came back incomplete.');
+        const events = await rv.RunViews(chunksOf(openDeals.map((d) => d.ID), STAGE_EVENT_ID_CHUNK).map((ids) => ({
+            EntityName: E_STAGE_EVENT,
+            ExtraFilter: `DealID IN (${ids.map((id) => `'${id.replace(/'/g, "''")}'`).join(',')})`,
+            OrderBy: 'ChangedAt DESC',
+            ResultType: 'simple' as const,
+            Fields: ['DealID', 'ToStageID', 'ChangedAt'],
+            IgnoreMaxRows: true,
+        })));
+        // Each chunk is newest first, and a deal's events all sit in one chunk, so the newest per deal is kept.
+        return StageEntryDays(events.flatMap((chunk) => completeRows<StageEventRow>(chunk)), openDeals);
+    }
+
+    /**
+     * The IDs of the deals with a line from one of `productCompanyIDs`, for the deal lists' Product company
+     * filter (bizapps-sales#690).
+     *
+     * WHY THE ROSTER QUERY, NOT A READ OF ORDER LINES. The lists used to express this as an ExtraFilter
+     * subquery over Order Lines, which MJ 6.3 refuses for a caller whose Order Lines are row-filtered:
+     * every Sales User. A RunView of Order Lines would not refuse, but would return only the lines the
+     * caller holds a grant on, so the list would drop deals the figures count. The roster applies the
+     * same rule as every dashboard figure; the list then filters Deals on these IDs, so it still shows
+     * only the deals the caller may read.
+     *
+     * Throws when the query fails: an empty list would read as "no deal has these products".
+     */
+    public async LoadProductCompanyDealIDs(productCompanyIDs: readonly string[]): Promise<string[]> {
+        const ids = CleanIDs([...productCompanyIDs]);
+        if (!ids.length) {
+            throw new Error('LoadProductCompanyDealIDs needs at least one product company ID');
         }
-        return StageEntryDays(
-            (events.Results ?? []) as StageEventRow[],
-            (deals.Results ?? []) as StageDealRow[],
-        );
+        const result = await new RunQuery().RunQuery({
+            QueryName: 'Sales: Deal Roster',
+            CategoryPath: 'Sales',
+            Parameters: { ProductCompanyIDs: ids },
+        });
+        if (!result?.Success) {
+            throw new Error(`Sales: Deal Roster failed for the Product company filter - ${result?.ErrorMessage ?? 'unknown error'}`);
+        }
+        const rows = (result.Results ?? []) as Record<string, unknown>[];
+        // A row without DealID is a query definition this reader does not know; an empty list would hide it.
+        if (rows.some((row) => !row['DealID'])) {
+            throw new Error('Sales: Deal Roster returned a row without DealID for the Product company filter');
+        }
+        return CleanIDs(rows.map((row) => String(row['DealID'])));
     }
 
     /**
