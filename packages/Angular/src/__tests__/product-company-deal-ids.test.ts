@@ -1,6 +1,7 @@
 import '@angular/compiler';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RunQuery } from '@memberjunction/core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Metadata, RunQuery, type UserInfo } from '@memberjunction/core';
+import { QueryEngine, type MJQueryEntityExtended } from '@memberjunction/core-entities';
 
 import { DealWorkspaceService } from '../lib/workspace/deal-workspace.service';
 
@@ -20,6 +21,20 @@ afterEach(() => vi.restoreAllMocks());
 function answer(result: Partial<QueryResult>): ReturnType<typeof vi.spyOn> {
     return vi.spyOn(RunQuery.prototype, 'RunQuery').mockResolvedValue(result as QueryResult);
 }
+
+/**
+ * The roster's query metadata as `QueryEngine` holds it; `null` leaves it out. On MJ 6.3 the client
+ * reads query metadata from `QueryEngine`: `Metadata.Queries` is empty in Explorer (seen live, PR 691).
+ */
+function rosterRunnable(canRun: boolean | null): ReturnType<typeof vi.spyOn> {
+    const roster = { Name: 'Sales: Deal Roster', Category: 'Sales', UserHasRunPermissions: () => canRun } as unknown as MJQueryEntityExtended;
+    const config = vi.spyOn(QueryEngine.Instance, 'Config').mockResolvedValue(undefined);
+    vi.spyOn(QueryEngine.Instance, 'Queries', 'get').mockReturnValue(canRun === null ? [] : [roster]);
+    vi.spyOn(Metadata.prototype, 'CurrentUser', 'get').mockReturnValue({ ID: 'U1' } as UserInfo);
+    return config;
+}
+
+beforeEach(() => rosterRunnable(true));
 
 describe('LoadProductCompanyDealIDs', () => {
     it('asks the roster for the picked product companies only, and returns its deal IDs', async () => {
@@ -54,10 +69,46 @@ describe('LoadProductCompanyDealIDs', () => {
         await expect(new DealWorkspaceService().LoadProductCompanyDealIDs(['PC1'])).rejects.toThrow(/without DealID/);
     });
 
+    it("says the filter needs other roles, without running the roster, when the user's roles cannot run it", async () => {
+        // #691 review: the roster reads every deal, so only roles that read Deals unfiltered may run it.
+        rosterRunnable(false);
+        const spy = answer({ Success: true, Results: [{ DealID: 'D1' }] });
+
+        await expect(new DealWorkspaceService().LoadProductCompanyDealIDs(['PC1'])).rejects.toThrow(/Product company filter is not available for your roles/);
+        expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('loads the query metadata before reading it', async () => {
+        const config = rosterRunnable(true);
+        answer({ Success: true, Results: [] });
+
+        await new DealWorkspaceService().LoadProductCompanyDealIDs(['PC1']);
+
+        expect(config).toHaveBeenCalledTimes(1);
+    });
+
+    it('runs the roster and lets the server decide when the client does not list the query', async () => {
+        rosterRunnable(null);
+        answer({ Success: true, Results: [{ DealID: 'D1' }] });
+
+        await expect(new DealWorkspaceService().LoadProductCompanyDealIDs(['PC1'])).resolves.toEqual(['D1']);
+    });
+
     it('refuses to run without a product company', async () => {
         const spy = answer({ Success: true, Results: [] });
 
         await expect(new DealWorkspaceService().LoadProductCompanyDealIDs([])).rejects.toThrow(/at least one/);
+        expect(spy).not.toHaveBeenCalled();
+    });
+});
+
+describe('LoadRoster for a user whose roles cannot run the roster', () => {
+    it('says so plainly without running it, instead of passing on MJ\'s "does not exist" refusal', async () => {
+        // #691 review: the roster runs only for roles that read Deals unfiltered (bizapps-sales#692).
+        rosterRunnable(false);
+        const spy = answer({ Success: true, Results: [] });
+
+        await expect(new DealWorkspaceService().LoadRoster()).rejects.toThrow(/Board and dashboard figures are not available for your roles/);
         expect(spy).not.toHaveBeenCalled();
     });
 });

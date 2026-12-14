@@ -14,6 +14,7 @@
  */
 import { Injectable } from '@angular/core';
 import { EntitySaveOptions, LogError, LogStatus, Metadata, RunQuery, RunView, RunViewParams, type RunViewResult } from '@memberjunction/core';
+import { QueryEngine } from '@memberjunction/core-entities';
 import { DealEntity, SalesEngineBase, type SalesEnginePropertyName } from '@mj-biz-apps/sales-entities';
 
 import { ExpandPipelinesByCompany, OrderPipelinesByCompany, PIPELINE_LINK_ORDER, type PipelineCompanyLink } from '../data/company-pipelines';
@@ -616,6 +617,26 @@ async function productReadScope(asOfDay: CalendarDay | undefined): Promise<Produ
     };
 }
 
+/**
+ * Throws `message` when the caller's roles cannot run the Sales saved query `queryName`, so the section
+ * shows why instead of MJ's "does not exist or you do not have permission" refusal.
+ *
+ * Some Sales queries read every deal, and MJ applies no row filter to a saved query
+ * (MemberJunction/MJ#7528), so they carry Query Permissions for the roles that read Deals unfiltered
+ * (PR 691 review). The check is MJ's own role-list check (`UserHasRunPermissions`) on the query's
+ * metadata from `QueryEngine`: on MJ 6.3 `Metadata.Queries` is empty in Explorer, which is how the
+ * first version of this check never fired (seen in the live smoke test). When the engine does not
+ * list the query, the server's answer decides.
+ */
+async function assertCallerCanRun(queryName: string, message: string): Promise<void> {
+    const engine = QueryEngine.Instance;
+    await engine.Config(false);
+    const query = engine.Queries.find((q) => q.Name === queryName && q.Category === 'Sales');
+    if (query && !query.UserHasRunPermissions(new Metadata().CurrentUser)) {
+        throw new Error(message);
+    }
+}
+
 @Injectable({ providedIn: 'root' })
 export class DealWorkspaceService {
     /**
@@ -808,6 +829,11 @@ export class DealWorkspaceService {
      * same rule as every dashboard figure; the list then filters Deals on these IDs, so it still shows
      * only the deals the caller may read.
      *
+     * WHO MAY USE IT. The roster reads every deal, and MJ applies no row filter to a saved query
+     * (MemberJunction/MJ#7528), so it runs only for roles that read Deals unfiltered (its Query
+     * Permissions, PR 691 review). For anyone else this throws a plain reason before running it, from
+     * MJ's own role-list check (`assertCallerCanRun`); a filtered-user path is bizapps-sales#692.
+     *
      * Throws when the query fails: an empty list would read as "no deal has these products".
      */
     public async LoadProductCompanyDealIDs(productCompanyIDs: readonly string[]): Promise<string[]> {
@@ -815,6 +841,7 @@ export class DealWorkspaceService {
         if (!ids.length) {
             throw new Error('LoadProductCompanyDealIDs needs at least one product company ID');
         }
+        await assertCallerCanRun('Sales: Deal Roster', 'The Product company filter is not available for your roles yet (bizapps-sales#692).');
         const result = await new RunQuery().RunQuery({
             QueryName: 'Sales: Deal Roster',
             CategoryPath: 'Sales',
@@ -870,6 +897,7 @@ export class DealWorkspaceService {
         const extra: Record<string, string> = {};
         if (closedSince) extra['ClosedSince'] = closedSince;
         if (closedUntil) extra['ClosedUntil'] = closedUntil;
+        await assertCallerCanRun('Sales: Deal Roster', 'The Board and dashboard figures are not available for your roles yet (bizapps-sales#692).');
         const parameters = queryParameters(undefined, filters, extra);
         const [result, codes] = await Promise.all([
             new RunQuery().RunQuery({

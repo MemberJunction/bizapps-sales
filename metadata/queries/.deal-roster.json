@@ -12,6 +12,28 @@
       "ExecutionCostRank": 2,
       "UsesTemplate": true
     },
+    "relatedEntities": {
+      "MJ: Query Permissions": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Developer"
+          },
+          "primaryKey": {
+            "ID": "16969B8F-9440-4775-B761-8D4D06DBBDDF"
+          }
+        },
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Integration"
+          },
+          "primaryKey": {
+            "ID": "D2F87B54-D90F-4C9D-BCBF-232D0E714B1A"
+          }
+        }
+      ]
+    },
     "primaryKey": {
       "ID": "5A1E5000-0001-4000-A000-00000000000D"
     },
