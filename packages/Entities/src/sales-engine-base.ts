@@ -76,19 +76,19 @@ interface SalesConfigDefinition {
 }
 
 interface SalesEngineBackingArrays {
-    _Pipelines: mjBizAppsSalesPipelineEntity[];
-    _PipelineStages: mjBizAppsSalesPipelineStageEntity[];
-    _PipelineCompanies: mjBizAppsSalesPipelineCompanyEntity[];
-    _DealStatusTypes: mjBizAppsSalesDealStatusTypeEntity[];
-    _DealTypes: mjBizAppsSalesDealTypeEntity[];
-    _ForecastCategoryTypes: mjBizAppsSalesForecastCategoryTypeEntity[];
-    _LossReasons: mjBizAppsSalesLossReasonEntity[];
-    _DealRoles: mjBizAppsSalesDealRoleEntity[];
-    _AccountTypes: mjBizAppsSalesAccountTypeEntity[];
-    _BuyingRoleTypes: mjBizAppsSalesBuyingRoleTypeEntity[];
-    _LeadSourceTypes: mjBizAppsSalesLeadSourceTypeEntity[];
-    _LifecycleStageTypes: mjBizAppsSalesLifecycleStageTypeEntity[];
-    _DealDigestAudienceTypes: mjBizAppsSalesDealDigestAudienceTypeEntity[];
+    _pipelines: mjBizAppsSalesPipelineEntity[];
+    _pipelineStages: mjBizAppsSalesPipelineStageEntity[];
+    _pipelineCompanies: mjBizAppsSalesPipelineCompanyEntity[];
+    _dealStatusTypes: mjBizAppsSalesDealStatusTypeEntity[];
+    _dealTypes: mjBizAppsSalesDealTypeEntity[];
+    _forecastCategoryTypes: mjBizAppsSalesForecastCategoryTypeEntity[];
+    _lossReasons: mjBizAppsSalesLossReasonEntity[];
+    _dealRoles: mjBizAppsSalesDealRoleEntity[];
+    _accountTypes: mjBizAppsSalesAccountTypeEntity[];
+    _buyingRoleTypes: mjBizAppsSalesBuyingRoleTypeEntity[];
+    _leadSourceTypes: mjBizAppsSalesLeadSourceTypeEntity[];
+    _lifecycleStageTypes: mjBizAppsSalesLifecycleStageTypeEntity[];
+    _dealDigestAudienceTypes: mjBizAppsSalesDealDigestAudienceTypeEntity[];
 }
 
 /**
@@ -102,19 +102,19 @@ interface SalesEngineBackingArrays {
  * All 13 tables are shared, non-RLS reference metadata (`CacheLocal: true`).
  */
 const SALES_ENGINE_CONFIG_DEFS: readonly SalesConfigDefinition[] = [
-    { PropertyName: '_Pipelines', EntityName: SALES_ENGINE_ENTITIES.Pipelines, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_PipelineStages', EntityName: SALES_ENGINE_ENTITIES.PipelineStages, OrderBy: 'DisplayOrder ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_PipelineCompanies', EntityName: SALES_ENGINE_ENTITIES.PipelineCompanies, OrderBy: '__mj_CreatedAt ASC, ID ASC', CacheLocal: true },
-    { PropertyName: '_DealStatusTypes', EntityName: SALES_ENGINE_ENTITIES.DealStatusTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_DealTypes', EntityName: SALES_ENGINE_ENTITIES.DealTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_ForecastCategoryTypes', EntityName: SALES_ENGINE_ENTITIES.ForecastCategoryTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_LossReasons', EntityName: SALES_ENGINE_ENTITIES.LossReasons, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_DealRoles', EntityName: SALES_ENGINE_ENTITIES.DealRoles, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_AccountTypes', EntityName: SALES_ENGINE_ENTITIES.AccountTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_BuyingRoleTypes', EntityName: SALES_ENGINE_ENTITIES.BuyingRoleTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_LeadSourceTypes', EntityName: SALES_ENGINE_ENTITIES.LeadSourceTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_LifecycleStageTypes', EntityName: SALES_ENGINE_ENTITIES.LifecycleStageTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
-    { PropertyName: '_DealDigestAudienceTypes', EntityName: SALES_ENGINE_ENTITIES.DealDigestAudienceTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_pipelines', EntityName: SALES_ENGINE_ENTITIES.Pipelines, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_pipelineStages', EntityName: SALES_ENGINE_ENTITIES.PipelineStages, OrderBy: 'DisplayOrder ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_pipelineCompanies', EntityName: SALES_ENGINE_ENTITIES.PipelineCompanies, OrderBy: '__mj_CreatedAt ASC, ID ASC', CacheLocal: true },
+    { PropertyName: '_dealStatusTypes', EntityName: SALES_ENGINE_ENTITIES.DealStatusTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_dealTypes', EntityName: SALES_ENGINE_ENTITIES.DealTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_forecastCategoryTypes', EntityName: SALES_ENGINE_ENTITIES.ForecastCategoryTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_lossReasons', EntityName: SALES_ENGINE_ENTITIES.LossReasons, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_dealRoles', EntityName: SALES_ENGINE_ENTITIES.DealRoles, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_accountTypes', EntityName: SALES_ENGINE_ENTITIES.AccountTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_buyingRoleTypes', EntityName: SALES_ENGINE_ENTITIES.BuyingRoleTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_leadSourceTypes', EntityName: SALES_ENGINE_ENTITIES.LeadSourceTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_lifecycleStageTypes', EntityName: SALES_ENGINE_ENTITIES.LifecycleStageTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_dealDigestAudienceTypes', EntityName: SALES_ENGINE_ENTITIES.DealDigestAudienceTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
 ];
 
 function normalizeId(value: string | null | undefined): string {
@@ -191,19 +191,19 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     }
 
     // ── Backing arrays populated by BaseEngine.Load() ────────────────────────────────────────────
-    private _Pipelines: mjBizAppsSalesPipelineEntity[] = [];
-    private _PipelineStages: mjBizAppsSalesPipelineStageEntity[] = [];
-    private _PipelineCompanies: mjBizAppsSalesPipelineCompanyEntity[] = [];
-    private _DealStatusTypes: mjBizAppsSalesDealStatusTypeEntity[] = [];
-    private _DealTypes: mjBizAppsSalesDealTypeEntity[] = [];
-    private _ForecastCategoryTypes: mjBizAppsSalesForecastCategoryTypeEntity[] = [];
-    private _LossReasons: mjBizAppsSalesLossReasonEntity[] = [];
-    private _DealRoles: mjBizAppsSalesDealRoleEntity[] = [];
-    private _AccountTypes: mjBizAppsSalesAccountTypeEntity[] = [];
-    private _BuyingRoleTypes: mjBizAppsSalesBuyingRoleTypeEntity[] = [];
-    private _LeadSourceTypes: mjBizAppsSalesLeadSourceTypeEntity[] = [];
-    private _LifecycleStageTypes: mjBizAppsSalesLifecycleStageTypeEntity[] = [];
-    private _DealDigestAudienceTypes: mjBizAppsSalesDealDigestAudienceTypeEntity[] = [];
+    private _pipelines: mjBizAppsSalesPipelineEntity[] = [];
+    private _pipelineStages: mjBizAppsSalesPipelineStageEntity[] = [];
+    private _pipelineCompanies: mjBizAppsSalesPipelineCompanyEntity[] = [];
+    private _dealStatusTypes: mjBizAppsSalesDealStatusTypeEntity[] = [];
+    private _dealTypes: mjBizAppsSalesDealTypeEntity[] = [];
+    private _forecastCategoryTypes: mjBizAppsSalesForecastCategoryTypeEntity[] = [];
+    private _lossReasons: mjBizAppsSalesLossReasonEntity[] = [];
+    private _dealRoles: mjBizAppsSalesDealRoleEntity[] = [];
+    private _accountTypes: mjBizAppsSalesAccountTypeEntity[] = [];
+    private _buyingRoleTypes: mjBizAppsSalesBuyingRoleTypeEntity[] = [];
+    private _leadSourceTypes: mjBizAppsSalesLeadSourceTypeEntity[] = [];
+    private _lifecycleStageTypes: mjBizAppsSalesLifecycleStageTypeEntity[] = [];
+    private _dealDigestAudienceTypes: mjBizAppsSalesDealDigestAudienceTypeEntity[] = [];
 
     // ── O(1) lookup indexes rebuilt after every Load / AutoRefresh ───────────────────────────────
     private _pipelinesById = new Map<string, mjBizAppsSalesPipelineEntity>();
@@ -377,19 +377,19 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
 
     private resetBackingArray(propertyName: keyof SalesEngineBackingArrays): void {
         switch (propertyName) {
-            case '_Pipelines': this._Pipelines = []; break;
-            case '_PipelineStages': this._PipelineStages = []; break;
-            case '_PipelineCompanies': this._PipelineCompanies = []; break;
-            case '_DealStatusTypes': this._DealStatusTypes = []; break;
-            case '_DealTypes': this._DealTypes = []; break;
-            case '_ForecastCategoryTypes': this._ForecastCategoryTypes = []; break;
-            case '_LossReasons': this._LossReasons = []; break;
-            case '_DealRoles': this._DealRoles = []; break;
-            case '_AccountTypes': this._AccountTypes = []; break;
-            case '_BuyingRoleTypes': this._BuyingRoleTypes = []; break;
-            case '_LeadSourceTypes': this._LeadSourceTypes = []; break;
-            case '_LifecycleStageTypes': this._LifecycleStageTypes = []; break;
-            case '_DealDigestAudienceTypes': this._DealDigestAudienceTypes = []; break;
+            case '_pipelines': this._pipelines = []; break;
+            case '_pipelineStages': this._pipelineStages = []; break;
+            case '_pipelineCompanies': this._pipelineCompanies = []; break;
+            case '_dealStatusTypes': this._dealStatusTypes = []; break;
+            case '_dealTypes': this._dealTypes = []; break;
+            case '_forecastCategoryTypes': this._forecastCategoryTypes = []; break;
+            case '_lossReasons': this._lossReasons = []; break;
+            case '_dealRoles': this._dealRoles = []; break;
+            case '_accountTypes': this._accountTypes = []; break;
+            case '_buyingRoleTypes': this._buyingRoleTypes = []; break;
+            case '_leadSourceTypes': this._leadSourceTypes = []; break;
+            case '_lifecycleStageTypes': this._lifecycleStageTypes = []; break;
+            case '_dealDigestAudienceTypes': this._dealDigestAudienceTypes = []; break;
         }
     }
 
@@ -401,52 +401,52 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     }
 
     private rebuildIndexes(): void {
-        this._pipelinesById = indexById(this._Pipelines);
-        this._pipelinesByCode = indexByCode(this._Pipelines);
-        this._stagesById = indexById(this._PipelineStages);
-        this._stagesByPipelineId = groupById(this._PipelineStages, (s) => s.PipelineID);
-        this._pipelineCompaniesByPipelineId = groupById(this._PipelineCompanies, (pc) => pc.PipelineID);
-        this._pipelineCompaniesByCompanyId = groupById(this._PipelineCompanies, (pc) => pc.CompanyID);
-        this._dealStatusTypesById = indexById(this._DealStatusTypes);
-        this._dealStatusTypesByCode = indexByCode(this._DealStatusTypes);
-        this._dealTypesById = indexById(this._DealTypes);
-        this._dealTypesByCode = indexByCode(this._DealTypes);
-        this._forecastCategoryTypesById = indexById(this._ForecastCategoryTypes);
-        this._forecastCategoryTypesByCode = indexByCode(this._ForecastCategoryTypes);
-        this._lossReasonsById = indexById(this._LossReasons);
-        this._lossReasonsByCode = indexByCode(this._LossReasons);
-        this._dealRolesById = indexById(this._DealRoles);
-        this._dealRolesByCode = indexByCode(this._DealRoles);
-        this._accountTypesById = indexById(this._AccountTypes);
-        this._accountTypesByCode = indexByCode(this._AccountTypes);
-        this._buyingRoleTypesById = indexById(this._BuyingRoleTypes);
-        this._buyingRoleTypesByCode = indexByCode(this._BuyingRoleTypes);
-        this._leadSourceTypesById = indexById(this._LeadSourceTypes);
-        this._leadSourceTypesByCode = indexByCode(this._LeadSourceTypes);
-        this._lifecycleStageTypesById = indexById(this._LifecycleStageTypes);
-        this._lifecycleStageTypesByCode = indexByCode(this._LifecycleStageTypes);
-        this._digestAudienceTypesById = indexById(this._DealDigestAudienceTypes);
-        this._digestAudienceTypesByCode = indexByCode(this._DealDigestAudienceTypes);
+        this._pipelinesById = indexById(this._pipelines);
+        this._pipelinesByCode = indexByCode(this._pipelines);
+        this._stagesById = indexById(this._pipelineStages);
+        this._stagesByPipelineId = groupById(this._pipelineStages, (s) => s.PipelineID);
+        this._pipelineCompaniesByPipelineId = groupById(this._pipelineCompanies, (pc) => pc.PipelineID);
+        this._pipelineCompaniesByCompanyId = groupById(this._pipelineCompanies, (pc) => pc.CompanyID);
+        this._dealStatusTypesById = indexById(this._dealStatusTypes);
+        this._dealStatusTypesByCode = indexByCode(this._dealStatusTypes);
+        this._dealTypesById = indexById(this._dealTypes);
+        this._dealTypesByCode = indexByCode(this._dealTypes);
+        this._forecastCategoryTypesById = indexById(this._forecastCategoryTypes);
+        this._forecastCategoryTypesByCode = indexByCode(this._forecastCategoryTypes);
+        this._lossReasonsById = indexById(this._lossReasons);
+        this._lossReasonsByCode = indexByCode(this._lossReasons);
+        this._dealRolesById = indexById(this._dealRoles);
+        this._dealRolesByCode = indexByCode(this._dealRoles);
+        this._accountTypesById = indexById(this._accountTypes);
+        this._accountTypesByCode = indexByCode(this._accountTypes);
+        this._buyingRoleTypesById = indexById(this._buyingRoleTypes);
+        this._buyingRoleTypesByCode = indexByCode(this._buyingRoleTypes);
+        this._leadSourceTypesById = indexById(this._leadSourceTypes);
+        this._leadSourceTypesByCode = indexByCode(this._leadSourceTypes);
+        this._lifecycleStageTypesById = indexById(this._lifecycleStageTypes);
+        this._lifecycleStageTypesByCode = indexByCode(this._lifecycleStageTypes);
+        this._digestAudienceTypesById = indexById(this._dealDigestAudienceTypes);
+        this._digestAudienceTypesByCode = indexByCode(this._dealDigestAudienceTypes);
     }
 
     // ── Pipelines ────────────────────────────────────────────────────────────────────────────────
 
     public get Pipelines(): readonly mjBizAppsSalesPipelineEntity[] {
-        return this._Pipelines;
+        return this._pipelines;
     }
 
     public get ActivePipelines(): mjBizAppsSalesPipelineEntity[] {
-        return this._Pipelines.filter((p) => p.IsActive === true);
+        return this._pipelines.filter((p) => p.IsActive === true);
     }
 
     /** Active pipelines plus retired ones still flagged `IncludeInForecast` (golive#423). */
     public get ForecastablePipelines(): mjBizAppsSalesPipelineEntity[] {
-        return this._Pipelines.filter((p) => p.IsActive === true || p.IncludeInForecast === true);
+        return this._pipelines.filter((p) => p.IsActive === true || p.IncludeInForecast === true);
     }
 
     public get DefaultPipeline(): mjBizAppsSalesPipelineEntity | undefined {
-        return this._Pipelines.find((p) => p.IsDefault === true && p.IsActive === true)
-            ?? this._Pipelines.find((p) => p.IsDefault === true);
+        return this._pipelines.find((p) => p.IsDefault === true && p.IsActive === true)
+            ?? this._pipelines.find((p) => p.IsDefault === true);
     }
 
     public PipelineById(id: string | null | undefined): mjBizAppsSalesPipelineEntity | undefined {
@@ -460,11 +460,11 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Pipeline Stages ──────────────────────────────────────────────────────────────────────────
 
     public get PipelineStages(): readonly mjBizAppsSalesPipelineStageEntity[] {
-        return this._PipelineStages;
+        return this._pipelineStages;
     }
 
     public get ActivePipelineStages(): mjBizAppsSalesPipelineStageEntity[] {
-        return this._PipelineStages.filter((s) => s.IsActive === true);
+        return this._pipelineStages.filter((s) => s.IsActive === true);
     }
 
     public PipelineStageById(id: string | null | undefined): mjBizAppsSalesPipelineStageEntity | undefined {
@@ -482,11 +482,11 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Pipeline Companies ───────────────────────────────────────────────────────────────────────
 
     public get PipelineCompanies(): readonly mjBizAppsSalesPipelineCompanyEntity[] {
-        return this._PipelineCompanies;
+        return this._pipelineCompanies;
     }
 
     public get ActivePipelineCompanies(): mjBizAppsSalesPipelineCompanyEntity[] {
-        return this._PipelineCompanies.filter((pc) => pc.IsActive === true);
+        return this._pipelineCompanies.filter((pc) => pc.IsActive === true);
     }
 
     public PipelineCompaniesForPipeline(
@@ -508,31 +508,31 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Deal Status Types ────────────────────────────────────────────────────────────────────────
 
     public get DealStatusTypes(): readonly mjBizAppsSalesDealStatusTypeEntity[] {
-        return this._DealStatusTypes;
+        return this._dealStatusTypes;
     }
 
     public get ActiveDealStatusTypes(): mjBizAppsSalesDealStatusTypeEntity[] {
-        return this._DealStatusTypes.filter((row) => row.IsActive === true);
+        return this._dealStatusTypes.filter((row) => row.IsActive === true);
     }
 
     public get OpenDealStatusTypes(): mjBizAppsSalesDealStatusTypeEntity[] {
-        return this._DealStatusTypes.filter((row) => row.IsOpen === true && row.IsActive === true);
+        return this._dealStatusTypes.filter((row) => row.IsOpen === true && row.IsActive === true);
     }
 
     public get WonDealStatusTypes(): mjBizAppsSalesDealStatusTypeEntity[] {
-        return this._DealStatusTypes.filter((row) => row.IsWon === true);
+        return this._dealStatusTypes.filter((row) => row.IsWon === true);
     }
 
     public get LostDealStatusTypes(): mjBizAppsSalesDealStatusTypeEntity[] {
-        return this._DealStatusTypes.filter((row) => row.IsLost === true);
+        return this._dealStatusTypes.filter((row) => row.IsLost === true);
     }
 
     public get LockingDealStatusTypes(): mjBizAppsSalesDealStatusTypeEntity[] {
-        return this._DealStatusTypes.filter((row) => row.LocksDeal === true);
+        return this._dealStatusTypes.filter((row) => row.LocksDeal === true);
     }
 
     public get NonClosedDealStatusTypes(): mjBizAppsSalesDealStatusTypeEntity[] {
-        return this._DealStatusTypes.filter((row) => row.IsClosed !== true);
+        return this._dealStatusTypes.filter((row) => row.IsClosed !== true);
     }
 
     public DealStatusTypeById(id: string | null | undefined): mjBizAppsSalesDealStatusTypeEntity | undefined {
@@ -546,11 +546,11 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Deal Types ───────────────────────────────────────────────────────────────────────────────
 
     public get DealTypes(): readonly mjBizAppsSalesDealTypeEntity[] {
-        return this._DealTypes;
+        return this._dealTypes;
     }
 
     public get ActiveDealTypes(): mjBizAppsSalesDealTypeEntity[] {
-        return this._DealTypes.filter((row) => row.IsActive === true);
+        return this._dealTypes.filter((row) => row.IsActive === true);
     }
 
     public DealTypeById(id: string | null | undefined): mjBizAppsSalesDealTypeEntity | undefined {
@@ -564,11 +564,11 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Forecast Category Types ──────────────────────────────────────────────────────────────────
 
     public get ForecastCategoryTypes(): readonly mjBizAppsSalesForecastCategoryTypeEntity[] {
-        return this._ForecastCategoryTypes;
+        return this._forecastCategoryTypes;
     }
 
     public get ActiveForecastCategoryTypes(): mjBizAppsSalesForecastCategoryTypeEntity[] {
-        return this._ForecastCategoryTypes.filter((row) => row.IsActive === true);
+        return this._forecastCategoryTypes.filter((row) => row.IsActive === true);
     }
 
     public ForecastCategoryTypeById(id: string | null | undefined): mjBizAppsSalesForecastCategoryTypeEntity | undefined {
@@ -582,11 +582,11 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Loss Reasons ─────────────────────────────────────────────────────────────────────────────
 
     public get LossReasons(): readonly mjBizAppsSalesLossReasonEntity[] {
-        return this._LossReasons;
+        return this._lossReasons;
     }
 
     public get ActiveLossReasons(): mjBizAppsSalesLossReasonEntity[] {
-        return this._LossReasons.filter((row) => row.IsActive === true);
+        return this._lossReasons.filter((row) => row.IsActive === true);
     }
 
     public LossReasonById(id: string | null | undefined): mjBizAppsSalesLossReasonEntity | undefined {
@@ -600,16 +600,16 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Deal Roles ───────────────────────────────────────────────────────────────────────────────
 
     public get DealRoles(): readonly mjBizAppsSalesDealRoleEntity[] {
-        return this._DealRoles;
+        return this._dealRoles;
     }
 
     public get ActiveDealRoles(): mjBizAppsSalesDealRoleEntity[] {
-        return this._DealRoles.filter((row) => row.IsActive === true);
+        return this._dealRoles.filter((row) => row.IsActive === true);
     }
 
     /** First active DealRole flagged `IsOwnerRole = true` (by flag, never by name). */
     public get OwnerDealRole(): mjBizAppsSalesDealRoleEntity | undefined {
-        return this._DealRoles.find((row) => row.IsOwnerRole === true && row.IsActive === true);
+        return this._dealRoles.find((row) => row.IsOwnerRole === true && row.IsActive === true);
     }
 
     public DealRoleById(id: string | null | undefined): mjBizAppsSalesDealRoleEntity | undefined {
@@ -623,16 +623,16 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Account Types ────────────────────────────────────────────────────────────────────────────
 
     public get AccountTypes(): readonly mjBizAppsSalesAccountTypeEntity[] {
-        return this._AccountTypes;
+        return this._accountTypes;
     }
 
     public get ActiveAccountTypes(): mjBizAppsSalesAccountTypeEntity[] {
-        return this._AccountTypes.filter((row) => row.IsActive === true);
+        return this._accountTypes.filter((row) => row.IsActive === true);
     }
 
     /** First active AccountType flagged `IsProspect = true`, lowest DisplayRank then ID. */
     public get ProspectAccountType(): mjBizAppsSalesAccountTypeEntity | undefined {
-        const candidates = this._AccountTypes
+        const candidates = this._accountTypes
             .filter((row) => row.IsProspect === true && row.IsActive === true && Boolean(row.ID))
             .sort((a, b) => (a.DisplayRank ?? 0) - (b.DisplayRank ?? 0) || String(a.ID).localeCompare(String(b.ID)));
         return candidates[0];
@@ -649,11 +649,11 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Buying Role Types ────────────────────────────────────────────────────────────────────────
 
     public get BuyingRoleTypes(): readonly mjBizAppsSalesBuyingRoleTypeEntity[] {
-        return this._BuyingRoleTypes;
+        return this._buyingRoleTypes;
     }
 
     public get ActiveBuyingRoleTypes(): mjBizAppsSalesBuyingRoleTypeEntity[] {
-        return this._BuyingRoleTypes.filter((row) => row.IsActive === true);
+        return this._buyingRoleTypes.filter((row) => row.IsActive === true);
     }
 
     public BuyingRoleTypeById(id: string | null | undefined): mjBizAppsSalesBuyingRoleTypeEntity | undefined {
@@ -667,11 +667,11 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Lead Source Types ────────────────────────────────────────────────────────────────────────
 
     public get LeadSourceTypes(): readonly mjBizAppsSalesLeadSourceTypeEntity[] {
-        return this._LeadSourceTypes;
+        return this._leadSourceTypes;
     }
 
     public get ActiveLeadSourceTypes(): mjBizAppsSalesLeadSourceTypeEntity[] {
-        return this._LeadSourceTypes.filter((row) => row.IsActive === true);
+        return this._leadSourceTypes.filter((row) => row.IsActive === true);
     }
 
     public LeadSourceTypeById(id: string | null | undefined): mjBizAppsSalesLeadSourceTypeEntity | undefined {
@@ -685,11 +685,11 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Lifecycle Stage Types ────────────────────────────────────────────────────────────────────
 
     public get LifecycleStageTypes(): readonly mjBizAppsSalesLifecycleStageTypeEntity[] {
-        return this._LifecycleStageTypes;
+        return this._lifecycleStageTypes;
     }
 
     public get ActiveLifecycleStageTypes(): mjBizAppsSalesLifecycleStageTypeEntity[] {
-        return this._LifecycleStageTypes.filter((row) => row.IsActive === true);
+        return this._lifecycleStageTypes.filter((row) => row.IsActive === true);
     }
 
     public LifecycleStageTypeById(id: string | null | undefined): mjBizAppsSalesLifecycleStageTypeEntity | undefined {
@@ -703,11 +703,11 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     // ── Deal Digest Audience Types ───────────────────────────────────────────────────────────────
 
     public get DealDigestAudienceTypes(): readonly mjBizAppsSalesDealDigestAudienceTypeEntity[] {
-        return this._DealDigestAudienceTypes;
+        return this._dealDigestAudienceTypes;
     }
 
     public get ActiveDealDigestAudienceTypes(): mjBizAppsSalesDealDigestAudienceTypeEntity[] {
-        return this._DealDigestAudienceTypes.filter((row) => row.IsActive === true);
+        return this._dealDigestAudienceTypes.filter((row) => row.IsActive === true);
     }
 
     public DealDigestAudienceTypeById(id: string | null | undefined): mjBizAppsSalesDealDigestAudienceTypeEntity | undefined {

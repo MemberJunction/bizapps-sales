@@ -19,7 +19,7 @@ describe('stampOwnerFromTeam (#409 + #355 item 4)', () => {
             stampOwnerFromTeam(): Promise<void>;
         };
         Object.defineProperty(instance, 'OwnerEmployeeID', { value: EMP_1, writable: true });
-        Object.defineProperty(instance, 'RosterDrivesThisSave', { get: () => true });
+        Object.defineProperty(instance, 'rosterDrivesThisSave', { get: () => true });
         Object.defineProperty(instance, 'ResolveOwnerRoleID', { value: async () => resolvedRoleID });
         Object.defineProperty(instance, 'Team', { value: { Items: items } });
         return instance;
@@ -134,7 +134,7 @@ describe('DealEntityServer.teamRoleRulesRefusal (#355 item 5)', () => {
         };
         Object.defineProperty(instance, 'ID', { value: DEAL_ID });
         Object.defineProperty(instance, 'IsSaved', { value: opts.dealIsSaved ?? false });
-        Object.defineProperty(instance, 'RosterDrivesThisSave', { get: () => true });
+        Object.defineProperty(instance, 'rosterDrivesThisSave', { get: () => true });
         Object.defineProperty(instance, 'ContextCurrentUser', { value: { ID: 'u1' } });
         Object.defineProperty(instance, 'Team', {
             value: {

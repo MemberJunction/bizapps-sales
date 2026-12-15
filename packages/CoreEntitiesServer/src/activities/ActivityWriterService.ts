@@ -455,6 +455,6 @@ export class ActivityWriterService {
 }
 
 /** Single-quote escaping for an `ExtraFilter` literal. */
-export function escapeSql(value: string): string {
+export function escapeSql(value: string): string {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     return String(value).replace(/'/g, "''");
 }

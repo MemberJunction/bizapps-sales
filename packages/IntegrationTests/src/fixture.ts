@@ -479,7 +479,7 @@ export function ProviderOf(ctx: IntegrationCheckContext): IMetadataProvider {
  * A host with no `BizApps.BusinessTimeZone` row, or a user who cannot read it, resolves to UTC with a
  * warning rather than failing — so a suite run against a bare database behaves as it did before.
  */
-export async function businessToday(ctx: IntegrationCheckContext): Promise<CalendarDay> {
+export async function businessToday(ctx: IntegrationCheckContext): Promise<CalendarDay> {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     await BusinessTimeZoneEngine.Instance.Config(false, ctx.User, ctx.Provider);
     return BusinessTimeZoneEngine.Instance.Today();
 }

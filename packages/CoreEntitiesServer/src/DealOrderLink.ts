@@ -76,7 +76,7 @@ export class DealOrderLink implements DealOrderLinkSeam {
         const result = await new RunView().RunView<{ ID: string; DealNumber: string | null }>(
             {
                 EntityName: DEAL_ENTITY,
-                ExtraFilter: `OrderID = '${SafeID(orderHeaderID)}'`,
+                ExtraFilter: `OrderID = '${safeID(orderHeaderID)}'`,
                 Fields: ['ID', 'DealNumber'],
                 OrderBy: 'ID',
                 ResultType: 'simple',
@@ -96,7 +96,7 @@ export class DealOrderLink implements DealOrderLinkSeam {
 }
 
 /** Single-quote escaping for an id interpolated into an `ExtraFilter`. */
-function SafeID(id: string): string {
+function safeID(id: string): string {
     return String(id).replace(/'/g, "''");
 }
 

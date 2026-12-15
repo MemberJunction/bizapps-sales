@@ -48,7 +48,7 @@ export class DealDigestRecipientEntityServer extends mjBizAppsSalesDealDigestRec
         const engine = SalesEngineBase.Instance;
 
         let audience: { Name: string; IsPortfolioWide: boolean } | undefined;
-        if (await engine.EnsurePropertyLoaded('_DealDigestAudienceTypes', this.ContextCurrentUser, provider)) {
+        if (await engine.EnsurePropertyLoaded('_dealDigestAudienceTypes', this.ContextCurrentUser, provider)) {
             const cached = engine.DealDigestAudienceTypeById(this.DealDigestAudienceTypeID);
             if (cached) {
                 audience = { Name: cached.Name, IsPortfolioWide: cached.IsPortfolioWide === true };

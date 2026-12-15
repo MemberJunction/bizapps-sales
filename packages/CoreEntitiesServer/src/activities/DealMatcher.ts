@@ -105,7 +105,7 @@ export class DealMatcher {
          */
         let openIDs: string[];
         const engine = SalesEngineBase.Instance;
-        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', contextUser)) {
+        if (await engine.EnsurePropertyLoaded('_dealStatusTypes', contextUser)) {
             openIDs = engine.OpenDealStatusTypes.map((row) => String(row.ID));
         } else {
             const statuses = await new RunView().RunView<{ ID: string }>(

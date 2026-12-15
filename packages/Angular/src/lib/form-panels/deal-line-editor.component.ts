@@ -802,7 +802,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
     /** Set when the typed percent could not be converted — see `DiscountPercentToFraction`. */
     public DiscountRefusal: string | null = null;
     /** Whether this dialog created the line, so cancelling must take it back off the collection. */
-    private IsNewLine = false;
+    private isNewLine = false;
 
     /** The `DiscountPct` the line carried when it was last saved — the fallback a raise is measured from. */
     private savedDiscountPct: number | null = null;
@@ -911,14 +911,14 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
             } else {
                 // `Create()` is what stamps LineNumber, via the collection's applySequence().
                 this.Working = await order.Lines.Create();
-                this.IsNewLine = true;
+                this.isNewLine = true;
                 // Orders' CK_OrderLine_Quantity forbids zero, so a new line starts at the smallest
                 // legal value rather than at the one the database refuses.
                 this.Working.Quantity = 1;
             }
             this.savedDiscountPct = this.Working.DiscountPct ?? null;
             this.ProductQuery = this.chosenProductLabel();
-            if (this.IsNewLine) this.coveredValue = 0;
+            if (this.isNewLine) this.coveredValue = 0;
             else void this.refreshCoveredValue();
             void this.refreshHolding();
             // The picker's list needs the applicable prices; a saved line otherwise opens with Default disabled.
@@ -1018,7 +1018,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
      * catalogue: at 50, the selling company's own products filled the list (Blue Cypress Consulting
      * alone has 44), so other companies' products, a bundle's among them, sat below the cut.
      */
-    private static readonly PickerLimit = 250;
+    private static readonly pickerLimit = 250;
 
     /** The catalog price beside a product in the list, when orders has one. */
     public PriceLabel(p: ProductLookup): string | null {
@@ -1038,7 +1038,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
      * to the product's company, which is easy to miss when two companies sell similar names.
      */
     public get ForeignCompanyWarning(): string | null {
-        const product = this.SelectedProduct;
+        const product = this.selectedProduct;
         if (!product || !this.IsForeignProduct(product)) return null;
         const owner = product.Company || 'another company';
         const dealCompany = this.Deal?.Company ? ` (${this.Deal.Company})` : '';
@@ -1115,7 +1115,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
             query.trim() && offered.length < this.Products.length
                 ? RankDealProducts(this.Products, query, null).length - ranked.length
                 : 0;
-        this.PickerResults = ranked.slice(0, MJSDealLineEditorComponent.PickerLimit);
+        this.PickerResults = ranked.slice(0, MJSDealLineEditorComponent.pickerLimit);
         this.PickerHidden = ranked.length - this.PickerResults.length;
         this.rankedQuery = query;
         this.DraftMatches = CountDraftMatches(this.draftProducts, query);
@@ -1132,7 +1132,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
     }
 
     private chosenProductLabel(): string {
-        const product = this.SelectedProduct;
+        const product = this.selectedProduct;
         return product ? this.ProductOptionLabel(product) : '';
     }
 
@@ -1174,7 +1174,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         }
     }
 
-    private get SelectedProduct(): ProductLookup | null {
+    private get selectedProduct(): ProductLookup | null {
         return this.Products.find((p) => p.ID === this.Working?.ProductID) ?? null;
     }
 
@@ -1415,7 +1415,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         if (this.ShowServicePeriod) return false;
         return ShouldOfferTermStart(
             !!this.Working?.ProductID,
-            this.SelectedProduct,
+            this.selectedProduct,
             this.Working?.ServicePeriodStart,
         );
     }
@@ -1446,7 +1446,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
      * dated by orders at confirm and are not asked.
      */
     public get ShowServicePeriod(): boolean {
-        return !!this.Working?.ProductID && this.ServicePeriodSourceFor(this.Working.ProductID) === 'Line';
+        return !!this.Working?.ProductID && this.servicePeriodSourceFor(this.Working.ProductID) === 'Line';
     }
 
     public ServicePeriodInput(end: 'Start' | 'End'): string | null {
@@ -1492,8 +1492,8 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
      */
     private clearServicePeriodForProductChange(nextProductID: string | null): void {
         if (!this.Working) return;
-        const leavingDated = this.ServicePeriodSourceFor(this.Working.ProductID) === 'Line';
-        const enteringDated = this.ServicePeriodSourceFor(nextProductID) === 'Line';
+        const leavingDated = this.servicePeriodSourceFor(this.Working.ProductID) === 'Line';
+        const enteringDated = this.servicePeriodSourceFor(nextProductID) === 'Line';
         if (leavingDated && enteringDated) return;
         const next = this.Products.find((p) => p.ID === nextProductID) ?? null;
         const enteringNonSubscription = !!next && !IsSubscriptionProduct(next);
@@ -1503,7 +1503,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
     }
 
     /** `NotRequired` until orders' cache has loaded, which is orders' own answer for an unknown product. */
-    private ServicePeriodSourceFor(productID: string | null | undefined): ServicePeriodSource {
+    private servicePeriodSourceFor(productID: string | null | undefined): ServicePeriodSource {
         return productID ? OrdersEngine.Instance.ServicePeriodSource(productID) : 'NotRequired';
     }
 
@@ -1520,7 +1520,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         const token = (this.holdingToken = (this.holdingToken ?? 0) + 1);
         const line = this.Working;
         const subscriber = line ? HoldingSubscriberFor(line, this.Deal?.OrderID_Object ?? null) : null;
-        if (!line?.ProductID || line.RenewsSubscriptionID || !this.SelectedProduct?.SubscriptionTypeID || !subscriber) {
+        if (!line?.ProductID || line.RenewsSubscriptionID || !this.selectedProduct?.SubscriptionTypeID || !subscriber) {
             this.Holding = null;
             this.cdr.detectChanges();
             return;
@@ -1735,7 +1735,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
                         // them the picker's Default row could name a different rule than the order's save.
                         BillToPersonID: order?.BillToPersonID ?? null,
                         BillToOrganizationID: order?.BillToOrganizationID ?? null,
-                        OrderDate: this.IsoOrNull(order?.OrderDate),
+                        OrderDate: this.isoOrNull(order?.OrderDate),
                         Lines: [{
                             ProductID: String(line.ProductID),
                             Quantity: Number(line.Quantity),
@@ -1743,8 +1743,8 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
                             // resolves it.
                             UnitPrice: IsLinePriceOverridden(line, this.EngineDefault) ? Number(line.UnitPrice) : null,
                             DiscountPct: (line.DiscountPct as number | null | undefined) ?? null,
-                            ServicePeriodStart: this.IsoOrNull(line.ServicePeriodStart),
-                            ServicePeriodEnd: this.IsoOrNull(line.ServicePeriodEnd),
+                            ServicePeriodStart: this.isoOrNull(line.ServicePeriodStart),
+                            ServicePeriodEnd: this.isoOrNull(line.ServicePeriodEnd),
                         }],
                     },
                 );
@@ -1800,7 +1800,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
     }
 
     /** Dates cross the wire as `yyyy-MM-dd`; a Date instance does not survive the trip. */
-    private IsoOrNull(value: unknown): string | null {
+    private isoOrNull(value: unknown): string | null {
         if (!value) return null;
         const d = value instanceof Date ? value : new Date(String(value));
         return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
@@ -1814,7 +1814,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
             !this.DiscountRefusal &&
             !!this.Deal?.OrderID_Object &&
             !LineNeedsOverrideReason(this.Working, this.EngineDefault, this.Applicable) &&
-            !this.MissingDiscountReason &&
+            !this.missingDiscountReason &&
             !this.ServicePeriodBackwards
         );
     }
@@ -1831,7 +1831,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
             CurrentPct: this.Working.DiscountPct,
             DiscountValue: priced ? (this.pricedDiscount ?? null) : null,
             CoveredValue: this.coveredValue ?? null,
-            OrdersValuesLine: this.OrdersValuesDiscount,
+            OrdersValuesLine: this.ordersValuesDiscount,
             PriceOverridden: IsLinePriceOverridden(this.Working, this.EngineDefault, this.Applicable),
         });
     }
@@ -1842,7 +1842,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
      * for either, saying there is no price concession on the line, and its confirm gate asks for none.
      * Null until orders has answered.
      */
-    private get OrdersValuesDiscount(): boolean | null {
+    private get ordersValuesDiscount(): boolean | null {
         if (this.Working?.RenewsSubscriptionID) return false;
         if (this.EngineDefault === undefined) return null;
         return this.EngineDefault !== null;
@@ -1869,7 +1869,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         return this.reasonCategories;
     }
 
-    private get MissingDiscountReason(): boolean {
+    private get missingDiscountReason(): boolean {
         return this.NeedsDiscountReason && (!this.DiscountCategory || !this.DiscountReason.trim());
     }
 
@@ -1891,7 +1891,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         if (!this.Working?.ProductID) return 'Choose a product.';
         if (this.QuantityInvalid) return this.QuantityInvalidMessage;
         if (LineNeedsOverrideReason(this.Working, this.EngineDefault, this.Applicable)) return 'Enter a reason for the price override.';
-        if (this.MissingDiscountReason) return 'Choose a category and enter a reason for the discount.';
+        if (this.missingDiscountReason) return 'Choose a category and enter a reason for the discount.';
         if (this.ServicePeriodBackwards) return 'Set a service end on or after the service start.';
         return this.DiscountRefusal ?? '';
     }
@@ -2001,7 +2001,7 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
                     'The line could not be saved, and the server gave no reason.';
                 return;
             }
-            this.IsNewLine = false;
+            this.isNewLine = false;
             const notice = await this.recordDiscountConcession();
             if (notice) {
                 // The line IS saved. Hold the dialog open on what happens next; Done reports the save.
@@ -2074,9 +2074,9 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
             return;
         }
         if (this.Working) {
-            if (this.IsNewLine) {
+            if (this.isNewLine) {
                 this.Deal?.OrderID_Object?.Lines.Remove(this.Working);
-                this.IsNewLine = false;
+                this.isNewLine = false;
             } else {
                 this.Working.Revert();
             }

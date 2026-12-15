@@ -72,8 +72,8 @@ export async function LoadLapsedDeals(contextUser: UserInfo, today: CalendarDay)
     const rv = new RunView();
     const engine = SalesEngineBase.Instance;
     const [statusesReady, pipelinesReady] = await Promise.all([
-        engine.EnsurePropertyLoaded('_DealStatusTypes', contextUser),
-        engine.EnsurePropertyLoaded('_Pipelines', contextUser),
+        engine.EnsurePropertyLoaded('_dealStatusTypes', contextUser),
+        engine.EnsurePropertyLoaded('_pipelines', contextUser),
     ]);
 
     let notClosedStatusIDs: string[];

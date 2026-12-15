@@ -9,10 +9,10 @@ import { DealEntityServer } from '../DealEntityServer.js';
  * a rep off a closed deal is record-keeping and must be allowed, so `checkCloseLock` carries one
  * carve-out:
  *
- *     && !(f.Name === 'OwnerEmployeeID' && this.RosterDrivesThisSave)
+ *     && !(f.Name === 'OwnerEmployeeID' && this.rosterDrivesThisSave)
  *
  * WHY THIS FILE EXISTS. That line is the only thing making the case work, and nothing exercised it.
- * No test set `RosterDrivesThisSave` true against a locked deal, and `OwnerEmployeeID` appeared in no
+ * No test set `rosterDrivesThisSave` true against a locked deal, and `OwnerEmployeeID` appeared in no
  * locked-deal dirty list, so deleting the carve-out broke golive#206 item 2 and every test still
  * passed. It also now carries a SECOND caller: `DealTeamMemberEntityServer` (sales#147) loads the
  * deal's team and re-saves it, which is exactly the shape the carve-out is keyed on.
@@ -80,7 +80,7 @@ function deal(opts: { persisted: string; dirty: string[]; roster: boolean }): Ha
         Object.defineProperty(instance, k, { value: v, writable: true });
     }
     // A GETTER on the real class (`Team.IsLoaded || Team.Count > 0`), shadowed here.
-    Object.defineProperty(instance, 'RosterDrivesThisSave', { get: () => opts.roster });
+    Object.defineProperty(instance, 'rosterDrivesThisSave', { get: () => opts.roster });
     return instance;
 }
 

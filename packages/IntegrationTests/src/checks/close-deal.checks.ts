@@ -183,7 +183,7 @@ const TASKS_SCHEMA = '__mj_BizAppsTasks';
  * assertion, because "how many tasks did the close raise" is a question whose answer can legitimately be
  * more than one and must not be truncated to the first.
  */
-async function TxAll<T extends Record<string, unknown>>(ctx: Ctx, sql: string): Promise<T[]> {
+async function txAll<T extends Record<string, unknown>>(ctx: Ctx, sql: string): Promise<T[]> {
     const provider = ctx.Provider as unknown as {
         ExecuteSQL: (
             sql: string,
@@ -206,7 +206,7 @@ async function TxAll<T extends Record<string, unknown>>(ctx: Ctx, sql: string): 
      * the whole point of the boundary -- so the row is moved directly, inside the check's own
      * transaction, and rolled back with everything else.
      */
-async function TxExec(ctx: Ctx, sql: string, description: string): Promise<void> {
+async function txExec(ctx: Ctx, sql: string, description: string): Promise<void> {
     const provider = ctx.Provider as unknown as {
         ExecuteSQL: (
             sql: string,
@@ -1694,7 +1694,7 @@ export const CloseDealChecks: NamedCheck[] = [
                 const out = await close(ctx, { DealID: dealID, DealStatusTypeID: f.WonStatusID });
                 Assert(out.Success, `the close failed: ${JSON.stringify(out.Issues)}`);
 
-                const tasks = await TxAll<{ Name: string; DueAt: string | null; ActualCloseDate: string }>(
+                const tasks = await txAll<{ Name: string; DueAt: string | null; ActualCloseDate: string }>(
                     ctx,
                     `SELECT t.Name, CONVERT(varchar(33), t.DueAt, 126) AS DueAt,
                             CONVERT(varchar(10), d.ActualCloseDate, 23) AS ActualCloseDate
@@ -1860,7 +1860,7 @@ export const CloseDealChecks: NamedCheck[] = [
                     `SELECT o.ID, o.OrderNumber FROM ${ORDERS_SCHEMA}.OrderHeader o
                       JOIN ${SALES_SCHEMA}.Deal d ON d.OrderID = o.ID WHERE d.ID = '${bookedDeal}'`,
                 );
-                await TxExec(
+                await txExec(
                     ctx,
                     `UPDATE ${ORDERS_SCHEMA}.OrderHeader
                         SET Status = 'Confirmed', ConfirmedAt = SYSDATETIMEOFFSET()
@@ -1957,7 +1957,7 @@ export const CloseDealChecks: NamedCheck[] = [
                  * exactly what a real confirm-then-void leaves behind. It is what makes this half a
                  * test of `IsBooked` rather than of the timestamp.
                  */
-                await TxExec(
+                await txExec(
                     ctx,
                     `UPDATE ${ORDERS_SCHEMA}.OrderHeader
                         SET Status = 'Voided', ConfirmedAt = SYSDATETIMEOFFSET()
@@ -2748,7 +2748,7 @@ export const CloseDealChecks: NamedCheck[] = [
                  * order a parked deal used to get is forced here. Deals parked before that rule still
                  * carry one, and they are what the recovery is for.
                  */
-                await TxExec(
+                await txExec(
                     ctx,
                     `UPDATE o SET o.Status = '${losing.OrderStatusOnEntry}'
                        FROM ${ORDERS_SCHEMA}.OrderHeader o
@@ -2872,7 +2872,7 @@ export const CloseDealChecks: NamedCheck[] = [
                     'setup: orders must REFUSE this move, or there is no refusal for the recovery to ' +
                         'defer to and this check proves nothing',
                 );
-                await TxExec(
+                await txExec(
                     ctx,
                     `UPDATE ${SALES_SCHEMA}.PipelineStage SET OrderStatusOnEntry = 'Confirmed'
                       WHERE ID = '${startStage.ID}'`,
@@ -2952,7 +2952,7 @@ export const CloseDealChecks: NamedCheck[] = [
                 );
 
                 // A reason on the header of an OPEN deal -- settable, exactly as the close panel allows.
-                await TxExec(
+                await txExec(
                     ctx,
                     `UPDATE ${SALES_SCHEMA}.Deal SET LossReasonID = '${onHeader.ID}' WHERE ID = '${dealID}'`,
                     'CD35: put a DIFFERENT reason on the header of the still-open deal',
@@ -3087,7 +3087,7 @@ export const CloseDealChecks: NamedCheck[] = [
                  * close succeeded silently with the deal still in an open stage at its open probability.
                  */
                 const f = await ResolveSalesFixture(ctx);
-                await TxExec(
+                await txExec(
                     ctx,
                     `UPDATE s SET s.IsActive = 0
                        FROM ${SALES_SCHEMA}.PipelineStage s
@@ -3097,7 +3097,7 @@ export const CloseDealChecks: NamedCheck[] = [
                 );
                 // `stageDeclaring` reads through `TxOne`, which throws on no rows, so the absence is
                 // counted here instead.
-                const remaining = await TxAll<{ ID: string }>(
+                const remaining = await txAll<{ ID: string }>(
                     ctx,
                     `SELECT s.ID FROM ${SALES_SCHEMA}.PipelineStage s
                        JOIN ${SALES_SCHEMA}.DealStatusType t ON t.ID = s.DealStatusTypeID
@@ -3474,7 +3474,7 @@ export const CloseDealChecks: NamedCheck[] = [
                         AND (AvailableTo IS NULL OR AvailableTo >= CAST(GETUTCDATE() AS date))
                       ORDER BY Name`,
                 );
-                await TxExec(
+                await txExec(
                     ctx,
                     `UPDATE ${ORDERS_SCHEMA}.Product SET ProductTypeID = '${inheritingType.ID}', SubscriptionTypeID = NULL
                       WHERE ID = '${product.ID}'`,
@@ -3491,7 +3491,7 @@ export const CloseDealChecks: NamedCheck[] = [
                       WHERE l.ID = '${current.LineID}'`,
                 );
                 Assert(!!holder.HolderID, 'setup: the deal\'s order names an organization the line is for');
-                await TxExec(
+                await txExec(
                     ctx,
                     `INSERT INTO ${ORDERS_SCHEMA}.Subscription
                         (SubscriptionNumber, CompanyID, OrderLineID, SubscriptionTypeID, ProductID,
@@ -3640,7 +3640,7 @@ export const CloseDealChecks: NamedCheck[] = [
                 const total = Number(order.TotalGross);
                 const typed = total + 1000;
 
-                const typeAmount = (label: string) => TxExec(
+                const typeAmount = (label: string) => txExec(
                     ctx,
                     `UPDATE ${SALES_SCHEMA}.Deal
                         SET Amount = ${typed}, AmountIsComputed = 0, AmountComputedAt = NULL, AmountSourceHash = NULL

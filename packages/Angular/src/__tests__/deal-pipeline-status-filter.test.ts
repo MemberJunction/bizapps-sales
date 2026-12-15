@@ -403,7 +403,7 @@ describe('every reopen goes through the resolved reason', () => {
 
     it('has both call sites, and neither passes the raw field', () => {
         // `await` so the function's own declaration does not count as a call site.
-        const calls = source.match(/await RunReopen\([^)]*\)/g) ?? [];
+        const calls = source.match(/await runReopen\([^)]*\)/g) ?? [];
         // Two panels offer a reopen; if a third appears this count fails and someone has to decide
         // whether it too should go through the helper. That is the intended outcome.
         expect(calls.length, 'the Close panel and the Pipeline panel').toBe(2);

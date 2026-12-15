@@ -116,9 +116,9 @@ export interface LossReasonOption {
  * handler: an empty dropdown then fails as a TIMEOUT rather than as a missing list, which is a slow
  * way to find out the table was never seeded.
  */
-async function LoadLossReasons(): Promise<LossReasonOption[]> {
+async function loadLossReasons(): Promise<LossReasonOption[]> {
     const engine = SalesEngineBase.Instance;
-    if (await engine.EnsurePropertyLoaded('_LossReasons')) {
+    if (await engine.EnsurePropertyLoaded('_lossReasons')) {
         return engine.ActiveLossReasons.map((r) => ({
             ID: String(r.ID),
             Name: String(r.Name),
@@ -152,7 +152,7 @@ export interface EmployeeOption {
  * Active employees for the Party panel's owner picker, ordered and labelled the way the deal workspace
  * lists them. Null when the read fails, so the panel can say so rather than offer an empty list.
  */
-async function LoadEmployees(): Promise<EmployeeOption[] | null> {
+async function loadEmployees(): Promise<EmployeeOption[] | null> {
     const result = await new RunView().RunView<{ ID: string; FirstLast: string | null }>({
         EntityName: MJS_FOREIGN_ENTITIES.Employee,
         ExtraFilter: 'Active = 1',
@@ -203,11 +203,11 @@ export interface PipelineStageOption extends StageDefaults {
  * Grouped by company on top of that (#327): `OrderPipelinesByCompany` is the order the workspace and
  * the board use too, so the three lists still agree.
  */
-async function LoadPipelines(): Promise<PipelineOption[]> {
+async function loadPipelines(): Promise<PipelineOption[]> {
     const engine = SalesEngineBase.Instance;
     const [pipelinesReady, linksReady] = await Promise.all([
-        engine.EnsurePropertyLoaded('_Pipelines'),
-        engine.EnsurePropertyLoaded('_PipelineCompanies'),
+        engine.EnsurePropertyLoaded('_pipelines'),
+        engine.EnsurePropertyLoaded('_pipelineCompanies'),
     ]);
     if (pipelinesReady && linksReady) {
         const pipelineRows: PipelineRow[] = engine.Pipelines.map((p) => ({
@@ -224,7 +224,7 @@ async function LoadPipelines(): Promise<PipelineOption[]> {
             Company: l.Company ?? null,
             IsActive: l.IsActive === true,
         }));
-        return OrderPipelinesByCompany(ToPipelineOptions(pipelineRows, linkRows));
+        return OrderPipelinesByCompany(toPipelineOptions(pipelineRows, linkRows));
     }
 
     const [pipelines, links] = await new RunView().RunViews([
@@ -246,7 +246,7 @@ async function LoadPipelines(): Promise<PipelineOption[]> {
         },
     ]);
     if (!pipelines?.Success || !links?.Success) return [];
-    return OrderPipelinesByCompany(ToPipelineOptions(pipelines.Results as PipelineRow[], links.Results as PipelineLinkRow[]));
+    return OrderPipelinesByCompany(toPipelineOptions(pipelines.Results as PipelineRow[], links.Results as PipelineLinkRow[]));
 }
 
 /** A pipeline row as `ResultType: 'simple'` returns it. */
@@ -268,7 +268,7 @@ interface PipelineLinkRow {
 }
 
 /** One option per (pipeline, linked company). A pipeline with no link offers no company, so no option. */
-function ToPipelineOptions(pipelines: readonly PipelineRow[], links: readonly PipelineLinkRow[]): PipelineOption[] {
+function toPipelineOptions(pipelines: readonly PipelineRow[], links: readonly PipelineLinkRow[]): PipelineOption[] {
     const options: PipelineOption[] = [];
     for (const r of pipelines) {
         const id = String(r.ID).toLowerCase();
@@ -300,9 +300,9 @@ function ToPipelineOptions(pipelines: readonly PipelineRow[], links: readonly Pi
  * `DisplayOrder` first, because a sales process has an order and sorting by name would present it
  * alphabetically -- Discovery, Lost, Negotiation, Proposal, Qualification, Signed.
  */
-async function LoadPipelineStages(): Promise<PipelineStageOption[]> {
+async function loadPipelineStages(): Promise<PipelineStageOption[]> {
     const engine = SalesEngineBase.Instance;
-    if (await engine.EnsurePropertyLoaded('_PipelineStages')) {
+    if (await engine.EnsurePropertyLoaded('_pipelineStages')) {
         return engine.ActivePipelineStages.map((r) => ({
             ID: String(r.ID),
             Name: String(r.Name),
@@ -410,21 +410,21 @@ let dealFieldPanelInstances = 0;
  * Not a second enforcement. The operation validates the same things and is the one that matters, since
  * an import or an agent never comes through either surface. This only spares the round trip.
  */
-function CloseDetailComplete(
+function closeDetailComplete(
     target: DealStatusOption | null,
     lossReasonID: string | null,
     lossNotes: string,
     reasons: LossReasonOption[],
 ): boolean {
-    return CloseDetailMissing(target, lossReasonID, lossNotes, reasons) === null;
+    return closeDetailMissing(target, lossReasonID, lossNotes, reasons) === null;
 }
 
 /**
  * What a close still needs, as the sentence shown under the disabled confirm button, or null when it
- * is complete (#371 item 6). The same checks as {@link CloseDetailComplete}, which is defined by it,
+ * is complete (#371 item 6). The same checks as {@link closeDetailComplete}, which is defined by it,
  * so the button and its explanation cannot disagree.
  */
-function CloseDetailMissing(
+function closeDetailMissing(
     target: DealStatusOption | null,
     lossReasonID: string | null,
     lossNotes: string,
@@ -454,7 +454,7 @@ interface CloseRequest {
  * Deal Status to Won or Lost should close the deal properly") and the Close panel's button. The
  * envelope-versus-Output split is the mistake this repo has made before, and it should exist once.
  */
-async function RunClose(req: CloseRequest): Promise<ReopenOutcome> {
+async function runClose(req: CloseRequest): Promise<ReopenOutcome> {
     try {
         const router = Metadata.Provider as unknown as DealCloseOperationRouter;
         const envelope = await router.RouteOperation<SalesCloseDealInput, SalesCloseDealOutput>(
@@ -523,7 +523,7 @@ export function ReopenReasonOrDefault(typed: string, targetStatusName: string | 
         : 'Reopened from the deal form. No reason was given.';
 }
 
-async function RunReopen(dealID: string, reason: string, targetStatusID: string | null): Promise<ReopenOutcome> {
+async function runReopen(dealID: string, reason: string, targetStatusID: string | null): Promise<ReopenOutcome> {
     try {
         const router = Metadata.Provider as unknown as DealCloseOperationRouter;
         const envelope = await router.RouteOperation<SalesReopenDealInput, SalesReopenDealOutput>(
@@ -2289,9 +2289,9 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
         // on the component regardless of whether the base class has one.
         const settled = await Promise.allSettled([
             LoadDealStatusOptions(undefined, this.Record?.DealStatusTypeID),
-            LoadLossReasons(),
-            LoadPipelines(),
-            LoadPipelineStages(),
+            loadLossReasons(),
+            loadPipelines(),
+            loadPipelineStages(),
             SalesSettings.LoadHidePipelines(),
         ]);
         const valueOf = <T>(r: PromiseSettledResult<T>): T | null =>
@@ -2723,13 +2723,13 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
     /** The shared rule, so this surface and the Close panel cannot disagree about a complete close. */
     public get CanConfirmClose(): boolean {
         if (this.Busy) return false;
-        return CloseDetailComplete(this.PendingCloseStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
+        return closeDetailComplete(this.PendingCloseStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
     }
 
     /** Why the close button is disabled, shown under it; null while it is enabled or busy (#371 item 6). */
     public get CloseBlockedReason(): string | null {
         if (this.Busy) return null;
-        return CloseDetailMissing(this.PendingCloseStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
+        return closeDetailMissing(this.PendingCloseStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
     }
 
     /** A reason that no longer needs notes must not carry the old ones into the close. */
@@ -2771,7 +2771,7 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
                     return;
                 }
             }
-            const result = await RunClose({
+            const result = await runClose({
                 dealID: this.Record.ID,
                 target,
                 lossReasonID: this.LossReasonID,
@@ -2783,7 +2783,7 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
             this.ActionIssues = result.issues;
             this.ActionInfoNotes = result.notes;
             if (result.ok) {
-                this.CancelPendingOnly();
+                this.cancelPendingOnly();
                 await this.refreshQuietly();
             }
         } finally {
@@ -2792,7 +2792,7 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
     }
 
     /** Clears the pending pick without wiping the message the caller just set. */
-    private CancelPendingOnly(): void {
+    private cancelPendingOnly(): void {
         this.PendingCloseStatusID = null;
         this.LossReasonID = null;
         this.LossNotes = '';
@@ -2883,7 +2883,7 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
                     'Your unsaved changes could not be saved, so the deal was not reopened. Fix the errors above and try again.';
                 return;
             }
-            const result = await RunReopen(this.Record.ID, this.ResolvedReopenReason(), this.PendingReopenStatusID);
+            const result = await runReopen(this.Record.ID, this.ResolvedReopenReason(), this.PendingReopenStatusID);
             this.ActionFailed = !result.ok;
             this.ActionMessage = result.message;
             this.ActionIssues = result.issues;
@@ -3119,7 +3119,7 @@ export class MJSDealPartyPanel extends MJSDealFieldPanel {
     public readonly OwnerError = signal<string | null>(null);
 
     public async ngOnInit(): Promise<void> {
-        const loaded = await LoadEmployees();
+        const loaded = await loadEmployees();
         if (loaded) {
             this.OwnerOptions.set(loaded);
         } else {
@@ -3736,7 +3736,7 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
          */
         const settled = await Promise.allSettled([
             LoadDealStatusOptions(undefined, this.Record?.DealStatusTypeID),
-            LoadLossReasons(),
+            loadLossReasons(),
         ]);
         const valueOf = <T>(r: PromiseSettledResult<T>): T | null =>
             r.status === 'fulfilled' ? r.value : null; // vocabulary-grep-allow: PromiseSettledResult discriminant, not a domain status
@@ -3750,7 +3750,7 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
             this.LossReasons.set(loadedReasons);
         }
         if (!loadedStatuses || !loadedReasons) {
-            this.Fail('Some of this panel could not load. Reload the page before closing this deal.');
+            this.fail('Some of this panel could not load. Reload the page before closing this deal.');
         }
     }
 
@@ -3851,13 +3851,13 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
      */
     public get CanConfirm(): boolean {
         if (this.Closing) return false;
-        return CloseDetailComplete(this.SelectedStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
+        return closeDetailComplete(this.SelectedStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
     }
 
     /** Why "Close deal" is disabled, shown under it; null while it is enabled or closing (#371 item 6). */
     public get CloseBlockedReason(): string | null {
         if (this.Closing) return null;
-        return CloseDetailMissing(this.SelectedStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
+        return closeDetailMissing(this.SelectedStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
     }
 
     public OpenPanel(): void {
@@ -3894,7 +3894,7 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
 
         const target = this.SelectedStatus;
         if (!target) {
-            this.Fail('Pick an outcome first.');
+            this.fail('Pick an outcome first.');
             return;
         }
 
@@ -3914,7 +3914,7 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
              */
             if (this.EditMode || this.Record.Dirty) {
                 if (!(await this.FormComponent.SaveRecord(true))) {
-                    this.Fail('The deal could not be saved, so it was not closed. Fix the errors above and try again.');
+                    this.fail('The deal could not be saved, so it was not closed. Fix the errors above and try again.');
                     return;
                 }
             }
@@ -3936,14 +3936,14 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
                 },
             );
             if (!envelope.Success) {
-                this.Fail(envelope.ErrorMessage ?? 'Sales.CloseDeal could not be reached.');
+                this.fail(envelope.ErrorMessage ?? 'Sales.CloseDeal could not be reached.');
                 return;
             }
             const out = envelope.Output;
             if (!out?.Success) {
                 const refusal = splitRefusal(out?.Issues, 'The deal could not be closed.');
                 ({ issues: this.Issues, notes: this.InfoNotes } = refusal);
-                this.Fail(refusal.message);
+                this.fail(refusal.message);
                 return;
             }
 
@@ -3959,7 +3959,7 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
             // replaced "Deal closed as Won." with "The close did not complete", on a deal that closed.
             await this.refreshQuietly();
         } catch (err) {
-            this.Fail(`The close did not complete: ${err instanceof Error ? err.message : String(err)}`);
+            this.fail(`The close did not complete: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             this.Closing = false;
         }
@@ -4024,18 +4024,18 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
             // so a save then would write it back over the reopened row. Same reasoning as the Pipeline
             // panel's reopen, which spells it out.
             if (!(await this.SaveBeforeReload())) {
-                this.Fail('Your unsaved changes could not be saved, so the deal was not reopened. Fix the errors above and try again.');
+                this.fail('Your unsaved changes could not be saved, so the deal was not reopened. Fix the errors above and try again.');
                 return;
             }
             // The SAME runner the Status control uses. Two surfaces reach the reopen now and a second
             // copy of the envelope-versus-Output handling is exactly the drift the review found between
             // this form and the deal workspace. No target status: this door does not choose one, so the
             // operation applies its own default.
-            const result = await RunReopen(this.Record.ID, this.ResolvedReopenReason(), null);
+            const result = await runReopen(this.Record.ID, this.ResolvedReopenReason(), null);
             this.Issues = result.issues;
             this.InfoNotes = result.notes;
             if (!result.ok) {
-                this.Fail(result.message);
+                this.fail(result.message);
                 return;
             }
             this.ReopenPanelOpen = false;
@@ -4066,7 +4066,7 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
         }
     }
 
-    private Fail(message: string): void {
+    private fail(message: string): void {
         this.MessageIsError = true;
         this.Message = message;
     }

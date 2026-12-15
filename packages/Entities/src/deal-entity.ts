@@ -497,7 +497,7 @@ export class DealEntity extends mjBizAppsSalesDealEntity {
     protected async ResolveOwnerRoleID(): Promise<string> {
         const engine = SalesEngineBase.Instance;
         const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider | undefined;
-        if (await engine.EnsurePropertyLoaded('_DealRoles', this.ContextCurrentUser, metadataProvider)) {
+        if (await engine.EnsurePropertyLoaded('_dealRoles', this.ContextCurrentUser, metadataProvider)) {
             const ownerRole = engine.OwnerDealRole;
             if (!ownerRole?.ID) {
                 throw new Error(

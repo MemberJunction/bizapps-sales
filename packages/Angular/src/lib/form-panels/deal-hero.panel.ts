@@ -826,7 +826,7 @@ export class MJSDealHeroPanel extends BaseFormPanel<DealEntity> implements After
     private async refreshNotices(): Promise<void> {
         await Promise.all([
             RefreshDealCurrencyCodes(),
-            SalesEngineBase.Instance.EnsurePropertyLoaded('_DealStatusTypes', undefined, this.FormComponent?.ProviderToUse),
+            SalesEngineBase.Instance.EnsurePropertyLoaded('_dealStatusTypes', undefined, this.FormComponent?.ProviderToUse),
         ]);
         await this.resolveLock();
         await this.resolvePostLockNoticesBatched();

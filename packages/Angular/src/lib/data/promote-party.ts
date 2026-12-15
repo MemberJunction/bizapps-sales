@@ -172,7 +172,7 @@ export function ProspectAccountTypeID(rows: readonly AccountTypeFlagRow[]): stri
 /** Reads the prospect Account Type. Null when the read fails as well as when no row is flagged. */
 export async function ReadProspectAccountTypeID(): Promise<string | null> {
     const engine = SalesEngineBase.Instance;
-    if (await engine.EnsurePropertyLoaded('_AccountTypes')) {
+    if (await engine.EnsurePropertyLoaded('_accountTypes')) {
         return engine.ProspectAccountType?.ID ?? null;
     }
     const result = await new RunView().RunView<AccountTypeFlagRow>({

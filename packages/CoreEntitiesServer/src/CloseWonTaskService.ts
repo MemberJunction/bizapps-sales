@@ -401,7 +401,7 @@ export function RaisesOrderReviewTask(config: CloseWonTasksPolicyConfig | null |
  * have added three more. (Orders solved this properly with a shared `sql-guards.ts`; sales has no
  * equivalent yet, and giving it one is a bigger change than this fix should carry.)
  */
-function SafeText(value: string): string {
+function safeText(value: string): string {
     return String(value).replace(/'/g, "''");
 }
 
@@ -594,7 +594,7 @@ export class CloseWonTaskService {
         const r = await new RunView().RunView<{ ID: string }>(
             {
                 EntityName: E_TASK_TYPE,
-                ExtraFilter: `${column} = '${SafeText(String(value))}'`,
+                ExtraFilter: `${column} = '${safeText(String(value))}'`,
                 ResultType: 'simple',
                 Fields: ['ID'],
             },
@@ -802,7 +802,7 @@ export class CloseWonTaskService {
         }
 
         const where = pairs
-            .map((p) => `(EntityID = '${SafeText(p.id)}' AND RecordID = '${SafeText(p.record)}')`)
+            .map((p) => `(EntityID = '${safeText(p.id)}' AND RecordID = '${safeText(p.record)}')`)
             .join(' OR ');
         const links = await new RunView(provider as unknown as IRunViewProvider).RunView<{ TaskID: string }>(
             {
@@ -818,11 +818,11 @@ export class CloseWonTaskService {
             return null;
         }
 
-        const list = taskIDs.map((id) => `'${SafeText(id)}'`).join(', ');
+        const list = taskIDs.map((id) => `'${safeText(id)}'`).join(', ');
         const tasks = await new RunView(provider as unknown as IRunViewProvider).RunView<{ ID: string }>(
             {
                 EntityName: E_TASK,
-                ExtraFilter: `ID IN (${list}) AND TypeID = '${SafeText(typeID)}'`,
+                ExtraFilter: `ID IN (${list}) AND TypeID = '${safeText(typeID)}'`,
                 Fields: ['ID'],
                 OrderBy: 'ID',
                 ResultType: 'simple',

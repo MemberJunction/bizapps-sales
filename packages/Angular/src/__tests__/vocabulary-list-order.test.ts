@@ -53,7 +53,7 @@ async function ordersRequestedOnInit(): Promise<Map<string, string | undefined>>
         ActionFailed: false,
         ActionMessage: '',
         businessZoneLoaded: true,
-        Fail: () => undefined,
+        fail: () => undefined,
         ActivityEntity: '',
         refreshView: () => undefined,
     })) {

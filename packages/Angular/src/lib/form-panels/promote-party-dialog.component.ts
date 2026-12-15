@@ -511,7 +511,7 @@ export class MJSPromotePartyDialog implements OnInit, OnDestroy {
         this.Busy.set(true);
         this.Error.set(null);
         try {
-            this.Apply(await this.Promote(this.Config.ChildEntity, row.ID, await this.Prefill()), row);
+            this.apply(await this.Promote(this.Config.ChildEntity, row.ID, await this.Prefill()), row);
         } catch (error) {
             // `Prefill()` is a RunView over Account Types and can throw. With only try/finally the
             // rejection escaped unhandled: Busy went back to false, Error stayed null, and the rep
@@ -586,7 +586,7 @@ export class MJSPromotePartyDialog implements OnInit, OnDestroy {
     }
 
     /** One place that turns an outcome into what the user sees, so no arm is left unhandled. */
-    private Apply(outcome: PromoteOutcome, row: PromotableRow): void {
+    private apply(outcome: PromoteOutcome, row: PromotableRow): void {
         switch (outcome.Kind) {
             case 'Promoted':
             case 'AlreadyPromoted':

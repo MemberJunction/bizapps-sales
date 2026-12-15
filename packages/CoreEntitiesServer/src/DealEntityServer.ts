@@ -1658,7 +1658,7 @@ export class DealEntityServer extends DealEntity {
         } | undefined;
         const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
         const engine = SalesEngineBase.Instance;
-        if (await engine.EnsurePropertyLoaded('_PipelineStages', this.ContextCurrentUser, metadataProvider)) {
+        if (await engine.EnsurePropertyLoaded('_pipelineStages', this.ContextCurrentUser, metadataProvider)) {
             const cachedStage = engine.PipelineStageById(stageID);
             if (cachedStage) {
                 row = {
@@ -1725,7 +1725,7 @@ export class DealEntityServer extends DealEntity {
         if (stageStatusID && GUID_SHAPE.test(stageStatusID)) {
             let statusReadOk = false;
             let statusLocks = true;
-            if (await engine.EnsurePropertyLoaded('_DealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
+            if (await engine.EnsurePropertyLoaded('_dealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
                 const cachedStatus = engine.DealStatusTypeById(stageStatusID);
                 if (cachedStatus) {
                     statusReadOk = true;
@@ -1934,7 +1934,7 @@ export class DealEntityServer extends DealEntity {
     private async defaultOpeningStatusID(): Promise<string | null> {
         const engine = SalesEngineBase.Instance;
         const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
-        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
+        if (await engine.EnsurePropertyLoaded('_dealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
             const match = engine.OpenDealStatusTypes.find((s) => !s.LocksDeal);
             return match ? String(match.ID) : null;
         }
@@ -1990,7 +1990,7 @@ export class DealEntityServer extends DealEntity {
         let row: StageOrderStatusRow | undefined;
         const engine = SalesEngineBase.Instance;
         const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
-        if (await engine.EnsurePropertyLoaded('_PipelineStages', this.ContextCurrentUser, metadataProvider)) {
+        if (await engine.EnsurePropertyLoaded('_pipelineStages', this.ContextCurrentUser, metadataProvider)) {
             const cachedStage = engine.PipelineStageById(stageID);
             if (cachedStage) {
                 row = {
@@ -3127,7 +3127,7 @@ export class DealEntityServer extends DealEntity {
             f.Dirty
             && !editable.has(f.Name)
             && !statusRepair(f.Name)
-            && !(f.Name === 'OwnerEmployeeID' && this.RosterDrivesThisSave);
+            && !(f.Name === 'OwnerEmployeeID' && this.rosterDrivesThisSave);
         const changed = this.Fields.filter(frozen).map((f) => f.Name);
 
         /**
@@ -3268,7 +3268,7 @@ export class DealEntityServer extends DealEntity {
         }
         const engine = SalesEngineBase.Instance;
         const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
-        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
+        if (await engine.EnsurePropertyLoaded('_dealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
             const cached = engine.DealStatusTypeById(statusID);
             return {
                 LocksDeal: cached?.LocksDeal === true,
@@ -3501,7 +3501,7 @@ export class DealEntityServer extends DealEntity {
 
         const engine = SalesEngineBase.Instance;
         const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
-        if (await engine.EnsurePropertyLoaded('_PipelineCompanies', this.ContextCurrentUser, metadataProvider)) {
+        if (await engine.EnsurePropertyLoaded('_pipelineCompanies', this.ContextCurrentUser, metadataProvider)) {
             const linked = engine
                 .PipelineCompaniesForPipeline(pipelineID, true)
                 .some((r) => UUIDsEqual(r.CompanyID, companyID));
@@ -3582,7 +3582,7 @@ export class DealEntityServer extends DealEntity {
         let stage: StagePipelineRow | undefined;
         const engine = SalesEngineBase.Instance;
         const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
-        if (await engine.EnsurePropertyLoaded('_PipelineStages', this.ContextCurrentUser, metadataProvider)) {
+        if (await engine.EnsurePropertyLoaded('_pipelineStages', this.ContextCurrentUser, metadataProvider)) {
             const cachedStage = engine.PipelineStageById(stageID);
             if (cachedStage) {
                 stage = {
@@ -3704,7 +3704,7 @@ export class DealEntityServer extends DealEntity {
      * warning too rather than passing silently.
      */
     private async overrideSuppliedOwnerStamp(): Promise<void> {
-        if (this.RosterDrivesThisSave) {
+        if (this.rosterDrivesThisSave) {
             return;   // the roster is already part of this save; the stamp is derived from it below
         }
         if (!this.callerSuppliedValue('OwnerEmployeeID', this.OwnerEmployeeID)) {
@@ -3741,7 +3741,7 @@ export class DealEntityServer extends DealEntity {
      * A caller who sets BOTH gets no advantage: `stampOwnerFromTeam` re-derives the stamp from the
      * roster afterwards and overwrites whatever was supplied.
      */
-    private get RosterDrivesThisSave(): boolean {
+    private get rosterDrivesThisSave(): boolean {
         return this.Team.IsLoaded || this.Team.Count > 0;
     }
 
@@ -3980,7 +3980,7 @@ export class DealEntityServer extends DealEntity {
         if (this.IsSaved) {
             return; // a default belongs to birth, not to every subsequent save
         }
-        if (this.RosterDrivesThisSave) {
+        if (this.rosterDrivesThisSave) {
             return; // the caller is managing the team; do not second-guess it
         }
 
@@ -4170,7 +4170,7 @@ export class DealEntityServer extends DealEntity {
     }
 
     private async stampOwnerFromTeam(): Promise<void> {
-        if (!this.RosterDrivesThisSave) {
+        if (!this.rosterDrivesThisSave) {
             return; // the roster is not part of this save; leave the stamp alone
         }
 
@@ -4184,7 +4184,7 @@ export class DealEntityServer extends DealEntity {
      * rules on team rows saved as part of this deal's graph.
      */
     private async teamRoleRulesRefusal(): Promise<string | null> {
-        if (!this.RosterDrivesThisSave || this.Team.Items.length === 0) {
+        if (!this.rosterDrivesThisSave || this.Team.Items.length === 0) {
             return null;
         }
         const view = this.ProviderToUse as unknown as IRunViewProvider;

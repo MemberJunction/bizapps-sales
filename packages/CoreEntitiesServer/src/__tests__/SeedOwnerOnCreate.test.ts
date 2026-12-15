@@ -43,7 +43,7 @@ function deal(opts: Opts) {
 
     Object.defineProperty(instance, 'IsSaved', { value: opts.IsSaved ?? false, writable: true });
     Object.defineProperty(instance, 'AccountID', { value: opts.AccountID ?? null, writable: true });
-    Object.defineProperty(instance, 'RosterDrivesThisSave', { get: () => opts.RosterDrives ?? false });
+    Object.defineProperty(instance, 'rosterDrivesThisSave', { get: () => opts.RosterDrives ?? false });
     Object.defineProperty(instance, 'ContextCurrentUser', {
         value: { EmployeeID: opts.creatorEmployee === undefined ? CREATOR : opts.creatorEmployee },
         writable: true,

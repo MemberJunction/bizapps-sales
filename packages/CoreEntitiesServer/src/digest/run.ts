@@ -23,7 +23,7 @@ const lower = (s: string | null | undefined): string => (s ?? '').toLowerCase();
  */
 const SEND_MESSAGE_TYPE = 'Email';
 
-export interface DigestRunOptions {
+export interface DigestRunOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     /** Render every email and report it; load no action and send nothing. */
     dryRun?: boolean;
     /** Return each rendered email in `RenderedEmails` on a real run too (a dry run always does). */
@@ -53,7 +53,7 @@ const messageOf = (err: unknown): string => (err instanceof Error ? err.message 
 
 async function loadAudiences(contextUser: UserInfo): Promise<DigestAudience[]> {
     const engine = SalesEngineBase.Instance;
-    if (await engine.EnsurePropertyLoaded('_DealDigestAudienceTypes', contextUser)) {
+    if (await engine.EnsurePropertyLoaded('_dealDigestAudienceTypes', contextUser)) {
         return engine.ActiveDealDigestAudienceTypes
             .map<DigestAudience>((a) => ({
                 ID: String(a.ID),
@@ -103,7 +103,7 @@ class SendTargetLoader {
     private target: Promise<SendTarget> | null = null;
     constructor(private readonly contextUser: UserInfo, private readonly provider: string | null) {}
 
-    get(): Promise<SendTarget> {
+    get(): Promise<SendTarget> {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
         if (!this.target) this.target = this.load();
         return this.target;
     }

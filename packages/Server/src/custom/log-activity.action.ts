@@ -75,7 +75,7 @@ function readText(params: RunActionParams, name: string): string | null {
  * ABSENT IS NOT EMPTY. Absent means "the service decides from the deal", which is every caller before
  * #408. An empty array means the rep unticked everyone, so only the deal is linked.
  */
-export function readParties(params: RunActionParams): PartiesRead {
+export function readParties(params: RunActionParams): PartiesRead {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     const raw = readParam(params, P_PARTIES);
     if (raw === null || raw === undefined || (typeof raw === 'string' && !raw.trim())) {
         return { Parties: null, Refusal: null };

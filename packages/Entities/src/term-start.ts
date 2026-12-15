@@ -122,7 +122,7 @@ export function ShouldOfferTermStart(
  * rejected it, so one function said "no term start" while another rendered the empty string — and a
  * shared test is what stops them drifting again.
  */
-function IsEmptyDateLike(value: DateLike): boolean {
+function isEmptyDateLike(value: DateLike): boolean {
     if (value === null || value === undefined) {
         return true;
     }
@@ -145,7 +145,7 @@ function IsEmptyDateLike(value: DateLike): boolean {
  *
  * ── EMPTINESS, NOT NULLISHNESS ──
  *
- * The fallback triggers on {@link IsEmptyDateLike}, deliberately, and NOT on `??`. This read
+ * The fallback triggers on {@link isEmptyDateLike}, deliberately, and NOT on `??`. This read
  * `stored ?? orderDate` once, which meant it fell back on null and undefined only — and `'' ?? x` is
  * `''`. `DateLike` explicitly admits `string`, and a cleared `<input type="date">` reports exactly
  * `''`, so the code produced the outcome the paragraph above rejects: a blank date box captioned
@@ -156,7 +156,7 @@ function IsEmptyDateLike(value: DateLike): boolean {
  * cheaper to read than re-deriving which falsy values `DateLike` can hold.
  */
 export function EffectiveTermStart(stored: DateLike, orderDate: DateLike): DateLike {
-    return IsEmptyDateLike(stored) ? (orderDate ?? null) : stored;
+    return isEmptyDateLike(stored) ? (orderDate ?? null) : stored;
 }
 
 /**
@@ -175,5 +175,5 @@ export function HasExplicitTermStart(stored: DateLike): boolean {
      * app then believed the line carried a deliberate term start: reset button shown, hint suppressed,
      * and no fallback to the order date.
      */
-    return !IsEmptyDateLike(stored);
+    return !isEmptyDateLike(stored);
 }
