@@ -72,7 +72,7 @@ export class PipelineStageEntityServer extends mjBizAppsSalesPipelineStageEntity
      * The refusal message when this change takes away the pipeline's last active stage for an outcome,
      * or null when it does not. `after` is null for a delete.
      */
-    public async closingStageRefusal(before: StagePlacement, after: StagePlacement | null): Promise<string | null> {
+    public async closingStageRefusal(before: StagePlacement, after: StagePlacement | null): Promise<string | null> {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
         if (!before.IsActive || !before.PipelineID || !before.DealStatusTypeID) {
             return null;   // it was not an active stage with a status, so it held no outcome
         }

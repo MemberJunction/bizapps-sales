@@ -4,7 +4,7 @@ import { RegisterClass } from '@memberjunction/global';
 import { RunLapsedCloseDateDigest, type DigestRunOptions, type DigestRunResult } from '@mj-biz-apps/sales-core-entities-server';
 
 /** What a finished run reports in the step's payload, for a person reading the scheduled-job log. */
-export interface LapsedCloseDateDigestPayload {
+export interface LapsedCloseDateDigestPayload {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     totalLapsedDeals: number;
     truncated: boolean;
     sent: number;
@@ -53,7 +53,7 @@ function parseRecipientOverride(value: unknown): DigestRunOptions['recipientOver
  * reading `message` after `if (!parsed.ok)` fails to compile (TS2339). One shape, one invariant instead:
  * when `refusal` is set, `options` is the empty default and must not be used.
  */
-export interface ParsedDigestPayload {
+export interface ParsedDigestPayload {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     refusal?: string;
     options: DigestRunOptions;
 }

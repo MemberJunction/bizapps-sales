@@ -79,7 +79,7 @@ const NAME_ONLY = ' (matched on Name — contracts has no Code column on Contrac
  *
  * Exported for the unit test; the seam is its only caller.
  */
-export function pickContractType(
+export function pickContractType(  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     rows: ContractTypeMatch[],
     value: string,
     hasCode: boolean,

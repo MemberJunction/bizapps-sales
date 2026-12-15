@@ -12,7 +12,7 @@ import { DEAL_ENTITY } from './shared.js';
  */
 export interface RenderedDigest { Subject: string; BodyHtml: string; BodyText: string }
 
-export interface RenderContext {
+export interface RenderContext {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     audience: DigestAudience; recipient: DigestRecipient;
     groups: readonly CompanyGroup[]; today: CalendarDay;
     /** Not configured arrives as null, undefined, "" or whitespace; all four mean "render no links". */

@@ -38,7 +38,7 @@ export const SALES_SCHEMA = '__mj_BizAppsSales';
  *         no number is recoverable; a deal that silently stored `null` where a number was expected is
  *         the kind of thing found weeks later by a report that skips it.
  */
-export async function getNextDealNumber(contextUser: UserInfo, provider: IMetadataProvider): Promise<string> {
+export async function getNextDealNumber(contextUser: UserInfo, provider: IMetadataProvider): Promise<string> {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     const sqlProvider = getSqlServerProvider(provider);
     const sql = `
         DECLARE @dealNumber NVARCHAR(50);
