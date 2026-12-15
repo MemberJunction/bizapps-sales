@@ -180,7 +180,7 @@ const DEAL_FIELD_LABELS: Readonly<Record<string, string>> = {
  * (`LeadSourceTypeID` -> "Lead Source", not "Lead Source Type") and is now an override rather than
  * the only source of a label.
  */
-function SplitFieldName(fieldName: string): string {
+function splitFieldName(fieldName: string): string {
     return fieldName
         .replace(/ID$/, '')
         .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -190,7 +190,7 @@ function SplitFieldName(fieldName: string): string {
 
 /** The on-screen label for a deal field: the override if there is one, else the field name split into words. */
 export function DealFieldLabel(fieldName: string): string {
-    return DEAL_FIELD_LABELS[fieldName] ?? SplitFieldName(fieldName);
+    return DEAL_FIELD_LABELS[fieldName] ?? splitFieldName(fieldName);
 }
 
 /**
@@ -343,7 +343,7 @@ export async function ResolveDealLockState(
         | undefined;
 
     const engine = SalesEngineBase.Instance;
-    if (await engine.EnsurePropertyLoaded('_DealStatusTypes', contextUser)) {
+    if (await engine.EnsurePropertyLoaded('_dealStatusTypes', contextUser)) {
         readSucceeded = true;
         const cached = engine.DealStatusTypeById(persistedStatusID);
         if (cached) {
@@ -482,7 +482,7 @@ export async function LoadDealStatusOptions(
 ): Promise<DealStatusOption[]> {
     const trimmedCurrent = currentStatusID?.trim();
     const engine = SalesEngineBase.Instance;
-    if (await engine.EnsurePropertyLoaded('_DealStatusTypes', contextUser)) {
+    if (await engine.EnsurePropertyLoaded('_dealStatusTypes', contextUser)) {
         return engine.DealStatusTypes
             .filter((r) => r.IsActive === true || (Boolean(trimmedCurrent) && UUIDsEqual(r.ID, trimmedCurrent)))
             .map((r) => ({

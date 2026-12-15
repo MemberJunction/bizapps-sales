@@ -243,7 +243,7 @@ describe('SalesEngineBase', () => {
         expect(SalesEngineBase.Instance.Pipelines).toHaveLength(3);
         expect(SalesEngineBase.Instance.LossReasons).toEqual([]);
         expect(
-            await SalesEngineBase.Instance.EnsurePropertyLoaded('_LossReasons', user, provider),
+            await SalesEngineBase.Instance.EnsurePropertyLoaded('_lossReasons', user, provider),
         ).toBe(false);
     });
 

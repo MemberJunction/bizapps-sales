@@ -284,8 +284,8 @@ export class DealFormComponentExtended extends mjBizAppsSalesDealFormComponent i
         const engine = SalesEngineBase.Instance;
         const [hide, pipelinesReady, linksReady] = await Promise.all([
             SalesSettings.LoadHidePipelines(),
-            engine.EnsurePropertyLoaded('_Pipelines'),
-            engine.EnsurePropertyLoaded('_PipelineCompanies'),
+            engine.EnsurePropertyLoaded('_pipelines'),
+            engine.EnsurePropertyLoaded('_pipelineCompanies'),
         ]);
 
         if (pipelinesReady && linksReady) {
@@ -386,7 +386,7 @@ export class DealFormComponentExtended extends mjBizAppsSalesDealFormComponent i
         const pipelineID = String(record.Get('PipelineID'));
         const engine = SalesEngineBase.Instance;
         let rows: PipelineCompanyRow[];
-        if (await engine.EnsurePropertyLoaded('_PipelineCompanies')) {
+        if (await engine.EnsurePropertyLoaded('_pipelineCompanies')) {
             rows = engine.PipelineCompaniesForPipeline(pipelineID, true).map((l) => ({ CompanyID: l.CompanyID }));
         } else {
             const rv = new RunView();

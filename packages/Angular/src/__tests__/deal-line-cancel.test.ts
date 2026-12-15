@@ -42,7 +42,7 @@ function editor(opts: { working: FakeLine; isNew?: boolean; orderSaveOk?: boolea
     e.DiscountReason = '';
     e.DiscountRefusal = null;
     e.Notice = null;
-    Object.defineProperty(e, 'IsNewLine', { value: opts.isNew ?? false, writable: true });
+    Object.defineProperty(e, 'isNewLine', { value: opts.isNew ?? false, writable: true });
     Object.defineProperty(e, 'LineID', { value: opts.isNew ? null : 'line-1', writable: true });
     Object.defineProperty(e, 'Working', { value: working, writable: true, configurable: true });
     Object.defineProperty(e, 'Deal', {

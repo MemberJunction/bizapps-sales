@@ -129,7 +129,7 @@ export class PipelineStageEntityServer extends mjBizAppsSalesPipelineStageEntity
     private async statusFlags(ids: string[]): Promise<Map<string, { IsWon: boolean; IsLost: boolean }>> {
         const engine = SalesEngineBase.Instance;
         const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
-        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
+        if (await engine.EnsurePropertyLoaded('_dealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
             const out = new Map<string, { IsWon: boolean; IsLost: boolean }>();
             for (const id of ids) {
                 const row = engine.DealStatusTypeById(id);
@@ -167,7 +167,7 @@ export class PipelineStageEntityServer extends mjBizAppsSalesPipelineStageEntity
         const engine = SalesEngineBase.Instance;
         const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
         let ids: string[];
-        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
+        if (await engine.EnsurePropertyLoaded('_dealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
             const matching = outcome === 'won'
                 ? engine.DealStatusTypes.filter((s) => s.IsWon === true)
                 : engine.DealStatusTypes.filter((s) => s.IsLost === true);

@@ -53,7 +53,7 @@ const messageOf = (err: unknown): string => (err instanceof Error ? err.message 
 
 async function loadAudiences(contextUser: UserInfo): Promise<DigestAudience[]> {
     const engine = SalesEngineBase.Instance;
-    if (await engine.EnsurePropertyLoaded('_DealDigestAudienceTypes', contextUser)) {
+    if (await engine.EnsurePropertyLoaded('_dealDigestAudienceTypes', contextUser)) {
         return engine.ActiveDealDigestAudienceTypes
             .map<DigestAudience>((a) => ({
                 ID: String(a.ID),

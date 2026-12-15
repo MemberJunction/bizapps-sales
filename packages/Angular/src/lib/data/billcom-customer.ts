@@ -120,7 +120,7 @@ async function pipelineCompany(pipelineID: string | null): Promise<string | null
     if (!isSet(pipelineID)) return null;
     const validId = guid(pipelineID);
     const engine = SalesEngineBase.Instance;
-    if (await engine.EnsurePropertyLoaded('_PipelineCompanies')) {
+    if (await engine.EnsurePropertyLoaded('_pipelineCompanies')) {
         const activeLinks = engine.PipelineCompaniesForPipeline(validId, true);
         return activeLinks.length === 1 ? (activeLinks[0].CompanyID ?? null) : null;
     }

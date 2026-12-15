@@ -125,7 +125,7 @@ export class DealLockOrderLineVeto implements OrderLineEditVeto {
         const result = await new RunView().RunView<{ ID: string; DealStatusTypeID: string | null }>(
             {
                 EntityName: DEAL_ENTITY,
-                ExtraFilter: `OrderID = '${SafeID(orderID)}'`,
+                ExtraFilter: `OrderID = '${safeID(orderID)}'`,
                 Fields: ['ID', 'DealStatusTypeID'],
                 MaxRows: 1,
                 ResultType: 'simple',
@@ -154,7 +154,7 @@ export class DealLockOrderLineVeto implements OrderLineEditVeto {
         const result = await new RunView().RunView<{ LocksDeal: boolean }>(
             {
                 EntityName: DEAL_STATUS_ENTITY,
-                ExtraFilter: `ID = '${SafeID(statusID)}'`,
+                ExtraFilter: `ID = '${safeID(statusID)}'`,
                 Fields: ['LocksDeal'],
                 MaxRows: 1,
                 ResultType: 'simple',
@@ -179,7 +179,7 @@ export class DealLockOrderLineVeto implements OrderLineEditVeto {
  * Ids reach this from Orders, so they are not ours to trust. A UUID has no quotes in it; anything
  * that does is not one, and it is not going into a filter string.
  */
-function SafeID(id: string): string {
+function safeID(id: string): string {
     if (!/^[0-9a-fA-F-]{36}$/.test(id)) {
         throw new Error(`not a usable record id: ${JSON.stringify(id)}`);
     }

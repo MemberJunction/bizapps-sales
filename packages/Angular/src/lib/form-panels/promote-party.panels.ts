@@ -122,7 +122,7 @@ abstract class SalesPromotePanel extends BaseFormPanel<BaseEntity> implements Do
         this.Busy.set(true);
         this.Error.set(null);
         try {
-            this.Apply(await this.Promote(this.ChildEntity, id, await this.Prefill()));
+            this.apply(await this.Promote(this.ChildEntity, id, await this.Prefill()));
         } catch (error) {
             // Same gap the dialog had: `Prefill()` is a RunView and can throw, and with only
             // try/finally the rejection escaped unhandled — button re-enabled, no message, nothing
@@ -134,7 +134,7 @@ abstract class SalesPromotePanel extends BaseFormPanel<BaseEntity> implements Do
     }
 
     /** One place that turns an outcome into what the rep sees, so no arm is left unhandled. */
-    private Apply(outcome: PromoteOutcome): void {
+    private apply(outcome: PromoteOutcome): void {
         switch (outcome.Kind) {
             case 'Promoted':
             case 'AlreadyPromoted':

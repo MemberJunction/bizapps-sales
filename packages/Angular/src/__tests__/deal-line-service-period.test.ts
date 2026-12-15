@@ -39,7 +39,7 @@ describe('the deal line editor asks for a service period orders cannot supply', 
 
     it("decides with orders' ServicePeriodSource, offering it only for 'Line'", () => {
         expect(EDITOR).toMatch(/OrdersEngine\.Instance\.ServicePeriodSource\(productID\)/);
-        expect(EDITOR).toMatch(/ServicePeriodSourceFor\(this\.Working\.ProductID\) === 'Line'/);
+        expect(EDITOR).toMatch(/servicePeriodSourceFor\(this\.Working\.ProductID\) === 'Line'/);
     });
 
     it('refuses to save a window that ends before it starts', () => {

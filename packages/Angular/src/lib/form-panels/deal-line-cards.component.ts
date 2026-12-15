@@ -143,7 +143,7 @@ export interface DealLineCardProduct {
 }
 
 /** `yyyy-MM-dd` from whatever a date field arrived as, for `mjsDay`. */
-function DayOf(value: Date | string | null | undefined): string | null {
+function dayOf(value: Date | string | null | undefined): string | null {
     if (!value) return null;
     if (value instanceof Date) return value.toISOString().slice(0, 10);
     const day = String(value).slice(0, 10);
@@ -529,13 +529,13 @@ export class MJSDealLineCardsComponent implements OnChanges {
                     CompanyID: companyID,
                     BillToPersonID: order?.BillToPersonID ?? null,
                     BillToOrganizationID: order?.BillToOrganizationID ?? null,
-                    OrderDate: DayOf(order?.OrderDate),
+                    OrderDate: dayOf(order?.OrderDate),
                     Lines: lines.map((line) => ({
                         ProductID: line.ProductID,
                         Quantity: line.Quantity,
                         UnitPrice: line.PriceOverridden ? line.UnitPrice : null,
                         DiscountPct: line.DiscountPct,
-                        ServicePeriodStart: DayOf(line.ServicePeriodStart),
+                        ServicePeriodStart: dayOf(line.ServicePeriodStart),
                     })),
                 },
             );
@@ -645,6 +645,6 @@ export class MJSDealLineCardsComponent implements OnChanges {
     }
 
     public TermStartDay(line: DealLineCardRow): string | null {
-        return DayOf(EffectiveTermStart(line.ServicePeriodStart, this.Deal?.OrderID_Object?.OrderDate ?? null));
+        return dayOf(EffectiveTermStart(line.ServicePeriodStart, this.Deal?.OrderID_Object?.OrderDate ?? null));
     }
 }

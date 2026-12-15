@@ -169,8 +169,8 @@ async function readStage(
     }
     const engine = SalesEngineBase.Instance;
     const [stagesReady, statusesReady] = await Promise.all([
-        engine.EnsurePropertyLoaded('_PipelineStages', user, provider),
-        engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider),
+        engine.EnsurePropertyLoaded('_pipelineStages', user, provider),
+        engine.EnsurePropertyLoaded('_dealStatusTypes', user, provider),
     ]);
     if (stagesReady && statusesReady) {
         const cachedStage = engine.PipelineStageById(stageID);
@@ -1035,7 +1035,7 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                 throw new CloseRefusal('Pipeline is not a valid ID.', 'PipelineID');
             }
             const engine = SalesEngineBase.Instance;
-            if (await engine.EnsurePropertyLoaded('_Pipelines', user, provider)) {
+            if (await engine.EnsurePropertyLoaded('_pipelines', user, provider)) {
                 const cached = engine.PipelineById(deal.PipelineID);
                 const raw = cached?.CloseWonPolicy;
                 if (raw) {
@@ -1270,8 +1270,8 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
         }
         const engine = SalesEngineBase.Instance;
         const [statusesReady, stagesReady] = await Promise.all([
-            engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider),
-            engine.EnsurePropertyLoaded('_PipelineStages', user, provider),
+            engine.EnsurePropertyLoaded('_dealStatusTypes', user, provider),
+            engine.EnsurePropertyLoaded('_pipelineStages', user, provider),
         ]);
         if (statusesReady && stagesReady) {
             const matchingStatusIds = new Set(
@@ -1544,7 +1544,7 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             return null;
         }
         const engine = SalesEngineBase.Instance;
-        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider)) {
+        if (await engine.EnsurePropertyLoaded('_dealStatusTypes', user, provider)) {
             const cached = engine.DealStatusTypeById(statusID);
             if (!cached) {
                 return null;
@@ -1596,7 +1596,7 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             throw new CloseRefusal('Deal type is not a valid ID.', 'DealTypeID');
         }
         const engine = SalesEngineBase.Instance;
-        if (await engine.EnsurePropertyLoaded('_DealTypes', user, provider)) {
+        if (await engine.EnsurePropertyLoaded('_dealTypes', user, provider)) {
             const cached = engine.DealTypeById(dealTypeID);
             if (!cached) {
                 throw new CloseRefusal('Deal type could not be read.', 'DealTypeID');
@@ -2027,7 +2027,7 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
             return null;
         }
         const engine = SalesEngineBase.Instance;
-        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider)) {
+        if (await engine.EnsurePropertyLoaded('_dealStatusTypes', user, provider)) {
             const cached = engine.DealStatusTypeById(statusID);
             return cached ? { ID: String(cached.ID), LocksDeal: cached.LocksDeal === true } : null;
         }
@@ -2102,7 +2102,7 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
         const view = provider as unknown as IRunViewProvider;
         const engine = SalesEngineBase.Instance;
         let ids: string[];
-        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider)) {
+        if (await engine.EnsurePropertyLoaded('_dealStatusTypes', user, provider)) {
             ids = engine.LockingDealStatusTypes.map((s) => String(s.ID)).filter(Boolean);
         } else {
             const locking = await view.RunView(
@@ -2194,7 +2194,7 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
         user: UserInfo,
     ): Promise<{ ID: string; LocksDeal: boolean } | null> {
         const engine = SalesEngineBase.Instance;
-        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider)) {
+        if (await engine.EnsurePropertyLoaded('_dealStatusTypes', user, provider)) {
             const first = engine.OpenDealStatusTypes[0];
             return first ? { ID: String(first.ID), LocksDeal: first.LocksDeal === true } : null;
         }

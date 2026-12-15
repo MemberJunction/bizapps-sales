@@ -281,7 +281,7 @@ export class MJSOrderRelatedPanel extends BaseFormPanel<mjBizAppsOrdersOrderHead
         const lookup = ContractLookupParams(state);
         if (!lookup) return {};
         const engine = SalesEngineBase.Instance;
-        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', undefined, this.Provider)) {
+        if (await engine.EnsurePropertyLoaded('_dealStatusTypes', undefined, this.Provider)) {
             const contracts = await this.runView.RunView(lookup);
             const cachedStatus = statusID ? engine.DealStatusTypeById(statusID) : undefined;
             return {

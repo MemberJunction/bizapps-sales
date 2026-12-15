@@ -104,7 +104,7 @@ export class DealNotWonConfirmVeto implements OrderConfirmVeto {
         const result = await new RunView().RunView<{ ID: string; DealNumber: string | null; DealStatusTypeID: string | null }>(
             {
                 EntityName: DEAL_ENTITY,
-                ExtraFilter: `OrderID = '${SafeID(orderID)}'`,
+                ExtraFilter: `OrderID = '${safeID(orderID)}'`,
                 Fields: ['ID', 'DealNumber', 'DealStatusTypeID'],
                 OrderBy: 'ID',
                 ResultType: 'simple',
@@ -146,7 +146,7 @@ export class DealNotWonConfirmVeto implements OrderConfirmVeto {
         if (statusIDs.length === 0) {
             return new Set();
         }
-        const list = statusIDs.map((id) => `'${SafeID(id)}'`).join(', ');
+        const list = statusIDs.map((id) => `'${safeID(id)}'`).join(', ');
         const result = await new RunView().RunView<{ ID: string; IsWon: boolean }>(
             {
                 EntityName: DEAL_STATUS_ENTITY,
@@ -165,7 +165,7 @@ export class DealNotWonConfirmVeto implements OrderConfirmVeto {
 }
 
 /** Single-quote escaping for an id interpolated into an `ExtraFilter`. */
-function SafeID(id: string): string {
+function safeID(id: string): string {
     return String(id).replace(/'/g, "''");
 }
 

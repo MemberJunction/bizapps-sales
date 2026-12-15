@@ -47,7 +47,7 @@ export async function ReadDealRoleRules(
     }
     const engine = SalesEngineBase.Instance;
     const maybeMetadata = view as unknown as IMetadataProvider | undefined;
-    if (await engine.EnsurePropertyLoaded('_DealRoles', user, maybeMetadata)) {
+    if (await engine.EnsurePropertyLoaded('_dealRoles', user, maybeMetadata)) {
         const cached = engine.DealRoleById(roleID);
         return cached
             ? {

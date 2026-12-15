@@ -99,7 +99,7 @@ const newDeal = NewDeal;
  * One row, asserted to exist. `TxOne` is the transaction-aware read this bundle uses; this wraps a plain
  * lookup where the absence of a row is a setup failure rather than the thing under test.
  */
-async function QueryOneRow<T extends Record<string, unknown>>(
+async function queryOneRow<T extends Record<string, unknown>>(
     ctx: Parameters<NamedCheck['Fn']>[0],
     sql: string,
 ): Promise<T> {
@@ -379,7 +379,7 @@ async function salesContacts(ctx: Parameters<NamedCheck['Fn']>[0], count: number
 
 /** The deal's order, by the deal's own FK. */
 async function billToOf(ctx: Parameters<NamedCheck['Fn']>[0], dealID: string): Promise<OrderBillToRow & { ID: string }> {
-    return QueryOneRow<OrderBillToRow & { ID: string }>(
+    return queryOneRow<OrderBillToRow & { ID: string }>(
         ctx,
         `SELECT o.ID, o.Status, o.BillToPersonID, o.BillToOrganizationID
            FROM ${ORDERS_SCHEMA}.OrderHeader o JOIN ${SALES_SCHEMA}.Deal d ON d.OrderID = o.ID
@@ -1871,7 +1871,7 @@ export const SaveDealChecks: NamedCheck[] = [
                  * agreeing with the reader.
                  */
                 const f = await ResolveSalesFixture(ctx);
-                const stage = await QueryOneRow<{ DealStatusTypeID: string | null }>(
+                const stage = await queryOneRow<{ DealStatusTypeID: string | null }>(
                     ctx, `SELECT DealStatusTypeID FROM ${SALES_SCHEMA}.PipelineStage WHERE ID = '${f.StageID}'`,
                 );
                 Assert(
@@ -1913,7 +1913,7 @@ export const SaveDealChecks: NamedCheck[] = [
                  * host that calls it something else (§3).
                  */
                 const f = await ResolveSalesFixture(ctx);
-                const held = await QueryOneRow<{ ID: string }>(
+                const held = await queryOneRow<{ ID: string }>(
                     ctx,
                     `SELECT TOP 1 ID FROM ${SALES_SCHEMA}.DealStatusType
                       WHERE IsActive = 1 AND IsOpen = 0 AND IsWon = 0 AND IsLost = 0 AND LocksDeal = 0
@@ -1992,7 +1992,7 @@ export const SaveDealChecks: NamedCheck[] = [
                  */
                 const f = await ResolveSalesFixture(ctx);
 
-                const closingStage = await QueryOneRow<{ ID: string; DealStatusTypeID: string }>(
+                const closingStage = await queryOneRow<{ ID: string; DealStatusTypeID: string }>(
                     ctx,
                     `SELECT TOP 1 s.ID, s.DealStatusTypeID
                        FROM ${SALES_SCHEMA}.PipelineStage s
@@ -2106,7 +2106,7 @@ export const SaveDealChecks: NamedCheck[] = [
                  * null when the fallback runs. That makes the mutant land — and it asserts the safety
                  * property at the same time: a deal born in a winning stage comes out OPEN, not Won.
                  */
-                const closingStage = await QueryOneRow<{ ID: string }>(
+                const closingStage = await queryOneRow<{ ID: string }>(
                     ctx,
                     `SELECT TOP 1 s.ID
                        FROM ${SALES_SCHEMA}.PipelineStage s
@@ -2240,7 +2240,7 @@ export const SaveDealChecks: NamedCheck[] = [
                  * reverted. A stage whose status LOCKS contributes nothing (planStageDefaults refuses to
                  * derive from it), so only the creation default can supply a status here.
                  */
-                const closingStage = await QueryOneRow<{ ID: string }>(
+                const closingStage = await queryOneRow<{ ID: string }>(
                     ctx,
                     `SELECT TOP 1 s.ID
                        FROM ${SALES_SCHEMA}.PipelineStage s

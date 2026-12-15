@@ -139,13 +139,13 @@ const MUTATIONS = [
     { id: 'M-TS1', file: TSF, expect: ['TS1'],
       from: '    if (!hasProduct) {\n        return false;\n    }\n', to: '' },
     { id: 'M-TS2', file: TSF, expect: ['TS3'],
-      from: '    return IsEmptyDateLike(stored) ? (orderDate ?? null) : stored;',
+      from: '    return isEmptyDateLike(stored) ? (orderDate ?? null) : stored;',
       to: '    return stored ?? orderDate ?? null;' },
     { id: 'M-TS3', file: TSF, expect: ['TS1'],
       from: '    if (HasExplicitTermStart(stored)) {\n        return true;\n    }\n    return product ? IsSubscriptionProduct(product) : false;',
       to: '    return product ? IsSubscriptionProduct(product) : !!stored;' },
     { id: 'M-TS4', file: TSF, expect: ['TS3'],
-      from: '    return !IsEmptyDateLike(stored);', to: '    return !!stored;' },
+      from: '    return !isEmptyDateLike(stored);', to: '    return !!stored;' },
 
     // ── THE TWO THAT WERE MISSING, AND THE TWO THAT DELIBERATELY STAY MISSING ────────────────────
     //
@@ -247,7 +247,7 @@ const MUTATIONS = [
     // editable-set term and the lock becomes a WALL, refusing every dirty field including
     // Description, which is exactly what CD6 says it must not be.
     { id: 'M-CD6', file: DES, expect: ['CD6', 'CD14'],
-      from: '            && !editable.has(f.Name)\n            && !statusRepair(f.Name)\n            && !(f.Name === \'OwnerEmployeeID\' && this.RosterDrivesThisSave);',
+      from: '            && !editable.has(f.Name)\n            && !statusRepair(f.Name)\n            && !(f.Name === \'OwnerEmployeeID\' && this.rosterDrivesThisSave);',
       to: '            && true;' },
     { id: 'M-CD7', file: SEAM, expect: ['CD7'],
       from: "    public async CreateContractFromDeal(input: ContractsCreateFromDealSeamInput): Promise<ContractsSeamResult> {\n        this.Attempts.push({ Target: 'Contract', Payload: input });\n        return {\n            Success: false,",
@@ -276,7 +276,7 @@ const MUTATIONS = [
     // CD28 turned up: the workspace's owner picker stops working on a closed deal, while the form's
     // team panel keeps working -- which is why nothing noticed for so long.
     { id: 'M-CD29', file: DES, expect: ['CD29'],
-      from: "            && !(f.Name === 'OwnerEmployeeID' && this.RosterDrivesThisSave);",
+      from: "            && !(f.Name === 'OwnerEmployeeID' && this.rosterDrivesThisSave);",
       to: '            && true;' },
     // The refusal goes back to being log-only. Every other close-deal check still passes, because
     // they all read the boolean; CD30 is the only one that reads the MESSAGE.

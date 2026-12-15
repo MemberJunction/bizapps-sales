@@ -761,12 +761,12 @@ export class DealWorkspaceService {
 
     private enginePropertiesForLookup(key: LookupKey): readonly SalesEnginePropertyName[] | null {
         switch (key) {
-            case 'Pipelines': return ['_Pipelines', '_PipelineCompanies'];
-            case 'Stages': return ['_PipelineStages'];
-            case 'DealTypes': return ['_DealTypes'];
-            case 'DealStatusTypes': return ['_DealStatusTypes'];
-            case 'ForecastCategoryTypes': return ['_ForecastCategoryTypes'];
-            case 'LossReasons': return ['_LossReasons'];
+            case 'Pipelines': return ['_pipelines', '_pipelineCompanies'];
+            case 'Stages': return ['_pipelineStages'];
+            case 'DealTypes': return ['_dealTypes'];
+            case 'DealStatusTypes': return ['_dealStatusTypes'];
+            case 'ForecastCategoryTypes': return ['_forecastCategoryTypes'];
+            case 'LossReasons': return ['_lossReasons'];
             default: return null;
         }
     }

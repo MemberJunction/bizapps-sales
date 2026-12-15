@@ -4,7 +4,7 @@ import { DealTeamMemberEntityServer } from '../DealTeamMemberEntityServer.js';
 /**
  * ADDING YOURSELF AS OWNER / AE IN THE TEAM GRID DID NOT UPDATE THE DEAL.
  *
- * bc-aidp-next-golive#291: `stampOwnerFromTeam()` is guarded by `RosterDrivesThisSave`, which asks
+ * bc-aidp-next-golive#291: `stampOwnerFromTeam()` is guarded by `rosterDrivesThisSave`, which asks
  * whether the team is part of THIS save. The Deal form's Internal team grid saves the child row and
  * nothing else, so the grid showed an owner while the Overview still said "No owner assigned."
  *
@@ -13,7 +13,7 @@ import { DealTeamMemberEntityServer } from '../DealTeamMemberEntityServer.js';
  *
  * WHAT IS PINNED HERE is the mechanism, not a recomputation of the owner. This class deliberately
  * does NOT derive an owner: it loads the deal WITH its team and saves, which makes
- * `RosterDrivesThisSave` true and lets the existing `stampOwnerFromTeam()` do the deriving. So the
+ * `rosterDrivesThisSave` true and lets the existing `stampOwnerFromTeam()` do the deriving. So the
  * assertions are about which deals get re-saved and that the team is loaded first — a save without
  * the load is a silent no-op, which is the bug itself wearing a different hat.
  *
@@ -180,7 +180,7 @@ describe('saving a team row refreshes the deal it belongs to', () => {
     });
 
     /**
-     * THE LOAD IS THE MECHANISM. `RosterDrivesThisSave` asks `Team.IsLoaded`, so a deal saved without
+     * THE LOAD IS THE MECHANISM. `rosterDrivesThisSave` asks `Team.IsLoaded`, so a deal saved without
      * its team loaded runs `stampOwnerFromTeam()` and returns early — a save that silently does
      * nothing, which is the bug this class exists to fix.
      */
