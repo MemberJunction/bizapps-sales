@@ -8,6 +8,7 @@ import {
     UserDealDeleteScope,
     type DealDeleteFacts,
 } from '../deal-delete.js';
+import { IsDealDeletingOrder } from '../deal-delete-scope.js';
 
 /**
  * WHO MAY DELETE A DEAL, AND WHAT GOES WITH IT (golive#429).
@@ -129,7 +130,7 @@ describe('DealEntityServer.Delete', () => {
 
     function deal(world: World) {
         const log: string[] = [];
-        const usedAs: { reads?: unknown; order?: unknown } = {};
+        const usedAs: { reads?: unknown; order?: unknown; orderDeleteMarked?: boolean } = {};
         const instance = Object.create(DealEntityServer.prototype) as DealEntityServer;
         const persisted: Record<string, string | null> = {
             DealStatusTypeID: OPEN,
@@ -174,6 +175,7 @@ describe('DealEntityServer.Delete', () => {
                 Load: async () => true,
                 Delete: async () => {
                     log.push('order');
+                    usedAs.orderDeleteMarked = IsDealDeletingOrder(ORDER);
                     return world.orderDeletes !== false;
                 },
                 LatestResult: { CompleteMessage: 'Order is locked' },
@@ -190,6 +192,15 @@ describe('DealEntityServer.Delete', () => {
         const { instance, log } = deal({ lockingStatuses: [WON], historyTo: [OPEN], orderStatus: 'Draft' });
         expect(await instance.Delete()).toBe(true);
         expect(log).toEqual(['begin', 'sql:4', 'deal', 'order', 'commit']);
+    });
+
+    it("marks its own order as being deleted while the order deletes, and only then", async () => {
+        // Without the mark, Sales' line veto reads the deal on another connection and waits on the
+        // row this transaction just deleted until the request times out (a 504 in production).
+        const { instance, usedAs } = deal({ lockingStatuses: [WON], historyTo: [OPEN], orderStatus: 'Draft' });
+        expect(await instance.Delete()).toBe(true);
+        expect(usedAs.orderDeleteMarked).toBe(true);
+        expect(IsDealDeletingOrder(ORDER)).toBe(false);
     });
 
     it('skips the order when the deal has none', async () => {
