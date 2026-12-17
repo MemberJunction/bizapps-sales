@@ -24,6 +24,7 @@
  * @module @mj-biz-apps/sales-core-entities-server
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { NormalizeUUID, UUIDsEqual } from '@memberjunction/global';
 
 const deletingOrder = new AsyncLocalStorage<string>();
 
@@ -32,11 +33,11 @@ const deletingOrder = new AsyncLocalStorage<string>();
  * deal. The mark is visible only to `work` and what it awaits.
  */
 export function RunWhileDeletingDealOrder<T>(orderID: string, work: () => Promise<T>): Promise<T> {
-    return deletingOrder.run(orderID.trim().toLowerCase(), work);
+    return deletingOrder.run(NormalizeUUID(orderID), work);
 }
 
 /** True inside {@link RunWhileDeletingDealOrder} for this order. */
-export function IsDealDeletingOrder(orderID: string): boolean {
+export function IsDealDeletingOrder(orderID: string | null | undefined): boolean {
     const marked = deletingOrder.getStore();
-    return marked !== undefined && marked === orderID.trim().toLowerCase();
+    return marked !== undefined && UUIDsEqual(marked, orderID);
 }
