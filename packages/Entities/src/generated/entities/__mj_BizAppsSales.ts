@@ -520,7 +520,7 @@ export class mjBizAppsSalesDealContactRoleEntity extends BaseEntity<mjBizAppsSal
     * * Display Name: Deal
     * * SQL Data Type: nvarchar(500)
     */
-    get Deal(): string {
+    get Deal(): string | null {
         return this.Get('Deal');
     }
 
@@ -529,7 +529,7 @@ export class mjBizAppsSalesDealContactRoleEntity extends BaseEntity<mjBizAppsSal
     * * Display Name: Sales Contact
     * * SQL Data Type: nvarchar(753)
     */
-    get SalesContact(): string {
+    get SalesContact(): string | null {
         return this.Get('SalesContact');
     }
 
@@ -940,7 +940,7 @@ export class mjBizAppsSalesDealDigestRecipientEntity extends BaseEntity<mjBizApp
     * * Display Name: Deal Digest Audience Type
     * * SQL Data Type: nvarchar(100)
     */
-    get DealDigestAudienceType(): string {
+    get DealDigestAudienceType(): string | null {
         return this.Get('DealDigestAudienceType');
     }
 
@@ -1096,7 +1096,7 @@ export class mjBizAppsSalesDealPaymentScheduleEntity extends BaseEntity<mjBizApp
     * * Display Name: Deal
     * * SQL Data Type: nvarchar(500)
     */
-    get Deal(): string {
+    get Deal(): string | null {
         return this.Get('Deal');
     }
 }
@@ -1727,7 +1727,7 @@ export class mjBizAppsSalesDealStageEventEntity extends BaseEntity<mjBizAppsSale
     * * Display Name: Deal
     * * SQL Data Type: nvarchar(500)
     */
-    get Deal(): string {
+    get Deal(): string | null {
         return this.Get('Deal');
     }
 
@@ -2261,7 +2261,7 @@ export class mjBizAppsSalesDealTeamMemberEntity extends BaseEntity<mjBizAppsSale
     * * Display Name: Deal
     * * SQL Data Type: nvarchar(500)
     */
-    get Deal(): string {
+    get Deal(): string | null {
         return this.Get('Deal');
     }
 
@@ -2288,7 +2288,7 @@ export class mjBizAppsSalesDealTeamMemberEntity extends BaseEntity<mjBizAppsSale
     * * Display Name: Deal Role
     * * SQL Data Type: nvarchar(200)
     */
-    get DealRole(): string {
+    get DealRole(): string | null {
         return this.Get('DealRole');
     }
 }
@@ -3322,7 +3322,7 @@ export class mjBizAppsSalesDealEntity extends BaseEntity<mjBizAppsSalesDealEntit
 
     /**
     * * Field Name: ProposalArtifactID
-    * * Display Name: Proposal Artifact ID
+    * * Display Name: Proposal Artifact
     * * SQL Data Type: uniqueidentifier
     * * Related Entity/Foreign Key: MJ: Artifacts (vwArtifacts.ID)
     * * Description: Optional foreign key referencing the MJ Docs (MJ: Artifacts) record for this Deal (Customer Proposal, Executive Deal Brief, or Mutual Action Plan).
@@ -3947,7 +3947,7 @@ export class mjBizAppsSalesForecastSnapshotEntity extends BaseEntity<mjBizAppsSa
     * * Display Name: Company
     * * SQL Data Type: nvarchar(50)
     */
-    get Company(): string {
+    get Company(): string | null {
         return this.Get('Company');
     }
 
@@ -4609,7 +4609,7 @@ export class mjBizAppsSalesPipelineCompanyEntity extends BaseEntity<mjBizAppsSal
     * * Display Name: Pipeline Name
     * * SQL Data Type: nvarchar(200)
     */
-    get Pipeline(): string {
+    get Pipeline(): string | null {
         return this.Get('Pipeline');
     }
 
@@ -4618,7 +4618,7 @@ export class mjBizAppsSalesPipelineCompanyEntity extends BaseEntity<mjBizAppsSal
     * * Display Name: Company Name
     * * SQL Data Type: nvarchar(50)
     */
-    get Company(): string {
+    get Company(): string | null {
         return this.Get('Company');
     }
 }
@@ -4926,7 +4926,7 @@ export class mjBizAppsSalesPipelineStageEntity extends BaseEntity<mjBizAppsSales
     * * Display Name: Pipeline
     * * SQL Data Type: nvarchar(200)
     */
-    get Pipeline(): string {
+    get Pipeline(): string | null {
         return this.Get('Pipeline');
     }
 
@@ -5690,6 +5690,20 @@ export class mjBizAppsSalesSalesAccountEntity extends BaseEntity<mjBizAppsSalesS
     }
 
     /**
+    * * Field Name: LinkedCompanyID
+    * * Display Name: Linked Company
+    * * SQL Data Type: uniqueidentifier
+    * * Related Entity/Foreign Key: MJ: Companies (vwCompanies.ID)
+    * * IS-A Source: Inherited from MJ_BizApps_Common: Organizations
+    */
+    get LinkedCompanyID(): string | null {
+        return this.Get('LinkedCompanyID');
+    }
+    set LinkedCompanyID(value: string | null) {
+        this.Set('LinkedCompanyID', value);
+    }
+
+    /**
     * * Field Name: OwnerEmployee
     * * Display Name: Owner
     * * SQL Data Type: nvarchar(81)
@@ -6137,6 +6151,20 @@ export class mjBizAppsSalesSalesContactEntity extends BaseEntity<mjBizAppsSalesS
     */
     get EmailDomain(): string | null {
         return this.Get('EmailDomain');
+    }
+
+    /**
+    * * Field Name: SupervisorPersonID
+    * * Display Name: Supervisor Person
+    * * SQL Data Type: uniqueidentifier
+    * * Related Entity/Foreign Key: MJ_BizApps_Common: People (vwPeople.ID)
+    * * IS-A Source: Inherited from MJ_BizApps_Common: People
+    */
+    get SupervisorPersonID(): string | null {
+        return this.Get('SupervisorPersonID');
+    }
+    set SupervisorPersonID(value: string | null) {
+        this.Set('SupervisorPersonID', value);
     }
 
     /**
