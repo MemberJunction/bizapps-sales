@@ -23,7 +23,8 @@ export class mjBizAppsSalesSalesAccountFormComponent extends BaseFormComponent {
             { sectionKey: 'details', sectionName: 'Details', isExpanded: true },
             { sectionKey: 'organizationsDetails', sectionName: 'Organizations Details', isExpanded: true },
             { sectionKey: 'systemMetadata', sectionName: 'System Metadata', isExpanded: false },
-            { sectionKey: 'mJBizAppsSalesDeals', sectionName: 'Deals', isExpanded: false }
+            { sectionKey: 'mJBizAppsSalesDeals', sectionName: 'Deals', isExpanded: false },
+            { sectionKey: 'mJBizAppsSalesSalesAccountDocuments', sectionName: 'Sales Account Documents', isExpanded: false }
         ]);
     }
 }
