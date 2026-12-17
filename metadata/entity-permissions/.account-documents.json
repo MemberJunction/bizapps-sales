@@ -1,0 +1,85 @@
+[
+  {
+    "_comments": [
+      "Account Document Types and Sales Account Documents. Sales Admin maintains types (no delete on shipped vocabulary) and has unfiltered document read matching Deals and Sales Accounts; Sales User and UI read types and access documents gated by Sales Account RecordAccessGrant RLS."
+    ],
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Account Document Types",
+      "RoleID": "@lookup:MJ: Roles.Name=Sales Admin",
+      "CanCreate": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false
+    },
+    "primaryKey": {
+      "ID": "7C997B0B-9334-418A-8FF6-198169858535"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Account Document Types",
+      "RoleID": "@lookup:MJ: Roles.Name=Sales User",
+      "CanCreate": false,
+      "CanRead": true,
+      "CanUpdate": false,
+      "CanDelete": false
+    },
+    "primaryKey": {
+      "ID": "001DBE58-072C-43C9-BE5F-19B5B67257F0"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Account Document Types",
+      "RoleID": "@lookup:MJ: Roles.Name=UI",
+      "CanCreate": false,
+      "CanRead": true,
+      "CanUpdate": false,
+      "CanDelete": false
+    },
+    "primaryKey": {
+      "ID": "@lookup:MJ: Entity Permissions.EntityID=@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Account Document Types&RoleID=@lookup:MJ: Roles.Name=UI&Type=Allow?create"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Account Documents",
+      "RoleID": "@lookup:MJ: Roles.Name=Sales Admin",
+      "CanCreate": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": true
+    },
+    "primaryKey": {
+      "ID": "37E71650-1F16-4621-AFED-8984D5418E5B"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Account Documents",
+      "RoleID": "@lookup:MJ: Roles.Name=Sales User",
+      "CanCreate": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "ReadRLSFilterID": "@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents"
+    },
+    "primaryKey": {
+      "ID": "80B054BA-C4CF-4EC7-9C47-D59446D2BB98"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Account Documents",
+      "RoleID": "@lookup:MJ: Roles.Name=UI",
+      "CanCreate": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "ReadRLSFilterID": "@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents"
+    },
+    "primaryKey": {
+      "ID": "@lookup:MJ: Entity Permissions.EntityID=@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Account Documents&RoleID=@lookup:MJ: Roles.Name=UI&Type=Allow?create"
+    }
+  }
+]

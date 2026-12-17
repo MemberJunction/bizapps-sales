@@ -1,0 +1,38 @@
+[
+  {
+    "fields": {
+      "Code": "ACCOUNT_PLAN",
+      "Name": "Account Plan",
+      "Description": "Strategic account plan governing outreach and growth priorities for a SalesAccount.",
+      "DisplayRank": 10,
+      "IsActive": true
+    },
+    "primaryKey": {
+      "ID": "813C59AF-323B-450A-BDF8-AE8E16A569D6"
+    }
+  },
+  {
+    "fields": {
+      "Code": "ACCOUNT_DOSSIER",
+      "Name": "Account Dossier",
+      "Description": "Living research dossier summarizing organization profile, signals, and stakeholders for a SalesAccount.",
+      "DisplayRank": 20,
+      "IsActive": true
+    },
+    "primaryKey": {
+      "ID": "303EE7DC-C4B9-4C92-9835-24D4827ECCEC"
+    }
+  },
+  {
+    "fields": {
+      "Code": "STRAWMAN",
+      "Name": "Strawman",
+      "Description": "Initial draft proposal or hypothesis document prepared for review ahead of an account engagement.",
+      "DisplayRank": 30,
+      "IsActive": true
+    },
+    "primaryKey": {
+      "ID": "4BA37208-A8D6-4E83-AE13-EB72520ACF72"
+    }
+  }
+]

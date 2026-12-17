@@ -2,6 +2,57 @@ import { z } from "zod";
 
 
 /**
+ * zod schema definition for the entity MJ_BizApps_Sales: Account Document Types
+ */
+export const mjBizAppsSalesAccountDocumentTypeSchema = z.object({
+    ID: z.string().describe(`
+        * * Field Name: ID
+        * * Display Name: ID
+        * * SQL Data Type: uniqueidentifier
+        * * Default Value: newsequentialid()
+        * * Description: Unique identifier for the account document type.`),
+    Code: z.string().describe(`
+        * * Field Name: Code
+        * * Display Name: Code
+        * * SQL Data Type: nvarchar(40)
+        * * Description: Short lookup code for the account document type (e.g., ACCOUNT_PLAN, ACCOUNT_DOSSIER, STRAWMAN). Code never branches on this column; callers select types by configured AccountDocumentTypeID or display metadata.`),
+    Name: z.string().describe(`
+        * * Field Name: Name
+        * * Display Name: Name
+        * * SQL Data Type: nvarchar(100)
+        * * Description: Human-readable display name for the account document type.`),
+    Description: z.string().nullable().describe(`
+        * * Field Name: Description
+        * * Display Name: Description
+        * * SQL Data Type: nvarchar(MAX)
+        * * Description: Optional description explaining the purpose and lifecycle of this account document type.`),
+    DisplayRank: z.number().describe(`
+        * * Field Name: DisplayRank
+        * * Display Name: Display Rank
+        * * SQL Data Type: int
+        * * Default Value: 0
+        * * Description: Sort order for rendering account document types in selectors and lists.`),
+    IsActive: z.boolean().describe(`
+        * * Field Name: IsActive
+        * * Display Name: Is Active
+        * * SQL Data Type: bit
+        * * Default Value: 1
+        * * Description: Whether this account document type is active and selectable for new documents.`),
+    __mj_CreatedAt: z.date().describe(`
+        * * Field Name: __mj_CreatedAt
+        * * Display Name: Created At
+        * * SQL Data Type: datetimeoffset
+        * * Default Value: getutcdate()`),
+    __mj_UpdatedAt: z.date().describe(`
+        * * Field Name: __mj_UpdatedAt
+        * * Display Name: Updated At
+        * * SQL Data Type: datetimeoffset
+        * * Default Value: getutcdate()`),
+});
+
+export type mjBizAppsSalesAccountDocumentTypeEntityType = z.infer<typeof mjBizAppsSalesAccountDocumentTypeSchema>;
+
+/**
  * zod schema definition for the entity MJ_BizApps_Sales: Account Types
  */
 export const mjBizAppsSalesAccountTypeSchema = z.object({
@@ -163,11 +214,11 @@ export const mjBizAppsSalesDealContactRoleSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Deal: z.string().describe(`
+    Deal: z.string().nullable().describe(`
         * * Field Name: Deal
         * * Display Name: Deal
         * * SQL Data Type: nvarchar(500)`),
-    SalesContact: z.string().describe(`
+    SalesContact: z.string().nullable().describe(`
         * * Field Name: SalesContact
         * * Display Name: Sales Contact
         * * SQL Data Type: nvarchar(753)`),
@@ -316,7 +367,7 @@ export const mjBizAppsSalesDealDigestRecipientSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    DealDigestAudienceType: z.string().describe(`
+    DealDigestAudienceType: z.string().nullable().describe(`
         * * Field Name: DealDigestAudienceType
         * * Display Name: Deal Digest Audience Type
         * * SQL Data Type: nvarchar(100)`),
@@ -375,7 +426,7 @@ export const mjBizAppsSalesDealPaymentScheduleSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Deal: z.string().describe(`
+    Deal: z.string().nullable().describe(`
         * * Field Name: Deal
         * * Display Name: Deal
         * * SQL Data Type: nvarchar(500)`),
@@ -554,7 +605,7 @@ export const mjBizAppsSalesDealStageEventSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Deal: z.string().describe(`
+    Deal: z.string().nullable().describe(`
         * * Field Name: Deal
         * * Display Name: Deal
         * * SQL Data Type: nvarchar(500)`),
@@ -717,7 +768,7 @@ export const mjBizAppsSalesDealTeamMemberSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Deal: z.string().describe(`
+    Deal: z.string().nullable().describe(`
         * * Field Name: Deal
         * * Display Name: Deal
         * * SQL Data Type: nvarchar(500)`),
@@ -729,7 +780,7 @@ export const mjBizAppsSalesDealTeamMemberSchema = z.object({
         * * Field Name: Person
         * * Display Name: Person
         * * SQL Data Type: nvarchar(250)`),
-    DealRole: z.string().describe(`
+    DealRole: z.string().nullable().describe(`
         * * Field Name: DealRole
         * * Display Name: Deal Role
         * * SQL Data Type: nvarchar(200)`),
@@ -1072,7 +1123,7 @@ export const mjBizAppsSalesDealSchema = z.object({
         * * Description: Date and Time the Deal was created, defaulted to the record creation date but editable by the User. Used for deal aging.`),
     ProposalArtifactID: z.string().nullable().describe(`
         * * Field Name: ProposalArtifactID
-        * * Display Name: Proposal Artifact ID
+        * * Display Name: Proposal Artifact
         * * SQL Data Type: uniqueidentifier
         * * Related Entity/Foreign Key: MJ: Artifacts (vwArtifacts.ID)
         * * Description: Optional foreign key referencing the MJ Docs (MJ: Artifacts) record for this Deal (Customer Proposal, Executive Deal Brief, or Mutual Action Plan).`),
@@ -1301,7 +1352,7 @@ export const mjBizAppsSalesForecastSnapshotSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Company: z.string().describe(`
+    Company: z.string().nullable().describe(`
         * * Field Name: Company
         * * Display Name: Company
         * * SQL Data Type: nvarchar(50)`),
@@ -1533,11 +1584,11 @@ export const mjBizAppsSalesPipelineCompanySchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Pipeline: z.string().describe(`
+    Pipeline: z.string().nullable().describe(`
         * * Field Name: Pipeline
         * * Display Name: Pipeline Name
         * * SQL Data Type: nvarchar(200)`),
-    Company: z.string().describe(`
+    Company: z.string().nullable().describe(`
         * * Field Name: Company
         * * Display Name: Company Name
         * * SQL Data Type: nvarchar(50)`),
@@ -1635,7 +1686,7 @@ export const mjBizAppsSalesPipelineStageSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Pipeline: z.string().describe(`
+    Pipeline: z.string().nullable().describe(`
         * * Field Name: Pipeline
         * * Display Name: Pipeline
         * * SQL Data Type: nvarchar(200)`),
@@ -1756,6 +1807,76 @@ export const mjBizAppsSalesPipelineSchema = z.object({
 });
 
 export type mjBizAppsSalesPipelineEntityType = z.infer<typeof mjBizAppsSalesPipelineSchema>;
+
+/**
+ * zod schema definition for the entity MJ_BizApps_Sales: Sales Account Documents
+ */
+export const mjBizAppsSalesSalesAccountDocumentSchema = z.object({
+    ID: z.string().describe(`
+        * * Field Name: ID
+        * * Display Name: ID
+        * * SQL Data Type: uniqueidentifier
+        * * Default Value: newsequentialid()
+        * * Description: Unique identifier for the sales account document link.`),
+    SalesAccountID: z.string().describe(`
+        * * Field Name: SalesAccountID
+        * * Display Name: Sales Account ID
+        * * SQL Data Type: uniqueidentifier
+        * * Related Entity/Foreign Key: MJ_BizApps_Sales: Sales Accounts (vwSalesAccounts.ID)
+        * * Description: Foreign key referencing the SalesAccount this document belongs to. Record access inherits from this parent account.`),
+    AccountDocumentTypeID: z.string().describe(`
+        * * Field Name: AccountDocumentTypeID
+        * * Display Name: Account Document Type ID
+        * * SQL Data Type: uniqueidentifier
+        * * Related Entity/Foreign Key: MJ_BizApps_Sales: Account Document Types (vwAccountDocumentTypes.ID)
+        * * Description: Foreign key referencing AccountDocumentType classifying this document.`),
+    ArtifactID: z.string().describe(`
+        * * Field Name: ArtifactID
+        * * Display Name: Artifact ID
+        * * SQL Data Type: uniqueidentifier
+        * * Related Entity/Foreign Key: MJ: Artifacts (vwArtifacts.ID)
+        * * Description: Foreign key referencing the backing MJ Docs (MJ: Artifacts) record.`),
+    Title: z.string().describe(`
+        * * Field Name: Title
+        * * Display Name: Title
+        * * SQL Data Type: nvarchar(255)
+        * * Description: Display title of the account document.`),
+    IsActive: z.boolean().describe(`
+        * * Field Name: IsActive
+        * * Display Name: Is Active
+        * * SQL Data Type: bit
+        * * Default Value: 1
+        * * Description: True for the single active document per (SalesAccountID, AccountDocumentTypeID); set to false when superseded.`),
+    LastResearchedAt: z.date().nullable().describe(`
+        * * Field Name: LastResearchedAt
+        * * Display Name: Last Researched At
+        * * SQL Data Type: datetimeoffset
+        * * Description: UTC timestamp when this document was last refreshed or researched.`),
+    __mj_CreatedAt: z.date().describe(`
+        * * Field Name: __mj_CreatedAt
+        * * Display Name: Created At
+        * * SQL Data Type: datetimeoffset
+        * * Default Value: getutcdate()`),
+    __mj_UpdatedAt: z.date().describe(`
+        * * Field Name: __mj_UpdatedAt
+        * * Display Name: Updated At
+        * * SQL Data Type: datetimeoffset
+        * * Default Value: getutcdate()`),
+    SalesAccount: z.string().nullable().describe(`
+        * * Field Name: SalesAccount
+        * * Display Name: Sales Account
+        * * SQL Data Type: nvarchar(255)`),
+    AccountDocumentType: z.string().nullable().describe(`
+        * * Field Name: AccountDocumentType
+        * * Display Name: Account Document Type
+        * * SQL Data Type: nvarchar(100)`),
+    Artifact: z.string().nullable().describe(`
+        * * Field Name: Artifact
+        * * Display Name: Artifact
+        * * SQL Data Type: nvarchar(255)`),
+});
+
+export type mjBizAppsSalesSalesAccountDocumentEntityType = z.infer<typeof mjBizAppsSalesSalesAccountDocumentSchema>;
 
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Sales Accounts
@@ -1906,6 +2027,11 @@ export const mjBizAppsSalesSalesAccountSchema = z.object({
     Acronym: z.string().nullable().describe(`
         * * Field Name: Acronym
         * * SQL Data Type: nvarchar(20)`),
+    LinkedCompanyID: z.string().nullable().describe(`
+        * * Field Name: LinkedCompanyID
+        * * Display Name: Linked Company
+        * * SQL Data Type: uniqueidentifier
+        * * Related Entity/Foreign Key: MJ: Companies (vwCompanies.ID)`),
     OwnerEmployee: z.string().nullable().describe(`
         * * Field Name: OwnerEmployee
         * * Display Name: Owner
@@ -1992,6 +2118,12 @@ export const mjBizAppsSalesSalesContactSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+    DossierArtifactID: z.string().nullable().describe(`
+        * * Field Name: DossierArtifactID
+        * * Display Name: Dossier Artifact ID
+        * * SQL Data Type: uniqueidentifier
+        * * Related Entity/Foreign Key: MJ: Artifacts (vwArtifacts.ID)
+        * * Description: Optional foreign key referencing the MJ Docs (MJ: Artifacts) individual person dossier for this SalesContact.`),
     FirstName: z.string().describe(`
         * * Field Name: FirstName
         * * Display Name: First Name
@@ -2066,6 +2198,11 @@ export const mjBizAppsSalesSalesContactSchema = z.object({
         * * Field Name: EmailDomain
         * * Display Name: Email Domain
         * * SQL Data Type: nvarchar(255)`),
+    SupervisorPersonID: z.string().nullable().describe(`
+        * * Field Name: SupervisorPersonID
+        * * Display Name: Supervisor Person
+        * * SQL Data Type: uniqueidentifier
+        * * Related Entity/Foreign Key: MJ_BizApps_Common: People (vwPeople.ID)`),
     OwnerEmployee: z.string().nullable().describe(`
         * * Field Name: OwnerEmployee
         * * Display Name: Owner
@@ -2082,6 +2219,10 @@ export const mjBizAppsSalesSalesContactSchema = z.object({
         * * Field Name: LeadSourceType
         * * Display Name: Lead Source
         * * SQL Data Type: nvarchar(200)`),
+    DossierArtifact: z.string().nullable().describe(`
+        * * Field Name: DossierArtifact
+        * * Display Name: Dossier Artifact
+        * * SQL Data Type: nvarchar(255)`),
     DisplayNameAndEmail: z.string().describe(`
         * * Field Name: DisplayNameAndEmail
         * * Display Name: Name and Email

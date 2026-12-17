@@ -95,6 +95,9 @@ function sampleRows(): Record<string, FakeRow[]> {
         [SALES_ENGINE_ENTITIES.DealDigestAudienceTypes]: [
             { ID: 'F8000000-0000-4000-8000-000000000001', Code: 'REP', Name: 'Deal Owner', IsActive: true },
         ],
+        [SALES_ENGINE_ENTITIES.AccountDocumentTypes]: [
+            { ID: 'F9000000-0000-4000-8000-000000000001', Code: 'ACCOUNT_PLAN', Name: 'Account Plan', IsActive: true },
+        ],
     };
 }
 
@@ -166,7 +169,7 @@ describe('SalesEngineBase', () => {
         expect(SalesEngineBase.Instance).toBe(SalesEngineBase.Instance);
     });
 
-    it('loads all 13 bounded reference tables with CacheLocal:true & AutoRefresh:true and exposes O(1) lookups', async () => {
+    it('loads all 14 bounded reference tables with CacheLocal:true & AutoRefresh:true and exposes O(1) lookups', async () => {
         const rows = sampleRows();
         const { calls } = stubEngineLoad(rows);
         const { provider } = makeProvider({ currentUser: makeUser('00000000-0000-4000-8000-000000000001') });
@@ -174,7 +177,7 @@ describe('SalesEngineBase', () => {
         const ok = await SalesEngineBase.Instance.Config(false, undefined, provider);
         expect(ok).toBe(true);
         expect(calls).toHaveLength(1);
-        expect(calls[0].configs).toHaveLength(13);
+        expect(calls[0].configs).toHaveLength(14);
         expect(calls[0].configs.every((c) => c.CacheLocal === true && c.AutoRefresh === true)).toBe(true);
 
         const eng = SalesEngineBase.Instance;
@@ -206,6 +209,7 @@ describe('SalesEngineBase', () => {
         expect(eng.LeadSourceTypeByCode('inb')?.Name).toBe('Inbound');
         expect(eng.LifecycleStageTypeByCode('sql')?.Name).toBe('SQL');
         expect(eng.DealDigestAudienceTypeByCode('rep')?.Name).toBe('Deal Owner');
+        expect(eng.AccountDocumentTypeByCode('account_plan')?.Name).toBe('Account Plan');
     });
 
     it('overrides ProviderToUse dynamically without latching onto a prior provider', async () => {
