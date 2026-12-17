@@ -1,4 +1,4 @@
--- @mj-pg-provenance: split-bake v1 source=V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql source-sha256=39c2931a8f51c181be38040e39ef4f3046e69d1a6261c8d7ece1398bba00ddf5 mode=baked
+-- @mj-pg-provenance: split-bake v1 source=V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql source-sha256=f48ab9fd4053a5212cadc8f3335cdd043288eaeecd0c2b90c3fab0123a61d4a1 mode=baked
 -- ============================================================================
 -- MemberJunction PostgreSQL Migration — V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql
 -- Split-and-regenerate with INLINE NATIVE CodeGen baking: hand-written DDL transpiled
@@ -7,8 +7,8 @@
 -- ============================================================================
 
 -- None required: UUID defaults use the built-in gen_random_uuid() (PostgreSQL 13+).
-CREATE SCHEMA IF NOT EXISTS __mj_BizAppsSales;
-SET search_path TO __mj_BizAppsSales, public;
+CREATE SCHEMA IF NOT EXISTS __mj_bizappssales;
+SET search_path TO __mj_bizappssales, public;
 SET standard_conforming_strings = on;
 
 /* ============================================================================= */

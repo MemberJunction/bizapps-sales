@@ -7450,7 +7450,7 @@ END;
 
 -- `omitRecurringScriptsFromLog: true` omits `spUpdateExistingEntityFieldsFromSchema`
 -- from the CodeGen run log. After 6.3.0-edge.4 regenerates base views, re-sync the
--- 7 entities whose `IsVirtual = 1` view-joined columns changed nullability
+-- 8 entities whose `IsVirtual = 1` view-joined columns changed nullability
 -- (`AllowsNull` 0 -> 1) so a host built from migrations matches a second CodeGen pass:
 --   - Deal Contact Roles: Deal, SalesContact
 --   - Deal Digest Recipients: DealDigestAudienceType
@@ -7459,6 +7459,7 @@ END;
 --   - Deal Team Members: Deal, DealRole
 --   - Forecast Snapshots: Company
 --   - Pipeline Companies: Company, Pipeline
+--   - Pipeline Stages: Pipeline
 -- Entity-scoped, never schema-wide, so untouched entities are not reconciled here.
-EXEC [${mjSchema}].[spUpdateExistingEntityFieldsFromSchema] @ExcludedSchemaNames='', @EntityIDs='862535EB-36DD-4434-8B4E-E256363E781F,84246B5D-4431-489A-9186-DF3C6DE711EA,69B5DBE6-F0A4-4291-9947-0B2B8129F349,5AC3D14E-A9BA-4667-AF73-5928DAE446BF,A5BC9EE5-4C4E-408B-BB07-3C718227B616,4697F309-CD43-42DD-A2B5-2747473E5B98,521B0001-BBDC-4E58-9140-84684053E091', @IncludedSchemaNames='${flyway:defaultSchema}';
+EXEC [${mjSchema}].[spUpdateExistingEntityFieldsFromSchema] @ExcludedSchemaNames='', @EntityIDs='862535EB-36DD-4434-8B4E-E256363E781F,84246B5D-4431-489A-9186-DF3C6DE711EA,69B5DBE6-F0A4-4291-9947-0B2B8129F349,5AC3D14E-A9BA-4667-AF73-5928DAE446BF,A5BC9EE5-4C4E-408B-BB07-3C718227B616,4697F309-CD43-42DD-A2B5-2747473E5B98,521B0001-BBDC-4E58-9140-84684053E091,D9B2404D-CA19-4339-8E87-CE62B1C30647', @IncludedSchemaNames='${flyway:defaultSchema}';
 GO
