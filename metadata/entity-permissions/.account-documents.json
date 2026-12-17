@@ -62,7 +62,9 @@
       "CanRead": true,
       "CanUpdate": true,
       "CanDelete": false,
-      "ReadRLSFilterID": "@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents"
+      "ReadRLSFilterID": "@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents",
+      "CreateRLSFilterID": "@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents",
+      "UpdateRLSFilterID": "@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents"
     },
     "primaryKey": {
       "ID": "80B054BA-C4CF-4EC7-9C47-D59446D2BB98"
@@ -76,7 +78,9 @@
       "CanRead": true,
       "CanUpdate": true,
       "CanDelete": false,
-      "ReadRLSFilterID": "@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents"
+      "ReadRLSFilterID": "@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents",
+      "CreateRLSFilterID": "@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents",
+      "UpdateRLSFilterID": "@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents"
     },
     "primaryKey": {
       "ID": "@lookup:MJ: Entity Permissions.EntityID=@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Account Documents&RoleID=@lookup:MJ: Roles.Name=UI&Type=Allow?create"
