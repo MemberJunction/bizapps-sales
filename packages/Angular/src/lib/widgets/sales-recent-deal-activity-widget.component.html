@@ -1,0 +1,42 @@
+<div class="mjs-widget">
+    @if (ErrorMessage) {
+        <mj-card class="mjs-state-card" Level="sunken" Padding="sm" Gap="none" Tone="error">
+            <mj-row Density="sm">
+                <span mjRowLeading aria-hidden="true">
+                    <mj-icon Name="alert-triangle" Size="sm" Tone="error" [Decorative]="true" />
+                </span>
+                <span mjRowContent>{{ ErrorMessage }}</span>
+            </mj-row>
+        </mj-card>
+    } @else if (Items.length > 0) {
+        <mj-card class="mjs-list" Level="base" Padding="xs" Gap="xs">
+            @for (item of Items; track item.ID) {
+                <mj-row
+                    Density="sm"
+                    [Interactive]="true"
+                    (AfterSelect)="OnOpenDeal(item)">
+                    <span mjRowLeading aria-hidden="true">
+                        <mj-icon Name="clock" Size="sm" [Tone]="item.Tone" [Decorative]="true" />
+                    </span>
+                    <span mjRowContent class="mjs-row-body">
+                        <span class="mjs-row-title">{{ item.DealName }}</span>
+                        <span class="mjs-row-meta">{{ item.TransitionLabel }}</span>
+                        <span class="mjs-row-meta">{{ item.MetaLabel }}</span>
+                    </span>
+                    <span mjRowTrailing class="mjs-row-trailing">
+                        <mj-badge [Tone]="item.Tone" Variant="subtle" Size="xs" Pill>{{ item.BadgeLabel }}</mj-badge>
+                    </span>
+                </mj-row>
+            }
+        </mj-card>
+    } @else {
+        <mj-card class="mjs-state-card" Level="sunken" Padding="md" Gap="none">
+            <mj-row Density="sm">
+                <span mjRowLeading aria-hidden="true">
+                    <mj-icon Name="info" Size="sm" Tone="neutral" [Decorative]="true" />
+                </span>
+                <span mjRowContent>No recent deal stage activity recorded yet.</span>
+            </mj-row>
+        </mj-card>
+    }
+</div>
