@@ -138,6 +138,12 @@ function buildSampleDealPayload(proposalArtifactID: string | null, proposalArtif
         IsEnterpriseTier: 1,
         AutoRenewFlag: 0,
         StandardAgreementModifiedFlag: 0,
+        InvoiceCount: null,
+        InvoicedAmount: null,
+        PaidAmount: null,
+        OutstandingBalance: null,
+        PaymentStatus: null,
+        NextPaymentDueDate: null,
     };
 }
 
