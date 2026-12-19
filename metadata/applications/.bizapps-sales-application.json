@@ -45,7 +45,7 @@
           "fields": {
             "ApplicationID": "@parent:ID",
             "Name": "SalesPipelineSummaryWidget",
-            "Namespace": "BizApps/Sales",
+            "Namespace": "Sales/Widgets",
             "Version": "1.0.0",
             "Title": "Deal Pipeline Summary",
             "Description": "SQL-aggregated open, weighted, commit, and won pipeline figures with open-book attention counts.",
@@ -59,7 +59,7 @@
             "SupportedSurfaces": "home,dashboard,companion",
             "Specification": {
               "name": "SalesPipelineSummaryWidget",
-              "namespace": "BizApps/Sales",
+              "namespace": "Sales/Widgets",
               "version": "1.0.0",
               "title": "Deal Pipeline Summary",
               "description": "SQL-aggregated open, weighted, commit, and won pipeline figures with open-book attention counts.",
@@ -83,7 +83,7 @@
           "fields": {
             "ApplicationID": "@parent:ID",
             "Name": "SalesMyOpenDealsWidget",
-            "Namespace": "BizApps/Sales",
+            "Namespace": "Sales/Widgets",
             "Version": "1.0.0",
             "Title": "My Open Deals",
             "Description": "Open deals owned by the current user with stage, account, stored amount, and expected close date.",
@@ -97,7 +97,7 @@
             "SupportedSurfaces": "home,dashboard,companion",
             "Specification": {
               "name": "SalesMyOpenDealsWidget",
-              "namespace": "BizApps/Sales",
+              "namespace": "Sales/Widgets",
               "version": "1.0.0",
               "title": "My Open Deals",
               "description": "Open deals owned by the current user with stage, account, stored amount, and expected close date.",
@@ -121,7 +121,7 @@
           "fields": {
             "ApplicationID": "@parent:ID",
             "Name": "SalesRecentDealActivityWidget",
-            "Namespace": "BizApps/Sales",
+            "Namespace": "Sales/Widgets",
             "Version": "1.0.0",
             "Title": "Recent Deal Activity",
             "Description": "Latest immutable stage and status transitions across deals with actor and dwell time.",
@@ -135,7 +135,7 @@
             "SupportedSurfaces": "home,dashboard,desktop-widget",
             "Specification": {
               "name": "SalesRecentDealActivityWidget",
-              "namespace": "BizApps/Sales",
+              "namespace": "Sales/Widgets",
               "version": "1.0.0",
               "title": "Recent Deal Activity",
               "description": "Latest immutable stage and status transitions across deals with actor and dwell time.",
@@ -159,7 +159,7 @@
           "fields": {
             "ApplicationID": "@parent:ID",
             "Name": "SalesClosingSoonDealsWidget",
-            "Namespace": "BizApps/Sales",
+            "Namespace": "Sales/Widgets",
             "Version": "1.0.0",
             "Title": "Closing Soon & At-Risk Deals",
             "Description": "Overdue and soon-closing forecastable deals with business-day countdowns and win-risk flags.",
@@ -173,7 +173,7 @@
             "SupportedSurfaces": "home,dashboard,companion",
             "Specification": {
               "name": "SalesClosingSoonDealsWidget",
-              "namespace": "BizApps/Sales",
+              "namespace": "Sales/Widgets",
               "version": "1.0.0",
               "title": "Closing Soon & At-Risk Deals",
               "description": "Overdue and soon-closing forecastable deals with business-day countdowns and win-risk flags.",
