@@ -11,7 +11,7 @@ import { DayLabel, UtcDatePart } from '../pages/dashboard-dates';
 import { CurrencyCodeFor, DEFAULT_DISPLAY_CURRENCY } from '../workspace/deal-workspace.service';
 
 export const SALES_APP_NAME = 'Sales';
-export const SALES_WIDGET_NAMESPACE = 'BizApps/Sales';
+export const SALES_WIDGET_NAMESPACE = 'Sales/Widgets';
 export const SALES_WIDGET_CATEGORY = 'Sales';
 
 export const SALES_PIPELINE_SUMMARY_WIDGET_CLASS = 'SalesPipelineSummaryWidget';
