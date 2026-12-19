@@ -1,0 +1,77 @@
+<div class="mjs-widget">
+    <mj-surface class="mjs-kpi-strip" Level="base" Padding="sm" Radius="surface" aria-label="Closing soon deal metrics">
+        <div class="mjs-kpi-grid">
+            <mj-stat-tile
+                Label="Overdue"
+                [Value]="OverdueCount"
+                IconName="alert-triangle"
+                [IconTone]="OverdueCount > 0 ? 'error' : 'neutral'"
+                Size="sm"
+                Level="elevated"
+                Elevation="sm"
+                [Interactive]="true"
+                [BadgeText]="HighRiskCount + ' high risk'"
+                [BadgeTone]="HighRiskCount > 0 ? 'warning' : 'neutral'"
+                BadgeVariant="subtle"
+                (AfterActivate)="OnOpenSalesDeals()" />
+            <mj-stat-tile
+                Label="Closing Soon"
+                [Value]="ClosingSoonCount"
+                IconName="calendar"
+                [IconTone]="ClosingSoonCount > 0 ? 'warning' : 'neutral'"
+                Size="sm"
+                Level="elevated"
+                Elevation="sm"
+                [BadgeText]="EffectiveWindowDays + 'd window'"
+                BadgeTone="neutral"
+                BadgeVariant="outline" />
+        </div>
+    </mj-surface>
+
+    @if (ErrorMessage) {
+        <mj-card class="mjs-state-card" Level="sunken" Padding="sm" Gap="none" Tone="error">
+            <mj-row Density="sm">
+                <span mjRowLeading aria-hidden="true">
+                    <mj-icon Name="alert-triangle" Size="sm" Tone="error" [Decorative]="true" />
+                </span>
+                <span mjRowContent>{{ ErrorMessage }}</span>
+            </mj-row>
+        </mj-card>
+    } @else if (Deals.length > 0) {
+        <mj-card class="mjs-list" Level="base" Padding="xs" Gap="xs">
+            @for (item of Deals; track item.ID) {
+                <mj-row
+                    Density="sm"
+                    [Interactive]="true"
+                    (AfterSelect)="OnOpenDeal(item)">
+                    <span mjRowLeading aria-hidden="true">
+                        <mj-icon
+                            [Name]="item.IsOverdue ? 'alert-triangle' : 'calendar'"
+                            Size="sm"
+                            [Tone]="item.DueTone"
+                            [Decorative]="true" />
+                    </span>
+                    <span mjRowContent class="mjs-row-body">
+                        <span class="mjs-row-title">{{ item.Name }}</span>
+                        <span class="mjs-row-meta">{{ item.MetaLabel }} · {{ item.AmountLabel }}</span>
+                    </span>
+                    <span mjRowTrailing class="mjs-row-trailing">
+                        <mj-badge [Tone]="item.DueTone" Variant="subtle" Size="xs" Pill>{{ item.DueLabel }}</mj-badge>
+                        @if (item.RiskLabel) {
+                            <mj-badge Tone="error" Variant="outline" Size="xs" Pill>{{ item.RiskLabel }}</mj-badge>
+                        }
+                    </span>
+                </mj-row>
+            }
+        </mj-card>
+    } @else {
+        <mj-card class="mjs-state-card" Level="sunken" Padding="md" Gap="none">
+            <mj-row Density="sm">
+                <span mjRowLeading aria-hidden="true">
+                    <mj-icon Name="check" Size="sm" Tone="success" [Decorative]="true" />
+                </span>
+                <span mjRowContent>No overdue deals or deals closing in the next {{ EffectiveWindowDays }} days.</span>
+            </mj-row>
+        </mj-card>
+    }
+</div>

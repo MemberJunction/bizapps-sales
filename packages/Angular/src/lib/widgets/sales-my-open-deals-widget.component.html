@@ -1,0 +1,66 @@
+<div class="mjs-widget">
+    <mj-surface class="mjs-kpi-strip" Level="base" Padding="sm" Radius="surface" aria-label="My open deals summary">
+        <mj-stat-tile
+            Label="My Open Deals"
+            [Value]="OpenDealCount"
+            IconName="briefcase"
+            IconTone="info"
+            Size="sm"
+            Level="elevated"
+            Elevation="sm"
+            [Interactive]="true"
+            [BadgeText]="'Showing ' + Deals.length"
+            BadgeTone="neutral"
+            BadgeVariant="outline"
+            (AfterActivate)="OnOpenSalesDeals()" />
+    </mj-surface>
+
+    @if (ErrorMessage) {
+        <mj-card class="mjs-state-card" Level="sunken" Padding="sm" Gap="none" Tone="error">
+            <mj-row Density="sm">
+                <span mjRowLeading aria-hidden="true">
+                    <mj-icon Name="alert-triangle" Size="sm" Tone="error" [Decorative]="true" />
+                </span>
+                <span mjRowContent>{{ ErrorMessage }}</span>
+            </mj-row>
+        </mj-card>
+    } @else if (MissingEmployeeLink) {
+        <mj-card class="mjs-state-card" Level="sunken" Padding="md" Gap="none">
+            <mj-row Density="sm">
+                <span mjRowLeading aria-hidden="true">
+                    <mj-icon Name="info" Size="sm" Tone="neutral" [Decorative]="true" />
+                </span>
+                <span mjRowContent>Link your user account to an employee record to see your owned deals.</span>
+            </mj-row>
+        </mj-card>
+    } @else if (Deals.length > 0) {
+        <mj-card class="mjs-list" Level="base" Padding="xs" Gap="xs">
+            @for (item of Deals; track item.ID) {
+                <mj-row
+                    Density="sm"
+                    [Interactive]="true"
+                    (AfterSelect)="OnOpenDeal(item)">
+                    <span mjRowLeading aria-hidden="true">
+                        <mj-icon Name="briefcase" Size="sm" [Tone]="item.Tone" [Decorative]="true" />
+                    </span>
+                    <span mjRowContent class="mjs-row-body">
+                        <span class="mjs-row-title">{{ item.Name }}</span>
+                        <span class="mjs-row-meta">{{ item.Subtitle }} · {{ item.CloseDateLabel }}</span>
+                    </span>
+                    <span mjRowTrailing class="mjs-row-trailing">
+                        <mj-badge [Tone]="item.Tone" Variant="subtle" Size="xs" Pill>{{ item.AmountLabel }}</mj-badge>
+                    </span>
+                </mj-row>
+            }
+        </mj-card>
+    } @else {
+        <mj-card class="mjs-state-card" Level="sunken" Padding="md" Gap="none">
+            <mj-row Density="sm">
+                <span mjRowLeading aria-hidden="true">
+                    <mj-icon Name="info" Size="sm" Tone="neutral" [Decorative]="true" />
+                </span>
+                <span mjRowContent>You have no open deals right now.</span>
+            </mj-row>
+        </mj-card>
+    }
+</div>
