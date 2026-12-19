@@ -566,8 +566,9 @@ const CLOSE_ACTION_STYLES = `
     }
     .mjs-close-action__start:hover { background: var(--mj-bg-surface-hover); }
     .mjs-close-action__hint { color: var(--mj-text-muted); font-size: 0.78rem; }
-    .mjs-close-action__form { display: flex; flex-direction: column; gap: var(--mj-space-3); max-width: 520px; }
-    .mjs-close-action__row { display: flex; gap: var(--mj-space-4); align-items: center; }
+    .mjs-close-action__form { display: flex; flex-direction: column; gap: var(--mj-space-3); max-width: 520px; width: 100%; }
+    .mjs-close-action__row { display: flex; flex-wrap: wrap; gap: var(--mj-space-2) var(--mj-space-4); align-items: center; }
+    .mjs-close-action__row > label { display: inline-flex; align-items: center; gap: var(--mj-space-1); white-space: nowrap; }
     .mjs-close-action__outcome { border: 0; margin: 0; padding: 0; min-width: 0; }
     .mjs-close-action__legend { padding: 0; margin-bottom: 4px; font-size: 0.78rem; color: var(--mj-text-muted); }
     .mjs-close-action__field { display: flex; flex-direction: column; gap: 4px; }
@@ -586,6 +587,9 @@ const CLOSE_ACTION_STYLES = `
     .mjs-close-action__msg.is-error { color: var(--mj-status-warning); font-weight: 500; }
     .mjs-close-action__issue { font-size: 0.78rem; color: var(--mj-status-warning); }
     .mjs-close-action__note { font-size: 0.78rem; color: var(--mj-text-muted); }
+    @media (max-width: 600px) {
+        .mjs-close-action { padding: var(--mj-space-3) var(--mj-space-4); }
+    }
 `;
 
 /**
@@ -1254,9 +1258,12 @@ const FIELD_STYLES = `
     .mj-forms-layout--left-nav .mj-forms-all-panels mj-collapsible-panel:not(.mj-panel--related-entity) {
         flex-shrink: 0;
     }
-    @media (max-width: 1024px) { .mjs-fields { grid-template-columns: 1fr; } }
+    @media (max-width: 1024px) { .mjs-fields { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 720px) {
         .mj-forms-layout--left-nav > .mj-forms-chrome-rail { flex: 0 0 auto; }
+    }
+    @media (max-width: 600px) {
+        .mjs-fields { padding: var(--mj-space-3) var(--mj-space-4); }
     }
     .mjs-field { min-width: 0; }
     .mjs-field--span { grid-column: 1 / -1; }
@@ -1274,7 +1281,7 @@ const FIELD_STYLES = `
     .mjs-reopen { display: flex; flex-direction: column; gap: var(--mj-space-2); margin-top: var(--mj-space-2); }
     .mjs-reopen__field { display: flex; flex-direction: column; gap: var(--mj-space-1); font-size: 0.82rem; }
     .mjs-reopen__field textarea { width: 100%; font: inherit; }
-    .mjs-reopen__row { display: flex; gap: var(--mj-space-2); }
+    .mjs-reopen__row { display: flex; flex-wrap: wrap; gap: var(--mj-space-2); }
     .mjs-reopen__confirm {
         border: 1px solid var(--mj-brand-primary); background: var(--mj-brand-primary);
         color: var(--mj-brand-on-primary); border-radius: var(--mj-radius-sm);
@@ -1558,24 +1565,26 @@ const FIELD_STYLES = `
             display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: var(--mj-space-3);
         }
-        @media (max-width: 900px) { .mjs-ov-strip { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 900px) { .mjs-ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .mjs-ov-kpi {
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md); padding: var(--mj-space-3) var(--mj-space-4);
+            min-width: 0;
         }
         .mjs-ov-kpi .l {
             font-size: var(--mj-text-xs); text-transform: uppercase; letter-spacing: .04em;
             color: var(--mj-text-muted); font-weight: 700;
         }
-        .mjs-ov-kpi .v { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; line-height: 1.2; }
+        .mjs-ov-kpi .v { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; line-height: 1.2; overflow-wrap: anywhere; }
         .mjs-ov-kpi .s { color: var(--mj-text-muted); font-size: var(--mj-text-sm); margin-top: 2px; }
         .mjs-ov-kpi[data-tone='warning'] .v { color: var(--mj-status-warning-text); }
         .mjs-ov-kpi[data-tone='success'] .v { color: var(--mj-status-success-text); }
         .mjs-ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mj-space-3); }
-        @media (max-width: 800px) { .mjs-ov-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 800px) { .mjs-ov-grid { grid-template-columns: minmax(0, 1fr); } }
         .mjs-ov-card {
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md); padding: var(--mj-space-3) var(--mj-space-4);
+            min-width: 0;
         }
         .mjs-ov-card--wide { grid-column: 1 / -1; }
         .mjs-ov-card header {
@@ -1583,12 +1592,13 @@ const FIELD_STYLES = `
             font-weight: 700; margin-bottom: var(--mj-space-3); color: var(--mj-text-primary);
         }
         .mjs-ov-card header i { color: var(--mj-brand-primary); width: 1.1rem; text-align: center; }
-        .mjs-ov-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mj-space-3); }
+        .mjs-ov-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mj-space-3); }
+        .mjs-ov-facts > div { min-width: 0; }
         .mjs-ov-facts .l {
             font-size: var(--mj-text-xs); text-transform: uppercase; letter-spacing: .04em;
             color: var(--mj-text-muted); font-weight: 700;
         }
-        .mjs-ov-facts .v { font-weight: 650; margin-top: 2px; }
+        .mjs-ov-facts .v { font-weight: 650; margin-top: 2px; overflow-wrap: anywhere; }
         /* The loss reason carries free-text notes under it, so it takes the full row rather than
            squeezing a sentence into a half-width cell. */
         .mjs-ov-fact--span { grid-column: 1 / -1; }
@@ -1603,6 +1613,12 @@ const FIELD_STYLES = `
         .mjs-ov-link:hover { text-decoration: underline; }
         .mjs-ov-next { margin: 0; font-size: 1.05rem; font-weight: 650; }
         .mjs-ov-empty, .muted { color: var(--mj-text-muted); margin: 0; }
+        @media (max-width: 600px) {
+            .mjs-ov { padding: var(--mj-space-3); }
+            .mjs-ov-kpi { padding: var(--mj-space-2) var(--mj-space-3); }
+            .mjs-ov-kpi .v { font-size: 1.05rem; }
+            .mjs-ov-facts { grid-template-columns: minmax(0, 1fr); }
+        }
     `],
 })
 export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
@@ -4511,31 +4527,33 @@ const SCHEDULE_FORMAT: DealOrderScheduleFormat = {
                         </p>
                     } @else if (Schedule && !Editing) {
                         @if (Rows.length) {
-                            <table class="mjs-deal-schedule" data-testid="deal-schedule-table">
-                                <thead>
-                                    <tr>
-                                        <th>Installment</th>
-                                        <th>Due</th>
-                                        <th class="is-num">Amount</th>
-                                        <th>Status</th>
-                                        <th>Invoice</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (row of Rows; track row.Key) {
+                            <div class="mjs-deal-schedule-wrap">
+                                <table class="mjs-deal-schedule" data-testid="deal-schedule-table">
+                                    <thead>
                                         <tr>
-                                            <td>{{ row.Number }}</td>
-                                            <td>{{ row.Due }}</td>
-                                            <td class="is-num">{{ row.Amount }}</td>
-                                            <td>{{ row.Status }}</td>
-                                            <td>{{ row.Invoice }}</td>
+                                            <th>Installment</th>
+                                            <th>Due</th>
+                                            <th class="is-num">Amount</th>
+                                            <th>Status</th>
+                                            <th>Invoice</th>
                                         </tr>
-                                        @if (row.Note) {
-                                            <tr class="mjs-deal-schedule__note"><td></td><td colspan="4">Internal note: {{ row.Note }}</td></tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (row of Rows; track row.Key) {
+                                            <tr>
+                                                <td>{{ row.Number }}</td>
+                                                <td>{{ row.Due }}</td>
+                                                <td class="is-num">{{ row.Amount }}</td>
+                                                <td>{{ row.Status }}</td>
+                                                <td>{{ row.Invoice }}</td>
+                                            </tr>
+                                            @if (row.Note) {
+                                                <tr class="mjs-deal-schedule__note"><td></td><td colspan="4">Internal note: {{ row.Note }}</td></tr>
+                                            }
                                         }
-                                    }
-                                </tbody>
-                            </table>
+                                    </tbody>
+                                </table>
+                            </div>
                             @if (GapSentence) {
                                 <p class="mjs-deal-schedule-gap" role="status" data-testid="deal-schedule-gap">
                                     <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
@@ -4564,13 +4582,15 @@ const SCHEDULE_FORMAT: DealOrderScheduleFormat = {
         </mj-collapsible-panel>
     `,
     styles: [EMPTY_STATE_STYLES, `
+        .mjs-deal-schedule-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .mjs-deal-schedule { width: 100%; border-collapse: collapse; font-size: var(--mj-text-sm); }
         .mjs-deal-schedule th, .mjs-deal-schedule td {
             padding: var(--mj-space-2) var(--mj-space-3); text-align: left; border-bottom: 1px solid var(--mj-border-subtle);
+            white-space: nowrap;
         }
         .mjs-deal-schedule th { color: var(--mj-text-muted); font-weight: var(--mj-font-medium); }
         .mjs-deal-schedule .is-num { text-align: right; font-variant-numeric: tabular-nums; }
-        .mjs-deal-schedule__note td { color: var(--mj-text-muted); padding-top: 0; }
+        .mjs-deal-schedule__note td { color: var(--mj-text-muted); padding-top: 0; white-space: normal; }
         .mjs-deal-schedule-gap {
             display: flex; gap: var(--mj-space-2); align-items: baseline;
             margin: var(--mj-space-3) 0 0; padding: var(--mj-space-2) var(--mj-space-3);

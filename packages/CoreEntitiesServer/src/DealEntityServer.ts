@@ -84,6 +84,7 @@ import { FindUnansweredSubscriptionLines } from './subscription-choice.js';
 import { OrdersIsInstalled } from './orders-availability.js';
 import { CheckTeamGraphRoleRules } from './team-role-rules.js';
 import { VetoReader } from './veto-reader.js';
+import { RunWhileDeletingDealOrder } from './deal-delete-scope.js';
 import { PipelineDefaultTermMonths, PlanCommercialDefaults } from './deal-commercial-defaults.js';
 import {
     DealDeleteRefusal,
@@ -4138,6 +4139,11 @@ export class DealEntityServer extends DealEntity {
      * Loaded as the system user, so orders' delete of the order's lines, charges and schedule runs as
      * that user too. The caller's right to delete this deal was already checked; giving the Sales roles
      * delete on the order entities instead would let them delete rows of a booked order directly.
+     *
+     * Run inside `RunWhileDeletingDealOrder`, so `DealLockOrderLineVeto` answers this order's line
+     * deletes without reading the deal. The deal row is already deleted in this transaction, and on
+     * an orders release that passes no provider the veto's read would run on another connection and
+     * wait on that row until the request timed out (a 504 in production, and no delete).
      */
     private async deleteEmbeddedOrder(orderID: string): Promise<string | null> {
         const provider = this.ProviderToUse as unknown as IMetadataProvider;
@@ -4145,7 +4151,7 @@ export class DealEntityServer extends DealEntity {
         if (!(await order.Load(orderID))) {
             return `order ${orderID} could not be read`;
         }
-        if (await order.Delete()) {
+        if (await RunWhileDeletingDealOrder(orderID, () => order.Delete())) {
             return null;
         }
         return order.LatestResult?.CompleteMessage || order.LatestResult?.Message || 'the order refused the delete';

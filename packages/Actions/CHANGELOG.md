@@ -1,5 +1,12 @@
 # @mj-biz-apps/sales-actions
 
+## 7.2.0
+
+### Patch Changes
+
+- Updated dependencies [423e5f2]
+  - @mj-biz-apps/sales-core-entities-server@7.2.0
+
 ## 7.1.0
 
 ### Patch Changes

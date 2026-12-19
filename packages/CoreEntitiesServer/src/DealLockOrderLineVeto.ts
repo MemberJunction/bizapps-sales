@@ -46,7 +46,7 @@
  *
  * @module @mj-biz-apps/sales-core-entities-server
  */
-import { LogError, RunView, type UserInfo } from '@memberjunction/core';
+import { LogError, type RunView, type UserInfo } from '@memberjunction/core';
 import {
     RegisterOrderLineEditVeto,
     type OrderLineEditContext,
@@ -54,7 +54,8 @@ import {
     type OrderLineEditVeto,
 } from '@mj-biz-apps/orders-entities';
 
-import { CallerCanReadDeals, VetoReader } from './veto-reader.js';
+import { IsDealDeletingOrder } from './deal-delete-scope.js';
+import { CallerCanReadDeals, VetoReader, VetoRunView, type SeamCallerProvider } from './veto-reader.js';
 
 const DEAL_ENTITY = 'MJ_BizApps_Sales: Deals';
 const DEAL_STATUS_ENTITY = 'MJ_BizApps_Sales: Deal Status Types';
@@ -105,14 +106,24 @@ export function DealLockRefusalUnreadable(): string {
 type OwningDeal = { DealID: string; DealStatusTypeID: string | null } | null;
 
 export class DealLockOrderLineVeto implements OrderLineEditVeto {
-    public async MayEdit(context: OrderLineEditContext): Promise<string | null> {
-        const owner = await this.owningDeal(context.OrderHeaderID, context.ContextUser);
+    /**
+     * `context` may carry the caller's provider (`SeamCallerProvider`); both reads then run on the
+     * caller's connection, so they see the caller's own uncommitted rows instead of waiting on them.
+     */
+    public async MayEdit(context: OrderLineEditContext & SeamCallerProvider): Promise<string | null> {
+        if (context.Kind === 'delete' && IsDealDeletingOrder(context.OrderHeaderID)) {
+            // The deal is deleting its own order: it refused a closed or once-closed deal before it
+            // deleted anything, and its row is already gone in this transaction. See deal-delete-scope.
+            return null;
+        }
+        const views = VetoRunView(context);
+        const owner = await this.owningDeal(views, context.OrderHeaderID, context.ContextUser);
         if (!owner || !owner.DealStatusTypeID) {
             // No deal owns this order, or it has no status. Orders' own rules still apply; Sales has
             // no claim on it, and saying so is not the same as approving anything.
             return null;
         }
-        const lock = await this.statusLock(owner.DealStatusTypeID, context.ContextUser);
+        const lock = await this.statusLock(views, owner.DealStatusTypeID, context.ContextUser);
         if (lock === 'Open') return null;
         // The read ran as the system user (#423): a caller who cannot read Deals is told no more than
         // that a closed deal holds the lines, and is not sent to a status control they cannot open.
@@ -121,8 +132,8 @@ export class DealLockOrderLineVeto implements OrderLineEditVeto {
     }
 
     /** Which deal owns this order, and what status it is in right now. */
-    private async owningDeal(orderID: string, user: UserInfo | null): Promise<OwningDeal> {
-        const result = await new RunView().RunView<{ ID: string; DealStatusTypeID: string | null }>(
+    private async owningDeal(views: RunView, orderID: string, user: UserInfo | null): Promise<OwningDeal> {
+        const result = await views.RunView<{ ID: string; DealStatusTypeID: string | null }>(
             {
                 EntityName: DEAL_ENTITY,
                 ExtraFilter: `OrderID = '${SafeID(orderID)}'`,
@@ -150,8 +161,8 @@ export class DealLockOrderLineVeto implements OrderLineEditVeto {
      * already holds. Here the caller turns a throw into that same refusal AND names the fault, which
      * is strictly more useful than silently refusing with the ordinary lock message.
      */
-    private async statusLock(statusID: string, user: UserInfo | null): Promise<StatusLock> {
-        const result = await new RunView().RunView<{ LocksDeal: boolean }>(
+    private async statusLock(views: RunView, statusID: string, user: UserInfo | null): Promise<StatusLock> {
+        const result = await views.RunView<{ LocksDeal: boolean }>(
             {
                 EntityName: DEAL_STATUS_ENTITY,
                 ExtraFilter: `ID = '${SafeID(statusID)}'`,

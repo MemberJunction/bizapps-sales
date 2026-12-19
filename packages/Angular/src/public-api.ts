@@ -31,6 +31,7 @@ import { CLASS_REGISTRATIONS } from './lib/generated/class-registrations-manifes
 
 // Hand-authored surfaces. Importing the section is what registers the nav item's DriverClass.
 import { MJSSalesSectionComponent, SalesDealsSectionResource } from './lib/sections/sales-section.component';
+import { LoadSalesWidgets } from './lib/widgets';
 
 /**
  * PER-ENTITY FORMS (#89 P3). Each registers at explicit priority 2 against the same key its generated
@@ -241,7 +242,13 @@ export function LoadBizAppsSalesClient(): void {
     void CLASS_REGISTRATIONS;
     void MJSSalesSectionComponent;
     void SalesDealsSectionResource;
+
+    // Compiled Home / metadata dashboard widgets.
+    LoadSalesWidgets();
 }
+
+/** Compiled Home and dashboard widgets for BizApps Sales. */
+export * from './lib/widgets';
 
 /** S-US9 — the deal activity timeline. Standalone, so a host can drop it anywhere. */
 export * from './lib/activities/deal-activity-timeline.component';
