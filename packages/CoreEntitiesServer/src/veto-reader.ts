@@ -12,8 +12,27 @@
  *
  * @module @mj-biz-apps/sales-core-entities-server
  */
-import { Metadata, type UserInfo } from '@memberjunction/core';
+import { Metadata, RunView, type IRunViewProvider, type UserInfo } from '@memberjunction/core';
 import { UserCache } from '@memberjunction/generic-database-provider';
+
+/**
+ * The caller's provider, as an Orders seam context may carry it.
+ *
+ * A veto's read has to run on the caller's connection when the caller holds a transaction: on any
+ * other connection it waits on that transaction's uncommitted rows (READ_COMMITTED_SNAPSHOT is off in
+ * production) until the request times out. Orders adds `Provider` to its seam contexts for that; the
+ * orders-entities releases before it do not have the field. Declared here rather than read from
+ * Orders' types so this compiles against either, and optional so a context without it means what it
+ * always meant: read on the default provider.
+ */
+export interface SeamCallerProvider {
+    Provider?: IRunViewProvider | null;
+}
+
+/** A `RunView` on the provider the seam passed, or on the default provider when it passed none. */
+export function VetoRunView(context: SeamCallerProvider): RunView {
+    return new RunView(context.Provider ?? undefined);
+}
 
 /** The system user when the cache has one, else the caller. */
 export function VetoReader(contextUser: UserInfo | null | undefined): UserInfo | undefined {

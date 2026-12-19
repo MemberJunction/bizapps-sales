@@ -57,11 +57,16 @@ function withData(deal: Deal | Deal[] | null, statuses: Record<string, boolean>,
      * `SafeID` and replacing `user ?? undefined` with a bare `undefined`. Each is a property the
      * header argues for, and none of them was reachable from an assertion.
      */
-    const calls: { args: Record<string, unknown>; user: unknown }[] = [];
-    RunView.prototype.RunView = (async (args: { EntityName: string; ExtraFilter: string }, user: unknown) => {
+    const calls: { args: Record<string, unknown>; user: unknown; provider: unknown }[] = [];
+    RunView.prototype.RunView = (async function (
+        this: InstanceType<typeof RunView>,
+        args: { EntityName: string; ExtraFilter: string },
+        user: unknown,
+    ) {
         const { EntityName, ExtraFilter } = args;
         asked.push(EntityName);
-        calls.push({ args, user });
+        // Which provider -- which connection -- the read ran on. See 'the connection the deal is read on'.
+        calls.push({ args, user, provider: this.ProviderToUse });
         if (EntityName.includes('Deal Status Types')) {
             if (fail === 'status') return { Success: false, ErrorMessage: 'status view is down', Results: [] };
             // Handles both `ID = 'x'` and the batched `ID IN ('x', 'y')`.
@@ -381,5 +386,29 @@ describe('the refusal and the caller\'s read permission on Deals', () => {
         } finally {
             spy.mockRestore();
         }
+    });
+});
+
+/**
+ * THE READ RUNS ON THE CALLER'S CONNECTION WHEN THE SEAM SAYS WHICH ONE IT IS.
+ *
+ * Orders can confirm inside a transaction that has already written the deal (a Close Won). A read on
+ * the global provider's pool is a different connection, and with READ_COMMITTED_SNAPSHOT off it waits
+ * on that transaction's locks until the request timeout -- the stall `DealLockOrderLineVeto` caused on
+ * deal delete in production. When the seam passes the caller's provider, both reads go through it.
+ */
+describe('the connection the deal is read on', () => {
+    it('is the provider the seam passes, for both reads', async () => {
+        const provider = { RunView: async () => ({ Success: true, Results: [] }) };
+        const { calls } = withData({ ID: DEAL, DealNumber: 'DEAL-1', DealStatusTypeID: WON }, { [WON]: true });
+        expect(await veto().MayConfirm({ ...ctx, Provider: provider as never })).toBeNull();
+        expect(calls.length, 'both reads happen').toBe(2);
+        for (const c of calls) expect(c.provider).toBe(provider);
+    });
+
+    it('is the default provider when the seam passes none (an orders release without the field)', async () => {
+        const { calls } = withData({ ID: DEAL, DealNumber: 'DEAL-1', DealStatusTypeID: WON }, { [WON]: true });
+        await veto().MayConfirm(ctx);
+        for (const c of calls) expect(c.provider).toBe(RunView.Provider);
     });
 });
