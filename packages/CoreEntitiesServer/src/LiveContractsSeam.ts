@@ -46,6 +46,7 @@ import {
     RunView,
     type EntityInfo,
     type IMetadataProvider,
+    type IRunViewProvider,
     type UserInfo,
 } from '@memberjunction/core';
 import type {
@@ -556,7 +557,7 @@ export class LiveContractsSeam {
         const literal = `'${String(code).replace(/'/g, "''")}'`;
         const filter = hasCode ? `Code = ${literal} OR Name = ${literal}` : `Name = ${literal}`;
 
-        const r = await new RunView().RunView<ContractTypeMatch>(
+        const r = await new RunView(this.provider as unknown as IRunViewProvider).RunView<ContractTypeMatch>(
             {
                 EntityName: E_CONTRACT_TYPE,
                 ExtraFilter: filter,
@@ -638,7 +639,11 @@ export async function LinkOrderToContract(
                 'linked to its contract automatically once contracts is upgraded.',
         };
     }
-    const existing = await new RunView().RunView<{ ID: string }>(
+    // Run on the injected (transaction) provider: `vwContractOrders` inner-joins `Contract` and
+    // `OrderHeader`, both of which carry uncommitted X-locks inside `Sales.CloseDeal`'s transaction.
+    // A bare `new RunView()` queries the global pool and, with READ_COMMITTED_SNAPSHOT off, blocks on
+    // those locks until the 30 s request timeout (CloudFront 504).
+    const existing = await new RunView(provider as unknown as IRunViewProvider).RunView<{ ID: string }>(
         {
             EntityName: E_CONTRACT_ORDER,
             ExtraFilter: `ContractID='${input.ContractID}' AND OrderID='${input.OrderID}'`,
