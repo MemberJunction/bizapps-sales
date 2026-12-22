@@ -39,14 +39,14 @@
  * @module @mj-biz-apps/sales-core-entities-server
  */
 
-import { LogError, RunView, type UserInfo } from '@memberjunction/core';
+import { LogError, type RunView, type UserInfo } from '@memberjunction/core';
 import {
     RegisterOrderConfirmVeto,
     type OrderConfirmContext,
     type OrderConfirmVeto,
 } from '@mj-biz-apps/orders-entities';
 
-import { CallerCanReadDeals, VetoReader } from './veto-reader.js';
+import { CallerCanReadDeals, VetoReader, VetoRunView, type SeamCallerProvider } from './veto-reader.js';
 
 const DEAL_ENTITY = 'MJ_BizApps_Sales: Deals';
 const DEAL_STATUS_ENTITY = 'MJ_BizApps_Sales: Deal Status Types';
@@ -55,8 +55,14 @@ const DEAL_STATUS_ENTITY = 'MJ_BizApps_Sales: Deal Status Types';
 type OwningDeal = { DealID: string; DealNumber: string | null; DealStatusTypeID: string | null };
 
 export class DealNotWonConfirmVeto implements OrderConfirmVeto {
-    public async MayConfirm(context: OrderConfirmContext): Promise<string | null> {
-        const owners = await this.owningDeals(context.OrderHeaderID, context.ContextUser);
+    /**
+     * `context` may carry the caller's provider (`SeamCallerProvider`); both reads then run on the
+     * caller's connection. A confirm can run inside a transaction that has written the deal (a Close
+     * Won), and a read on any other connection waits on that row until the request times out.
+     */
+    public async MayConfirm(context: OrderConfirmContext & SeamCallerProvider): Promise<string | null> {
+        const views = VetoRunView(context);
+        const owners = await this.owningDeals(views, context.OrderHeaderID, context.ContextUser);
         if (owners.length === 0) {
             return null;
         }
@@ -75,6 +81,7 @@ export class DealNotWonConfirmVeto implements OrderConfirmVeto {
          * is a state nobody can read, and booking against it would be a decision made by absence.
          */
         const won = await this.wonStatusIDs(
+            views,
             [...new Set(owners.map((o) => o.DealStatusTypeID).filter((id): id is string => !!id))],
             context.ContextUser,
         );
@@ -100,8 +107,8 @@ export class DealNotWonConfirmVeto implements OrderConfirmVeto {
      * Ordered by `ID` so a host that somehow holds two reads them the same way twice, and so a
      * refusal names them in a stable order rather than whatever the view happened to return.
      */
-    private async owningDeals(orderID: string, user: UserInfo | null): Promise<OwningDeal[]> {
-        const result = await new RunView().RunView<{ ID: string; DealNumber: string | null; DealStatusTypeID: string | null }>(
+    private async owningDeals(views: RunView, orderID: string, user: UserInfo | null): Promise<OwningDeal[]> {
+        const result = await views.RunView<{ ID: string; DealNumber: string | null; DealStatusTypeID: string | null }>(
             {
                 EntityName: DEAL_ENTITY,
                 ExtraFilter: `OrderID = '${SafeID(orderID)}'`,
@@ -142,12 +149,12 @@ export class DealNotWonConfirmVeto implements OrderConfirmVeto {
      * A status id with no row back is simply absent from the set, which reads as not-won — as
      * unanswerable as a missing id, and not a win.
      */
-    private async wonStatusIDs(statusIDs: string[], user: UserInfo | null): Promise<Set<string>> {
+    private async wonStatusIDs(views: RunView, statusIDs: string[], user: UserInfo | null): Promise<Set<string>> {
         if (statusIDs.length === 0) {
             return new Set();
         }
         const list = statusIDs.map((id) => `'${SafeID(id)}'`).join(', ');
-        const result = await new RunView().RunView<{ ID: string; IsWon: boolean }>(
+        const result = await views.RunView<{ ID: string; IsWon: boolean }>(
             {
                 EntityName: DEAL_STATUS_ENTITY,
                 ExtraFilter: `ID IN (${list})`,

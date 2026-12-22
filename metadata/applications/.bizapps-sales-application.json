@@ -39,6 +39,162 @@
         }
       ]
     },
+    "relatedEntities": {
+      "MJ: Components": [
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "SalesPipelineSummaryWidget",
+            "Namespace": "Sales/Widgets",
+            "Version": "1.0.0",
+            "Title": "Deal Pipeline Summary",
+            "Description": "SQL-aggregated open, weighted, commit, and won pipeline figures with open-book attention counts.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "SalesPipelineSummaryWidget",
+            "Icon": "fa-solid fa-chart-column",
+            "Category": "Sales",
+            "SupportedSurfaces": "home,dashboard,companion",
+            "Specification": {
+              "name": "SalesPipelineSummaryWidget",
+              "namespace": "Sales/Widgets",
+              "version": "1.0.0",
+              "title": "Deal Pipeline Summary",
+              "description": "SQL-aggregated open, weighted, commit, and won pipeline figures with open-book attention counts.",
+              "type": "widget",
+              "driverClass": "SalesPipelineSummaryWidget",
+              "defaultColSpan": 6,
+              "defaultRowSpan": 2,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "companion"
+              ],
+              "selfHeaded": false
+            }
+          },
+          "primaryKey": {
+            "ID": "7B1C5056-B511-4DA1-A0A5-94C5F90061F1"
+          }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "SalesMyOpenDealsWidget",
+            "Namespace": "Sales/Widgets",
+            "Version": "1.0.0",
+            "Title": "My Open Deals",
+            "Description": "Open deals owned by the current user with stage, account, stored amount, and expected close date.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "SalesMyOpenDealsWidget",
+            "Icon": "fa-solid fa-handshake",
+            "Category": "Sales",
+            "SupportedSurfaces": "home,dashboard,companion",
+            "Specification": {
+              "name": "SalesMyOpenDealsWidget",
+              "namespace": "Sales/Widgets",
+              "version": "1.0.0",
+              "title": "My Open Deals",
+              "description": "Open deals owned by the current user with stage, account, stored amount, and expected close date.",
+              "type": "widget",
+              "driverClass": "SalesMyOpenDealsWidget",
+              "defaultColSpan": 6,
+              "defaultRowSpan": 2,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "companion"
+              ],
+              "selfHeaded": false
+            }
+          },
+          "primaryKey": {
+            "ID": "D7CE0C2D-70F7-4C53-8D1A-7F3C815DCBFB"
+          }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "SalesRecentDealActivityWidget",
+            "Namespace": "Sales/Widgets",
+            "Version": "1.0.0",
+            "Title": "Recent Deal Activity",
+            "Description": "Latest immutable stage and status transitions across deals with actor and dwell time.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "SalesRecentDealActivityWidget",
+            "Icon": "fa-solid fa-clock-rotate-left",
+            "Category": "Sales",
+            "SupportedSurfaces": "home,dashboard,desktop-widget",
+            "Specification": {
+              "name": "SalesRecentDealActivityWidget",
+              "namespace": "Sales/Widgets",
+              "version": "1.0.0",
+              "title": "Recent Deal Activity",
+              "description": "Latest immutable stage and status transitions across deals with actor and dwell time.",
+              "type": "widget",
+              "driverClass": "SalesRecentDealActivityWidget",
+              "defaultColSpan": 6,
+              "defaultRowSpan": 2,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "desktop-widget"
+              ],
+              "selfHeaded": false
+            }
+          },
+          "primaryKey": {
+            "ID": "229684A7-5850-4F18-974D-4BD0F7A1C2B0"
+          }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "SalesClosingSoonDealsWidget",
+            "Namespace": "Sales/Widgets",
+            "Version": "1.0.0",
+            "Title": "Closing Soon & At-Risk Deals",
+            "Description": "Overdue and soon-closing forecastable deals with business-day countdowns and win-risk flags.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "SalesClosingSoonDealsWidget",
+            "Icon": "fa-solid fa-triangle-exclamation",
+            "Category": "Sales",
+            "SupportedSurfaces": "home,dashboard,companion",
+            "Specification": {
+              "name": "SalesClosingSoonDealsWidget",
+              "namespace": "Sales/Widgets",
+              "version": "1.0.0",
+              "title": "Closing Soon & At-Risk Deals",
+              "description": "Overdue and soon-closing forecastable deals with business-day countdowns and win-risk flags.",
+              "type": "widget",
+              "driverClass": "SalesClosingSoonDealsWidget",
+              "defaultColSpan": 6,
+              "defaultRowSpan": 2,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "companion"
+              ],
+              "selfHeaded": false
+            }
+          },
+          "primaryKey": {
+            "ID": "23CCC08C-369A-4AAB-8C93-7FB7F0F1A4F9"
+          }
+        }
+      ]
+    },
     "primaryKey": {
       "ID": "D4F8A162-A001-4E71-B0A8-3F17C5E2D803"
     }

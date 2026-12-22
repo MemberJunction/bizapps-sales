@@ -345,6 +345,17 @@ function DayOf(value: Date | string | null | undefined): string | null {
             background: transparent; color: var(--mj-text-secondary); font: inherit; font-size: var(--mj-text-sm);
         }
         .mjs-lc-add:hover { border-color: var(--mj-brand-primary); color: var(--mj-text-primary); background: var(--mj-bg-surface-hover); }
+
+        @media (max-width: 640px) {
+            .mjs-lc { padding: var(--mj-space-3); }
+            .mjs-lc-card__top { flex-wrap: wrap; gap: var(--mj-space-2) var(--mj-space-3); }
+            .mjs-lc-card__id { flex: 1 1 calc(100% - 40px); order: 0; }
+            .mjs-lc-iconbtn { order: 1; }
+            .mjs-lc-card__qtycol { order: 2; align-items: flex-start; }
+            .mjs-lc-card__price { order: 3; flex: 1 1 0; min-width: 0; align-items: flex-start; }
+            .mjs-lc-card__tot { order: 4; flex: 0 1 auto; min-width: 0; margin-left: auto; }
+            .mjs-lc-source { white-space: normal; overflow-wrap: anywhere; }
+        }
     `],
 })
 export class MJSDealLineCardsComponent implements OnChanges {
