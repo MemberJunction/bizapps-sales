@@ -1,5 +1,11 @@
 # @mj-biz-apps/sales-entities
 
+## 7.2.0
+
+### Minor Changes
+
+- 7cbcb1f: Release `Metadata_Sync` for the four Sales dashboard widgets (`SalesPipelineSummaryWidget`, `SalesMyOpenDealsWidget`, `SalesRecentDealActivityWidget`, `SalesClosingSoonDealsWidget`) under `Sales/Widgets` so installed databases receive the `MJ: Components` rows via migrations.
+
 ## 7.1.0
 
 ### Minor Changes
