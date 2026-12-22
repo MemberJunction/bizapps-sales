@@ -38,3 +38,25 @@ jobs:
           node-version: '24'
       - name: Metadata is shipped by migrations (release seed gate)
         run: node scripts/check-release-seed-coverage.mjs
+
+  sales-guards:
+    name: 'repo: sales guards'
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: A new migration that alters a column syncs its entity's fields
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags origin "$BASE_REF"
+          BASE_SHA=$(git merge-base FETCH_HEAD HEAD)
+          node ./.github/scripts/check-migration-column-sync.mjs --self-test
+          node ./.github/scripts/check-migration-column-sync.mjs "$BASE_SHA" HEAD
