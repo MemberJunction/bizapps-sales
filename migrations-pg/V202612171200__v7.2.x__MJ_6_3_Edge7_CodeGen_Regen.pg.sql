@@ -1,6 +1,6 @@
--- @mj-pg-provenance: split-bake v1 source=V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql source-sha256=c900f896033044aec1cb59c9803242508b215db670813270af0d75de38a2f308 mode=baked
+-- @mj-pg-provenance: split-bake v1 source=V202612171200__v7.2.x__MJ_6_3_Edge7_CodeGen_Regen.sql source-sha256=89b65bcb9936cdcf403f77120acdcaa21483b1bf490a113b1def6b4eb83d1d62 mode=baked
 -- ============================================================================
--- MemberJunction PostgreSQL Migration — V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql
+-- MemberJunction PostgreSQL Migration — V202612171200__v7.2.x__MJ_6_3_Edge7_CodeGen_Regen.sql
 -- Split-and-regenerate with INLINE NATIVE CodeGen baking: hand-written DDL transpiled
 -- (AST dialect), metadata DML inline, and CodeGen objects (views/sprocs/triggers/grants)
 -- baked natively from `mj codegen`. Applies standalone via `mj migrate` — no deploy codegen.
@@ -12,7 +12,7 @@ SET search_path TO __mj_bizappssales, public;
 SET standard_conforming_strings = on;
 
 /* ============================================================================= */
-/* Migration: V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql */
+/* Migration: V202612171200__v7.2.x__MJ_6_3_Edge7_CodeGen_Regen.sql */
 /* Description: Regeneration-only CodeGen catch-up for @memberjunction/cli */
 /*              6.3.0-edge.7 against BizApps Sales v7.1.0 on a virgin MJ */
 /*              6.3.0-edge.7 database (no schema DDL changes). */
