@@ -46,7 +46,7 @@ CREATE TABLE __mj_bizappssales."SalesAccountDocument" (
   CONSTRAINT "FK_SalesAccountDocument_AccountDocumentType" FOREIGN KEY ("AccountDocumentTypeID") REFERENCES __mj_bizappssales."AccountDocumentType" (
     "ID"
   ),
-  CONSTRAINT "FK_SalesAccountDocument_Artifact" FOREIGN KEY ("ArtifactID") REFERENCES "__mj"."Artifact" (
+  CONSTRAINT "FK_SalesAccountDocument_Artifact" FOREIGN KEY ("ArtifactID") REFERENCES __mj."Artifact" (
     "ID"
   )
 );
@@ -56,7 +56,7 @@ WHERE
   "IsActive" = TRUE;
 
 ALTER TABLE __mj_bizappssales."SalesContact"
-  ADD COLUMN "DossierArtifactID" UUID NULL CONSTRAINT "FK_SalesContact_DossierArtifact" REFERENCES "__mj"."Artifact" (
+  ADD COLUMN "DossierArtifactID" UUID NULL CONSTRAINT "FK_SalesContact_DossierArtifact" REFERENCES __mj."Artifact" (
     "ID"
   );
 
@@ -99,7 +99,7 @@ COMMENT ON COLUMN __mj_bizappssales."SalesContact"."DossierArtifactID" IS 'Optio
 /* __mj_BizAppsSales after applying the additive DDL above. */
 /* ============================================================================= */
 /* SQL generated to create new entity MJ_BizApps_Sales: Sales Account Documents */
-INSERT INTO "__mj"."Entity" (
+INSERT INTO __mj."Entity" (
   "ID",
   "Name",
   "DisplayName",
@@ -147,7 +147,7 @@ VALUES
     NOW()
   );
 /* SQL generated to add entity MJ_BizApps_Sales: Sales Account Documents to application ID: '60EE99AB-09D0-4A6C-98AB-5CD0F3E9738D' */
-INSERT INTO "__mj"."ApplicationEntity" (
+INSERT INTO __mj."ApplicationEntity" (
   "ApplicationID",
   "EntityID",
   "Sequence",
@@ -161,7 +161,7 @@ VALUES
     (
       SELECT
         COALESCE(MAX("Sequence"), 0) + 1
-      FROM "__mj"."ApplicationEntity"
+      FROM __mj."ApplicationEntity"
       WHERE
         "ApplicationID" = '60EE99AB-09D0-4A6C-98AB-5CD0F3E9738D'
     ),
@@ -169,7 +169,7 @@ VALUES
     NOW()
   );
 /* SQL generated to add new permission for entity MJ_BizApps_Sales: Sales Account Documents for role UI */
-INSERT INTO "__mj"."EntityPermission" (
+INSERT INTO __mj."EntityPermission" (
   "EntityID",
   "RoleID",
   "Type",
@@ -194,14 +194,14 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityPermission"
+    FROM __mj."EntityPermission"
     WHERE
       "EntityID" = CAST('214a2ff7-f3b3-4ae7-b24a-98a7b09a85b9' AS UUID)
       AND "RoleID" = CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID)
       AND "Type" = 'Allow'
   );
 /* SQL generated to add new permission for entity MJ_BizApps_Sales: Sales Account Documents for role Developer */
-INSERT INTO "__mj"."EntityPermission" (
+INSERT INTO __mj."EntityPermission" (
   "EntityID",
   "RoleID",
   "Type",
@@ -226,14 +226,14 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityPermission"
+    FROM __mj."EntityPermission"
     WHERE
       "EntityID" = CAST('214a2ff7-f3b3-4ae7-b24a-98a7b09a85b9' AS UUID)
       AND "RoleID" = CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID)
       AND "Type" = 'Allow'
   );
 /* SQL generated to add new permission for entity MJ_BizApps_Sales: Sales Account Documents for role Integration */
-INSERT INTO "__mj"."EntityPermission" (
+INSERT INTO __mj."EntityPermission" (
   "EntityID",
   "RoleID",
   "Type",
@@ -258,14 +258,14 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityPermission"
+    FROM __mj."EntityPermission"
     WHERE
       "EntityID" = CAST('214a2ff7-f3b3-4ae7-b24a-98a7b09a85b9' AS UUID)
       AND "RoleID" = CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID)
       AND "Type" = 'Allow'
   );
 /* SQL generated to create new entity MJ_BizApps_Sales: Account Document Types */
-INSERT INTO "__mj"."Entity" (
+INSERT INTO __mj."Entity" (
   "ID",
   "Name",
   "DisplayName",
@@ -313,7 +313,7 @@ VALUES
     NOW()
   );
 /* SQL generated to add entity MJ_BizApps_Sales: Account Document Types to application ID: '60EE99AB-09D0-4A6C-98AB-5CD0F3E9738D' */
-INSERT INTO "__mj"."ApplicationEntity" (
+INSERT INTO __mj."ApplicationEntity" (
   "ApplicationID",
   "EntityID",
   "Sequence",
@@ -327,7 +327,7 @@ VALUES
     (
       SELECT
         COALESCE(MAX("Sequence"), 0) + 1
-      FROM "__mj"."ApplicationEntity"
+      FROM __mj."ApplicationEntity"
       WHERE
         "ApplicationID" = '60EE99AB-09D0-4A6C-98AB-5CD0F3E9738D'
     ),
@@ -335,7 +335,7 @@ VALUES
     NOW()
   );
 /* SQL generated to add new permission for entity MJ_BizApps_Sales: Account Document Types for role UI */
-INSERT INTO "__mj"."EntityPermission" (
+INSERT INTO __mj."EntityPermission" (
   "EntityID",
   "RoleID",
   "Type",
@@ -360,14 +360,14 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityPermission"
+    FROM __mj."EntityPermission"
     WHERE
       "EntityID" = CAST('32f5cf3f-5369-40f3-b579-238f0d55ce2d' AS UUID)
       AND "RoleID" = CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID)
       AND "Type" = 'Allow'
   );
 /* SQL generated to add new permission for entity MJ_BizApps_Sales: Account Document Types for role Developer */
-INSERT INTO "__mj"."EntityPermission" (
+INSERT INTO __mj."EntityPermission" (
   "EntityID",
   "RoleID",
   "Type",
@@ -392,14 +392,14 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityPermission"
+    FROM __mj."EntityPermission"
     WHERE
       "EntityID" = CAST('32f5cf3f-5369-40f3-b579-238f0d55ce2d' AS UUID)
       AND "RoleID" = CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID)
       AND "Type" = 'Allow'
   );
 /* SQL generated to add new permission for entity MJ_BizApps_Sales: Account Document Types for role Integration */
-INSERT INTO "__mj"."EntityPermission" (
+INSERT INTO __mj."EntityPermission" (
   "EntityID",
   "RoleID",
   "Type",
@@ -424,7 +424,7 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityPermission"
+    FROM __mj."EntityPermission"
     WHERE
       "EntityID" = CAST('32f5cf3f-5369-40f3-b579-238f0d55ce2d' AS UUID)
       AND "RoleID" = CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID)
@@ -544,132 +544,132 @@ ALTER TABLE __mj_bizappssales."SalesAccountDocument" ALTER COLUMN "__mj_UpdatedA
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '57ba89cb-0a7f-486e-9a16-655783542dcb' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'ID')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('57ba89cb-0a7f-486e-9a16-655783542dcb', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'ID', 'ID', 'Unique identifier for the account document type.', 'uniqueidentifier', 16, 0, 0, FALSE, 'newsequentialid()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '57ba89cb-0a7f-486e-9a16-655783542dcb' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'ID')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('57ba89cb-0a7f-486e-9a16-655783542dcb', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'ID', 'ID', 'Unique identifier for the account document type.', 'uniqueidentifier', 16, 0, 0, FALSE, 'newsequentialid()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = 'e9ac8c67-545f-494a-8627-087b5baeb270' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'Code')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('e9ac8c67-545f-494a-8627-087b5baeb270', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'Code', 'Code', 'Short lookup code for the account document type (e.g., ACCOUNT_PLAN, ACCOUNT_DOSSIER, STRAWMAN). Code never branches on this column; callers select types by configured AccountDocumentTypeID or display metadata.', 'nvarchar', 80, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, TRUE, FALSE, TRUE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = 'e9ac8c67-545f-494a-8627-087b5baeb270' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'Code')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('e9ac8c67-545f-494a-8627-087b5baeb270', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'Code', 'Code', 'Short lookup code for the account document type (e.g., ACCOUNT_PLAN, ACCOUNT_DOSSIER, STRAWMAN). Code never branches on this column; callers select types by configured AccountDocumentTypeID or display metadata.', 'nvarchar', 80, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, TRUE, FALSE, TRUE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '367f2e40-56fb-4337-aa51-0160aabf4883' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'Name')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('367f2e40-56fb-4337-aa51-0160aabf4883', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'Name', 'Name', 'Human-readable display name for the account document type.', 'nvarchar', 200, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '367f2e40-56fb-4337-aa51-0160aabf4883' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'Name')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('367f2e40-56fb-4337-aa51-0160aabf4883', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'Name', 'Name', 'Human-readable display name for the account document type.', 'nvarchar', 200, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '11f942b0-1225-441d-a85b-037552ba7c93' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'Description')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('11f942b0-1225-441d-a85b-037552ba7c93', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'Description', 'Description', 'Optional description explaining the purpose and lifecycle of this account document type.', 'nvarchar', -1, 0, 0, TRUE, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '11f942b0-1225-441d-a85b-037552ba7c93' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'Description')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('11f942b0-1225-441d-a85b-037552ba7c93', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'Description', 'Description', 'Optional description explaining the purpose and lifecycle of this account document type.', 'nvarchar', -1, 0, 0, TRUE, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '1d6f3b55-6452-4030-9232-2ff685788b9a' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'DisplayRank')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('1d6f3b55-6452-4030-9232-2ff685788b9a', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'DisplayRank', 'Display Rank', 'Sort order for rendering account document types in selectors and lists.', 'int', 4, 10, 0, FALSE, '(0)', FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '1d6f3b55-6452-4030-9232-2ff685788b9a' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'DisplayRank')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('1d6f3b55-6452-4030-9232-2ff685788b9a', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'DisplayRank', 'Display Rank', 'Sort order for rendering account document types in selectors and lists.', 'int', 4, 10, 0, FALSE, '(0)', FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = 'bb927a91-29a9-4ffe-9695-562c2f79c1ff' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'IsActive')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('bb927a91-29a9-4ffe-9695-562c2f79c1ff', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'IsActive', 'Is Active', 'Whether this account document type is active and selectable for new documents.', 'bit', 1, 1, 0, FALSE, '(1)', FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = 'bb927a91-29a9-4ffe-9695-562c2f79c1ff' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = 'IsActive')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('bb927a91-29a9-4ffe-9695-562c2f79c1ff', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), 'IsActive', 'Is Active', 'Whether this account document type is active and selectable for new documents.', 'bit', 1, 1, 0, FALSE, '(1)', FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '67588a52-e3e6-4d27-bfa1-032a92a4d752' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = '__mj_CreatedAt')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('67588a52-e3e6-4d27-bfa1-032a92a4d752', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), '__mj_CreatedAt', 'Created At', NULL, 'datetimeoffset', 10, 34, 7, FALSE, 'getutcdate()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '67588a52-e3e6-4d27-bfa1-032a92a4d752' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = '__mj_CreatedAt')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('67588a52-e3e6-4d27-bfa1-032a92a4d752', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), '__mj_CreatedAt', 'Created At', NULL, 'datetimeoffset', 10, 34, 7, FALSE, 'getutcdate()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '83b436e8-c946-419f-a917-072f1e4a43d5' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = '__mj_UpdatedAt')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('83b436e8-c946-419f-a917-072f1e4a43d5', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), '__mj_UpdatedAt', 'Updated At', NULL, 'datetimeoffset', 10, 34, 7, FALSE, 'getutcdate()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '83b436e8-c946-419f-a917-072f1e4a43d5' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "Name" = '__mj_UpdatedAt')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('83b436e8-c946-419f-a917-072f1e4a43d5', '32F5CF3F-5369-40F3-B579-238F0D55CE2D' /* Entity: MJ_BizApps_Sales: Account Document Types */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'), '__mj_UpdatedAt', 'Updated At', NULL, 'datetimeoffset', 10, 34, 7, FALSE, 'getutcdate()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '9055ee28-b394-40f6-b3d1-f38d2af96a59' OR ("EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D' AND "Name" = 'DossierArtifactID')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('9055ee28-b394-40f6-b3d1-f38d2af96a59', '530174B2-654E-4E14-BF28-3EF29AC9833D' /* Entity: MJ_BizApps_Sales: Sales Contacts */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'), 'DossierArtifactID', 'Dossier Artifact ID', 'Optional foreign key referencing the MJ Docs (MJ: Artifacts) individual person dossier for this SalesContact.', 'uniqueidentifier', 16, 0, 0, TRUE, NULL, FALSE, TRUE, FALSE, FALSE, 'F48D2341-8667-40BB-BCA8-87D7F80E16CD', 'ID', FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '9055ee28-b394-40f6-b3d1-f38d2af96a59' OR ("EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D' AND "Name" = 'DossierArtifactID')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('9055ee28-b394-40f6-b3d1-f38d2af96a59', '530174B2-654E-4E14-BF28-3EF29AC9833D' /* Entity: MJ_BizApps_Sales: Sales Contacts */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'), 'DossierArtifactID', 'Dossier Artifact ID', 'Optional foreign key referencing the MJ Docs (MJ: Artifacts) individual person dossier for this SalesContact.', 'uniqueidentifier', 16, 0, 0, TRUE, NULL, FALSE, TRUE, FALSE, FALSE, 'F48D2341-8667-40BB-BCA8-87D7F80E16CD', 'ID', FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '2e73d55a-2e05-4494-81bc-17ecebe67d7d' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'ID')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('2e73d55a-2e05-4494-81bc-17ecebe67d7d', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'ID', 'ID', 'Unique identifier for the sales account document link.', 'uniqueidentifier', 16, 0, 0, FALSE, 'newsequentialid()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '2e73d55a-2e05-4494-81bc-17ecebe67d7d' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'ID')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('2e73d55a-2e05-4494-81bc-17ecebe67d7d', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'ID', 'ID', 'Unique identifier for the sales account document link.', 'uniqueidentifier', 16, 0, 0, FALSE, 'newsequentialid()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '7a08bf6c-4bcf-439c-8c27-33740ef44a64' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'SalesAccountID')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('7a08bf6c-4bcf-439c-8c27-33740ef44a64', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'SalesAccountID', 'Sales Account ID', 'Foreign key referencing the SalesAccount this document belongs to. Record access inherits from this parent account.', 'uniqueidentifier', 16, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A', 'ID', FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '7a08bf6c-4bcf-439c-8c27-33740ef44a64' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'SalesAccountID')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('7a08bf6c-4bcf-439c-8c27-33740ef44a64', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'SalesAccountID', 'Sales Account ID', 'Foreign key referencing the SalesAccount this document belongs to. Record access inherits from this parent account.', 'uniqueidentifier', 16, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A', 'ID', FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '1039fdde-0c78-4e6f-b73d-05dab63bc784' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'AccountDocumentTypeID')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('1039fdde-0c78-4e6f-b73d-05dab63bc784', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'AccountDocumentTypeID', 'Account Document Type ID', 'Foreign key referencing AccountDocumentType classifying this document.', 'uniqueidentifier', 16, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, '32F5CF3F-5369-40F3-B579-238F0D55CE2D', 'ID', FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '1039fdde-0c78-4e6f-b73d-05dab63bc784' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'AccountDocumentTypeID')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('1039fdde-0c78-4e6f-b73d-05dab63bc784', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'AccountDocumentTypeID', 'Account Document Type ID', 'Foreign key referencing AccountDocumentType classifying this document.', 'uniqueidentifier', 16, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, '32F5CF3F-5369-40F3-B579-238F0D55CE2D', 'ID', FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = 'd72f7153-7678-445d-8943-6c9dabcbbaf0' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'ArtifactID')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('d72f7153-7678-445d-8943-6c9dabcbbaf0', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'ArtifactID', 'Artifact ID', 'Foreign key referencing the backing MJ Docs (MJ: Artifacts) record.', 'uniqueidentifier', 16, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, 'F48D2341-8667-40BB-BCA8-87D7F80E16CD', 'ID', FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = 'd72f7153-7678-445d-8943-6c9dabcbbaf0' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'ArtifactID')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('d72f7153-7678-445d-8943-6c9dabcbbaf0', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'ArtifactID', 'Artifact ID', 'Foreign key referencing the backing MJ Docs (MJ: Artifacts) record.', 'uniqueidentifier', 16, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, 'F48D2341-8667-40BB-BCA8-87D7F80E16CD', 'ID', FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = 'bc6be95b-adb8-4ec1-be9b-9adeed9113ac' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'Title')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('bc6be95b-adb8-4ec1-be9b-9adeed9113ac', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'Title', 'Title', 'Display title of the account document.', 'nvarchar', 510, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = 'bc6be95b-adb8-4ec1-be9b-9adeed9113ac' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'Title')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('bc6be95b-adb8-4ec1-be9b-9adeed9113ac', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'Title', 'Title', 'Display title of the account document.', 'nvarchar', 510, 0, 0, FALSE, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '4f8edb1d-d370-4df8-8b5b-315abbdd2f36' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'IsActive')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('4f8edb1d-d370-4df8-8b5b-315abbdd2f36', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'IsActive', 'Is Active', 'True for the single active document per (SalesAccountID, AccountDocumentTypeID); set to false when superseded.', 'bit', 1, 1, 0, FALSE, '(1)', FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '4f8edb1d-d370-4df8-8b5b-315abbdd2f36' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'IsActive')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('4f8edb1d-d370-4df8-8b5b-315abbdd2f36', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'IsActive', 'Is Active', 'True for the single active document per (SalesAccountID, AccountDocumentTypeID); set to false when superseded.', 'bit', 1, 1, 0, FALSE, '(1)', FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = 'e3df350d-d38f-4524-a47a-e3879272f4ee' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'LastResearchedAt')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('e3df350d-d38f-4524-a47a-e3879272f4ee', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'LastResearchedAt', 'Last Researched At', 'UTC timestamp when this document was last refreshed or researched.', 'datetimeoffset', 10, 34, 7, TRUE, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = 'e3df350d-d38f-4524-a47a-e3879272f4ee' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'LastResearchedAt')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('e3df350d-d38f-4524-a47a-e3879272f4ee', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'LastResearchedAt', 'Last Researched At', 'UTC timestamp when this document was last refreshed or researched.', 'datetimeoffset', 10, 34, 7, TRUE, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = 'bee21d0d-37e9-42b8-8507-522a4c09bae1' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = '__mj_CreatedAt')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('bee21d0d-37e9-42b8-8507-522a4c09bae1', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), '__mj_CreatedAt', 'Created At', NULL, 'datetimeoffset', 10, 34, 7, FALSE, 'getutcdate()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = 'bee21d0d-37e9-42b8-8507-522a4c09bae1' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = '__mj_CreatedAt')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('bee21d0d-37e9-42b8-8507-522a4c09bae1', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), '__mj_CreatedAt', 'Created At', NULL, 'datetimeoffset', 10, 34, 7, FALSE, 'getutcdate()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '5ce19250-cf72-4630-ad1c-92330157c62c' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = '__mj_UpdatedAt')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('5ce19250-cf72-4630-ad1c-92330157c62c', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), '__mj_UpdatedAt', 'Updated At', NULL, 'datetimeoffset', 10, 34, 7, FALSE, 'getutcdate()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '5ce19250-cf72-4630-ad1c-92330157c62c' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = '__mj_UpdatedAt')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('5ce19250-cf72-4630-ad1c-92330157c62c', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), '__mj_UpdatedAt', 'Updated At', NULL, 'datetimeoffset', 10, 34, 7, FALSE, 'getutcdate()', FALSE, FALSE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 /* SQL text to sync entity unique keys (2 added, 0 updated, 0 removed) */
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -684,7 +684,7 @@ VALUES
     'SalesAccountID,AccountDocumentTypeID',
     '([IsActive]=(1))'
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -700,7 +700,7 @@ VALUES
     NULL
   );
 /* SQL text to sync entity indexes (4 added, 0 updated, 0 removed) */
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -733,12 +733,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'
       AND "existing"."Name" = 'PK_SalesAccountDocument'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -755,7 +755,7 @@ SELECT
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'
   AND "ei"."Name" = 'PK_SalesAccountDocument'
@@ -763,11 +763,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -800,12 +800,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'
       AND "existing"."Name" = 'UX_SalesAccountDocument_AccountType_Active'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -822,7 +822,7 @@ SELECT
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'
   AND "ei"."Name" = 'UX_SalesAccountDocument_AccountType_Active'
@@ -830,11 +830,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -851,7 +851,7 @@ SELECT
   2,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'
   AND "ei"."Name" = 'UX_SalesAccountDocument_AccountType_Active'
@@ -859,11 +859,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 2
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -896,12 +896,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'
       AND "existing"."Name" = 'PK_AccountDocumentType'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -918,7 +918,7 @@ SELECT
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'
   AND "ei"."Name" = 'PK_AccountDocumentType'
@@ -926,11 +926,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -963,12 +963,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'
       AND "existing"."Name" = 'UQ_AccountDocumentType_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -985,7 +985,7 @@ SELECT
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D'
   AND "ei"."Name" = 'UQ_AccountDocumentType_Code'
@@ -993,12 +993,12 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
 /* Deterministic search-flag hygiene — seed name fields */
-UPDATE "__mj"."EntityField" SET "IncludeInUserSearchAPI" = TRUE, "UserSearchPredicateAPI" = 'BeginsWith'
+UPDATE __mj."EntityField" SET "IncludeInUserSearchAPI" = TRUE, "UserSearchPredicateAPI" = 'BeginsWith'
 WHERE
   "ID" IN (
     SELECT
@@ -1007,8 +1007,8 @@ WHERE
       SELECT
         "f"."ID",
         ROW_NUMBER() OVER (PARTITION BY "f"."EntityID" ORDER BY "f"."Sequence", "f"."Name") AS "rn"
-      FROM "__mj"."EntityField" AS "f"
-      INNER JOIN "__mj"."Entity" AS "e"
+      FROM __mj."EntityField" AS "f"
+      INNER JOIN __mj."Entity" AS "e"
         ON "e"."ID" = "f"."EntityID"
       WHERE
         LOWER("f"."Name") IN (
@@ -1108,7 +1108,7 @@ WHERE
         AND NOT EXISTS(
           SELECT
             1
-          FROM "__mj"."EntityField" AS "f2"
+          FROM __mj."EntityField" AS "f2"
           WHERE
             "f2"."EntityID" = "e"."ID" AND "f2"."IncludeInUserSearchAPI" = TRUE
         )
@@ -1120,57 +1120,57 @@ WHERE
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityRelationship" WHERE "ID" = '7fbc4711-5d73-4ed7-a025-5c08a9d5253d' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "RelatedEntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "RelatedEntityJoinField" = 'AccountDocumentTypeID')) THEN
-    INSERT INTO "__mj"."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('7fbc4711-5d73-4ed7-a025-5c08a9d5253d', '32F5CF3F-5369-40F3-B579-238F0D55CE2D', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9', 'AccountDocumentTypeID', 'One To Many', TRUE, TRUE, 1, NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityRelationship" WHERE "ID" = '7fbc4711-5d73-4ed7-a025-5c08a9d5253d' OR ("EntityID" = '32F5CF3F-5369-40F3-B579-238F0D55CE2D' AND "RelatedEntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "RelatedEntityJoinField" = 'AccountDocumentTypeID')) THEN
+    INSERT INTO __mj."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('7fbc4711-5d73-4ed7-a025-5c08a9d5253d', '32F5CF3F-5369-40F3-B579-238F0D55CE2D', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9', 'AccountDocumentTypeID', 'One To Many', TRUE, TRUE, 1, NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityRelationship" WHERE "ID" = '6cd2c36c-0941-434e-b0c5-c31a9bbb92e8' OR ("EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A' AND "RelatedEntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "RelatedEntityJoinField" = 'SalesAccountID')) THEN
-    INSERT INTO "__mj"."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('6cd2c36c-0941-434e-b0c5-c31a9bbb92e8', '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9', 'SalesAccountID', 'One To Many', TRUE, TRUE, 2, NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityRelationship" WHERE "ID" = '6cd2c36c-0941-434e-b0c5-c31a9bbb92e8' OR ("EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A' AND "RelatedEntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "RelatedEntityJoinField" = 'SalesAccountID')) THEN
+    INSERT INTO __mj."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('6cd2c36c-0941-434e-b0c5-c31a9bbb92e8', '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9', 'SalesAccountID', 'One To Many', TRUE, TRUE, 2, NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityRelationship" WHERE "ID" = 'b2ee2e72-56c1-4885-8d14-138b65340b7d' OR ("EntityID" = 'F48D2341-8667-40BB-BCA8-87D7F80E16CD' AND "RelatedEntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D' AND "RelatedEntityJoinField" = 'DossierArtifactID')) THEN
-    INSERT INTO "__mj"."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('b2ee2e72-56c1-4885-8d14-138b65340b7d', 'F48D2341-8667-40BB-BCA8-87D7F80E16CD', '530174B2-654E-4E14-BF28-3EF29AC9833D', 'DossierArtifactID', 'One To Many', TRUE, TRUE, 13, NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityRelationship" WHERE "ID" = 'b2ee2e72-56c1-4885-8d14-138b65340b7d' OR ("EntityID" = 'F48D2341-8667-40BB-BCA8-87D7F80E16CD' AND "RelatedEntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D' AND "RelatedEntityJoinField" = 'DossierArtifactID')) THEN
+    INSERT INTO __mj."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('b2ee2e72-56c1-4885-8d14-138b65340b7d', 'F48D2341-8667-40BB-BCA8-87D7F80E16CD', '530174B2-654E-4E14-BF28-3EF29AC9833D', 'DossierArtifactID', 'One To Many', TRUE, TRUE, 13, NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityRelationship" WHERE "ID" = '624d5df5-1aff-410f-b321-9665f1380ccc' OR ("EntityID" = 'F48D2341-8667-40BB-BCA8-87D7F80E16CD' AND "RelatedEntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "RelatedEntityJoinField" = 'ArtifactID')) THEN
-    INSERT INTO "__mj"."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('624d5df5-1aff-410f-b321-9665f1380ccc', 'F48D2341-8667-40BB-BCA8-87D7F80E16CD', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9', 'ArtifactID', 'One To Many', TRUE, TRUE, 14, NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityRelationship" WHERE "ID" = '624d5df5-1aff-410f-b321-9665f1380ccc' OR ("EntityID" = 'F48D2341-8667-40BB-BCA8-87D7F80E16CD' AND "RelatedEntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "RelatedEntityJoinField" = 'ArtifactID')) THEN
+    INSERT INTO __mj."EntityRelationship" ("ID", "EntityID", "RelatedEntityID", "RelatedEntityJoinField", "Type", "BundleInAPI", "DisplayInForm", "Sequence", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('624d5df5-1aff-410f-b321-9665f1380ccc', 'F48D2341-8667-40BB-BCA8-87D7F80E16CD', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9', 'ArtifactID', 'One To Many', TRUE, TRUE, 14, NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '1691a0e9-ec13-43de-9d35-3d2d2d27ed15' OR ("EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D' AND "Name" = 'DossierArtifact')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('1691a0e9-ec13-43de-9d35-3d2d2d27ed15', '530174B2-654E-4E14-BF28-3EF29AC9833D' /* Entity: MJ_BizApps_Sales: Sales Contacts */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'), 'DossierArtifact', 'Dossier Artifact', NULL, 'nvarchar', 510, 0, 0, TRUE, NULL, FALSE, FALSE, TRUE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '1691a0e9-ec13-43de-9d35-3d2d2d27ed15' OR ("EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D' AND "Name" = 'DossierArtifact')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('1691a0e9-ec13-43de-9d35-3d2d2d27ed15', '530174B2-654E-4E14-BF28-3EF29AC9833D' /* Entity: MJ_BizApps_Sales: Sales Contacts */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'), 'DossierArtifact', 'Dossier Artifact', NULL, 'nvarchar', 510, 0, 0, TRUE, NULL, FALSE, FALSE, TRUE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = 'ac8eb369-f380-4e49-ad9b-cae3000adb44' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'SalesAccount')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('ac8eb369-f380-4e49-ad9b-cae3000adb44', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'SalesAccount', 'Sales Account', NULL, 'nvarchar', 510, 0, 0, TRUE, NULL, FALSE, FALSE, TRUE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = 'ac8eb369-f380-4e49-ad9b-cae3000adb44' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'SalesAccount')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('ac8eb369-f380-4e49-ad9b-cae3000adb44', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'SalesAccount', 'Sales Account', NULL, 'nvarchar', 510, 0, 0, TRUE, NULL, FALSE, FALSE, TRUE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '4799eeb1-7226-4bce-acbc-61babe4aa044' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'AccountDocumentType')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('4799eeb1-7226-4bce-acbc-61babe4aa044', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'AccountDocumentType', 'Account Document Type', NULL, 'nvarchar', 200, 0, 0, TRUE, NULL, FALSE, FALSE, TRUE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '4799eeb1-7226-4bce-acbc-61babe4aa044' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'AccountDocumentType')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('4799eeb1-7226-4bce-acbc-61babe4aa044', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'AccountDocumentType', 'Account Document Type', NULL, 'nvarchar', 200, 0, 0, TRUE, NULL, FALSE, FALSE, TRUE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '2e4c5909-3837-49da-b3f4-46e8e3042e61' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'Artifact')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('2e4c5909-3837-49da-b3f4-46e8e3042e61', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'Artifact', 'Artifact', NULL, 'nvarchar', 510, 0, 0, TRUE, NULL, FALSE, FALSE, TRUE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '2e4c5909-3837-49da-b3f4-46e8e3042e61' OR ("EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' AND "Name" = 'Artifact')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('2e4c5909-3837-49da-b3f4-46e8e3042e61', '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9' /* Entity: MJ_BizApps_Sales: Sales Account Documents */, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '214A2FF7-F3B3-4AE7-B24A-98A7B09A85B9'), 'Artifact', 'Artifact', NULL, 'nvarchar', 510, 0, 0, TRUE, NULL, FALSE, FALSE, TRUE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
@@ -1203,10 +1203,17 @@ FROM
     "__mj_bizappssales"."AccountDocumentType" AS a
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -1251,7 +1258,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -1267,16 +1274,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -1321,13 +1331,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -1349,22 +1364,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -1383,12 +1401,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -1408,8 +1447,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwAccountDocumentTypes', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwAccountDocumentTypes', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwAccountDocumentTypes" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwAccountDocumentTypes', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwAccountDocumentTypes', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -1447,7 +1524,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -1455,36 +1532,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -1493,17 +1624,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwAccountDocumentTypes" FROM PUBLIC;
 DO $$
@@ -1937,10 +2133,15 @@ DECLARE
 AS
 SELECT
     s.*,
+    mjBizAppsSalesSalesAccount_SalesAccountID."Name" AS "SalesAccount",
     mjBizAppsSalesAccountDocumentType_AccountDocumentTypeID."Name" AS "AccountDocumentType",
     MJArtifact_ArtifactID."Name" AS "Artifact"
 FROM
     "__mj_bizappssales"."SalesAccountDocument" AS s
+LEFT OUTER JOIN
+    "__mj_bizappssales"."vwSalesAccounts" AS mjBizAppsSalesSalesAccount_SalesAccountID
+  ON
+    "s"."SalesAccountID" = mjBizAppsSalesSalesAccount_SalesAccountID."ID"
 LEFT OUTER JOIN
     "__mj_bizappssales"."AccountDocumentType" AS mjBizAppsSalesAccountDocumentType_AccountDocumentTypeID
   ON
@@ -1951,10 +2152,17 @@ LEFT OUTER JOIN
     "s"."ArtifactID" = MJArtifact_ArtifactID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -1999,7 +2207,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -2015,16 +2223,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -2069,13 +2280,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -2097,22 +2313,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -2131,12 +2350,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -2156,8 +2396,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwSalesAccountDocuments', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwSalesAccountDocuments', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwSalesAccountDocuments" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwSalesAccountDocuments', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwSalesAccountDocuments', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -2195,7 +2473,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -2203,36 +2481,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -2241,17 +2573,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwSalesAccountDocuments" FROM PUBLIC;
 DO $$
@@ -2782,10 +3179,17 @@ LEFT OUTER JOIN
     "s"."DossierArtifactID" = MJArtifact_DossierArtifactID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -2830,7 +3234,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -2846,16 +3250,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -2900,13 +3307,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -2928,22 +3340,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -2962,12 +3377,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -2987,8 +3423,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwSalesContactsGenerated', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwSalesContactsGenerated', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwSalesContactsGenerated" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwSalesContactsGenerated', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwSalesContactsGenerated', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -3026,7 +3500,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -3034,36 +3508,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -3072,17 +3600,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 
 DO $if_view_exists$

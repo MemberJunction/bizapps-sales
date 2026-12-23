@@ -16,7 +16,8 @@ function deferredEntitySchema<Fields extends z.ZodRawShape>(build: () => ReturnT
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Account Document Types
  */
-export const mjBizAppsSalesAccountDocumentTypeSchema = z.object({
+export const mjBizAppsSalesAccountDocumentTypeSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -60,6 +61,7 @@ export const mjBizAppsSalesAccountDocumentTypeSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesAccountDocumentTypeEntityType = z.infer<typeof mjBizAppsSalesAccountDocumentTypeSchema>;
@@ -1865,7 +1867,8 @@ export type mjBizAppsSalesPipelineEntityType = z.infer<typeof mjBizAppsSalesPipe
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Sales Account Documents
  */
-export const mjBizAppsSalesSalesAccountDocumentSchema = z.object({
+export const mjBizAppsSalesSalesAccountDocumentSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -1928,6 +1931,7 @@ export const mjBizAppsSalesSalesAccountDocumentSchema = z.object({
         * * Field Name: Artifact
         * * Display Name: Artifact
         * * SQL Data Type: nvarchar(255)`),
+  });
 });
 
 export type mjBizAppsSalesSalesAccountDocumentEntityType = z.infer<typeof mjBizAppsSalesSalesAccountDocumentSchema>;
