@@ -1,4 +1,4 @@
--- @mj-pg-provenance: split-bake v1 source=V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql source-sha256=f48ab9fd4053a5212cadc8f3335cdd043288eaeecd0c2b90c3fab0123a61d4a1 mode=baked
+-- @mj-pg-provenance: split-bake v1 source=V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql source-sha256=c900f896033044aec1cb59c9803242508b215db670813270af0d75de38a2f308 mode=baked
 -- ============================================================================
 -- MemberJunction PostgreSQL Migration — V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql
 -- Split-and-regenerate with INLINE NATIVE CodeGen baking: hand-written DDL transpiled
@@ -14,17 +14,17 @@ SET standard_conforming_strings = on;
 /* ============================================================================= */
 /* Migration: V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql */
 /* Description: Regeneration-only CodeGen catch-up for @memberjunction/cli */
-/*              6.3.0-edge.4 against BizApps Sales origin/next (f4479aaa) on a */
-/*              virgin MJ 6.3.0-edge.4 database (no schema DDL changes). */
+/*              6.3.0-edge.7 against BizApps Sales v7.1.0 on a virgin MJ */
+/*              6.3.0-edge.7 database (no schema DDL changes). */
 /* Precedent:   V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.sql */
 /* ============================================================================= */
 /* ============================================================================= */
 /* CODEGEN OUTPUT — GENERATED CODE BELOW THIS LINE. DO NOT EDIT BY HAND. */
 /* ============================================================================= */
-/* Source: CodeGen_Run_2026-12-17_17-17-38.sql (captured with mj codegen --skipfiles --no-ai) */
+/* Source: CodeGen_Run_2026-12-23_04-30-45.sql (captured with mj codegen on @memberjunction/cli@6.3.0-edge.7) */
 /* ============================================================================= */
 /* SQL text to sync entity unique keys (17 added, 0 updated, 0 removed) */
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -33,13 +33,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    '957aefc2-48bd-4c59-8461-24c3b7d6abe1',
+    '91c1f6c6-dc6a-4566-ae48-c7c16c99983f',
     '27E8D79F-A8E2-4AC1-B208-5A0F11416197',
     'UQ_DealStatusType_Code',
     'Code',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -48,13 +48,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    '585c203c-4df9-478f-93c6-16e13afa946e',
+    'aa8ef42e-c13a-4060-a8ba-0619b2010838',
     '49B11108-EDB9-41F8-AE0F-959FFB95285B',
     'UQ_AccountType_Code',
     'Code',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -63,13 +63,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    'e4a8d670-34e2-4a3c-a454-501b137e46e3',
+    '2d17b3ff-c4d3-43bc-8a30-61833011162f',
     '4C180A97-7A9A-4277-8A97-1632A19CB22D',
     'UQ_BuyingRoleType_Code',
     'Code',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -78,13 +78,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    'e149976d-5564-45a2-98a7-2f489d5edc94',
+    '347f2426-b527-47d7-aa82-15c67f03a637',
     '521B0001-BBDC-4E58-9140-84684053E091',
     'UQ_PipelineCompany_Pipeline_Company',
     'PipelineID,CompanyID',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -93,13 +93,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    '54993705-29f1-4f38-90e1-560a3d8ad3fd',
+    '683e854d-220e-492d-8343-3abea9ef39e3',
     '5F0A310E-94EE-47C2-9BBF-0F45FDC37E07',
     'UQ_DealType_Code',
     'Code',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -108,13 +108,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    '61bf20be-82ca-4e0a-97cb-cccaed3a6170',
+    '068a2c95-6cb6-4fed-af56-51a696223c3c',
     '6F9CEC8B-ED51-40DF-9308-C6E8CF8D0212',
     'UQ_LeadSourceType_Code',
     'Code',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -123,13 +123,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    '39f34a5f-819d-46a2-ad66-0ee640d3e52d',
+    '54413f2a-f524-41b9-b283-0b78055bcf14',
     '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
     'UQ_Deal_DealNumber',
     'DealNumber',
     '([DealNumber] IS NOT NULL)'
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -138,13 +138,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    '9db3f94f-7df8-417a-9cc4-a573708572e6',
+    'ecb1d112-e8a5-4c99-a8a9-96fc5ed9a136',
     '7E187729-0E0C-4ED6-AE5A-FFD14452BF2A',
     'UQ_LifecycleStageType_Code',
     'Code',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -153,13 +153,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    'de69af8d-84d2-48f1-8249-d38a03876efa',
+    'ea432c11-fce5-4017-a833-71e7a6a51dc1',
     '827FE4A6-F190-4D4C-A042-9A31FD695886',
     'UQ_LossReason_Code',
     'Code',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -168,13 +168,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    'eb948124-53ed-42ac-b215-0acfa2b3c203',
+    '2ef6f234-c690-4f28-97e7-c72739e0bbd7',
     '84246B5D-4431-489A-9186-DF3C6DE711EA',
     'UQ_DealDigestRecipient',
     'DealDigestAudienceTypeID,CompanyID,EmployeeID',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -183,13 +183,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    'c6bdbd9e-1e83-4657-b1f9-407ad5cb7e77',
+    '6ab5793c-2386-497e-a049-e3dc6e2a3ef6',
     '862535EB-36DD-4434-8B4E-E256363E781F',
     'UQ_DealContactRole_Deal_Contact_Role',
     'DealID,SalesContactID,BuyingRoleTypeID',
     '([BuyingRoleTypeID] IS NOT NULL)'
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -198,13 +198,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    'aa6904b8-9903-4799-9801-f8754c852cfa',
+    '3102b0c1-4e53-4cf1-9a63-9ac3b895204e',
     'A5BC9EE5-4C4E-408B-BB07-3C718227B616',
     'UQ_DealTeamMember_Deal_Employee_Role',
     'DealID,EmployeeID,DealRoleID',
     '([EmployeeID] IS NOT NULL)'
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -213,13 +213,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    'd02ee32a-ab46-47d8-95f4-6a7a9c5d7fa2',
+    'd50b7ce6-8102-4a51-a3f4-62255cf20221',
     'A5BC9EE5-4C4E-408B-BB07-3C718227B616',
     'UQ_DealTeamMember_Deal_Person_Role',
     'DealID,PersonID,DealRoleID',
     '([PersonID] IS NOT NULL)'
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -228,13 +228,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    'abb7fd69-88c9-4655-a215-c995d4eeba78',
+    'fdfd7f7f-d9f5-4da9-a7b8-6abb377b817c',
     'B16A4047-9415-4F1B-9F6C-59104E788C53',
     'UQ_DealDigestAudienceType_Code',
     'Code',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -243,13 +243,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    'd59866f5-022f-4a39-bb3e-2209bd87a75a',
+    'f602dc34-1b23-4748-a51e-e0fb4f20896d',
     'D9B2404D-CA19-4339-8E87-CE62B1C30647',
     'UQ_PipelineStage_Pipeline_Code',
     'PipelineID,Code',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -258,13 +258,13 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    '158af288-662f-4915-bc54-6d9dafe70f82',
+    'aacd70ca-7c91-422a-a572-849ea23d9a8b',
     'DF087A57-A6C1-4EDC-9C52-EB784D95287C',
     'UQ_ForecastCategoryType_Code',
     'Code',
     NULL
   );
-INSERT INTO "__mj"."EntityUniqueKey" (
+INSERT INTO __mj."EntityUniqueKey" (
   "ID",
   "EntityID",
   "Name",
@@ -273,14 +273,14 @@ INSERT INTO "__mj"."EntityUniqueKey" (
 )
 VALUES
   (
-    '84e06aef-105d-4434-a86b-b25259a7437a',
+    '56c1e528-beaa-4df9-9c71-1f42c651e637',
     'F1C22449-8F48-42A8-945C-CBE2EFD9E847',
     'UQ_DealRole_Code',
     'Code',
     NULL
   );
 /* SQL text to sync entity indexes (99 added, 0 updated, 0 removed) */
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -296,7 +296,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '7c4c6133-5cd5-4644-82b1-64b543c948d3',
+  'cb4fd457-2add-45c7-9f2e-eb32613f8b5d',
   '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A',
   'IDX_AUTO_MJ_FKEY_SalesAccount_AccountTypeID',
   'BTree',
@@ -313,12 +313,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_AccountTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -328,14 +328,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '6d62cd55-95ad-4a89-8cbf-e825db39e4da',
+  '8f1f9718-98ad-46f2-828d-505ae37e1d2f',
   "ei"."ID",
   'E99F61DF-5A33-4DE9-B58A-FAEA31F00307',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_AccountTypeID'
@@ -343,11 +343,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -363,7 +363,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '5d1bf11b-70b6-4004-af88-8a52fd018e28',
+  '5940f8d2-4edd-4d70-9ed2-79659178b30c',
   '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A',
   'IDX_AUTO_MJ_FKEY_SalesAccount_DefaultBillingContactID',
   'BTree',
@@ -380,12 +380,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_DefaultBillingContactID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -395,14 +395,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '2308c2b2-3d58-4f36-b0b6-db81c3853250',
+  '4a3e6974-9093-42e3-8278-138ba36a289e',
   "ei"."ID",
   'CD977001-3C58-4A59-86BF-EB81AB9EC2FE',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_DefaultBillingContactID'
@@ -410,11 +410,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -430,7 +430,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'e807be6a-e76c-4a75-b8c0-1e0cd2ecb124',
+  '2b823616-cdde-4515-a107-e9ff7740588f',
   '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A',
   'IDX_AUTO_MJ_FKEY_SalesAccount_DefaultPrimaryContactID',
   'BTree',
@@ -447,12 +447,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_DefaultPrimaryContactID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -462,14 +462,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'd7e68968-759a-4a36-a094-6462ed3d7199',
+  '478a9c4c-f36a-4cca-90de-fae17c1a81c4',
   "ei"."ID",
   'F32701F4-7647-4560-BE0C-990D3ED1DF85',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_DefaultPrimaryContactID'
@@ -477,11 +477,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -497,7 +497,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '71112741-6909-472e-ba94-06563c26bb4e',
+  '81bde612-f588-4f57-bcc5-35ccb34b5699',
   '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A',
   'IDX_AUTO_MJ_FKEY_SalesAccount_LeadSourceTypeID',
   'BTree',
@@ -514,12 +514,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_LeadSourceTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -529,14 +529,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'f0f4afd6-c9d5-4ec6-ba92-5fa2ab18d046',
+  'f335aa05-9505-4b9d-a2c1-f0235db31b6f',
   "ei"."ID",
   'F20F2DD4-555D-487E-B5B7-9D02F36DC73D',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_LeadSourceTypeID'
@@ -544,11 +544,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -564,7 +564,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'ad8de549-049b-4479-8cd9-9464e9d19b7b',
+  'a41fac18-b976-4b09-883f-085159dbe666',
   '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A',
   'IDX_AUTO_MJ_FKEY_SalesAccount_LifecycleStageTypeID',
   'BTree',
@@ -581,12 +581,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_LifecycleStageTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -596,14 +596,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'dc71ba10-8cc5-474f-b7c0-2d42b7db528e',
+  '6783fe1b-ce49-4644-a3f7-64a0e0a10ef4',
   "ei"."ID",
   '6FB01808-E192-4DC3-A7AB-F380B17299B0',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_LifecycleStageTypeID'
@@ -611,11 +611,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -631,7 +631,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'dcfae8cf-2061-4b71-8c6c-1049ff52433a',
+  '7bc4efef-d479-4d72-b8d6-179c4748daa0',
   '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A',
   'IDX_AUTO_MJ_FKEY_SalesAccount_OwnerEmployeeID',
   'BTree',
@@ -648,12 +648,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_OwnerEmployeeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -663,14 +663,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'dcc52e91-a997-4ffb-aa70-ebdd3c449d62',
+  '10fdf07b-de69-44eb-9a27-91e754f5de9a',
   "ei"."ID",
   '2B55D30F-7FB3-4B63-A268-338C2F129C07',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_SalesAccount_OwnerEmployeeID'
@@ -678,11 +678,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -698,7 +698,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'f8c56715-aa96-4691-9df7-28ec75c2c44e',
+  'bb92fdc7-c510-4a71-a8b1-97f66b693281',
   '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A',
   'PK_SalesAccount',
   'BTree',
@@ -715,12 +715,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
       AND "existing"."Name" = 'PK_SalesAccount'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -730,14 +730,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '8bd21bb2-272a-49cb-a9eb-870ca6faa7a5',
+  '1c88dc5b-2326-47e0-812f-6ce53c47752d',
   "ei"."ID",
   '1AFC3C88-35B4-4EA3-910E-5217F648EE21',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'
   AND "ei"."Name" = 'PK_SalesAccount'
@@ -745,11 +745,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -765,7 +765,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '50512ef7-7bb4-476d-ab76-29c48222bc47',
+  'b87ba698-74d5-4003-9499-53f0592f7130',
   '27E8D79F-A8E2-4AC1-B208-5A0F11416197',
   'PK_DealStatusType',
   'BTree',
@@ -782,12 +782,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '27E8D79F-A8E2-4AC1-B208-5A0F11416197'
       AND "existing"."Name" = 'PK_DealStatusType'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -797,14 +797,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'c4e9e99e-f28c-4992-b6a2-d426e86fdda4',
+  '2ba554dc-a817-4c7b-8ad6-e0be8b7e0336',
   "ei"."ID",
   'B07BC7DB-C41C-47F2-96FA-C67DF7A9BCE7',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '27E8D79F-A8E2-4AC1-B208-5A0F11416197'
   AND "ei"."Name" = 'PK_DealStatusType'
@@ -812,11 +812,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -832,7 +832,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '0d11c6e5-bd86-4b2e-a74a-17804ae4eccd',
+  '8ae85bae-c0ca-4802-bd24-81aa1b58afce',
   '27E8D79F-A8E2-4AC1-B208-5A0F11416197',
   'UQ_DealStatusType_Code',
   'BTree',
@@ -849,12 +849,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '27E8D79F-A8E2-4AC1-B208-5A0F11416197'
       AND "existing"."Name" = 'UQ_DealStatusType_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -864,14 +864,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '4d14019a-109f-486b-9a5e-6da4222cf5e9',
+  'ea53b080-6f32-4ca3-8b6d-388629742637',
   "ei"."ID",
   '035CD103-7408-44CB-A7C9-AA47EE4C2C31',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '27E8D79F-A8E2-4AC1-B208-5A0F11416197'
   AND "ei"."Name" = 'UQ_DealStatusType_Code'
@@ -879,11 +879,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -899,7 +899,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'ac7d601a-3cdd-4288-bf28-b4b81a57cfa5',
+  'ce35e17b-5ce4-4384-97b9-760124db4bdc',
   '4697F309-CD43-42DD-A2B5-2747473E5B98',
   'IDX_AUTO_MJ_FKEY_ForecastSnapshot_CompanyID',
   'BTree',
@@ -916,12 +916,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '4697F309-CD43-42DD-A2B5-2747473E5B98'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_ForecastSnapshot_CompanyID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -931,14 +931,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'b6c01a9c-2cd8-4468-b295-cb42885a0f27',
+  '76a7e9c8-8bcb-4d16-b586-b124c7fa5d43',
   "ei"."ID",
   'B5A1DFDB-C8ED-4C73-9B36-89FEEDA2CA7C',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '4697F309-CD43-42DD-A2B5-2747473E5B98'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_ForecastSnapshot_CompanyID'
@@ -946,11 +946,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -966,7 +966,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '682d8e76-167f-4862-98f0-120531496ca2',
+  'e4875bf0-e9c6-431d-a64b-82dbd1d68ae1',
   '4697F309-CD43-42DD-A2B5-2747473E5B98',
   'IDX_AUTO_MJ_FKEY_ForecastSnapshot_OwnerEmployeeID',
   'BTree',
@@ -983,12 +983,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '4697F309-CD43-42DD-A2B5-2747473E5B98'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_ForecastSnapshot_OwnerEmployeeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -998,14 +998,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '588e376c-6490-44cf-abb5-681710594343',
+  '87707d60-e255-4062-91d1-36d7b4ab2ea5',
   "ei"."ID",
   'E1EB3322-9C5D-434A-BA67-9D80FD42B6E2',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '4697F309-CD43-42DD-A2B5-2747473E5B98'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_ForecastSnapshot_OwnerEmployeeID'
@@ -1013,11 +1013,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1033,7 +1033,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '8c2e36dd-7921-4d04-9258-f3d13976c41e',
+  '9fc77788-ba03-4a5e-ab36-30498cd63699',
   '4697F309-CD43-42DD-A2B5-2747473E5B98',
   'IDX_AUTO_MJ_FKEY_ForecastSnapshot_PipelineID',
   'BTree',
@@ -1050,12 +1050,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '4697F309-CD43-42DD-A2B5-2747473E5B98'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_ForecastSnapshot_PipelineID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1065,14 +1065,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '59b24455-ff4b-4632-9624-8ac43b5f32c2',
+  '3d1be43f-9e96-4447-94c5-782ab273eef3',
   "ei"."ID",
   'E312648F-26D1-4935-AE68-A2122F05648C',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '4697F309-CD43-42DD-A2B5-2747473E5B98'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_ForecastSnapshot_PipelineID'
@@ -1080,11 +1080,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1100,7 +1100,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '864122a2-8c32-4f4b-9cdf-59ae6dec811a',
+  '6c2b9306-a23a-4ab8-9ed3-1f672ca74376',
   '4697F309-CD43-42DD-A2B5-2747473E5B98',
   'PK_ForecastSnapshot',
   'BTree',
@@ -1117,12 +1117,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '4697F309-CD43-42DD-A2B5-2747473E5B98'
       AND "existing"."Name" = 'PK_ForecastSnapshot'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1132,14 +1132,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'c2e4be6c-072f-4324-b661-d7816c436c8d',
+  'af564151-b35d-46b0-a3d9-f5034715ae99',
   "ei"."ID",
   'B0B9F712-25E9-4C08-AB2A-6528E7B5A33C',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '4697F309-CD43-42DD-A2B5-2747473E5B98'
   AND "ei"."Name" = 'PK_ForecastSnapshot'
@@ -1147,11 +1147,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1167,7 +1167,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '3b51cfb4-4e75-4704-9155-71838bb05eb0',
+  'a529408b-4e99-41a5-ab89-082365741b3d',
   '49B11108-EDB9-41F8-AE0F-959FFB95285B',
   'PK_AccountType',
   'BTree',
@@ -1184,12 +1184,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '49B11108-EDB9-41F8-AE0F-959FFB95285B'
       AND "existing"."Name" = 'PK_AccountType'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1199,14 +1199,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '021d030a-0761-4280-a070-5a6725340991',
+  'd75d2b12-eb2f-4479-9cea-33443cf47518',
   "ei"."ID",
   'FB298584-BB0C-4B59-9777-E9914D05B68C',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '49B11108-EDB9-41F8-AE0F-959FFB95285B'
   AND "ei"."Name" = 'PK_AccountType'
@@ -1214,11 +1214,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1234,7 +1234,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '4bb576ca-dc0e-4243-a8a5-37ca74a6e810',
+  'a9d13444-ec37-4f17-a6fa-6380eba8725e',
   '49B11108-EDB9-41F8-AE0F-959FFB95285B',
   'UQ_AccountType_Code',
   'BTree',
@@ -1251,12 +1251,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '49B11108-EDB9-41F8-AE0F-959FFB95285B'
       AND "existing"."Name" = 'UQ_AccountType_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1266,14 +1266,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '1278ba1a-3b6f-4a60-91e2-2e9943c1563b',
+  'c3a8c8f7-41ad-409f-930f-ab56b1c16b7a',
   "ei"."ID",
   'D089ED23-EA69-48A4-B43A-D633CCBD04EC',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '49B11108-EDB9-41F8-AE0F-959FFB95285B'
   AND "ei"."Name" = 'UQ_AccountType_Code'
@@ -1281,11 +1281,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1301,7 +1301,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'f53f6487-6fde-4638-b86f-78107c972fdf',
+  '5706fdd9-e66c-4215-9aca-988e93c4b4a2',
   '4C180A97-7A9A-4277-8A97-1632A19CB22D',
   'PK_BuyingRoleType',
   'BTree',
@@ -1318,12 +1318,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '4C180A97-7A9A-4277-8A97-1632A19CB22D'
       AND "existing"."Name" = 'PK_BuyingRoleType'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1333,14 +1333,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '2de1a248-8a8a-4037-9017-e7d18ca22726',
+  '41c1b775-16c0-474f-afc3-a36c9469efce',
   "ei"."ID",
   'E451433A-3564-4DFD-9787-2B7793B42818',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '4C180A97-7A9A-4277-8A97-1632A19CB22D'
   AND "ei"."Name" = 'PK_BuyingRoleType'
@@ -1348,11 +1348,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1368,7 +1368,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '692f2afb-8a3f-456f-90c4-3a6137bbcf6e',
+  'b46ba881-8c1e-4642-8e51-5f12704472b2',
   '4C180A97-7A9A-4277-8A97-1632A19CB22D',
   'UQ_BuyingRoleType_Code',
   'BTree',
@@ -1385,12 +1385,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '4C180A97-7A9A-4277-8A97-1632A19CB22D'
       AND "existing"."Name" = 'UQ_BuyingRoleType_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1400,14 +1400,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'eb15b776-5039-407c-9865-de9a0c3e48cd',
+  '4c56205e-1821-4725-88c8-bcb8d8802874',
   "ei"."ID",
   'ED556C35-5205-4F09-98E2-BCFA356474D6',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '4C180A97-7A9A-4277-8A97-1632A19CB22D'
   AND "ei"."Name" = 'UQ_BuyingRoleType_Code'
@@ -1415,11 +1415,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1435,7 +1435,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '4d0938e1-1bdb-42d5-aa53-7caee08c3cb5',
+  '9684ce72-02fd-4b8c-b266-ae4d6396ee94',
   '521B0001-BBDC-4E58-9140-84684053E091',
   'IDX_AUTO_MJ_FKEY_PipelineCompany_CompanyID',
   'BTree',
@@ -1452,12 +1452,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '521B0001-BBDC-4E58-9140-84684053E091'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_PipelineCompany_CompanyID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1467,14 +1467,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'e283e926-e2c4-4972-94d8-2068d21e1fa3',
+  '8ee93aad-56e7-468e-9624-0fade1ef2fd7',
   "ei"."ID",
   'A40A7C69-895D-4FF3-9F73-7E5CE26014E7',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '521B0001-BBDC-4E58-9140-84684053E091'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_PipelineCompany_CompanyID'
@@ -1482,11 +1482,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1502,7 +1502,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'ca0a8a9d-002c-41ee-9bf7-c28e1718cd90',
+  '8aff9e47-9bb3-451d-8dd0-6888f2c12e99',
   '521B0001-BBDC-4E58-9140-84684053E091',
   'IDX_AUTO_MJ_FKEY_PipelineCompany_PipelineID',
   'BTree',
@@ -1519,12 +1519,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '521B0001-BBDC-4E58-9140-84684053E091'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_PipelineCompany_PipelineID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1534,14 +1534,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '08a8c52f-c81d-40d7-810d-026aee7f7aac',
+  'c1fabc96-ddc3-4451-b150-1fd6a9304017',
   "ei"."ID",
   'BE0AE21A-E34E-475E-AB64-736786C1B6ED',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '521B0001-BBDC-4E58-9140-84684053E091'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_PipelineCompany_PipelineID'
@@ -1549,11 +1549,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1569,7 +1569,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '42d92259-47d0-4bbe-b112-3565c4bff752',
+  '2d46963e-53cc-408b-8bd4-234f82e0e18e',
   '521B0001-BBDC-4E58-9140-84684053E091',
   'PK_PipelineCompany',
   'BTree',
@@ -1586,12 +1586,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '521B0001-BBDC-4E58-9140-84684053E091'
       AND "existing"."Name" = 'PK_PipelineCompany'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1601,14 +1601,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '887caf1c-4eb6-455f-b72a-0825160b92a0',
+  'bd707716-d9b4-4ab7-89ab-3d43342cf40f',
   "ei"."ID",
   '3E69C865-0F3A-4C4E-9AAD-B3EBD07E9B4B',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '521B0001-BBDC-4E58-9140-84684053E091'
   AND "ei"."Name" = 'PK_PipelineCompany'
@@ -1616,11 +1616,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1636,7 +1636,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'b9b08346-fe03-4561-9c74-da1b430cc1e3',
+  '592c25b8-b706-4c45-b72e-c243a2396c56',
   '521B0001-BBDC-4E58-9140-84684053E091',
   'UQ_PipelineCompany_Pipeline_Company',
   'BTree',
@@ -1653,12 +1653,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '521B0001-BBDC-4E58-9140-84684053E091'
       AND "existing"."Name" = 'UQ_PipelineCompany_Pipeline_Company'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1668,14 +1668,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '87979938-76ef-4df5-8eb6-da3eb345d43c',
+  '80ede7e0-9aa8-4767-9bcc-b1982c97615b',
   "ei"."ID",
   'BE0AE21A-E34E-475E-AB64-736786C1B6ED',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '521B0001-BBDC-4E58-9140-84684053E091'
   AND "ei"."Name" = 'UQ_PipelineCompany_Pipeline_Company'
@@ -1683,11 +1683,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1697,14 +1697,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'd73c3f6d-32f8-49a2-8081-489c2d21fab1',
+  '86636102-8c75-4a12-972b-990b9eb2e8c6',
   "ei"."ID",
   'A40A7C69-895D-4FF3-9F73-7E5CE26014E7',
   NULL,
   2,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '521B0001-BBDC-4E58-9140-84684053E091'
   AND "ei"."Name" = 'UQ_PipelineCompany_Pipeline_Company'
@@ -1712,11 +1712,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 2
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1732,7 +1732,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '85289be2-b689-4fbf-b567-4d9cc7e69696',
+  'd31d8aff-91a7-4179-9360-1a49fb47f458',
   '530174B2-654E-4E14-BF28-3EF29AC9833D',
   'IDX_AUTO_MJ_FKEY_SalesContact_BuyingRoleTypeID',
   'BTree',
@@ -1749,12 +1749,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_SalesContact_BuyingRoleTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1764,14 +1764,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'fb7a231f-b163-42cd-8552-5153cf8f1719',
+  'a2ce238e-89f0-43c1-8818-d8de7ef9cc23',
   "ei"."ID",
   '24ACC083-5F20-4C7C-B71A-900A524D42DC',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_SalesContact_BuyingRoleTypeID'
@@ -1779,11 +1779,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1799,7 +1799,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'c8fcbfbe-d697-48b5-a248-f501269df852',
+  'c976a985-3db4-4638-98a7-7a19498e4aae',
   '530174B2-654E-4E14-BF28-3EF29AC9833D',
   'IDX_AUTO_MJ_FKEY_SalesContact_LeadSourceTypeID',
   'BTree',
@@ -1816,12 +1816,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_SalesContact_LeadSourceTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1831,14 +1831,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'b2146ba8-fcfe-4ff0-8e30-873424dde95e',
+  '8b535b29-ea45-48d4-b25c-3a010173d3be',
   "ei"."ID",
   'BD342BE3-CA2E-496C-8C8E-6AFF70BC62A9',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_SalesContact_LeadSourceTypeID'
@@ -1846,11 +1846,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1866,7 +1866,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '3ce76cf0-de8e-4285-9be9-61c2a2f4edb1',
+  '852415d4-87b0-4faa-bff8-ebb7e4718fb0',
   '530174B2-654E-4E14-BF28-3EF29AC9833D',
   'IDX_AUTO_MJ_FKEY_SalesContact_LifecycleStageTypeID',
   'BTree',
@@ -1883,12 +1883,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_SalesContact_LifecycleStageTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1898,14 +1898,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '007a897e-b2c6-4a4b-9086-b10167d244be',
+  '28e4bd0c-baa0-4e07-9469-0700a5e87f3f',
   "ei"."ID",
   '61651CE0-2DFD-4B70-A354-D00089C121B8',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_SalesContact_LifecycleStageTypeID'
@@ -1913,11 +1913,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -1933,7 +1933,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '8c8a116c-ec24-4d30-8e9f-f599185ddaba',
+  '25c2aba5-5b5d-46f6-93d3-1de2bb13f191',
   '530174B2-654E-4E14-BF28-3EF29AC9833D',
   'IDX_AUTO_MJ_FKEY_SalesContact_OwnerEmployeeID',
   'BTree',
@@ -1950,12 +1950,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_SalesContact_OwnerEmployeeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -1965,14 +1965,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '7790edf3-6409-4f81-b8a4-ebe89a831b50',
+  '5d262fc4-2e9e-4458-a9b0-a7e0612ef6e5',
   "ei"."ID",
   'D1B8C35F-730E-4421-B45A-A4F7F0C1AC62',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_SalesContact_OwnerEmployeeID'
@@ -1980,11 +1980,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2000,7 +2000,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '0498cf85-081a-4d3d-91ce-57ad35ceac8e',
+  '96818b5a-a3ce-455b-b605-5faffc2b5112',
   '530174B2-654E-4E14-BF28-3EF29AC9833D',
   'PK_SalesContact',
   'BTree',
@@ -2017,12 +2017,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'
       AND "existing"."Name" = 'PK_SalesContact'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2032,14 +2032,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'f50d12ba-8311-45b7-baf4-0b4c78bcf154',
+  '346705b3-6816-4642-8cff-ae61ebafe2a1',
   "ei"."ID",
   '4EB983C7-243C-45C3-B800-9A1197FABAC1',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'
   AND "ei"."Name" = 'PK_SalesContact'
@@ -2047,11 +2047,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2067,7 +2067,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'f3610132-f641-4462-88d1-72a2056bab3f',
+  'c99deaa8-5a45-4e35-9374-e6740997de31',
   '5AC3D14E-A9BA-4667-AF73-5928DAE446BF',
   'IDX_AUTO_MJ_FKEY_DealStageEvent_ChangedByUserID',
   'BTree',
@@ -2084,12 +2084,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_ChangedByUserID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2099,14 +2099,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'db840104-f07e-4aac-8437-e0d54008ff6e',
+  'b35dd1ab-4883-4c2e-808d-dca58afc8c43',
   "ei"."ID",
   'D2E9820E-2985-416A-BD6B-C037C1DEF697',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_ChangedByUserID'
@@ -2114,11 +2114,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2134,7 +2134,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'a9e86176-2428-471c-9610-54d2353412cd',
+  '667e2d05-fb88-442c-b0df-4c78bc394ca1',
   '5AC3D14E-A9BA-4667-AF73-5928DAE446BF',
   'IDX_AUTO_MJ_FKEY_DealStageEvent_DealID',
   'BTree',
@@ -2151,12 +2151,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_DealID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2166,14 +2166,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'b1ebfd04-80c1-40cf-bac6-f04de4f13d7d',
+  '13039c98-ef25-44c3-870d-147196d72965',
   "ei"."ID",
   '4C6C0DF7-FC4D-4E90-B753-0FC4265BB566',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_DealID'
@@ -2181,11 +2181,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2201,7 +2201,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'dbb7c25d-3e05-4915-a1c2-157fc1a0bfb7',
+  '4f8b3ace-87ef-427e-bb28-21a367a95491',
   '5AC3D14E-A9BA-4667-AF73-5928DAE446BF',
   'IDX_AUTO_MJ_FKEY_DealStageEvent_FromDealStatusTypeID',
   'BTree',
@@ -2218,12 +2218,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_FromDealStatusTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2233,14 +2233,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '37ad0203-ca12-4241-a71c-0ca101b58d58',
+  '2fd1daab-8dcc-4145-ab49-e889f57c7e3c',
   "ei"."ID",
   'F86AFD35-678E-4E26-880A-0D14EF6EDAF9',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_FromDealStatusTypeID'
@@ -2248,11 +2248,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2268,7 +2268,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '46a2f065-57e3-43a1-8a53-bdb9db0fb9cb',
+  'bd3b02b9-e01c-4d46-ae15-1ee8a0acf029',
   '5AC3D14E-A9BA-4667-AF73-5928DAE446BF',
   'IDX_AUTO_MJ_FKEY_DealStageEvent_FromStageID',
   'BTree',
@@ -2285,12 +2285,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_FromStageID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2300,14 +2300,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'f59608b6-6d8a-49b2-8080-def8d0e26c2e',
+  '467d9699-d9b7-4cea-abe8-b64e93ce3170',
   "ei"."ID",
   'EC8C7822-8208-4AF8-98CF-4BD19CB7B5D8',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_FromStageID'
@@ -2315,11 +2315,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2335,7 +2335,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '908145b3-a87c-4a5c-bb7d-bae9ce3aa8f2',
+  'f4bba709-c613-4a87-aff7-ce20ce23140c',
   '5AC3D14E-A9BA-4667-AF73-5928DAE446BF',
   'IDX_AUTO_MJ_FKEY_DealStageEvent_ToDealStatusTypeID',
   'BTree',
@@ -2352,12 +2352,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_ToDealStatusTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2367,14 +2367,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '10d6a4cd-edd5-433d-8ea1-b2bdf0a0f3ab',
+  '9c15bd23-b61a-474b-b008-3d01c30f1e9e',
   "ei"."ID",
   '840C2113-CCC2-40DF-8D98-E50F9DC962AF',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_ToDealStatusTypeID'
@@ -2382,11 +2382,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2402,7 +2402,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '8b5c1fb1-4faa-40d8-8c79-9d33c245b73a',
+  'ff5830ef-2849-43c9-ab40-6aa14e6908c0',
   '5AC3D14E-A9BA-4667-AF73-5928DAE446BF',
   'IDX_AUTO_MJ_FKEY_DealStageEvent_ToStageID',
   'BTree',
@@ -2419,12 +2419,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_ToStageID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2434,14 +2434,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '4b83a8e8-5d6d-4791-a351-80d03f887c2b',
+  '4e752bbb-c85a-4211-82f3-4f9485cd88dd',
   "ei"."ID",
   'AC8CD315-8FE5-437D-9A73-7EFBE51986BD',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealStageEvent_ToStageID'
@@ -2449,11 +2449,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2469,7 +2469,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '00aeccb5-79f8-4859-8dd1-12fbb924b747',
+  'feb947ba-133a-4592-bd62-9d8bb9842804',
   '5AC3D14E-A9BA-4667-AF73-5928DAE446BF',
   'PK_DealStageEvent',
   'BTree',
@@ -2486,12 +2486,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
       AND "existing"."Name" = 'PK_DealStageEvent'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2501,14 +2501,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'fcfe6326-8a7f-49fc-ab4e-796a14d313d8',
+  '9bb48369-ef68-4acb-a763-ed5cea35a5ea',
   "ei"."ID",
   '10A4676A-E4A8-4493-A402-6EE437DC27AC',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '5AC3D14E-A9BA-4667-AF73-5928DAE446BF'
   AND "ei"."Name" = 'PK_DealStageEvent'
@@ -2516,11 +2516,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2536,7 +2536,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '225f7a36-2dcd-4c19-8e6d-7e2427612d29',
+  '585937b1-970b-4b70-be34-099bd56edc0c',
   '5F0A310E-94EE-47C2-9BBF-0F45FDC37E07',
   'IDX_AUTO_MJ_FKEY_DealType_DefaultPipelineID',
   'BTree',
@@ -2553,12 +2553,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '5F0A310E-94EE-47C2-9BBF-0F45FDC37E07'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealType_DefaultPipelineID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2568,14 +2568,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'd75774f7-7188-428e-92da-7cffc3467364',
+  'a6b1c34b-2435-4fa1-a942-85f7819aefba',
   "ei"."ID",
   'B4422E44-1D01-4FD7-B181-3D8023C75870',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '5F0A310E-94EE-47C2-9BBF-0F45FDC37E07'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealType_DefaultPipelineID'
@@ -2583,11 +2583,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2603,7 +2603,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '176dd9bd-6ba4-4637-8575-52ce76722704',
+  'b461fe26-ca36-4db2-a1b2-3d68aedd904f',
   '5F0A310E-94EE-47C2-9BBF-0F45FDC37E07',
   'PK_DealType',
   'BTree',
@@ -2620,12 +2620,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '5F0A310E-94EE-47C2-9BBF-0F45FDC37E07'
       AND "existing"."Name" = 'PK_DealType'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2635,14 +2635,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '73928aec-c2f4-4132-994b-3075b3db61d7',
+  '2c3f24f2-5fde-424e-8157-e25cc5069a8c',
   "ei"."ID",
   'F2190A26-B0CB-4411-9ED9-66B124AD0390',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '5F0A310E-94EE-47C2-9BBF-0F45FDC37E07'
   AND "ei"."Name" = 'PK_DealType'
@@ -2650,11 +2650,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2670,7 +2670,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'c980a4b9-ac4a-4281-ad3e-f80dcfdc84b7',
+  '630b9ace-9d13-49a3-91db-f2520e10228f',
   '5F0A310E-94EE-47C2-9BBF-0F45FDC37E07',
   'UQ_DealType_Code',
   'BTree',
@@ -2687,12 +2687,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '5F0A310E-94EE-47C2-9BBF-0F45FDC37E07'
       AND "existing"."Name" = 'UQ_DealType_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2702,14 +2702,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '558adba9-211f-4e0a-9f42-519dad5ccced',
+  '2ee53c47-3a6b-4524-8a60-d2705dcdbb31',
   "ei"."ID",
   '83BA89C2-9780-4D9F-BE44-19511BDA0D4D',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '5F0A310E-94EE-47C2-9BBF-0F45FDC37E07'
   AND "ei"."Name" = 'UQ_DealType_Code'
@@ -2717,11 +2717,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2737,7 +2737,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '6c857b65-6996-4297-9b35-362d84d7905b',
+  '7103a20b-c6a3-47d0-adc2-c061476d5a9a',
   '69B5DBE6-F0A4-4291-9947-0B2B8129F349',
   'IDX_AUTO_MJ_FKEY_DealPaymentSchedule_DealID',
   'BTree',
@@ -2754,12 +2754,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '69B5DBE6-F0A4-4291-9947-0B2B8129F349'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealPaymentSchedule_DealID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2769,14 +2769,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '05200824-2ed3-4d0f-a8c1-e55d9ca39949',
+  'ce4b1930-2a20-4142-81f9-202d1f366249',
   "ei"."ID",
   'B651353F-55E4-4DC9-9A93-8A2E9F34D5C2',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '69B5DBE6-F0A4-4291-9947-0B2B8129F349'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealPaymentSchedule_DealID'
@@ -2784,11 +2784,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2804,7 +2804,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'b65ba808-ed7a-4436-94ec-d42ca97442cb',
+  'c2b25efb-58ca-4ef1-98b4-b2905eebd61b',
   '69B5DBE6-F0A4-4291-9947-0B2B8129F349',
   'PK_DealPaymentSchedule',
   'BTree',
@@ -2821,12 +2821,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '69B5DBE6-F0A4-4291-9947-0B2B8129F349'
       AND "existing"."Name" = 'PK_DealPaymentSchedule'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2836,14 +2836,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '6cc2ad65-4057-49c8-b180-2e81520b2f9e',
+  '1038167a-3505-4769-af0f-ccb15ad67fb0',
   "ei"."ID",
   'CB16E9CE-DBBA-4EA2-B545-30D10B0EF2EA',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '69B5DBE6-F0A4-4291-9947-0B2B8129F349'
   AND "ei"."Name" = 'PK_DealPaymentSchedule'
@@ -2851,11 +2851,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2871,7 +2871,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'bf77cfd1-d459-49d5-a58b-48d6950b8a41',
+  '12617c8b-220f-4d8a-b787-85b5fc9141b4',
   '6F9CEC8B-ED51-40DF-9308-C6E8CF8D0212',
   'PK_LeadSourceType',
   'BTree',
@@ -2888,12 +2888,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '6F9CEC8B-ED51-40DF-9308-C6E8CF8D0212'
       AND "existing"."Name" = 'PK_LeadSourceType'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2903,14 +2903,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'cfb11d49-ccfa-4b5f-a12e-a584d07ddab5',
+  'b77b17e6-c776-4be4-95b2-44b9e00fc968',
   "ei"."ID",
   'D0B332C9-D291-4FEA-88CB-68E02583F7A9',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '6F9CEC8B-ED51-40DF-9308-C6E8CF8D0212'
   AND "ei"."Name" = 'PK_LeadSourceType'
@@ -2918,11 +2918,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -2938,7 +2938,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '5e08dee3-3203-4928-a242-fc726d760a51',
+  'f6faa900-d4d1-4f73-88b8-8378b30426e8',
   '6F9CEC8B-ED51-40DF-9308-C6E8CF8D0212',
   'UQ_LeadSourceType_Code',
   'BTree',
@@ -2955,12 +2955,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '6F9CEC8B-ED51-40DF-9308-C6E8CF8D0212'
       AND "existing"."Name" = 'UQ_LeadSourceType_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -2970,14 +2970,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'd7d8b072-b1bf-4058-9766-c817785b1176',
+  'cef7d428-41a9-4c8f-8b2f-973a031a2051',
   "ei"."ID",
   'B7A8F067-8E74-428F-9B10-3648FFDC0C5F',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '6F9CEC8B-ED51-40DF-9308-C6E8CF8D0212'
   AND "ei"."Name" = 'UQ_LeadSourceType_Code'
@@ -2985,11 +2985,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3005,7 +3005,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'e8ffe80e-67ff-4eff-8694-3ad7f5646195',
+  '90ae43d1-69a4-4684-9b58-75df197f865e',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_AccountID',
   'BTree',
@@ -3022,12 +3022,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_AccountID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3037,14 +3037,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '43563754-bebb-4795-8cf6-04e72fc4cb57',
+  'bbbd20cc-bfd8-4c2e-82b4-7e1b12cc324b',
   "ei"."ID",
   '67A21862-5E5A-4597-AF82-32CB0C4CF1C4',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_AccountID'
@@ -3052,11 +3052,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3072,7 +3072,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'e13b618e-10dd-46c9-bff1-889b46f4703b',
+  'a483ebb4-5a88-4558-bb67-c19b023aafa2',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_BillingContactID',
   'BTree',
@@ -3089,12 +3089,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_BillingContactID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3104,14 +3104,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '6df0687c-28f7-41df-bec3-9a708595ec60',
+  '83f27473-f880-4bdd-9f98-86369600b109',
   "ei"."ID",
   '95BFECF9-D5DF-415D-955C-890F48086E91',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_BillingContactID'
@@ -3119,11 +3119,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3139,7 +3139,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'abffd63e-4022-494d-97bc-47f9ce1e329a',
+  'd5e30ad5-eea1-4433-9fba-170fb8c4449c',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_ClosedByUserID',
   'BTree',
@@ -3156,12 +3156,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_ClosedByUserID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3171,14 +3171,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '4d86498d-b33e-49c3-8a2f-b6cc51cea6d9',
+  'fd3ed94c-fce1-4e04-97d6-a908edf34dff',
   "ei"."ID",
   '5AF08107-39E1-480C-A468-5F4045E9766D',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_ClosedByUserID'
@@ -3186,11 +3186,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3206,7 +3206,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '13216a96-19f6-4c36-8d3d-8531d37c2787',
+  '2477ede0-90ad-4309-8b0c-b9dd5077e5a9',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_CompanyID',
   'BTree',
@@ -3223,12 +3223,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_CompanyID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3238,14 +3238,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'd47052b1-2e0b-442b-a246-9c9e04cf04ab',
+  '9b4857f8-7bf5-467a-8ada-3a93d2e9f057',
   "ei"."ID",
   'A4B19A26-071E-4BA8-8ADD-43317EF70061',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_CompanyID'
@@ -3253,11 +3253,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3273,7 +3273,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '1b8e5c4d-9f62-48b3-b3b2-5c665175d074',
+  '86b58e10-5eb7-4aca-b960-4a2a4ed2ffe5',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_ContractID',
   'BTree',
@@ -3290,12 +3290,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_ContractID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3305,14 +3305,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '80b9e289-bbc8-469f-8af4-39d518d5cb9d',
+  '1821b7c4-793e-4e97-a893-04f35d0f0b24',
   "ei"."ID",
   '61862F6F-2A93-4EA1-B828-3772CC49E197',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_ContractID'
@@ -3320,11 +3320,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3340,7 +3340,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '8dc1db70-c0cf-41e5-b7aa-a050445d3f9b',
+  '06c342b2-39cd-47e6-b2f0-babd572ffcd5',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_CurrencyID',
   'BTree',
@@ -3357,12 +3357,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_CurrencyID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3372,14 +3372,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'c5fc2276-f3f2-40ca-b52e-bd880b1b6555',
+  '1836e333-280b-4ee6-957a-117cdb846b58',
   "ei"."ID",
   '56E0AEA4-670E-4362-9854-3925B1FB215A',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_CurrencyID'
@@ -3387,11 +3387,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3407,7 +3407,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '767592d6-a467-4291-a6cf-04d3601c782e',
+  'b522049b-679f-4add-8495-65f5b24d6081',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_DealStatusTypeID',
   'BTree',
@@ -3424,12 +3424,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_DealStatusTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3439,14 +3439,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '7b99e74a-2cb3-4534-afaa-a85298b7270f',
+  '0d52ee9d-7f89-4b31-ac1a-6cda59461c0e',
   "ei"."ID",
   '75BF53E1-5672-4EA9-967D-2F7FA88295B4',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_DealStatusTypeID'
@@ -3454,11 +3454,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3474,7 +3474,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '460777f5-5365-4c83-a512-f11d8b3a4266',
+  '84c5eeff-fb5e-4de1-bba5-7609f54beea7',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_DealTypeID',
   'BTree',
@@ -3491,12 +3491,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_DealTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3506,14 +3506,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '246280b7-4423-4794-a93b-caffd94182a5',
+  '1620924a-cb56-47cc-bcb6-34ee479dfc45',
   "ei"."ID",
   '0BDEAB6B-9097-4642-9729-8A844D3C5234',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_DealTypeID'
@@ -3521,11 +3521,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3541,7 +3541,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '7aab0c77-b28d-488d-b315-a6c3b76ada8e',
+  '3f4237cc-33cb-49e6-848f-fc55287c554a',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_ForecastCategoryTypeID',
   'BTree',
@@ -3558,12 +3558,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_ForecastCategoryTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3573,14 +3573,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '615c51ca-ddf2-4bed-9787-4fb7f578c375',
+  'e3361977-72d7-475a-8a3a-531da8eccb82',
   "ei"."ID",
   'DA3030D4-6116-486F-8D17-D82FE5B0A897',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_ForecastCategoryTypeID'
@@ -3588,11 +3588,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3608,7 +3608,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'd40b8fd9-0d82-4f6d-9d53-1d8270aa58aa',
+  '5b83e8fb-bb46-4b1e-ae0b-e342f8415c86',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_LeadSourceTypeID',
   'BTree',
@@ -3625,12 +3625,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_LeadSourceTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3640,14 +3640,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '2a17bf58-54c9-483f-9721-1bada781c340',
+  '419985dc-6f67-41a1-9382-b42d83d06905',
   "ei"."ID",
   '9189D6FA-01DB-4BF1-A2E0-72754545FF89',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_LeadSourceTypeID'
@@ -3655,11 +3655,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3675,7 +3675,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '6657633d-f0e7-4fd3-9568-1e3a1725e550',
+  '7d972628-d5fe-4094-b528-72afc22662d8',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_LossReasonID',
   'BTree',
@@ -3692,12 +3692,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_LossReasonID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3707,14 +3707,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '5033f967-e7fb-44e4-baca-cb820a67d8fd',
+  'cafca86a-f076-450e-bd6f-b9db054f5ec0',
   "ei"."ID",
   '29249262-815C-4409-8064-485FA9BBD09A',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_LossReasonID'
@@ -3722,11 +3722,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3742,7 +3742,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '77855c87-2f46-4679-884a-a10907d00ac5',
+  '03acf4f2-444a-4017-a046-72ca6dc7d9d6',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_OrderID',
   'BTree',
@@ -3759,12 +3759,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_OrderID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3774,14 +3774,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '03fbe0ba-2fbd-4bdf-a601-1965529e90fa',
+  '788cdd14-c949-4404-a78b-be90d5f2aca1',
   "ei"."ID",
   '34BB232D-184C-4233-8E37-92AF616EEDC7',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_OrderID'
@@ -3789,11 +3789,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3809,7 +3809,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '171d703c-3c9e-4878-bf32-c0c94bee0c65',
+  'e00dbeea-d2d3-4392-8e76-351aed5d1b7b',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_OwnerEmployeeID',
   'BTree',
@@ -3826,12 +3826,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_OwnerEmployeeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3841,14 +3841,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'c26e0953-b9b4-4921-8ab9-01eee2025060',
+  'df9821d0-a518-432d-b254-14dc7adf2bd8',
   "ei"."ID",
   'C9F4CB38-D4FA-4C5B-9CF0-EBA5571AB52D',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_OwnerEmployeeID'
@@ -3856,11 +3856,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3876,7 +3876,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '27b9ede7-b381-40dd-9d17-9416f8bb579d',
+  'a69eb7c3-8ec0-485f-bd80-3619778e51c9',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_PipelineID',
   'BTree',
@@ -3893,12 +3893,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_PipelineID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3908,14 +3908,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '8dd31518-d5f0-4040-8fae-0cc58c68237e',
+  'f3f6e30e-6e77-4820-81b1-5652d20f4a9a',
   "ei"."ID",
   '35BA5F17-3D6F-473D-AC3B-6B0FC38F7312',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_PipelineID'
@@ -3923,11 +3923,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -3943,7 +3943,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '24e21c8e-c1a2-4b32-8a72-ed3862f88ceb',
+  '3ffbf2dc-ab92-43d6-bdc6-79c1edd28513',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_PipelineStageID',
   'BTree',
@@ -3960,12 +3960,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_PipelineStageID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -3975,14 +3975,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '15a57068-14fe-4ccd-a856-116ac41a1ec2',
+  '3422e62e-9517-49c9-b5b4-e6b4add8eea1',
   "ei"."ID",
   'ED9DE568-D306-491D-8926-26B8209BB360',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_PipelineStageID'
@@ -3990,11 +3990,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4010,7 +4010,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '444a301d-367f-4b17-8c01-79314ddf74a5',
+  '68709d28-ab9d-43f5-be0d-ca62243d3684',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_PrimaryContactID',
   'BTree',
@@ -4027,12 +4027,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_PrimaryContactID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4042,14 +4042,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '1ec48f4f-b925-4c48-840b-06d99e7a0105',
+  'cef3963a-92bf-4dcf-8b39-707942c2136e',
   "ei"."ID",
   '15EE2878-83D2-4D3F-8010-E53132678BBC',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_PrimaryContactID'
@@ -4057,11 +4057,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4077,7 +4077,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '452fafe6-76b5-40ac-bf1c-b6069076b243',
+  '4dbdad9e-d039-46a4-ae1a-0c0dff616c16',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_ProposalArtifactID',
   'BTree',
@@ -4094,12 +4094,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_ProposalArtifactID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4109,14 +4109,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'f07c77dd-af14-4879-a445-788308e4bd3b',
+  'ace94de0-16ac-43f6-bea0-095669fda6e8',
   "ei"."ID",
   '109A68CB-0A14-4ABC-B9EC-779CDD159B7A',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_ProposalArtifactID'
@@ -4124,11 +4124,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4144,7 +4144,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '790d62d3-d43c-4e5f-a5f1-d528c1b9a77d',
+  '24eb62ba-a6dc-401d-b30a-fe552a4e72ff',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IDX_AUTO_MJ_FKEY_Deal_RenewsContractID',
   'BTree',
@@ -4161,12 +4161,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_RenewsContractID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4176,14 +4176,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '36000f24-c585-4e13-ba26-2665caa213c5',
+  '9b4a4cb6-caa4-4080-b28c-6e8ea8c787d3',
   "ei"."ID",
   '8023C8F2-325E-4C73-8305-075D89227E12',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Deal_RenewsContractID'
@@ -4191,11 +4191,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4211,7 +4211,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'b10f1874-1ba8-40d3-9569-bcc8b0531e74',
+  'f6336abc-8fad-4f84-b5d4-f848f35cd507',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'IX_Deal_ProposalArtifactID',
   'BTree',
@@ -4228,12 +4228,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'IX_Deal_ProposalArtifactID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4243,14 +4243,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'e4de7f55-0639-4826-835f-949db7a9f442',
+  '78e6fb6a-e591-4d3e-a027-6d79c2f7bed1',
   "ei"."ID",
   '109A68CB-0A14-4ABC-B9EC-779CDD159B7A',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'IX_Deal_ProposalArtifactID'
@@ -4258,11 +4258,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4278,7 +4278,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '18d9a12e-16f7-45b1-b61d-060ba894f669',
+  '8340fa3d-d1b5-48f3-bf88-b2ae0239e174',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'PK_Deal',
   'BTree',
@@ -4295,12 +4295,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'PK_Deal'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4310,14 +4310,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'de984c11-d07d-46b6-89ee-5d30766d3702',
+  '30476ea2-6e0d-40b1-bb83-865a26c27818',
   "ei"."ID",
   '3D52AFFE-C851-46F7-8C49-5263BECB0C9B',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'PK_Deal'
@@ -4325,11 +4325,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4345,7 +4345,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '4496c2b9-c001-4168-80d3-d939ec0e2f8d',
+  '8085fc17-4147-4167-a9e3-c23a56a54e41',
   '79148DE5-7F99-44AC-ACD4-5EE7BA93D354',
   'UQ_Deal_DealNumber',
   'BTree',
@@ -4362,12 +4362,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
       AND "existing"."Name" = 'UQ_Deal_DealNumber'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4377,14 +4377,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'ef3dbd00-12f6-45a0-b1bc-12631261f58b',
+  'd21191c6-391d-4d62-881d-a3e0b2c4862e',
   "ei"."ID",
   '939FFD49-39DA-4200-BE2E-906F14FE50E1',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354'
   AND "ei"."Name" = 'UQ_Deal_DealNumber'
@@ -4392,11 +4392,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4412,7 +4412,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '2237fe94-7687-43d4-a52c-f90fbcba315e',
+  'e9d8b2f5-964a-4341-a015-479151ddc704',
   '7E187729-0E0C-4ED6-AE5A-FFD14452BF2A',
   'PK_LifecycleStageType',
   'BTree',
@@ -4429,12 +4429,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '7E187729-0E0C-4ED6-AE5A-FFD14452BF2A'
       AND "existing"."Name" = 'PK_LifecycleStageType'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4444,14 +4444,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '8fd16f66-f358-4e59-b7aa-472cface328e',
+  '24a6b981-2b70-4872-a9f7-c7554137fab5',
   "ei"."ID",
   '0E9718DB-D7A4-4558-BFEB-9E8AB57157B9',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '7E187729-0E0C-4ED6-AE5A-FFD14452BF2A'
   AND "ei"."Name" = 'PK_LifecycleStageType'
@@ -4459,11 +4459,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4479,7 +4479,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'adde2b52-77f0-4621-8d79-e1efe0221e35',
+  'f625585f-973d-470c-b8f1-56d61333ac7a',
   '7E187729-0E0C-4ED6-AE5A-FFD14452BF2A',
   'UQ_LifecycleStageType_Code',
   'BTree',
@@ -4496,12 +4496,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '7E187729-0E0C-4ED6-AE5A-FFD14452BF2A'
       AND "existing"."Name" = 'UQ_LifecycleStageType_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4511,14 +4511,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '953a41a9-a660-4ddb-a603-3bd59a751394',
+  '1059dad7-1a19-49a1-9890-f0d16135d68a',
   "ei"."ID",
   '6C6F94B0-1679-4042-9F1E-BFAE7E833C2F',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '7E187729-0E0C-4ED6-AE5A-FFD14452BF2A'
   AND "ei"."Name" = 'UQ_LifecycleStageType_Code'
@@ -4526,11 +4526,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4546,7 +4546,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '32a45cbf-6028-4d94-bf7a-bff03c5f8c8b',
+  'ac91a2f7-ce68-464f-93ce-d468d5360c95',
   '827FE4A6-F190-4D4C-A042-9A31FD695886',
   'PK_LossReason',
   'BTree',
@@ -4563,12 +4563,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '827FE4A6-F190-4D4C-A042-9A31FD695886'
       AND "existing"."Name" = 'PK_LossReason'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4578,14 +4578,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '2c9df47a-7d5d-45f1-9583-81bc0d46bd8d',
+  'd583ea59-2901-4095-ad0c-5fb58ed98c85',
   "ei"."ID",
   '2F313073-9122-49FF-95BF-B298CD1ACB1E',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '827FE4A6-F190-4D4C-A042-9A31FD695886'
   AND "ei"."Name" = 'PK_LossReason'
@@ -4593,11 +4593,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4613,7 +4613,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '9a0c7bd2-953e-4622-8929-3b3c9b8864a7',
+  'a9e7bd0c-6df3-42bd-b0a6-de61455628fa',
   '827FE4A6-F190-4D4C-A042-9A31FD695886',
   'UQ_LossReason_Code',
   'BTree',
@@ -4630,12 +4630,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '827FE4A6-F190-4D4C-A042-9A31FD695886'
       AND "existing"."Name" = 'UQ_LossReason_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4645,14 +4645,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'cbb0d220-8442-40c1-9b5b-2e232685693c',
+  '298e4756-4b99-445f-9dee-546eb461f9b8',
   "ei"."ID",
   '0381B815-BE60-4CBA-951A-963A3A5CB10D',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '827FE4A6-F190-4D4C-A042-9A31FD695886'
   AND "ei"."Name" = 'UQ_LossReason_Code'
@@ -4660,11 +4660,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4680,7 +4680,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'fedf584f-2339-4e14-8332-7f745fade152',
+  'b13b0384-7b69-45d5-9615-0917b7e7515f',
   '84246B5D-4431-489A-9186-DF3C6DE711EA',
   'IDX_AUTO_MJ_FKEY_DealDigestRecipient_CompanyID',
   'BTree',
@@ -4697,12 +4697,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealDigestRecipient_CompanyID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4712,14 +4712,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '72b96bd4-1f19-4556-8390-23744393b4e0',
+  '3263a793-8bf1-4aff-991a-00d1f6b08805',
   "ei"."ID",
   '0621F6C2-AB9D-4FEC-A43B-E30D04DE8510',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealDigestRecipient_CompanyID'
@@ -4727,11 +4727,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4747,7 +4747,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '91d5af65-e939-41bf-a362-2f57f8366882',
+  '8b4634cc-be6a-4013-8705-616c5bdb8327',
   '84246B5D-4431-489A-9186-DF3C6DE711EA',
   'IDX_AUTO_MJ_FKEY_DealDigestRecipient_DealDigestAudienceTypeID',
   'BTree',
@@ -4764,12 +4764,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealDigestRecipient_DealDigestAudienceTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4779,14 +4779,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '5f5ffbcb-e2bd-49f9-81b9-75757f658b6b',
+  '64d91aff-8553-4b53-a5fa-54fdcc80e1d2',
   "ei"."ID",
   '89CCCBE5-36DB-4DA6-BD69-EAC1819CD304',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealDigestRecipient_DealDigestAudienceTypeID'
@@ -4794,11 +4794,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4814,7 +4814,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '0ab2b5b4-527c-42a1-a2e8-16d80c37c2b5',
+  '76d3a343-5110-4bd9-9034-6c7ca4205c30',
   '84246B5D-4431-489A-9186-DF3C6DE711EA',
   'IDX_AUTO_MJ_FKEY_DealDigestRecipient_EmployeeID',
   'BTree',
@@ -4831,12 +4831,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealDigestRecipient_EmployeeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4846,14 +4846,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '70c539fb-ac0a-44bb-bfe6-a471314f4251',
+  '013a57fe-0aed-444b-8937-ef65f85baa7b',
   "ei"."ID",
   '1AEDE892-EC14-4FD6-AFF4-CFEA9FEBA337',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealDigestRecipient_EmployeeID'
@@ -4861,11 +4861,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4881,7 +4881,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '2054c060-2cef-4fea-aba1-0002a6db7862',
+  '57dd3455-ebbc-415f-a591-b0edfeb8c2fd',
   '84246B5D-4431-489A-9186-DF3C6DE711EA',
   'PK_DealDigestRecipient',
   'BTree',
@@ -4898,12 +4898,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
       AND "existing"."Name" = 'PK_DealDigestRecipient'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4913,14 +4913,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '77becadb-28da-41b3-ace8-00893dff59a9',
+  '7fb1bd0f-2bd9-4b23-95c3-acd5771c01ed',
   "ei"."ID",
   'A55DA574-D8CD-40A3-B21C-C5C36C587470',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
   AND "ei"."Name" = 'PK_DealDigestRecipient'
@@ -4928,11 +4928,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -4948,7 +4948,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'fa8f740d-cec2-4e45-9174-231f0888085c',
+  'a8455435-94fa-4f08-8898-54babf1b7b63',
   '84246B5D-4431-489A-9186-DF3C6DE711EA',
   'UQ_DealDigestRecipient',
   'BTree',
@@ -4965,12 +4965,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
       AND "existing"."Name" = 'UQ_DealDigestRecipient'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -4980,14 +4980,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '9b097400-4720-446e-894f-abdbda4c1b28',
+  '16c6572f-307a-43c6-817c-ec324ef525e0',
   "ei"."ID",
   '89CCCBE5-36DB-4DA6-BD69-EAC1819CD304',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
   AND "ei"."Name" = 'UQ_DealDigestRecipient'
@@ -4995,11 +4995,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5009,14 +5009,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '26226d9c-306b-48c7-8e06-af12f34919bc',
+  '41ba1d5d-d529-461f-aaf1-a232b78ed8c2',
   "ei"."ID",
   '0621F6C2-AB9D-4FEC-A43B-E30D04DE8510',
   NULL,
   2,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
   AND "ei"."Name" = 'UQ_DealDigestRecipient'
@@ -5024,11 +5024,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 2
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5038,14 +5038,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'ca662dbd-3d03-42ef-9c3f-05be74378936',
+  'da04f026-cec2-4c4c-809d-ca7e002ad703',
   "ei"."ID",
   '1AEDE892-EC14-4FD6-AFF4-CFEA9FEBA337',
   NULL,
   3,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '84246B5D-4431-489A-9186-DF3C6DE711EA'
   AND "ei"."Name" = 'UQ_DealDigestRecipient'
@@ -5053,11 +5053,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 3
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5073,7 +5073,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '175f78c7-fa42-4622-99a3-4621735367ac',
+  '13161e29-6b4d-4bfd-980c-304a71a06905',
   '862535EB-36DD-4434-8B4E-E256363E781F',
   'IDX_AUTO_MJ_FKEY_DealContactRole_BuyingRoleTypeID',
   'BTree',
@@ -5090,12 +5090,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealContactRole_BuyingRoleTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5105,14 +5105,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'c559b3cf-7394-408d-9d52-a4c7f4962197',
+  '02bdf0dd-6c65-44e8-a012-3eabc46d46e8',
   "ei"."ID",
   'A9C8C155-969C-4ED9-BA66-0B8FE92EC0DF',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealContactRole_BuyingRoleTypeID'
@@ -5120,11 +5120,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5140,7 +5140,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '42d98a57-6008-435b-bafa-9509b7e2f0b0',
+  '40b74d2a-f7c6-463d-9ae5-bf3f12837a0f',
   '862535EB-36DD-4434-8B4E-E256363E781F',
   'IDX_AUTO_MJ_FKEY_DealContactRole_DealID',
   'BTree',
@@ -5157,12 +5157,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealContactRole_DealID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5172,14 +5172,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '117d36f8-e40e-4ef2-adb7-08c2592b70b9',
+  'aa547f81-59a4-4e1d-bafa-4ac896d0f4f6',
   "ei"."ID",
   'C1721890-7366-43D2-AF96-2DB77CCB5EBF',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealContactRole_DealID'
@@ -5187,11 +5187,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5207,7 +5207,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'a227dc62-7764-4791-8ad9-d3742ce7440b',
+  'bc10f446-03fd-40ec-b663-183657e4c782',
   '862535EB-36DD-4434-8B4E-E256363E781F',
   'IDX_AUTO_MJ_FKEY_DealContactRole_SalesContactID',
   'BTree',
@@ -5224,12 +5224,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealContactRole_SalesContactID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5239,14 +5239,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '6aa7cddd-ac67-41f7-9cf5-cdf261e64d4f',
+  '62b781a4-9faf-4b5a-8772-f51b10e55482',
   "ei"."ID",
   '9BC78A7F-4FF8-4707-8613-C0A960B71814',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealContactRole_SalesContactID'
@@ -5254,11 +5254,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5274,7 +5274,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '589aaa40-2243-4c16-a088-0ad27fb334d5',
+  '3179ba82-b7cb-4c30-be1a-b00dcb8b455d',
   '862535EB-36DD-4434-8B4E-E256363E781F',
   'PK_DealContactRole',
   'BTree',
@@ -5291,12 +5291,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
       AND "existing"."Name" = 'PK_DealContactRole'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5306,14 +5306,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '4bc3d971-6b58-4541-8c02-109ffd73e4fc',
+  'e29fe6ac-65a4-4a7c-a274-0e76bb723017',
   "ei"."ID",
   '1020CC8D-B098-4B35-A5FB-610F9AB91531',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
   AND "ei"."Name" = 'PK_DealContactRole'
@@ -5321,11 +5321,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5341,7 +5341,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '56812dbc-666b-4828-a789-fc1e73b344ba',
+  'c2042660-835f-4182-952c-db622d13b1da',
   '862535EB-36DD-4434-8B4E-E256363E781F',
   'UQ_DealContactRole_Deal_Contact_Role',
   'BTree',
@@ -5358,12 +5358,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
       AND "existing"."Name" = 'UQ_DealContactRole_Deal_Contact_Role'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5373,14 +5373,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '5fc81878-a33e-4ff1-83a2-10b9d1bcc0d7',
+  'ed6dc29c-c318-4a6d-b262-fb2d0d94e296',
   "ei"."ID",
   'C1721890-7366-43D2-AF96-2DB77CCB5EBF',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
   AND "ei"."Name" = 'UQ_DealContactRole_Deal_Contact_Role'
@@ -5388,11 +5388,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5402,14 +5402,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'ccaf9830-1d3a-4baf-868d-0c3bfed0b2c4',
+  '9ef4708e-af0b-4098-a58d-3fe0510fd851',
   "ei"."ID",
   '9BC78A7F-4FF8-4707-8613-C0A960B71814',
   NULL,
   2,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
   AND "ei"."Name" = 'UQ_DealContactRole_Deal_Contact_Role'
@@ -5417,11 +5417,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 2
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5431,14 +5431,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '7a6c3ff5-e23f-4e9f-b05a-eb2e11ab3c60',
+  '06a2ffcd-dde9-4f1e-915e-9ed6afab6b80',
   "ei"."ID",
   'A9C8C155-969C-4ED9-BA66-0B8FE92EC0DF',
   NULL,
   3,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = '862535EB-36DD-4434-8B4E-E256363E781F'
   AND "ei"."Name" = 'UQ_DealContactRole_Deal_Contact_Role'
@@ -5446,11 +5446,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 3
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5466,7 +5466,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'cc6953c1-317e-43ec-9a2b-28a7687870f8',
+  'cdcd1de6-e51c-424a-95f2-8d0b044ce880',
   'A5BC9EE5-4C4E-408B-BB07-3C718227B616',
   'IDX_AUTO_MJ_FKEY_DealTeamMember_DealID',
   'BTree',
@@ -5483,12 +5483,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealTeamMember_DealID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5498,14 +5498,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '2361b2cd-e290-48b9-8a1d-88fd6c65d906',
+  'b4303f5d-f170-4421-b1ce-0a6b2816902f',
   "ei"."ID",
   '0D529B08-FBB3-4A99-A670-55C517E27F97',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealTeamMember_DealID'
@@ -5513,11 +5513,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5533,7 +5533,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'cac8855a-8565-4840-b377-1e1fa0cf6444',
+  '5677d308-fb20-42b4-834a-c00930581d03',
   'A5BC9EE5-4C4E-408B-BB07-3C718227B616',
   'IDX_AUTO_MJ_FKEY_DealTeamMember_DealRoleID',
   'BTree',
@@ -5550,12 +5550,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealTeamMember_DealRoleID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5565,14 +5565,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '4635dfc9-456b-4c97-9c5d-47c8c37bc005',
+  '5892fa89-c328-472f-9f02-d7977887a7e0',
   "ei"."ID",
   '2D29B870-916F-4DD2-A499-E7AD018DFEED',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealTeamMember_DealRoleID'
@@ -5580,11 +5580,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5600,7 +5600,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'e9b13c36-4be0-41b3-8038-d141a83a578e',
+  '88b7b0e5-01fc-4824-a10f-85dcad2e41d9',
   'A5BC9EE5-4C4E-408B-BB07-3C718227B616',
   'IDX_AUTO_MJ_FKEY_DealTeamMember_EmployeeID',
   'BTree',
@@ -5617,12 +5617,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealTeamMember_EmployeeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5632,14 +5632,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'f2e982b6-3a5a-420a-b0ae-7d92c8c98e80',
+  '26ed6eb9-87e8-440a-a191-1a3261ddd231',
   "ei"."ID",
   'D5C7EF81-EFD5-46CE-ABCC-B76C7F39D5C3',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealTeamMember_EmployeeID'
@@ -5647,11 +5647,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5667,7 +5667,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '68d0cb25-b5d0-431d-9b84-5465e3b8433f',
+  '71affa2b-73e0-4bb6-b4b5-4b8aa9813fcc',
   'A5BC9EE5-4C4E-408B-BB07-3C718227B616',
   'IDX_AUTO_MJ_FKEY_DealTeamMember_PersonID',
   'BTree',
@@ -5684,12 +5684,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_DealTeamMember_PersonID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5699,14 +5699,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'efa475ee-6287-4ecf-a456-db732b33bb0e',
+  'bd6190cc-d4ef-418e-adc9-f945a2d04968',
   "ei"."ID",
   '6ADB00D1-C166-43D8-815E-7A458CD79DBF',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_DealTeamMember_PersonID'
@@ -5714,11 +5714,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5734,7 +5734,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '4a8c5c57-3e4f-4b94-b51c-3cdc4a3ad0db',
+  'a6fbcb89-9898-40ee-bf3e-c5b597b5ce69',
   'A5BC9EE5-4C4E-408B-BB07-3C718227B616',
   'PK_DealTeamMember',
   'BTree',
@@ -5751,12 +5751,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
       AND "existing"."Name" = 'PK_DealTeamMember'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5766,14 +5766,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '84ff840e-e75b-4673-a95b-1cae422760e0',
+  'ccc0bfee-a259-48ea-8fc8-9b60b7060147',
   "ei"."ID",
   '53E3C210-F294-4A2B-9B9D-A69C5D0796D8',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'PK_DealTeamMember'
@@ -5781,11 +5781,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5801,7 +5801,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '9be3d46b-ec51-4249-a250-5f8c45ecc3e3',
+  '8635606a-db95-428f-94e9-49fd49f19fd4',
   'A5BC9EE5-4C4E-408B-BB07-3C718227B616',
   'UQ_DealTeamMember_Deal_Employee_Role',
   'BTree',
@@ -5818,12 +5818,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
       AND "existing"."Name" = 'UQ_DealTeamMember_Deal_Employee_Role'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5833,14 +5833,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '2dd272ee-4f9e-4977-8df7-1e30beba4796',
+  'fcfc8bfe-9a9c-43f9-b222-5cba949a7daa',
   "ei"."ID",
   '0D529B08-FBB3-4A99-A670-55C517E27F97',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'UQ_DealTeamMember_Deal_Employee_Role'
@@ -5848,11 +5848,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5862,14 +5862,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '5046473a-65f8-4441-9e2d-752bb66c7b93',
+  'b9cda613-2981-4435-b550-0bf08791f0d7',
   "ei"."ID",
   'D5C7EF81-EFD5-46CE-ABCC-B76C7F39D5C3',
   NULL,
   2,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'UQ_DealTeamMember_Deal_Employee_Role'
@@ -5877,11 +5877,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 2
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5891,14 +5891,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'c1287e04-8bd5-4d10-bf40-dac2e2afc78f',
+  '5409eb3f-1481-4df3-b604-60c16ceba877',
   "ei"."ID",
   '2D29B870-916F-4DD2-A499-E7AD018DFEED',
   NULL,
   3,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'UQ_DealTeamMember_Deal_Employee_Role'
@@ -5906,11 +5906,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 3
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -5926,7 +5926,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'b65d462f-6262-4516-8387-ad27bd4a3505',
+  'efeee11c-1db1-499e-ab37-12e26594cc78',
   'A5BC9EE5-4C4E-408B-BB07-3C718227B616',
   'UQ_DealTeamMember_Deal_Person_Role',
   'BTree',
@@ -5943,12 +5943,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
       AND "existing"."Name" = 'UQ_DealTeamMember_Deal_Person_Role'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5958,14 +5958,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'b54967ff-a4a3-41e6-994c-fd90c81c957e',
+  '0c758956-9ec3-420d-a027-4f058d0c9187',
   "ei"."ID",
   '0D529B08-FBB3-4A99-A670-55C517E27F97',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'UQ_DealTeamMember_Deal_Person_Role'
@@ -5973,11 +5973,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -5987,14 +5987,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '2dca2c9d-8eb5-453b-b6db-3a094592c7f9',
+  '1aea1bd0-5561-4597-a68c-2121ea962afa',
   "ei"."ID",
   '6ADB00D1-C166-43D8-815E-7A458CD79DBF',
   NULL,
   2,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'UQ_DealTeamMember_Deal_Person_Role'
@@ -6002,11 +6002,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 2
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6016,14 +6016,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '4e20d0a1-6e6a-4f07-adcb-9a61048cc205',
+  '4621ec5f-3639-4057-8905-eaffb1ef04ec',
   "ei"."ID",
   '2D29B870-916F-4DD2-A499-E7AD018DFEED',
   NULL,
   3,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'A5BC9EE5-4C4E-408B-BB07-3C718227B616'
   AND "ei"."Name" = 'UQ_DealTeamMember_Deal_Person_Role'
@@ -6031,11 +6031,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 3
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6051,7 +6051,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '7da833b4-68ca-406e-b044-3ba9dcc2901e',
+  '1e2d97f0-0a23-4da5-a6bc-7bd2c77d0241',
   'B16A4047-9415-4F1B-9F6C-59104E788C53',
   'PK_DealDigestAudienceType',
   'BTree',
@@ -6068,12 +6068,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'B16A4047-9415-4F1B-9F6C-59104E788C53'
       AND "existing"."Name" = 'PK_DealDigestAudienceType'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6083,14 +6083,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'db645b88-9c30-497c-b757-400e31a0f81c',
+  '8ca6a49b-2fea-4c49-aaa3-a228f32cbd26',
   "ei"."ID",
   'AD7259CD-C7E9-4599-B118-2748BEB3B1B4',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'B16A4047-9415-4F1B-9F6C-59104E788C53'
   AND "ei"."Name" = 'PK_DealDigestAudienceType'
@@ -6098,11 +6098,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6118,7 +6118,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '9a76a7fa-12f6-4561-b16c-653a532ade53',
+  'e88c589e-7f39-4da0-a6f9-df262d0adc78',
   'B16A4047-9415-4F1B-9F6C-59104E788C53',
   'UQ_DealDigestAudienceType_Code',
   'BTree',
@@ -6135,12 +6135,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'B16A4047-9415-4F1B-9F6C-59104E788C53'
       AND "existing"."Name" = 'UQ_DealDigestAudienceType_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6150,14 +6150,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '13307839-2bcc-465b-92d9-dee257b0ed39',
+  'bb8f46ca-e13c-454e-aa1e-064a306359f1',
   "ei"."ID",
   '413E6BB6-7AB6-4987-9149-B6CE0D9A8729',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'B16A4047-9415-4F1B-9F6C-59104E788C53'
   AND "ei"."Name" = 'UQ_DealDigestAudienceType_Code'
@@ -6165,11 +6165,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6185,7 +6185,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'b5e4b2d7-ce66-4c6d-b09a-8a864f376c74',
+  'fb65bbdd-64df-410b-9cc6-912d9a580082',
   'B3CC65A2-DF0B-4AD8-8749-152329A2C27B',
   'PK_DealSequence',
   'BTree',
@@ -6202,12 +6202,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'B3CC65A2-DF0B-4AD8-8749-152329A2C27B'
       AND "existing"."Name" = 'PK_DealSequence'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6217,14 +6217,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '438bd88b-172d-46ca-9242-36093c39ef35',
+  '948d0932-643c-457f-833d-ba5a2317ed47',
   "ei"."ID",
   '77300090-4072-4057-943F-9F7EB3DD32B9',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'B3CC65A2-DF0B-4AD8-8749-152329A2C27B'
   AND "ei"."Name" = 'PK_DealSequence'
@@ -6232,11 +6232,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6252,7 +6252,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '9648c437-3305-4591-8d82-5b1f77096fdb',
+  'bd64b726-11c4-4b89-bbcb-3194ebeaaa32',
   'D9B2404D-CA19-4339-8E87-CE62B1C30647',
   'IDX_AUTO_MJ_FKEY_PipelineStage_DealStatusTypeID',
   'BTree',
@@ -6269,12 +6269,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_PipelineStage_DealStatusTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6284,14 +6284,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '63ab9f19-3128-44bb-8c59-3d5d72cf86ff',
+  '8cd281c6-0883-458a-b55e-8ecbe4d0255a',
   "ei"."ID",
   '6253588B-74EA-40D9-8570-DF7598707CE5',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_PipelineStage_DealStatusTypeID'
@@ -6299,11 +6299,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6319,7 +6319,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'fe268e9b-5bac-42a4-8f50-19afa7a57a7a',
+  '96887988-f7f3-4625-8cd5-41921017967b',
   'D9B2404D-CA19-4339-8E87-CE62B1C30647',
   'IDX_AUTO_MJ_FKEY_PipelineStage_ForecastCategoryTypeID',
   'BTree',
@@ -6336,12 +6336,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_PipelineStage_ForecastCategoryTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6351,14 +6351,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'a9351d10-b923-4830-8eb4-98e25b8cbe62',
+  'b5075b01-a5c1-4593-9121-38c2e4699cda',
   "ei"."ID",
   '4B223671-577D-46EA-B2FB-45ADE476F20E',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_PipelineStage_ForecastCategoryTypeID'
@@ -6366,11 +6366,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6386,7 +6386,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '08d02383-d48b-408c-9e74-405c9b93e783',
+  '0ad1ec33-f784-4cc1-abc8-de79932ed97f',
   'D9B2404D-CA19-4339-8E87-CE62B1C30647',
   'IDX_AUTO_MJ_FKEY_PipelineStage_PipelineID',
   'BTree',
@@ -6403,12 +6403,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_PipelineStage_PipelineID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6418,14 +6418,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'c0dc3fef-a129-4628-bd30-6d3ca5061002',
+  '21205cb8-86b1-4abf-a988-2f4510f8bd88',
   "ei"."ID",
   '9831CCCA-264C-4A90-BD2A-E454D50F4399',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_PipelineStage_PipelineID'
@@ -6433,11 +6433,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6453,7 +6453,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '954f6388-fd80-4313-b317-452a98ac3401',
+  '52ba63fc-c19a-4eb1-bedf-365de73ecca3',
   'D9B2404D-CA19-4339-8E87-CE62B1C30647',
   'PK_PipelineStage',
   'BTree',
@@ -6470,12 +6470,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
       AND "existing"."Name" = 'PK_PipelineStage'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6485,14 +6485,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '230ab01a-f712-4cb7-b5eb-f0fed09771ac',
+  '95870f25-2663-4bd1-ac10-85ebf139d641',
   "ei"."ID",
   '6CD18772-D751-4E59-AD22-239CC68555B6',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
   AND "ei"."Name" = 'PK_PipelineStage'
@@ -6500,11 +6500,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6520,7 +6520,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '86557e79-f224-4a6d-9ec1-14c644d3c44d',
+  '59241bcc-7200-4e16-86e3-0e5ac2e454ec',
   'D9B2404D-CA19-4339-8E87-CE62B1C30647',
   'UQ_PipelineStage_Pipeline_Code',
   'BTree',
@@ -6537,12 +6537,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
       AND "existing"."Name" = 'UQ_PipelineStage_Pipeline_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6552,14 +6552,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '69faeda7-f954-4327-9881-ce7fa0179abe',
+  '9680b263-8814-4a4b-98a3-b0be9d6fa64b',
   "ei"."ID",
   '9831CCCA-264C-4A90-BD2A-E454D50F4399',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
   AND "ei"."Name" = 'UQ_PipelineStage_Pipeline_Code'
@@ -6567,11 +6567,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6581,14 +6581,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '45041f3c-f9f3-434c-8109-30778379419e',
+  'e9eb2aab-08a5-457d-af22-c871f3174487',
   "ei"."ID",
   '631533C1-1C08-41D1-95A0-361213F67464',
   NULL,
   2,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'D9B2404D-CA19-4339-8E87-CE62B1C30647'
   AND "ei"."Name" = 'UQ_PipelineStage_Pipeline_Code'
@@ -6596,11 +6596,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 2
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6616,7 +6616,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '63780668-8643-44b5-9477-1bd4770bf51f',
+  '0815fe91-1258-460e-a4f2-e079d0829326',
   'DF087A57-A6C1-4EDC-9C52-EB784D95287C',
   'PK_ForecastCategoryType',
   'BTree',
@@ -6633,12 +6633,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'DF087A57-A6C1-4EDC-9C52-EB784D95287C'
       AND "existing"."Name" = 'PK_ForecastCategoryType'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6648,14 +6648,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '73c2e3fa-5342-4cfb-8ff3-0bb4b8fa67b9',
+  '61a5a248-0525-4b71-a031-90e58ff6bb15',
   "ei"."ID",
   '1CA6636C-7338-4FCC-8999-FAE3F19D0177',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'DF087A57-A6C1-4EDC-9C52-EB784D95287C'
   AND "ei"."Name" = 'PK_ForecastCategoryType'
@@ -6663,11 +6663,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6683,7 +6683,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '9f74b49a-2a96-4987-bc13-b16f24caed68',
+  '8b2fddc9-50d3-4e1b-b4d1-8efd0a21034d',
   'DF087A57-A6C1-4EDC-9C52-EB784D95287C',
   'UQ_ForecastCategoryType_Code',
   'BTree',
@@ -6700,12 +6700,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'DF087A57-A6C1-4EDC-9C52-EB784D95287C'
       AND "existing"."Name" = 'UQ_ForecastCategoryType_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6715,14 +6715,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '580af0ab-76d3-436c-9350-bbb7cf0aeb59',
+  'a849b8e7-e44e-4ea6-8086-fb17949a619c',
   "ei"."ID",
   '3D82385D-F861-4327-8C10-94C0C6735807',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'DF087A57-A6C1-4EDC-9C52-EB784D95287C'
   AND "ei"."Name" = 'UQ_ForecastCategoryType_Code'
@@ -6730,11 +6730,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6750,7 +6750,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'f243b920-5b31-47f9-a304-d6ea841d3b91',
+  '32cdc0ca-f75e-4d17-b5d0-9e95572a0115',
   'F1C22449-8F48-42A8-945C-CBE2EFD9E847',
   'PK_DealRole',
   'BTree',
@@ -6767,12 +6767,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'F1C22449-8F48-42A8-945C-CBE2EFD9E847'
       AND "existing"."Name" = 'PK_DealRole'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6782,14 +6782,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'de9a609d-8267-4436-b510-b8b19221b501',
+  '360d32de-923a-4829-ac76-324609631eb6',
   "ei"."ID",
   '04B57698-4FBA-49BE-9B6C-197B73AA515F',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'F1C22449-8F48-42A8-945C-CBE2EFD9E847'
   AND "ei"."Name" = 'PK_DealRole'
@@ -6797,11 +6797,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6817,7 +6817,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '88fefcba-56a2-4926-b4a2-b3c9c26c7298',
+  'dc2709e3-a5d3-4e7c-9c89-dbdaf5078f33',
   'F1C22449-8F48-42A8-945C-CBE2EFD9E847',
   'UQ_DealRole_Code',
   'BTree',
@@ -6834,12 +6834,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'F1C22449-8F48-42A8-945C-CBE2EFD9E847'
       AND "existing"."Name" = 'UQ_DealRole_Code'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6849,14 +6849,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '153b4144-952c-44e8-8f7a-433b4b9ad8d2',
+  '0ca5bec0-e3d4-4fc1-bbfa-9f1f6b08da73',
   "ei"."ID",
   'D50F03B2-5145-497F-AA7A-82762092BE88',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'F1C22449-8F48-42A8-945C-CBE2EFD9E847'
   AND "ei"."Name" = 'UQ_DealRole_Code'
@@ -6864,11 +6864,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6884,7 +6884,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '25e5e848-590f-40f9-babe-ea5dbe5e4bb7',
+  '8ceb5b1c-39c1-49f8-b8c7-dcb91844468e',
   'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2',
   'IDX_AUTO_MJ_FKEY_Pipeline_CloseWonAssigneePersonID',
   'BTree',
@@ -6901,12 +6901,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Pipeline_CloseWonAssigneePersonID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6916,14 +6916,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'fd8ee749-a42d-4289-a519-acf98f5454cb',
+  '46f842b9-2902-4816-8613-d27d34fb3a75',
   "ei"."ID",
   '7492F4EC-A889-4CC7-9082-29652DA221F4',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Pipeline_CloseWonAssigneePersonID'
@@ -6931,11 +6931,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -6951,7 +6951,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '7062d549-ba33-4c9b-8314-84e21905230a',
+  '0544506f-ff42-4c75-becf-99e4c4c2d97f',
   'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2',
   'IDX_AUTO_MJ_FKEY_Pipeline_CloseWonAssigneeRoleID',
   'BTree',
@@ -6968,12 +6968,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Pipeline_CloseWonAssigneeRoleID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -6983,14 +6983,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  'e45791ed-0c56-41ee-9734-cfb59f51014a',
+  'a5c02372-c503-434c-a254-bedda663fb01',
   "ei"."ID",
   'C4A1A7E3-F222-4D37-9DC4-409BCA411C4F',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Pipeline_CloseWonAssigneeRoleID'
@@ -6998,11 +6998,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -7018,7 +7018,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  'bbf7f3bb-0427-481e-a082-482e4bd92a89',
+  'b9d3aa9d-9826-4c50-b5fe-07facbcb16bb',
   'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2',
   'IDX_AUTO_MJ_FKEY_Pipeline_DealTypeID',
   'BTree',
@@ -7035,12 +7035,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Pipeline_DealTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -7050,14 +7050,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '97091b9c-0996-4f8e-a89b-78cf6be2db13',
+  'dae9ceb7-b75f-4dde-b7c5-e5947205dbd1',
   "ei"."ID",
   'FD9BD0BD-1DE1-43AC-8508-059304F8B362',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Pipeline_DealTypeID'
@@ -7065,11 +7065,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -7085,7 +7085,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '2470f953-40d5-423c-92e1-6b3d044cabaa',
+  'cacdf59c-1fdc-4dc6-b03e-fe44f9b04893',
   'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2',
   'IDX_AUTO_MJ_FKEY_Pipeline_DefaultForecastCategoryTypeID',
   'BTree',
@@ -7102,12 +7102,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
       AND "existing"."Name" = 'IDX_AUTO_MJ_FKEY_Pipeline_DefaultForecastCategoryTypeID'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -7117,14 +7117,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '630b6625-abdf-413d-977e-33d67f5fd7ab',
+  'cb296763-cdb2-41b9-8274-77e06e162c35',
   "ei"."ID",
   '66FD46A6-1AAF-4DD2-A4B0-F1B6B5C9D9D2',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
   AND "ei"."Name" = 'IDX_AUTO_MJ_FKEY_Pipeline_DefaultForecastCategoryTypeID'
@@ -7132,11 +7132,11 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
-INSERT INTO "__mj"."EntityIndex" (
+INSERT INTO __mj."EntityIndex" (
   "ID",
   "EntityID",
   "Name",
@@ -7152,7 +7152,7 @@ INSERT INTO "__mj"."EntityIndex" (
   "Description"
 )
 SELECT
-  '8e44aadf-de65-4720-87f5-744e0f37b342',
+  'd530dc01-c55c-4c3a-90ef-f3e1c95cbb69',
   'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2',
   'PK_Pipeline',
   'BTree',
@@ -7169,12 +7169,12 @@ WHERE
   NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndex" AS "existing"
+    FROM __mj."EntityIndex" AS "existing"
     WHERE
       "existing"."EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
       AND "existing"."Name" = 'PK_Pipeline'
   );
-INSERT INTO "__mj"."EntityIndexField" (
+INSERT INTO __mj."EntityIndexField" (
   "ID",
   "EntityIndexID",
   "EntityFieldID",
@@ -7184,14 +7184,14 @@ INSERT INTO "__mj"."EntityIndexField" (
   "SortDirection"
 )
 SELECT
-  '12599c42-5256-4d67-a86c-57327be57f60',
+  '876ef902-8b58-481b-9a86-695f685e7394',
   "ei"."ID",
   '84FBEAAC-5A75-47C3-A025-5A4A7589A62D',
   NULL,
   1,
   'Key',
   'ASC'
-FROM "__mj"."EntityIndex" AS "ei"
+FROM __mj."EntityIndex" AS "ei"
 WHERE
   "ei"."EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
   AND "ei"."Name" = 'PK_Pipeline'
@@ -7199,7 +7199,7 @@ WHERE
   AND NOT EXISTS(
     SELECT
       1
-    FROM "__mj"."EntityIndexField" AS "existingField"
+    FROM __mj."EntityIndexField" AS "existingField"
     WHERE
       "existingField"."EntityIndexID" = "ei"."ID" AND "existingField"."Sequence" = 1
   );
@@ -7207,62 +7207,62 @@ WHERE
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = '910c8d8b-b749-4649-b9bc-e29df87de1cc' OR ("EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A' AND "Name" = 'LinkedCompanyID')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Name", "Type", "AllowsNull", "Length", "Precision", "Scale", "Sequence", "IsVirtual", "AllowUpdateAPI", "IsPrimaryKey", "IsUnique", "RelatedEntityID", "RelatedEntityFieldName", "RelatedEntityDisplayType", "IncludeRelatedEntityNameFieldInBaseView", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('910c8d8b-b749-4649-b9bc-e29df87de1cc', '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A', 'LinkedCompanyID', 'uniqueidentifier', TRUE, 16, 0, 0, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'), TRUE, TRUE, FALSE, FALSE, 'D4238F34-2837-EF11-86D4-6045BDEE16E6', 'ID', 'Search', FALSE, NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = '1dd65ef9-2509-4068-a10e-94a75f427f42' OR ("EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A' AND "Name" = 'LinkedCompanyID')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Name", "Type", "AllowsNull", "Length", "Precision", "Scale", "Sequence", "IsVirtual", "AllowUpdateAPI", "IsPrimaryKey", "IsUnique", "RelatedEntityID", "RelatedEntityFieldName", "RelatedEntityDisplayType", "IncludeRelatedEntityNameFieldInBaseView", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('1dd65ef9-2509-4068-a10e-94a75f427f42', '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A', 'LinkedCompanyID', 'uniqueidentifier', TRUE, 16, 0, 0, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A'), TRUE, TRUE, FALSE, FALSE, 'D4238F34-2837-EF11-86D4-6045BDEE16E6', 'ID', 'Search', FALSE, NOW(), NOW());
   END IF;
 END $$;
 
 /* Update entity timestamp for MJ_BizApps_Sales: Sales Accounts after IS-A field sync */
-UPDATE "__mj"."Entity" SET "__mj_UpdatedAt" = NOW()
+UPDATE __mj."Entity" SET "__mj_UpdatedAt" = NOW()
 WHERE
   "ID" = '15A9B6F8-9566-4A37-8588-2D00E8F1CB9A';
 /* Create IS-A parent field SupervisorPersonID on MJ_BizApps_Sales: Sales Contacts */;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = 'd8fa1969-9525-4ccc-abe1-d26da3229e34' OR ("EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D' AND "Name" = 'SupervisorPersonID')) THEN
-    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Name", "Type", "AllowsNull", "Length", "Precision", "Scale", "Sequence", "IsVirtual", "AllowUpdateAPI", "IsPrimaryKey", "IsUnique", "RelatedEntityID", "RelatedEntityFieldName", "RelatedEntityDisplayType", "IncludeRelatedEntityNameFieldInBaseView", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('d8fa1969-9525-4ccc-abe1-d26da3229e34', '530174B2-654E-4E14-BF28-3EF29AC9833D', 'SupervisorPersonID', 'uniqueidentifier', TRUE, 16, 0, 0, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM "__mj"."EntityField" WHERE "EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'), TRUE, TRUE, FALSE, FALSE, '7A94ADA9-7880-4FAE-97D8-DB0E934C3F5F', 'ID', 'Search', FALSE, NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM __mj."EntityField" WHERE "ID" = 'a163affa-5505-46b1-9639-c200762ad978' OR ("EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D' AND "Name" = 'SupervisorPersonID')) THEN
+    INSERT INTO __mj."EntityField" ("ID", "EntityID", "Name", "Type", "AllowsNull", "Length", "Precision", "Scale", "Sequence", "IsVirtual", "AllowUpdateAPI", "IsPrimaryKey", "IsUnique", "RelatedEntityID", "RelatedEntityFieldName", "RelatedEntityDisplayType", "IncludeRelatedEntityNameFieldInBaseView", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('a163affa-5505-46b1-9639-c200762ad978', '530174B2-654E-4E14-BF28-3EF29AC9833D', 'SupervisorPersonID', 'uniqueidentifier', TRUE, 16, 0, 0, (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '530174B2-654E-4E14-BF28-3EF29AC9833D'), TRUE, TRUE, FALSE, FALSE, '7A94ADA9-7880-4FAE-97D8-DB0E934C3F5F', 'ID', 'Search', FALSE, NOW(), NOW());
   END IF;
 END $$;
 
 /* Update entity timestamp for MJ_BizApps_Sales: Sales Contacts after IS-A field sync */
-UPDATE "__mj"."Entity" SET "__mj_UpdatedAt" = NOW()
+UPDATE __mj."Entity" SET "__mj_UpdatedAt" = NOW()
 WHERE
   "ID" = '530174B2-654E-4E14-BF28-3EF29AC9833D';
 /* SQL text to update display name for field LinkedCompanyID */
-UPDATE "__mj"."EntityField" SET "__mj_UpdatedAt" = NOW(), "DisplayName" = 'Linked Company'
+UPDATE __mj."EntityField" SET "__mj_UpdatedAt" = NOW(), "DisplayName" = 'Linked Company'
 WHERE
-  "ID" = '910C8D8B-B749-4649-B9BC-E29DF87DE1CC';
+  "ID" = '1DD65EF9-2509-4068-A10E-94A75F427F42';
 /* SQL text to update display name for field SupervisorPersonID */
-UPDATE "__mj"."EntityField" SET "__mj_UpdatedAt" = NOW(), "DisplayName" = 'Supervisor Person'
+UPDATE __mj."EntityField" SET "__mj_UpdatedAt" = NOW(), "DisplayName" = 'Supervisor Person'
 WHERE
-  "ID" = 'D8FA1969-9525-4CCC-ABE1-D26DA3229E34';
-/* SQL text to sync 4 entity field value row(s) for entity field ID 005D9CB1-80EB-45BA-B003-83C130881BB3 */
-UPDATE "__mj"."EntityFieldValue" SET "Source" = 'Check'
-WHERE
-  "ID" = 'E36B0B84-421E-4467-81B1-87CF6469D6BE';
-UPDATE "__mj"."EntityFieldValue" SET "Source" = 'Check'
-WHERE
-  "ID" = '6E4B51A5-0FEA-4E22-BE05-BC1589E3AC41';
-UPDATE "__mj"."EntityFieldValue" SET "Source" = 'Check'
-WHERE
-  "ID" = '4E5E1052-ACBA-4DF7-BAD8-D9A77F1DA72D';
-UPDATE "__mj"."EntityFieldValue" SET "Source" = 'Check'
-WHERE
-  "ID" = '10D95271-FB6A-4433-89AC-ADA9762BF476';
+  "ID" = 'A163AFFA-5505-46B1-9639-C200762AD978';
 /* SQL text to sync 4 entity field value row(s) for entity field ID 7C778BDC-EC7E-4275-B8BE-49792D542D0B */
-UPDATE "__mj"."EntityFieldValue" SET "Source" = 'Check'
+UPDATE __mj."EntityFieldValue" SET "Source" = 'Check'
 WHERE
   "ID" = 'BDF041E3-97E2-4F6A-B569-5BF9DAFAF7AF';
-UPDATE "__mj"."EntityFieldValue" SET "Source" = 'Check'
+UPDATE __mj."EntityFieldValue" SET "Source" = 'Check'
 WHERE
   "ID" = '344436F1-0B9E-4DBD-8CDA-E433B15C6FA3';
-UPDATE "__mj"."EntityFieldValue" SET "Source" = 'Check'
+UPDATE __mj."EntityFieldValue" SET "Source" = 'Check'
 WHERE
   "ID" = 'B39AA5A0-5BF0-435D-B222-AD21E1E52B37';
-UPDATE "__mj"."EntityFieldValue" SET "Source" = 'Check'
+UPDATE __mj."EntityFieldValue" SET "Source" = 'Check'
 WHERE
   "ID" = '85305867-7BA6-48DC-8969-F6A93BB0B974';
+/* SQL text to sync 4 entity field value row(s) for entity field ID 005D9CB1-80EB-45BA-B003-83C130881BB3 */
+UPDATE __mj."EntityFieldValue" SET "Source" = 'Check'
+WHERE
+  "ID" = 'E36B0B84-421E-4467-81B1-87CF6469D6BE';
+UPDATE __mj."EntityFieldValue" SET "Source" = 'Check'
+WHERE
+  "ID" = '6E4B51A5-0FEA-4E22-BE05-BC1589E3AC41';
+UPDATE __mj."EntityFieldValue" SET "Source" = 'Check'
+WHERE
+  "ID" = '4E5E1052-ACBA-4DF7-BAD8-D9A77F1DA72D';
+UPDATE __mj."EntityFieldValue" SET "Source" = 'Check'
+WHERE
+  "ID" = '10D95271-FB6A-4433-89AC-ADA9762BF476';
 
 -- ===================== CodeGen (native PG, baked) =====================
 
@@ -7293,10 +7293,17 @@ FROM
     "__mj_bizappssales"."AccountType" AS a
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -7341,7 +7348,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -7357,16 +7364,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -7411,13 +7421,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -7439,22 +7454,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -7473,12 +7491,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -7498,8 +7537,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwAccountTypes', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwAccountTypes', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwAccountTypes" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwAccountTypes', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwAccountTypes', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -7537,7 +7614,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -7545,36 +7622,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -7583,17 +7714,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwAccountTypes" FROM PUBLIC;
 DO $$
@@ -7988,10 +8184,17 @@ FROM
     "__mj_bizappssales"."BuyingRoleType" AS b
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -8036,7 +8239,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -8052,16 +8255,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -8106,13 +8312,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -8134,22 +8345,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -8168,12 +8382,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -8193,8 +8428,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwBuyingRoleTypes', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwBuyingRoleTypes', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwBuyingRoleTypes" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwBuyingRoleTypes', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwBuyingRoleTypes', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -8232,7 +8505,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -8240,36 +8513,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -8278,17 +8605,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwBuyingRoleTypes" FROM PUBLIC;
 DO $$
@@ -8758,10 +9150,17 @@ LEFT OUTER JOIN
     "d"."BuyingRoleTypeID" = mjBizAppsSalesBuyingRoleType_BuyingRoleTypeID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -8806,7 +9205,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -8822,16 +9221,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -8876,13 +9278,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -8904,22 +9311,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -8938,12 +9348,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -8963,8 +9394,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealContactRoles', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealContactRoles', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealContactRoles" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealContactRoles', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealContactRoles', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -9002,7 +9471,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -9010,36 +9479,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -9048,17 +9571,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwDealContactRoles" FROM PUBLIC;
 DO $$
@@ -9430,10 +10018,17 @@ FROM
     "__mj_bizappssales"."DealDigestAudienceType" AS d
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -9478,7 +10073,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -9494,16 +10089,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -9548,13 +10146,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -9576,22 +10179,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -9610,12 +10216,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -9635,8 +10262,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealDigestAudienceTypes', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealDigestAudienceTypes', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealDigestAudienceTypes" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealDigestAudienceTypes', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealDigestAudienceTypes', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -9674,7 +10339,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -9682,36 +10347,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -9720,17 +10439,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwDealDigestAudienceTypes" FROM PUBLIC;
 DO $$
@@ -10231,10 +11015,17 @@ LEFT OUTER JOIN
     "d"."EmployeeID" = MJEmployee_EmployeeID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -10279,7 +11070,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -10295,16 +11086,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -10349,13 +11143,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -10377,22 +11176,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -10411,12 +11213,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -10436,8 +11259,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealDigestRecipients', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealDigestRecipients', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealDigestRecipients" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealDigestRecipients', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealDigestRecipients', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -10475,7 +11336,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -10483,36 +11344,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -10521,17 +11436,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwDealDigestRecipients" FROM PUBLIC;
 DO $$
@@ -10929,10 +11909,17 @@ LEFT OUTER JOIN
     "d"."DealID" = mjBizAppsSalesDeal_DealID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -10977,7 +11964,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -10993,16 +11980,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -11047,13 +12037,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -11075,22 +12070,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -11109,12 +12107,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -11134,8 +12153,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealPaymentSchedules', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealPaymentSchedules', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealPaymentSchedules" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealPaymentSchedules', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealPaymentSchedules', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -11173,7 +12230,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -11181,36 +12238,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -11219,17 +12330,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwDealPaymentSchedules" FROM PUBLIC;
 DO $$
@@ -11601,10 +12777,17 @@ FROM
     "__mj_bizappssales"."DealRole" AS d
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -11649,7 +12832,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -11665,16 +12848,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -11719,13 +12905,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -11747,22 +12938,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -11781,12 +12975,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -11806,8 +13021,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealRoles', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealRoles', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealRoles" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealRoles', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealRoles', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -11845,7 +13098,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -11853,36 +13106,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -11891,17 +13198,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwDealRoles" FROM PUBLIC;
 DO $$
@@ -12303,10 +13675,17 @@ FROM
     "__mj_bizappssales"."DealSequence" AS d
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -12351,7 +13730,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -12367,16 +13746,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -12421,13 +13803,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -12449,22 +13836,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -12483,12 +13873,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -12508,8 +13919,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealSequences', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealSequences', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealSequences" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealSequences', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealSequences', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -12547,7 +13996,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -12555,36 +14004,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -12593,17 +14096,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwDealSequences" FROM PUBLIC;
 DO $$
@@ -13108,10 +14676,17 @@ LEFT OUTER JOIN
     "d"."ChangedByUserID" = MJUser_ChangedByUserID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -13156,7 +14731,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -13172,16 +14747,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -13226,13 +14804,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -13254,22 +14837,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -13288,12 +14874,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -13313,8 +14920,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealStageEvents', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealStageEvents', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealStageEvents" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealStageEvents', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealStageEvents', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -13352,7 +14997,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -13360,36 +15005,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -13398,17 +15097,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwDealStageEvents" FROM PUBLIC;
 DO $$
@@ -13644,10 +15408,17 @@ FROM
     "__mj_bizappssales"."DealStatusType" AS d
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -13692,7 +15463,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -13708,16 +15479,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -13762,13 +15536,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -13790,22 +15569,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -13824,12 +15606,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -13849,8 +15652,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealStatusTypes', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealStatusTypes', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealStatusTypes" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealStatusTypes', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealStatusTypes', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -13888,7 +15729,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -13896,36 +15737,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -13934,17 +15829,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwDealStatusTypes" FROM PUBLIC;
 DO $$
@@ -14447,10 +16407,17 @@ LEFT OUTER JOIN
     "d"."DealRoleID" = mjBizAppsSalesDealRole_DealRoleID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -14495,7 +16462,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -14511,16 +16478,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -14565,13 +16535,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -14593,22 +16568,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -14627,12 +16605,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -14652,8 +16651,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealTeamMembers', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealTeamMembers', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealTeamMembers" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealTeamMembers', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealTeamMembers', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -14691,7 +16728,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -14699,36 +16736,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -14737,17 +16828,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwDealTeamMembers" FROM PUBLIC;
 DO $$
@@ -15168,10 +17324,17 @@ LEFT OUTER JOIN
     "d"."DefaultPipelineID" = mjBizAppsSalesPipeline_DefaultPipelineID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -15216,7 +17379,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -15232,16 +17395,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -15286,13 +17452,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -15314,22 +17485,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -15348,12 +17522,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -15373,8 +17568,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealTypes', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealTypes', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealTypes" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealTypes', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealTypes', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -15412,7 +17645,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -15420,36 +17653,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -15458,17 +17745,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwDealTypes" FROM PUBLIC;
 DO $$
@@ -16298,10 +18650,17 @@ LEFT OUTER JOIN
     "d"."ProposalArtifactID" = MJArtifact_ProposalArtifactID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -16346,7 +18705,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -16362,16 +18721,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -16416,13 +18778,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -16444,22 +18811,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -16478,12 +18848,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -16503,8 +18894,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwDealsGenerated', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwDealsGenerated', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwDealsGenerated" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwDealsGenerated', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwDealsGenerated', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -16542,7 +18971,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -16550,36 +18979,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -16588,17 +19071,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 
 DO $if_view_exists$
@@ -17154,10 +19702,17 @@ FROM
     "__mj_bizappssales"."ForecastCategoryType" AS f
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -17202,7 +19757,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -17218,16 +19773,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -17272,13 +19830,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -17300,22 +19863,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -17334,12 +19900,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -17359,8 +19946,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwForecastCategoryTypes', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwForecastCategoryTypes', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwForecastCategoryTypes" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwForecastCategoryTypes', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwForecastCategoryTypes', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -17398,7 +20023,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -17406,36 +20031,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -17444,17 +20123,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwForecastCategoryTypes" FROM PUBLIC;
 DO $$
@@ -17922,10 +20666,17 @@ LEFT OUTER JOIN
     "f"."OwnerEmployeeID" = MJEmployee_OwnerEmployeeID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -17970,7 +20721,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -17986,16 +20737,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -18040,13 +20794,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -18068,22 +20827,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -18102,12 +20864,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -18127,8 +20910,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwForecastSnapshots', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwForecastSnapshots', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwForecastSnapshots" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwForecastSnapshots', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwForecastSnapshots', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -18166,7 +20987,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -18174,36 +20995,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -18212,17 +21087,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwForecastSnapshots" FROM PUBLIC;
 DO $$
@@ -18644,10 +21584,17 @@ FROM
     "__mj_bizappssales"."LeadSourceType" AS l
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -18692,7 +21639,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -18708,16 +21655,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -18762,13 +21712,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -18790,22 +21745,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -18824,12 +21782,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -18849,8 +21828,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwLeadSourceTypes', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwLeadSourceTypes', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwLeadSourceTypes" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwLeadSourceTypes', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwLeadSourceTypes', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -18888,7 +21905,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -18896,36 +21913,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -18934,17 +22005,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwLeadSourceTypes" FROM PUBLIC;
 DO $$
@@ -19341,10 +22477,17 @@ FROM
     "__mj_bizappssales"."LifecycleStageType" AS l
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -19389,7 +22532,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -19405,16 +22548,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -19459,13 +22605,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -19487,22 +22638,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -19521,12 +22675,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -19546,8 +22721,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwLifecycleStageTypes', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwLifecycleStageTypes', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwLifecycleStageTypes" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwLifecycleStageTypes', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwLifecycleStageTypes', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -19585,7 +22798,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -19593,36 +22806,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -19631,17 +22898,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwLifecycleStageTypes" FROM PUBLIC;
 DO $$
@@ -20036,10 +23368,17 @@ FROM
     "__mj_bizappssales"."LossReason" AS l
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -20084,7 +23423,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -20100,16 +23439,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -20154,13 +23496,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -20182,22 +23529,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -20216,12 +23566,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -20241,8 +23612,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwLossReasons', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwLossReasons', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwLossReasons" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwLossReasons', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwLossReasons', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -20280,7 +23689,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -20288,36 +23697,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -20326,17 +23789,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwLossReasons" FROM PUBLIC;
 DO $$
@@ -20781,10 +24309,17 @@ LEFT OUTER JOIN
     "p"."CompanyID" = MJCompany_CompanyID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -20829,7 +24364,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -20845,16 +24380,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -20899,13 +24437,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -20927,22 +24470,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -20961,12 +24507,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -20986,8 +24553,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwPipelineCompanies', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwPipelineCompanies', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwPipelineCompanies" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwPipelineCompanies', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwPipelineCompanies', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -21025,7 +24630,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -21033,36 +24638,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -21071,17 +24730,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwPipelineCompanies" FROM PUBLIC;
 DO $$
@@ -21522,10 +25246,17 @@ LEFT OUTER JOIN
     "p"."DealStatusTypeID" = mjBizAppsSalesDealStatusType_DealStatusTypeID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -21570,7 +25301,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -21586,16 +25317,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -21640,13 +25374,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -21668,22 +25407,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -21702,12 +25444,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -21727,8 +25490,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwPipelineStages', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwPipelineStages', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwPipelineStages" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwPipelineStages', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwPipelineStages', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -21766,7 +25567,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -21774,36 +25575,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -21812,17 +25667,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwPipelineStages" FROM PUBLIC;
 DO $$
@@ -22361,10 +26281,17 @@ LEFT OUTER JOIN
     "p"."CloseWonAssigneeRoleID" = MJRole_CloseWonAssigneeRoleID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -22409,7 +26336,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -22425,16 +26352,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -22479,13 +26409,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -22507,22 +26442,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -22541,12 +26479,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -22566,8 +26525,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwPipelines', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwPipelines', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwPipelines" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwPipelines', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwPipelines', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -22605,7 +26602,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -22613,36 +26610,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -22651,17 +26702,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwPipelines" FROM PUBLIC;
 DO $$
@@ -23258,10 +27374,17 @@ LEFT OUTER JOIN
     "s"."DefaultBillingContactID" = mjBizAppsSalesSalesContact_DefaultBillingContactID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -23306,7 +27429,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -23322,16 +27445,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -23376,13 +27502,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -23404,22 +27535,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -23438,12 +27572,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -23463,8 +27618,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwSalesAccounts', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwSalesAccounts', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwSalesAccounts" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwSalesAccounts', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwSalesAccounts', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -23502,7 +27695,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -23510,36 +27703,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -23548,17 +27795,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 REVOKE SELECT, INSERT, UPDATE, DELETE ON "__mj_bizappssales"."vwSalesAccounts" FROM PUBLIC;
 DO $$
@@ -24127,10 +28439,17 @@ LEFT OUTER JOIN
     "s"."LeadSourceTypeID" = mjBizAppsSalesLeadSourceType_LeadSourceTypeID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
+  v_target_owner_oid OID;
+  v_target_owner_name TEXT;
   v_needs_rls_opts BOOLEAN := FALSE;
+  v_current_user_oid OID;
+  v_revoke_grantee OID;
+  v_unrestorable_owners TEXT;
+  v_grant_stmt TEXT;
   rec RECORD;
 BEGIN
-  SELECT c.reloptions INTO v_target_reloptions
+  SELECT c.reloptions, c.relowner, pg_catalog.pg_get_userbyid(c.relowner)
+    INTO v_target_reloptions, v_target_owner_oid, v_target_owner_name
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = '__mj_bizappssales'
@@ -24175,7 +28494,7 @@ BEGIN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -24191,16 +28510,19 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- baseline V202605021056), CASCADE wipes downstream views (vwAIModels)
   -- that the wrapper for this entity doesn't know how to recreate, and
   -- those views stay permanently missing.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_deps (
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  CREATE TEMP TABLE _vw_regen_deps (
     schema_name TEXT,
     view_name   TEXT,
     relkind     CHAR(1),
+    relispop    BOOLEAN,
+    owner_oid   OID,
+    owner_name  TEXT,
     definition  TEXT,
-    grants_sql  TEXT,
+    grants_sql  TEXT[],
     reloptions  TEXT[],
     depth       INT
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_deps;
 
   -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
   -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
@@ -24245,13 +28567,18 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- which is a complete CREATE OR REPLACE FUNCTION statement plus a
   -- trailing semicolon; replaying them verbatim recreates the function
   -- with its original body, parameter list, and return type.
-  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_fn_deps (
-    schema_name TEXT,
-    fn_name     TEXT,
-    fn_oid      OID,
-    definition  TEXT
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+  CREATE TEMP TABLE _vw_regen_fn_deps (
+    schema_name   TEXT,
+    fn_name       TEXT,
+    fn_oid        OID,
+    identity_args TEXT,
+    prokind       CHAR(1),
+    owner_oid     OID,
+    owner_name    TEXT,
+    definition    TEXT,
+    grants_sql    TEXT[]
   ) ON COMMIT DROP;
-  DELETE FROM _vw_regen_fn_deps;
 
   -- Capture dependents. NOTES on the grants_sql build:
   --   - Resolve role name via pg_get_userbyid(oid) — returns the bare,
@@ -24273,22 +28600,25 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, reloptions, depth)
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions, depth)
   SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
-      pg_get_viewdef(dc.oid),
-      (SELECT string_agg(
-          'GRANT ' || g.privilege || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
-          ' TO ' || (CASE WHEN g.grantee_oid = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee_oid)) END) || ';',
-          E'
-')
-       FROM (
-           SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
-                  (aclexplode(dc.relacl)).privilege_type AS privilege
-       ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      dc.relispopulated,
+      dc.relowner,
+      pg_catalog.pg_get_userbyid(dc.relowner),
+      rtrim(btrim(pg_catalog.pg_get_viewdef(dc.oid), E' \t\r\n'), ';'),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' || quote_ident(dn.nspname) || '.' || quote_ident(dc.relname) ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(dc.relacl, pg_catalog.acldefault('r', dc.relowner))) g
+        WHERE g.grantee <> dc.relowner
+      ), ARRAY[]::TEXT[]),
       dc.reloptions,
       o.depth
   FROM _vw_regen_dep_oids o
@@ -24307,12 +28637,33 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- functions all RETURNS SETOF the matching vwX).
   -- The set is the target view plus every view captured above, because CASCADE drops the
   -- functions of each of them, not only the target's.
-  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
+  -- Capture effective target ACL via coalesce(pp.proacl, acldefault('f', pp.proowner))
+  -- so both explicit ACLs and proacl IS NULL get an exact target, and after recreate we
+  -- revoke all non-owner grantees added by ALTER DEFAULT PRIVILEGES before replaying.
+  INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, identity_args, prokind, owner_oid, owner_name, definition, grants_sql)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
-      pg_get_functiondef(pp.oid)
+      pg_catalog.pg_get_function_identity_arguments(pp.oid),
+      pp.prokind,
+      pp.proowner,
+      pg_catalog.pg_get_userbyid(pp.proowner),
+      pg_catalog.pg_get_functiondef(pp.oid),
+      COALESCE((
+        SELECT array_agg(
+          'GRANT ' || g.privilege_type || ' ON ' ||
+          (CASE WHEN pp.prokind = 'p' THEN 'PROCEDURE ' ELSE 'FUNCTION ' END) ||
+          quote_ident(pn.nspname) || '.' || quote_ident(pp.proname) ||
+          '(' || pg_catalog.pg_get_function_identity_arguments(pp.oid) || ')' ||
+          ' TO ' || (CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_catalog.pg_get_userbyid(g.grantee)) END) ||
+          (CASE WHEN g.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+          ORDER BY g.grantee, g.privilege_type
+        )
+        FROM pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+        WHERE g.grantee <> pp.proowner
+          AND g.privilege_type IN ('EXECUTE')
+      ), ARRAY[]::TEXT[])
   FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
   WHERE pp.prokind IN ('f', 'p')
@@ -24332,8 +28683,46 @@ EXCEPTION WHEN invalid_table_definition THEN
                           AND d.refobjid = c.oid))
   );
 
+  -- Pre-flight ownership check: refuse 42P16 CASCADE before dropping anything if the
+  -- target view or any captured dependent view or routine is owned by a role whose
+  -- privileges current_user does not inherit (USAGE), so OWNER TO and subsequent
+  -- reloptions/REVOKE/GRANT statements succeed cleanly.
+  SELECT r.oid INTO v_current_user_oid
+  FROM pg_catalog.pg_roles r
+  WHERE r.rolname = current_user;
+
+  SELECT string_agg(label, ', ' ORDER BY label)
+    INTO v_unrestorable_owners
+  FROM (
+    SELECT format('view %I.%I (owner %I)', '__mj_bizappssales', 'vwSalesContactsGenerated', v_target_owner_name) AS label
+    WHERE v_target_owner_oid IS NOT NULL
+      AND v_target_owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v_target_owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('view %I.%I (owner %I)', v.schema_name, v.view_name, v.owner_name) AS label
+    FROM _vw_regen_deps v
+    WHERE v.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, v.owner_oid, 'USAGE')
+    UNION ALL
+    SELECT format('%s %I.%I(%s) (owner %I)', CASE WHEN f.prokind = 'p' THEN 'procedure' ELSE 'function' END, f.schema_name, f.fn_name, f.identity_args, f.owner_name) AS label
+    FROM _vw_regen_fn_deps f
+    WHERE f.owner_oid <> v_current_user_oid
+      AND NOT pg_catalog.pg_has_role(current_user, f.owner_oid, 'USAGE')
+  ) u;
+
+  IF v_unrestorable_owners IS NOT NULL THEN
+    DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+    DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
+    RAISE EXCEPTION 'vw_regen(%.%): refusing 42P16 CASCADE because current_user (%) cannot restore ownership for: %',
+      '__mj_bizappssales', 'vwSalesContactsGenerated', current_user, v_unrestorable_owners;
+  END IF;
+
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwSalesContactsGenerated" CASCADE;
   EXECUTE vsql;
+  IF v_target_owner_oid IS NOT NULL AND v_target_owner_oid <> v_current_user_oid THEN
+    EXECUTE format('ALTER VIEW %I.%I OWNER TO %I', '__mj_bizappssales', 'vwSalesContactsGenerated', v_target_owner_name);
+  END IF;
   IF v_target_reloptions IS NOT NULL AND array_length(v_target_reloptions, 1) > 0 THEN
     EXECUTE format('ALTER VIEW %I.%I SET (%s)', '__mj_bizappssales', 'vwSalesContactsGenerated', array_to_string(v_target_reloptions, ', '));
   END IF;
@@ -24371,7 +28760,7 @@ EXCEPTION WHEN invalid_table_definition THEN
         WHERE p.polrelid = tc.oid
           AND p.polname LIKE 'pol_rls_%'
           AND p.polcmd = 'r'
-          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%PassThrough%'
+          AND COALESCE(pg_catalog.obj_description(p.oid, 'pg_policy'), '') NOT LIKE '%| PassThrough (%'
       )
   ) INTO v_needs_rls_opts;
   IF v_needs_rls_opts THEN
@@ -24379,36 +28768,90 @@ EXCEPTION WHEN invalid_table_definition THEN
   END IF;
 
   -- Replay captured dependents. Best-effort: log + continue on failure.
-  -- IMPORTANT: the CREATE VIEW and the GRANTs run in SEPARATE inner BEGIN
-  -- blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit savepoint
-  -- and rolls back EVERY statement in the block on any exception. If we
-  -- combined CREATE+GRANT in one block and a GRANT failed (e.g. role not
-  -- present in target environment), the just-recreated VIEW would also
-  -- get rolled back and stay missing — the exact failure mode this
-  -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
+  -- IMPORTANT: CREATE VIEW, reloptions, and each REVOKE/GRANT run in SEPARATE
+  -- inner BEGIN blocks. PL/pgSQL's BEGIN ... EXCEPTION creates an implicit
+  -- savepoint and rolls back EVERY statement in the block on any exception.
+  -- Ownership restoration runs unwrapped so failed ownership handover rolls
+  -- back loudly. Exact ACL replay revokes all non-owner grantees added by
+  -- default privileges (including PUBLIC) before replaying captured grants.
+  FOR rec IN SELECT schema_name, view_name, relkind, relispop, owner_oid, owner_name, definition, grants_sql, reloptions FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
-        EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
+        -- When the matview belongs to another role, create it WITH NO DATA first,
+        -- restore ownership, then REFRESH MATERIALIZED VIEW so PostgreSQL executes
+        -- the matview query under the restored owner rather than current_user.
+        EXECUTE format(
+          'CREATE MATERIALIZED VIEW %I.%I AS %s%s',
+          rec.schema_name,
+          rec.view_name,
+          rec.definition,
+          CASE WHEN rec.relispop AND rec.owner_oid = v_current_user_oid THEN '' ELSE ' WITH NO DATA' END
+        );
       ELSE
-        EXECUTE 'CREATE VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
-        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
-        END IF;
-        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%_Unfiltered' THEN
-          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
-        END IF;
+        EXECUTE format('CREATE VIEW %I.%I AS %s', rec.schema_name, rec.view_name, rec.definition);
       END IF;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
     END;
 
-    IF rec.grants_sql IS NOT NULL THEN
+    IF rec.owner_oid <> v_current_user_oid AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      EXECUTE format(
+        'ALTER %s %I.%I OWNER TO %I',
+        CASE WHEN rec.relkind = 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END,
+        rec.schema_name,
+        rec.view_name,
+        rec.owner_name
+      );
+      IF rec.relkind = 'm' AND rec.relispop THEN
+        BEGIN
+          EXECUTE format('REFRESH MATERIALIZED VIEW %I.%I', rec.schema_name, rec.view_name);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort refresh skipped dependent matview %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        END;
+      END IF;
+    END IF;
+
+    IF rec.relkind = 'v' AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
       BEGIN
-        EXECUTE rec.grants_sql;
+        IF rec.reloptions IS NOT NULL AND array_length(rec.reloptions, 1) > 0 THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (%s)', rec.schema_name, rec.view_name, array_to_string(rec.reloptions, ', '));
+        END IF;
+        IF v_needs_rls_opts AND rec.view_name NOT ILIKE '%!_Unfiltered' ESCAPE '!' THEN
+          EXECUTE format('ALTER VIEW %I.%I SET (security_invoker = true, security_barrier = true)', rec.schema_name, rec.view_name);
+        END IF;
       EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'Best-effort grant restore skipped %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+        RAISE NOTICE 'Best-effort reloptions restore skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
       END;
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) g
+      WHERE n.nspname = rec.schema_name
+        AND c.relname = rec.view_name
+        AND g.grantee <> c.relowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', rec.schema_name, rec.view_name);
+        ELSE
+          EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM %I', rec.schema_name, rec.view_name, pg_catalog.pg_get_userbyid(v_revoke_grantee));
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent %.%: %', rec.schema_name, rec.view_name, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 AND to_regclass(format('%I.%I', rec.schema_name, rec.view_name)) IS NOT NULL THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent %.% (%): %', rec.schema_name, rec.view_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
     END IF;
   END LOOP;
 
@@ -24417,17 +28860,82 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- target view AND the dependent views in their bodies/return types.
   -- Wrapped per-function in its own savepoint so a single failure
   -- doesn't poison subsequent restores or the just-recreated target.
-  FOR rec IN SELECT schema_name, fn_name, definition FROM _vw_regen_fn_deps LOOP
+  -- Ownership restoration runs without swallowing errors; exact ACL replay
+  -- revokes all non-owner grantees added by default privileges (including PUBLIC)
+  -- before replaying the captured target grants.
+  FOR rec IN SELECT schema_name, fn_name, identity_args, prokind, owner_oid, owner_name, definition, grants_sql FROM _vw_regen_fn_deps LOOP
     BEGIN
       EXECUTE rec.definition;
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'Best-effort restore skipped dependent function %.%: %', rec.schema_name, rec.fn_name, SQLERRM;
     END;
+
+    IF rec.owner_oid <> v_current_user_oid AND EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+    ) THEN
+      EXECUTE format(
+        'ALTER %s %I.%I(%s) OWNER TO %I',
+        CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+        rec.schema_name,
+        rec.fn_name,
+        rec.identity_args,
+        rec.owner_name
+      );
+    END IF;
+
+    FOR v_revoke_grantee IN
+      SELECT DISTINCT g.grantee
+      FROM pg_catalog.pg_proc pp
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = pp.pronamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(coalesce(pp.proacl, pg_catalog.acldefault('f', pp.proowner))) g
+      WHERE pn.nspname = rec.schema_name
+        AND pp.proname = rec.fn_name
+        AND pg_catalog.pg_get_function_identity_arguments(pp.oid) = rec.identity_args
+        AND g.grantee <> pp.proowner
+    LOOP
+      BEGIN
+        IF v_revoke_grantee = 0 THEN
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM PUBLIC',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE ALL ON %s %I.%I(%s) FROM %I',
+            CASE WHEN rec.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
+            rec.schema_name,
+            rec.fn_name,
+            rec.identity_args,
+            pg_catalog.pg_get_userbyid(v_revoke_grantee)
+          );
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Best-effort revoke skipped dependent function %.%(%): %', rec.schema_name, rec.fn_name, rec.identity_args, SQLERRM;
+      END;
+    END LOOP;
+
+    IF rec.grants_sql IS NOT NULL AND array_length(rec.grants_sql, 1) > 0 THEN
+      FOREACH v_grant_stmt IN ARRAY rec.grants_sql LOOP
+        BEGIN
+          EXECUTE v_grant_stmt;
+        EXCEPTION WHEN OTHERS THEN
+          RAISE NOTICE 'Best-effort grant restore skipped dependent function %.% (%): %', rec.schema_name, rec.fn_name, v_grant_stmt, SQLERRM;
+        END;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  DROP TABLE _vw_regen_deps;
-  DROP TABLE _vw_regen_dep_oids;
-  DROP TABLE _vw_regen_fn_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_deps;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_dep_oids;
+  DROP TABLE IF EXISTS pg_temp._vw_regen_fn_deps;
 END $vw_regen$;
 
 DO $if_view_exists$

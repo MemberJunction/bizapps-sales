@@ -1,5 +1,17 @@
 import { z } from "zod";
 
+/**
+ * Keep a regular ZodObject while deferring field construction. Memoize the
+ * shape because Zod can invoke its factory again on every .shape access.
+ */
+function deferredEntitySchema<Fields extends z.ZodRawShape>(build: () => ReturnType<typeof z.object<Fields>>) {
+  type Schema = ReturnType<typeof build>;
+  // Hosts without Zod 3's late.object keep ordinary eager construction.
+  const lazyCreate = (z.ZodObject as typeof z.ZodObject & { lazycreate?: (shape: () => Fields) => Schema }).lazycreate;
+  let fields: Fields | undefined;
+  return lazyCreate ? lazyCreate(() => fields ??= build().shape) : build();
+}
+
 
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Account Document Types
@@ -55,7 +67,8 @@ export type mjBizAppsSalesAccountDocumentTypeEntityType = z.infer<typeof mjBizAp
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Account Types
  */
-export const mjBizAppsSalesAccountTypeSchema = z.object({
+export const mjBizAppsSalesAccountTypeSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -108,6 +121,7 @@ export const mjBizAppsSalesAccountTypeSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesAccountTypeEntityType = z.infer<typeof mjBizAppsSalesAccountTypeSchema>;
@@ -115,7 +129,8 @@ export type mjBizAppsSalesAccountTypeEntityType = z.infer<typeof mjBizAppsSalesA
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Buying Role Types
  */
-export const mjBizAppsSalesBuyingRoleTypeSchema = z.object({
+export const mjBizAppsSalesBuyingRoleTypeSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -167,6 +182,7 @@ export const mjBizAppsSalesBuyingRoleTypeSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesBuyingRoleTypeEntityType = z.infer<typeof mjBizAppsSalesBuyingRoleTypeSchema>;
@@ -174,7 +190,8 @@ export type mjBizAppsSalesBuyingRoleTypeEntityType = z.infer<typeof mjBizAppsSal
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Contact Roles
  */
-export const mjBizAppsSalesDealContactRoleSchema = z.object({
+export const mjBizAppsSalesDealContactRoleSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -226,6 +243,7 @@ export const mjBizAppsSalesDealContactRoleSchema = z.object({
         * * Field Name: BuyingRoleType
         * * Display Name: Buying Role
         * * SQL Data Type: nvarchar(200)`),
+  });
 });
 
 export type mjBizAppsSalesDealContactRoleEntityType = z.infer<typeof mjBizAppsSalesDealContactRoleSchema>;
@@ -233,7 +251,8 @@ export type mjBizAppsSalesDealContactRoleEntityType = z.infer<typeof mjBizAppsSa
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Digest Audience Types
  */
-export const mjBizAppsSalesDealDigestAudienceTypeSchema = z.object({
+export const mjBizAppsSalesDealDigestAudienceTypeSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -320,6 +339,7 @@ export const mjBizAppsSalesDealDigestAudienceTypeSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesDealDigestAudienceTypeEntityType = z.infer<typeof mjBizAppsSalesDealDigestAudienceTypeSchema>;
@@ -327,7 +347,8 @@ export type mjBizAppsSalesDealDigestAudienceTypeEntityType = z.infer<typeof mjBi
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Digest Recipients
  */
-export const mjBizAppsSalesDealDigestRecipientSchema = z.object({
+export const mjBizAppsSalesDealDigestRecipientSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -379,6 +400,7 @@ export const mjBizAppsSalesDealDigestRecipientSchema = z.object({
         * * Field Name: Employee
         * * Display Name: Employee Name
         * * SQL Data Type: nvarchar(81)`),
+  });
 });
 
 export type mjBizAppsSalesDealDigestRecipientEntityType = z.infer<typeof mjBizAppsSalesDealDigestRecipientSchema>;
@@ -386,7 +408,8 @@ export type mjBizAppsSalesDealDigestRecipientEntityType = z.infer<typeof mjBizAp
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Payment Schedules
  */
-export const mjBizAppsSalesDealPaymentScheduleSchema = z.object({
+export const mjBizAppsSalesDealPaymentScheduleSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -430,6 +453,7 @@ export const mjBizAppsSalesDealPaymentScheduleSchema = z.object({
         * * Field Name: Deal
         * * Display Name: Deal
         * * SQL Data Type: nvarchar(500)`),
+  });
 });
 
 export type mjBizAppsSalesDealPaymentScheduleEntityType = z.infer<typeof mjBizAppsSalesDealPaymentScheduleSchema>;
@@ -437,7 +461,8 @@ export type mjBizAppsSalesDealPaymentScheduleEntityType = z.infer<typeof mjBizAp
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Roles
  */
-export const mjBizAppsSalesDealRoleSchema = z.object({
+export const mjBizAppsSalesDealRoleSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -496,6 +521,7 @@ export const mjBizAppsSalesDealRoleSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesDealRoleEntityType = z.infer<typeof mjBizAppsSalesDealRoleSchema>;
@@ -503,7 +529,8 @@ export type mjBizAppsSalesDealRoleEntityType = z.infer<typeof mjBizAppsSalesDeal
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Sequences
  */
-export const mjBizAppsSalesDealSequenceSchema = z.object({
+export const mjBizAppsSalesDealSequenceSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.number().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -524,6 +551,7 @@ export const mjBizAppsSalesDealSequenceSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesDealSequenceEntityType = z.infer<typeof mjBizAppsSalesDealSequenceSchema>;
@@ -531,7 +559,8 @@ export type mjBizAppsSalesDealSequenceEntityType = z.infer<typeof mjBizAppsSales
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Stage Events
  */
-export const mjBizAppsSalesDealStageEventSchema = z.object({
+export const mjBizAppsSalesDealStageEventSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -629,6 +658,7 @@ export const mjBizAppsSalesDealStageEventSchema = z.object({
         * * Field Name: ChangedByUser
         * * Display Name: Changed By
         * * SQL Data Type: nvarchar(100)`),
+  });
 });
 
 export type mjBizAppsSalesDealStageEventEntityType = z.infer<typeof mjBizAppsSalesDealStageEventSchema>;
@@ -636,7 +666,8 @@ export type mjBizAppsSalesDealStageEventEntityType = z.infer<typeof mjBizAppsSal
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Status Types
  */
-export const mjBizAppsSalesDealStatusTypeSchema = z.object({
+export const mjBizAppsSalesDealStatusTypeSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -701,6 +732,7 @@ export const mjBizAppsSalesDealStatusTypeSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesDealStatusTypeEntityType = z.infer<typeof mjBizAppsSalesDealStatusTypeSchema>;
@@ -708,7 +740,8 @@ export type mjBizAppsSalesDealStatusTypeEntityType = z.infer<typeof mjBizAppsSal
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Team Members
  */
-export const mjBizAppsSalesDealTeamMemberSchema = z.object({
+export const mjBizAppsSalesDealTeamMemberSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -784,6 +817,7 @@ export const mjBizAppsSalesDealTeamMemberSchema = z.object({
         * * Field Name: DealRole
         * * Display Name: Deal Role
         * * SQL Data Type: nvarchar(200)`),
+  });
 });
 
 export type mjBizAppsSalesDealTeamMemberEntityType = z.infer<typeof mjBizAppsSalesDealTeamMemberSchema>;
@@ -791,7 +825,8 @@ export type mjBizAppsSalesDealTeamMemberEntityType = z.infer<typeof mjBizAppsSal
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deal Types
  */
-export const mjBizAppsSalesDealTypeSchema = z.object({
+export const mjBizAppsSalesDealTypeSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -848,6 +883,7 @@ export const mjBizAppsSalesDealTypeSchema = z.object({
         * * Field Name: DefaultPipeline
         * * Display Name: Default Pipeline
         * * SQL Data Type: nvarchar(200)`),
+  });
 });
 
 export type mjBizAppsSalesDealTypeEntityType = z.infer<typeof mjBizAppsSalesDealTypeSchema>;
@@ -855,7 +891,8 @@ export type mjBizAppsSalesDealTypeEntityType = z.infer<typeof mjBizAppsSalesDeal
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Deals
  */
-export const mjBizAppsSalesDealSchema = z.object({
+export const mjBizAppsSalesDealSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -1219,6 +1256,7 @@ export const mjBizAppsSalesDealSchema = z.object({
         * * Field Name: StandardAgreementModifiedFlag
         * * Display Name: Standard Agreement Modified Flag
         * * SQL Data Type: int`),
+  });
 });
 
 export type mjBizAppsSalesDealEntityType = z.infer<typeof mjBizAppsSalesDealSchema>;
@@ -1226,7 +1264,8 @@ export type mjBizAppsSalesDealEntityType = z.infer<typeof mjBizAppsSalesDealSche
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Forecast Category Types
  */
-export const mjBizAppsSalesForecastCategoryTypeSchema = z.object({
+export const mjBizAppsSalesForecastCategoryTypeSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -1279,6 +1318,7 @@ export const mjBizAppsSalesForecastCategoryTypeSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesForecastCategoryTypeEntityType = z.infer<typeof mjBizAppsSalesForecastCategoryTypeSchema>;
@@ -1286,7 +1326,8 @@ export type mjBizAppsSalesForecastCategoryTypeEntityType = z.infer<typeof mjBizA
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Forecast Snapshots
  */
-export const mjBizAppsSalesForecastSnapshotSchema = z.object({
+export const mjBizAppsSalesForecastSnapshotSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -1364,6 +1405,7 @@ export const mjBizAppsSalesForecastSnapshotSchema = z.object({
         * * Field Name: OwnerEmployee
         * * Display Name: Owner
         * * SQL Data Type: nvarchar(81)`),
+  });
 });
 
 export type mjBizAppsSalesForecastSnapshotEntityType = z.infer<typeof mjBizAppsSalesForecastSnapshotSchema>;
@@ -1371,7 +1413,8 @@ export type mjBizAppsSalesForecastSnapshotEntityType = z.infer<typeof mjBizAppsS
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Lead Source Types
  */
-export const mjBizAppsSalesLeadSourceTypeSchema = z.object({
+export const mjBizAppsSalesLeadSourceTypeSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -1423,6 +1466,7 @@ export const mjBizAppsSalesLeadSourceTypeSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesLeadSourceTypeEntityType = z.infer<typeof mjBizAppsSalesLeadSourceTypeSchema>;
@@ -1430,7 +1474,8 @@ export type mjBizAppsSalesLeadSourceTypeEntityType = z.infer<typeof mjBizAppsSal
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Lifecycle Stage Types
  */
-export const mjBizAppsSalesLifecycleStageTypeSchema = z.object({
+export const mjBizAppsSalesLifecycleStageTypeSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -1483,6 +1528,7 @@ export const mjBizAppsSalesLifecycleStageTypeSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesLifecycleStageTypeEntityType = z.infer<typeof mjBizAppsSalesLifecycleStageTypeSchema>;
@@ -1490,7 +1536,8 @@ export type mjBizAppsSalesLifecycleStageTypeEntityType = z.infer<typeof mjBizApp
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Loss Reasons
  */
-export const mjBizAppsSalesLossReasonSchema = z.object({
+export const mjBizAppsSalesLossReasonSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -1543,6 +1590,7 @@ export const mjBizAppsSalesLossReasonSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
+  });
 });
 
 export type mjBizAppsSalesLossReasonEntityType = z.infer<typeof mjBizAppsSalesLossReasonSchema>;
@@ -1550,7 +1598,8 @@ export type mjBizAppsSalesLossReasonEntityType = z.infer<typeof mjBizAppsSalesLo
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Pipeline Companies
  */
-export const mjBizAppsSalesPipelineCompanySchema = z.object({
+export const mjBizAppsSalesPipelineCompanySchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -1592,6 +1641,7 @@ export const mjBizAppsSalesPipelineCompanySchema = z.object({
         * * Field Name: Company
         * * Display Name: Company Name
         * * SQL Data Type: nvarchar(50)`),
+  });
 });
 
 export type mjBizAppsSalesPipelineCompanyEntityType = z.infer<typeof mjBizAppsSalesPipelineCompanySchema>;
@@ -1599,7 +1649,8 @@ export type mjBizAppsSalesPipelineCompanyEntityType = z.infer<typeof mjBizAppsSa
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Pipeline Stages
  */
-export const mjBizAppsSalesPipelineStageSchema = z.object({
+export const mjBizAppsSalesPipelineStageSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -1698,6 +1749,7 @@ export const mjBizAppsSalesPipelineStageSchema = z.object({
         * * Field Name: DealStatusType
         * * Display Name: Deal Status Type
         * * SQL Data Type: nvarchar(200)`),
+  });
 });
 
 export type mjBizAppsSalesPipelineStageEntityType = z.infer<typeof mjBizAppsSalesPipelineStageSchema>;
@@ -1705,7 +1757,8 @@ export type mjBizAppsSalesPipelineStageEntityType = z.infer<typeof mjBizAppsSale
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Pipelines
  */
-export const mjBizAppsSalesPipelineSchema = z.object({
+export const mjBizAppsSalesPipelineSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -1804,6 +1857,7 @@ export const mjBizAppsSalesPipelineSchema = z.object({
         * * Field Name: CloseWonAssigneeRole
         * * Display Name: Close Won Assignee Role Name
         * * SQL Data Type: nvarchar(50)`),
+  });
 });
 
 export type mjBizAppsSalesPipelineEntityType = z.infer<typeof mjBizAppsSalesPipelineSchema>;
@@ -1881,7 +1935,8 @@ export type mjBizAppsSalesSalesAccountDocumentEntityType = z.infer<typeof mjBizA
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Sales Accounts
  */
-export const mjBizAppsSalesSalesAccountSchema = z.object({
+export const mjBizAppsSalesSalesAccountSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -2056,6 +2111,7 @@ export const mjBizAppsSalesSalesAccountSchema = z.object({
         * * Field Name: DefaultBillingContact
         * * Display Name: Default Billing Contact
         * * SQL Data Type: nvarchar(753)`),
+  });
 });
 
 export type mjBizAppsSalesSalesAccountEntityType = z.infer<typeof mjBizAppsSalesSalesAccountSchema>;
@@ -2063,7 +2119,8 @@ export type mjBizAppsSalesSalesAccountEntityType = z.infer<typeof mjBizAppsSales
 /**
  * zod schema definition for the entity MJ_BizApps_Sales: Sales Contacts
  */
-export const mjBizAppsSalesSalesContactSchema = z.object({
+export const mjBizAppsSalesSalesContactSchema = /* @__PURE__ */ deferredEntitySchema(() => {
+  return z.object({
     ID: z.string().describe(`
         * * Field Name: ID
         * * Display Name: ID
@@ -2228,6 +2285,7 @@ export const mjBizAppsSalesSalesContactSchema = z.object({
         * * Display Name: Name and Email
         * * SQL Data Type: nvarchar(753)
         * * Description: The contact's display name, followed by their primary email in brackets when they have one. Derived in vwSalesContacts; this is what lookups to a Sales Contact show instead of a GUID.`),
+  });
 });
 
 export type mjBizAppsSalesSalesContactEntityType = z.infer<typeof mjBizAppsSalesSalesContactSchema>;
