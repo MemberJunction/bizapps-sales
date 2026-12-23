@@ -1,5 +1,5 @@
 -- =============================================================================
--- Migration: V202612171200__v7.2.x__MJ_6_3_Edge4_CodeGen_Regen.sql
+-- Migration: V202612171200__v7.2.x__MJ_6_3_Edge7_CodeGen_Regen.sql
 -- Description: Regeneration-only CodeGen catch-up for @memberjunction/cli
 --              6.3.0-edge.7 against BizApps Sales v7.1.0 on a virgin MJ
 --              6.3.0-edge.7 database (no schema DDL changes).
