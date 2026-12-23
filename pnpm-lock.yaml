@@ -76,12 +76,6 @@ importers:
       '@memberjunction/ng-entity-viewer':
         specifier: '>=6.3.0-edge.7 <6.4.0'
         version: 6.3.0-edge.7(1994ec08d874d44a2775261ba4e14df3)
-      '@memberjunction/ng-graph-view':
-        specifier: '>=6.3.0-edge.7 <6.4.0'
-        version: 6.3.0-edge.7(c95f93ed3abacf44c7c357e3b1d25e1b)
-      '@memberjunction/ng-hierarchy-tree':
-        specifier: '>=6.3.0-edge.7 <6.4.0'
-        version: 6.3.0-edge.7(d8ea8a537f8e8b7c5c97b657505ef3a7)
       '@memberjunction/ng-link-directives':
         specifier: '>=6.3.0-edge.7 <6.4.0'
         version: 6.3.0-edge.7(e52c1660f17039d788a00910ff04e772)
