@@ -124,6 +124,7 @@ See [`docs/README_SCREENSHOTS_PLAYBOOK.md`](docs/README_SCREENSHOTS_PLAYBOOK.md)
 
 ## Documentation Index
 
+- **[Built-In Views Guide](docs/BUILT_IN_VIEWS.md)** — Flagship Layer 2 pipeline, forecasting, Master-Detail deal console, and account views with stable deep links and governance controls.
 - **[Public More Cheese (ICF) Showcase Guide](docs/SHOWCASE_GUIDE.md)** — End-to-end functional walkthrough, executive journeys, AI prompts, and live test matrix.
 - **[README Screenshots Playbook](docs/README_SCREENSHOTS_PLAYBOOK.md)** — Shot manifest, Playwright capture parameters, and visual QA standards.
 - **[Agent Development Guide](CLAUDE.md)** — Engineering conventions, honest-money rules, and verification gates.
