@@ -97,6 +97,7 @@
     "application-settings",
     "entity-fields",
     "user-views",
+    "dashboards",
     "resource-permissions",
     "entity-relationships",
     "entity-access-policies",

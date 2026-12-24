@@ -80,7 +80,7 @@
       "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
       "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
       "Name": "Deals — Master-Detail Deal Console",
-      "Description": "Operational deal workspace with sticky Amount/ARR/MRR totals, status and risk badges, and inline Master-Detail access to Deal Overview, Catalog Lines, Buying Committee, Deal Team, Stage History, and Payment Schedules.",
+      "Description": "Operational deal workspace with sticky Amount/ARR/MRR totals, status and risk badges, and inline Master-Detail access to the side-by-side Deal Room 360 Record Dashboard, Deal Overview, Catalog Lines, Buying Committee, Deal Team, Stage History, and Payment Schedules.",
       "CategoryID": null,
       "IsShared": true,
       "IsDefault": false,
@@ -149,6 +149,17 @@
                 "maxDepth": 2,
                 "allowMultipleExpanded": true,
                 "panels": [
+                  {
+                    "id": "deal-room-360-dashboard",
+                    "type": "dashboard",
+                    "kind": "dashboard",
+                    "title": "Deal Room 360",
+                    "icon": "fa-solid fa-gauge-high",
+                    "dashboardId": "8EF21485-1BBB-49DD-BF67-21DC00B7C5F5",
+                    "dashboardName": "Deal Room 360 — Record Dashboard",
+                    "boundEntityName": "MJ_BizApps_Sales: Deals",
+                    "showOpenFullButton": true
+                  },
                   {
                     "id": "deal-overview-panel",
                     "type": "form-contribution",
