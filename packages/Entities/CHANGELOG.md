@@ -1,5 +1,12 @@
 # @mj-biz-apps/sales-entities
 
+## 7.2.0
+
+### Minor Changes
+
+- 922b519: Add 5 flagship Layer 2 built-in `MJ: User Views` plus the Entity-Bound `Deal Room 360 — Record Dashboard` (4 parameterized companion views wired into inline Grid Row Expansion on `Deals — Master-Detail Deal Console`), with paired `UI`-role `MJ: Resource Permissions`, sync-order configuration (`user-views` → `dashboards` → `resource-permissions`), and `docs/BUILT_IN_VIEWS.md`.
+- 7cbcb1f: Release `Metadata_Sync` for the four Sales dashboard widgets (`SalesPipelineSummaryWidget`, `SalesMyOpenDealsWidget`, `SalesRecentDealActivityWidget`, `SalesClosingSoonDealsWidget`) under `Sales/Widgets` so installed databases receive the `MJ: Components` rows via migrations.
+
 ## 7.1.0
 
 ### Minor Changes

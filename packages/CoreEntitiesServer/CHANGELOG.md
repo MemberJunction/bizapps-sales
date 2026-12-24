@@ -1,5 +1,23 @@
 # @mj-biz-apps/sales-core-entities-server
 
+## 7.2.0
+
+### Patch Changes
+
+- 01663a6: Closing a deal as Won no longer stalls for 30 seconds and returns a GraphQL 504. Inside `Sales.CloseDeal`'s transaction, `LinkOrderToContract` checked for an existing `ContractOrder` using a bare `new RunView()` on the global provider's connection pool; because `vwContractOrders` inner-joins `Contract` and `OrderHeader` — both holding uncommitted X-locks from the same transaction — SQL Server (with READ_COMMITTED_SNAPSHOT off) blocked until the request timed out.
+
+  - `LinkOrderToContract` and `LiveContractsSeam.resolveContractType` now pass the caller's transaction provider to `new RunView(provider)`.
+  - `CloseWonTaskService.resolveTaskType` and `CloseWonTaskService.assigneeExists` also pass the injected provider so every `RunView` inside `Sales.CloseDeal`'s transaction stays on its connection.
+
+- 423e5f2: Deleting an open deal with a draft order no longer hangs for 30 seconds and fails. The deal delete removes the deal row inside a transaction and then deletes the order, whose line deletes ask `DealLockOrderLineVeto`; the veto's read ran on another connection and, with READ_COMMITTED_SNAPSHOT off, waited on the deleted row until the request timed out (a 504 in the browser, a false "deleted by another user" banner, nothing deleted).
+
+  - While a deal deletes its own order, the line veto answers that order's line deletes without a read (`RunWhileDeletingDealOrder`, scoped to the delete's own async chain). The delete has already refused a closed or once-closed deal, so there is nothing for the veto to guard.
+  - `DealLockOrderLineVeto` and `DealNotWonConfirmVeto` read through the caller's provider when the Orders seam context carries one (`Provider`), so their reads join the caller's transaction. Without the field (current orders releases) they read on the default provider as before.
+
+- Updated dependencies [922b519]
+- Updated dependencies [7cbcb1f]
+  - @mj-biz-apps/sales-entities@7.2.0
+
 ## 7.1.0
 
 ### Patch Changes
