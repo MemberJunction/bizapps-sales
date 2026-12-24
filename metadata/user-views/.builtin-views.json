@@ -1,0 +1,448 @@
+[
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "Name": "Deals — Visual Pipeline Board",
+      "Description": "Stage-grouped Kanban board of sales deals with Deal Type swimlanes, sum Amount rollups, win probability bars, risk bands, and expected close dates.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"ExpectedCloseDate\",\"direction\":\"asc\"},{\"field\":\"Amount\",\"direction\":\"desc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Kanban",
+      "GridState": {
+        "sortSettings": [
+          { "field": "ExpectedCloseDate", "dir": "asc" },
+          { "field": "Amount", "dir": "desc" }
+        ],
+        "columnSettings": [
+          { "Name": "DealNumber", "DisplayName": "Deal #", "orderIndex": 0, "width": 120, "pinned": "left" },
+          { "Name": "Name", "DisplayName": "Deal", "orderIndex": 1, "width": 250, "pinned": "left" },
+          { "Name": "Account", "DisplayName": "Account", "orderIndex": 2, "width": 190 },
+          { "Name": "Pipeline", "DisplayName": "Pipeline", "orderIndex": 3, "width": 140 },
+          { "Name": "PipelineStage", "DisplayName": "Stage", "orderIndex": 4, "width": 130 },
+          { "Name": "DealType", "DisplayName": "Deal Type", "orderIndex": 5, "width": 115 },
+          { "Name": "DealStatusType", "DisplayName": "Status", "orderIndex": 6, "width": 105 },
+          { "Name": "Amount", "DisplayName": "Amount", "orderIndex": 7, "width": 130, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
+          { "Name": "Probability", "DisplayName": "Prob (%)", "orderIndex": 8, "width": 95, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "ExpectedCloseDate", "DisplayName": "Expected Close", "orderIndex": 9, "width": 135, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "ForecastCategoryType", "DisplayName": "Forecast", "orderIndex": 10, "width": 125 },
+          { "Name": "PredictedWinRiskBand", "DisplayName": "Risk Band", "orderIndex": 11, "width": 105 },
+          { "Name": "OwnerEmployee", "DisplayName": "Owner", "orderIndex": 12, "width": 150 }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Kanban",
+            "config": {
+              "groupByField": "PipelineStage",
+              "swimlaneField": "DealType",
+              "summaryField": "Amount",
+              "summaryOp": "sum",
+              "summaryFormat": "currency",
+              "titleField": "Name",
+              "subtitleField": "Account",
+              "badgeField": "ForecastCategoryType",
+              "avatarField": "OwnerEmployee",
+              "dueDateField": "ExpectedCloseDate",
+              "priorityField": "PredictedWinRiskBand",
+              "progressField": "Probability",
+              "sortByField": "ExpectedCloseDate",
+              "sortDirection": "asc",
+              "includeUnassignedColumn": true,
+              "unassignedLabel": "No Stage",
+              "columnOrder": ["Discovery", "Qualification", "Proposal", "Negotiation", "Signed", "Lost"],
+              "collapsedColumns": ["Lost"],
+              "allowCardDrag": false,
+              "compactMode": false
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "42FFA6CB-BE5C-4770-85DA-E22CD2C84670"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "Name": "Deals — Master-Detail Deal Console",
+      "Description": "Operational deal workspace with sticky Amount/ARR/MRR totals, status and risk badges, and inline Master-Detail access to Deal Overview, Catalog Lines, Buying Committee, Deal Team, Stage History, and Payment Schedules.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"ExpectedCloseDate\",\"direction\":\"asc\"},{\"field\":\"Amount\",\"direction\":\"desc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Grid",
+      "GridState": {
+        "sortSettings": [
+          { "field": "ExpectedCloseDate", "dir": "asc" },
+          { "field": "Amount", "dir": "desc" }
+        ],
+        "columnSettings": [
+          { "Name": "DealNumber", "DisplayName": "Deal #", "orderIndex": 0, "width": 120, "pinned": "left" },
+          { "Name": "Name", "DisplayName": "Deal", "orderIndex": 1, "width": 250, "pinned": "left" },
+          { "Name": "Account", "DisplayName": "Account", "orderIndex": 2, "width": 190 },
+          { "Name": "Pipeline", "DisplayName": "Pipeline", "orderIndex": 3, "width": 140 },
+          { "Name": "PipelineStage", "DisplayName": "Stage", "orderIndex": 4, "width": 130 },
+          { "Name": "DealStatusType", "DisplayName": "Status", "orderIndex": 5, "width": 105 },
+          { "Name": "Amount", "DisplayName": "Amount", "orderIndex": 6, "width": 130, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
+          { "Name": "ARR", "DisplayName": "ARR", "orderIndex": 7, "width": 120, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
+          { "Name": "MRR", "DisplayName": "MRR", "orderIndex": 8, "width": 110, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
+          { "Name": "Probability", "DisplayName": "Prob (%)", "orderIndex": 9, "width": 95, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "ExpectedCloseDate", "DisplayName": "Expected Close", "orderIndex": 10, "width": 135, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "ForecastCategoryType", "DisplayName": "Forecast", "orderIndex": 11, "width": 120 },
+          { "Name": "PredictedWinRiskBand", "DisplayName": "Risk Band", "orderIndex": 12, "width": 105 },
+          { "Name": "AmountIsComputed", "DisplayName": "Priced", "orderIndex": 13, "width": 85, "format": { "type": "boolean", "booleanDisplay": "icon" } },
+          { "Name": "OwnerEmployee", "DisplayName": "Owner", "orderIndex": 14, "width": 150 },
+          { "Name": "NextStep", "DisplayName": "Next Step", "orderIndex": 15, "width": 220 }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Grid",
+            "config": {
+              "density": "comfortable",
+              "showColumnFilters": false,
+              "showTotalsFooter": true,
+              "columnSummaries": {
+                "Name": "count",
+                "Amount": "sum",
+                "ARR": "sum",
+                "MRR": "sum"
+              },
+              "conditionalFormatRules": [
+                { "id": "deal-won", "field": "DealStatusType", "style": "badge", "op": "eq", "value": "Won", "tone": "success" },
+                { "id": "deal-open", "field": "DealStatusType", "style": "badge", "op": "eq", "value": "Open", "tone": "info" },
+                { "id": "deal-lost", "field": "DealStatusType", "style": "badge", "op": "eq", "value": "Lost", "tone": "warning" },
+                { "id": "deal-hold", "field": "DealStatusType", "style": "badge", "op": "eq", "value": "On Hold", "tone": "neutral" },
+                { "id": "deal-risk-critical", "field": "PredictedWinRiskBand", "style": "badge", "op": "eq", "value": "Critical", "tone": "error" },
+                { "id": "deal-risk-high", "field": "PredictedWinRiskBand", "style": "badge", "op": "eq", "value": "High", "tone": "warning" },
+                { "id": "deal-risk-low", "field": "PredictedWinRiskBand", "style": "badge", "op": "eq", "value": "Low", "tone": "success" },
+                { "id": "deal-prob-bar", "field": "Probability", "style": "progress_bar", "maxValue": 100, "tone": "brand" }
+              ],
+              "masterDetail": {
+                "enabled": true,
+                "layout": "tabbed",
+                "maxDepth": 2,
+                "allowMultipleExpanded": true,
+                "panels": [
+                  {
+                    "id": "deal-overview-panel",
+                    "type": "form-contribution",
+                    "title": "Deal Overview",
+                    "contributionKey": "overview",
+                    "registrationKey": "sales:deal-overview",
+                    "source": "class",
+                    "showChrome": false
+                  },
+                  {
+                    "id": "deal-lines-panel",
+                    "type": "form-contribution",
+                    "title": "Catalog Lines & Pricing",
+                    "contributionKey": "lines",
+                    "registrationKey": "sales:deal-lines",
+                    "source": "class",
+                    "showChrome": false
+                  },
+                  {
+                    "id": "deal-contact-roles",
+                    "type": "related-view",
+                    "title": "Buying Committee",
+                    "relatedEntityName": "MJ_BizApps_Sales: Deal Contact Roles",
+                    "foreignKeyField": "DealID",
+                    "viewType": "Grid",
+                    "maxRows": 50
+                  },
+                  {
+                    "id": "deal-team-members",
+                    "type": "related-view",
+                    "title": "Deal Team",
+                    "relatedEntityName": "MJ_BizApps_Sales: Deal Team Members",
+                    "foreignKeyField": "DealID",
+                    "viewType": "Grid",
+                    "maxRows": 50
+                  },
+                  {
+                    "id": "deal-stage-events",
+                    "type": "related-view",
+                    "title": "Stage History",
+                    "relatedEntityName": "MJ_BizApps_Sales: Deal Stage Events",
+                    "foreignKeyField": "DealID",
+                    "viewType": "Timeline",
+                    "displayConfig": {
+                      "layoutMode": "feed",
+                      "dateFieldName": "ChangedAt",
+                      "colorByField": "ToStage",
+                      "orientation": "vertical",
+                      "sortOrder": "desc",
+                      "segmentGrouping": "month"
+                    },
+                    "maxRows": 50
+                  },
+                  {
+                    "id": "deal-payment-schedules",
+                    "type": "related-view",
+                    "title": "Payment Schedule",
+                    "relatedEntityName": "MJ_BizApps_Sales: Deal Payment Schedules",
+                    "foreignKeyField": "DealID",
+                    "viewType": "Grid",
+                    "maxRows": 50
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "99975CBB-F621-4F25-981D-7C7A161FCAB1"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "Name": "Deals — Forecast & Stage Pivot Heatmap",
+      "Description": "Multi-level Forecast Category → Pipeline Stage × Owner Pivot heatmap analyzing pipeline value, ARR, average probability, and deal volume with click-to-drill-down.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"Amount\",\"direction\":\"desc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Pivot",
+      "GridState": {
+        "sortSettings": [
+          { "field": "Amount", "dir": "desc" }
+        ],
+        "columnSettings": [
+          { "Name": "DealNumber", "DisplayName": "Deal #", "orderIndex": 0, "width": 120 },
+          { "Name": "Name", "DisplayName": "Deal", "orderIndex": 1, "width": 240 },
+          { "Name": "Account", "DisplayName": "Account", "orderIndex": 2, "width": 190 },
+          { "Name": "ForecastCategoryType", "DisplayName": "Forecast", "orderIndex": 3, "width": 125 },
+          { "Name": "PipelineStage", "DisplayName": "Stage", "orderIndex": 4, "width": 130 },
+          { "Name": "OwnerEmployee", "DisplayName": "Owner", "orderIndex": 5, "width": 150 },
+          { "Name": "Amount", "DisplayName": "Amount", "orderIndex": 6, "width": 130, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
+          { "Name": "ARR", "DisplayName": "ARR", "orderIndex": 7, "width": 120, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
+          { "Name": "Probability", "DisplayName": "Prob (%)", "orderIndex": 8, "width": 95, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "ExpectedCloseDate", "DisplayName": "Expected Close", "orderIndex": 9, "width": 135, "format": { "type": "date", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Pivot",
+            "config": {
+              "rowFields": ["ForecastCategoryType", "PipelineStage"],
+              "columnFields": ["OwnerEmployee"],
+              "values": [
+                { "field": "Amount", "op": "sum", "label": "Total Amount", "format": "currency", "currencyCode": "USD", "decimals": 0 },
+                { "field": "ARR", "op": "sum", "label": "Total ARR", "format": "currency", "currencyCode": "USD", "decimals": 0 },
+                { "field": "Probability", "op": "avg", "label": "Avg Prob (%)", "format": "number", "decimals": 0 },
+                { "field": "ID", "op": "count", "label": "Deals", "format": "integer" }
+              ],
+              "showGrandTotals": true,
+              "showSubtotals": true,
+              "cellVisualization": "heatmap",
+              "colorScale": "cool-blue",
+              "iconSet": "dots"
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "FAE33E54-B0A6-4C36-BBEC-B135741AF7B2"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "Name": "Deals — Pipeline & Bookings Revenue Trend",
+      "Description": "Dual-axis Combo Bar+Line chart tracking monthly expected close value alongside deal volume with click-to-drill-down into individual opportunities.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": [
+          { "field": "ExpectedCloseDate", "operator": "isnotnull" }
+        ]
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"ExpectedCloseDate\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Chart",
+      "GridState": {
+        "sortSettings": [
+          { "field": "ExpectedCloseDate", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "ExpectedCloseDate", "DisplayName": "Expected Close", "orderIndex": 0, "width": 135, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "DealNumber", "DisplayName": "Deal #", "orderIndex": 1, "width": 120 },
+          { "Name": "Name", "DisplayName": "Deal", "orderIndex": 2, "width": 240 },
+          { "Name": "Account", "DisplayName": "Account", "orderIndex": 3, "width": 185 },
+          { "Name": "DealStatusType", "DisplayName": "Status", "orderIndex": 4, "width": 105 },
+          { "Name": "ForecastCategoryType", "DisplayName": "Forecast", "orderIndex": 5, "width": 125 },
+          { "Name": "Amount", "DisplayName": "Amount", "orderIndex": 6, "width": 130, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
+          { "Name": "OwnerEmployee", "DisplayName": "Owner", "orderIndex": 7, "width": 150 }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Chart",
+            "config": {
+              "chartType": "combo",
+              "categoryField": "ExpectedCloseDate",
+              "dateBucket": "month",
+              "valueField": "Amount",
+              "op": "sum",
+              "secondaryValueField": "ID",
+              "secondaryOp": "count",
+              "secondaryLabel": "Deal Count",
+              "sortBy": "category",
+              "valueFormat": "currency",
+              "legendPosition": "bottom",
+              "showDataLabels": false
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "7F08A617-FC51-48E9-93D6-DC232A4CF9E8"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Accounts",
+      "Name": "Sales Accounts — Portfolio & Active Deals",
+      "Description": "Active CRM account book with territory, tier, health indicators, fit score bars, and Master-Detail expansion into each account's Deals.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": [
+          { "field": "IsActive", "operator": "eq", "value": true }
+        ]
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"Name\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Grid",
+      "GridState": {
+        "sortSettings": [
+          { "field": "Name", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "Name", "DisplayName": "Account", "orderIndex": 0, "width": 230, "pinned": "left" },
+          { "Name": "AccountType", "DisplayName": "Type", "orderIndex": 1, "width": 125 },
+          { "Name": "LifecycleStageType", "DisplayName": "Lifecycle Stage", "orderIndex": 2, "width": 140 },
+          { "Name": "Tier", "DisplayName": "Tier", "orderIndex": 3, "width": 105 },
+          { "Name": "Territory", "DisplayName": "Territory", "orderIndex": 4, "width": 135 },
+          { "Name": "HealthStatus", "DisplayName": "Health", "orderIndex": 5, "width": 110 },
+          { "Name": "ICPFitScore", "DisplayName": "Fit Score", "orderIndex": 6, "width": 100, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "AnnualRevenueBand", "DisplayName": "Revenue Band", "orderIndex": 7, "width": 140 },
+          { "Name": "OwnerEmployee", "DisplayName": "Owner", "orderIndex": 8, "width": 150 },
+          { "Name": "FirstClosedWonDate", "DisplayName": "Customer Since", "orderIndex": 9, "width": 135, "format": { "type": "date", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Grid",
+            "config": {
+              "density": "comfortable",
+              "showColumnFilters": false,
+              "showTotalsFooter": true,
+              "columnSummaries": {
+                "Name": "count",
+                "ICPFitScore": "avg"
+              },
+              "conditionalFormatRules": [
+                { "id": "acct-healthy", "field": "HealthStatus", "style": "badge", "op": "eq", "value": "Healthy", "tone": "success" },
+                { "id": "acct-at-risk", "field": "HealthStatus", "style": "badge", "op": "eq", "value": "At Risk", "tone": "warning" },
+                { "id": "acct-critical", "field": "HealthStatus", "style": "badge", "op": "eq", "value": "Critical", "tone": "error" },
+                { "id": "acct-fit-bar", "field": "ICPFitScore", "style": "progress_bar", "maxValue": 100, "tone": "brand" }
+              ],
+              "masterDetail": {
+                "enabled": true,
+                "layout": "tabbed",
+                "maxDepth": 2,
+                "allowMultipleExpanded": true,
+                "panels": [
+                  {
+                    "id": "acct-overview",
+                    "type": "record-overview",
+                    "title": "Account Summary",
+                    "fields": ["Name", "LegalName", "AccountType", "LifecycleStageType", "Tier", "Territory", "OwnerEmployee", "DefaultPrimaryContact", "WebsiteDomain"],
+                    "columns": 3,
+                    "showOpenRecordButton": true,
+                    "mode": "summary"
+                  },
+                  {
+                    "id": "acct-deals",
+                    "type": "related-view",
+                    "title": "Deals",
+                    "relatedEntityName": "MJ_BizApps_Sales: Deals",
+                    "foreignKeyField": "AccountID",
+                    "viewType": "Grid",
+                    "maxRows": 50
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "6E274063-1E39-435F-BEA5-97DDA9D80186"
+    }
+  }
+]

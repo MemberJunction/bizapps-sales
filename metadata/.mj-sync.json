@@ -97,6 +97,7 @@
     "application-settings",
     "entity-fields",
     "user-views",
+    "resource-permissions",
     "entity-relationships",
     "entity-access-policies",
     "row-level-security-filters",
