@@ -3985,7 +3985,10 @@ export class DealEntityServer extends DealEntity {
             return; // the caller is managing the team; do not second-guess it
         }
 
-        const employeeID = this.creatorEmployeeID() ?? (await this.accountOwnerEmployeeID());
+        const employeeID =
+            (await this.renewedDealOwnerEmployeeID()) ??
+            this.creatorEmployeeID() ??
+            (await this.accountOwnerEmployeeID());
         if (!employeeID) {
             return; // nothing to default to — an unowned deal is the honest outcome
         }
@@ -4015,6 +4018,34 @@ export class DealEntityServer extends DealEntity {
                 }`,
             );
         }
+    }
+
+    /**
+     * When a new deal renews an existing contract (`RenewsContractID`), look up the owner of the
+     * original deal that produced that contract so the renewal starts with the original owner (#598).
+     * Fail-open like `accountOwnerEmployeeID`: a malformed ID or failed read falls through cleanly.
+     */
+    private async renewedDealOwnerEmployeeID(): Promise<string | null> {
+        const contractID = this.RenewsContractID;
+        if (!contractID || !/^[0-9a-fA-F-]{36}$/.test(contractID)) {
+            return null;
+        }
+        const provider = this.ProviderToUse as unknown as IRunViewProvider;
+        const result = await provider.RunView<{ OwnerEmployeeID: string | null }>(
+            {
+                EntityName: 'MJ_BizApps_Sales: Deals',
+                ExtraFilter: `ContractID='${contractID}' AND OwnerEmployeeID IS NOT NULL`,
+                OrderBy: 'ActualCloseDate DESC, __mj_CreatedAt DESC',
+                MaxRows: 1,
+                ResultType: 'simple',
+                Fields: ['OwnerEmployeeID'],
+            },
+            this.ContextCurrentUser,
+        );
+        if (!result.Success) {
+            return null;
+        }
+        return (result.Results ?? [])[0]?.OwnerEmployeeID ?? null;
     }
 
     /** The owner of the account this deal is for, or null when there is no account or no owner. */
