@@ -163,11 +163,11 @@ export const mjBizAppsSalesDealContactRoleSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Deal: z.string().describe(`
+    Deal: z.string().nullable().describe(`
         * * Field Name: Deal
         * * Display Name: Deal
         * * SQL Data Type: nvarchar(500)`),
-    SalesContact: z.string().describe(`
+    SalesContact: z.string().nullable().describe(`
         * * Field Name: SalesContact
         * * Display Name: Sales Contact
         * * SQL Data Type: nvarchar(753)`),
@@ -316,7 +316,7 @@ export const mjBizAppsSalesDealDigestRecipientSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    DealDigestAudienceType: z.string().describe(`
+    DealDigestAudienceType: z.string().nullable().describe(`
         * * Field Name: DealDigestAudienceType
         * * Display Name: Deal Digest Audience Type
         * * SQL Data Type: nvarchar(100)`),
@@ -375,7 +375,7 @@ export const mjBizAppsSalesDealPaymentScheduleSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Deal: z.string().describe(`
+    Deal: z.string().nullable().describe(`
         * * Field Name: Deal
         * * Display Name: Deal
         * * SQL Data Type: nvarchar(500)`),
@@ -554,7 +554,7 @@ export const mjBizAppsSalesDealStageEventSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Deal: z.string().describe(`
+    Deal: z.string().nullable().describe(`
         * * Field Name: Deal
         * * Display Name: Deal
         * * SQL Data Type: nvarchar(500)`),
@@ -717,7 +717,7 @@ export const mjBizAppsSalesDealTeamMemberSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Deal: z.string().describe(`
+    Deal: z.string().nullable().describe(`
         * * Field Name: Deal
         * * Display Name: Deal
         * * SQL Data Type: nvarchar(500)`),
@@ -729,7 +729,7 @@ export const mjBizAppsSalesDealTeamMemberSchema = z.object({
         * * Field Name: Person
         * * Display Name: Person
         * * SQL Data Type: nvarchar(250)`),
-    DealRole: z.string().describe(`
+    DealRole: z.string().nullable().describe(`
         * * Field Name: DealRole
         * * Display Name: Deal Role
         * * SQL Data Type: nvarchar(200)`),
@@ -1072,7 +1072,7 @@ export const mjBizAppsSalesDealSchema = z.object({
         * * Description: Date and Time the Deal was created, defaulted to the record creation date but editable by the User. Used for deal aging.`),
     ProposalArtifactID: z.string().nullable().describe(`
         * * Field Name: ProposalArtifactID
-        * * Display Name: Proposal Artifact ID
+        * * Display Name: Proposal Artifact
         * * SQL Data Type: uniqueidentifier
         * * Related Entity/Foreign Key: MJ: Artifacts (vwArtifacts.ID)
         * * Description: Optional foreign key referencing the MJ Docs (MJ: Artifacts) record for this Deal (Customer Proposal, Executive Deal Brief, or Mutual Action Plan).`),
@@ -1301,7 +1301,7 @@ export const mjBizAppsSalesForecastSnapshotSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Company: z.string().describe(`
+    Company: z.string().nullable().describe(`
         * * Field Name: Company
         * * Display Name: Company
         * * SQL Data Type: nvarchar(50)`),
@@ -1533,11 +1533,11 @@ export const mjBizAppsSalesPipelineCompanySchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Pipeline: z.string().describe(`
+    Pipeline: z.string().nullable().describe(`
         * * Field Name: Pipeline
         * * Display Name: Pipeline Name
         * * SQL Data Type: nvarchar(200)`),
-    Company: z.string().describe(`
+    Company: z.string().nullable().describe(`
         * * Field Name: Company
         * * Display Name: Company Name
         * * SQL Data Type: nvarchar(50)`),
@@ -1635,7 +1635,7 @@ export const mjBizAppsSalesPipelineStageSchema = z.object({
         * * Display Name: Updated At
         * * SQL Data Type: datetimeoffset
         * * Default Value: getutcdate()`),
-    Pipeline: z.string().describe(`
+    Pipeline: z.string().nullable().describe(`
         * * Field Name: Pipeline
         * * Display Name: Pipeline
         * * SQL Data Type: nvarchar(200)`),
@@ -1906,6 +1906,11 @@ export const mjBizAppsSalesSalesAccountSchema = z.object({
     Acronym: z.string().nullable().describe(`
         * * Field Name: Acronym
         * * SQL Data Type: nvarchar(20)`),
+    LinkedCompanyID: z.string().nullable().describe(`
+        * * Field Name: LinkedCompanyID
+        * * Display Name: Linked Company
+        * * SQL Data Type: uniqueidentifier
+        * * Related Entity/Foreign Key: MJ: Companies (vwCompanies.ID)`),
     OwnerEmployee: z.string().nullable().describe(`
         * * Field Name: OwnerEmployee
         * * Display Name: Owner
@@ -2066,6 +2071,11 @@ export const mjBizAppsSalesSalesContactSchema = z.object({
         * * Field Name: EmailDomain
         * * Display Name: Email Domain
         * * SQL Data Type: nvarchar(255)`),
+    SupervisorPersonID: z.string().nullable().describe(`
+        * * Field Name: SupervisorPersonID
+        * * Display Name: Supervisor Person
+        * * SQL Data Type: uniqueidentifier
+        * * Related Entity/Foreign Key: MJ_BizApps_Common: People (vwPeople.ID)`),
     OwnerEmployee: z.string().nullable().describe(`
         * * Field Name: OwnerEmployee
         * * Display Name: Owner
