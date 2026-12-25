@@ -48,6 +48,28 @@
     "sync": {
       "lastModified": "2026-10-11T21:19:34.173Z",
       "checksum": "438f10f1349f9dfa8d237ed8a50d3b6c00631ae2cdaf9d324b8fcc83704fd768"
+    },
+    "relatedEntities": {
+      "MJ: Query Permissions": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Developer"
+          },
+          "primaryKey": {
+            "ID": "3A55F712-6E33-4754-A6A4-84E39EC81F02"
+          }
+        },
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Integration"
+          },
+          "primaryKey": {
+            "ID": "F4B320CC-EF96-4420-A453-266AA37B0A5D"
+          }
+        }
+      ]
     }
   }
 ]
