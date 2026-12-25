@@ -1168,6 +1168,30 @@ export const mjBizAppsSalesDealSchema = z.object({
         * * Field Name: StandardAgreementModifiedFlag
         * * Display Name: Standard Agreement Modified Flag
         * * SQL Data Type: int`),
+    InvoiceCount: z.number().nullable().describe(`
+        * * Field Name: InvoiceCount
+        * * Display Name: Invoice Count
+        * * SQL Data Type: int`),
+    InvoicedAmount: z.number().nullable().describe(`
+        * * Field Name: InvoicedAmount
+        * * Display Name: Invoiced Amount
+        * * SQL Data Type: decimal(38, 2)`),
+    PaidAmount: z.number().nullable().describe(`
+        * * Field Name: PaidAmount
+        * * Display Name: Paid Amount
+        * * SQL Data Type: decimal(38, 2)`),
+    OutstandingBalance: z.number().nullable().describe(`
+        * * Field Name: OutstandingBalance
+        * * Display Name: Outstanding Balance
+        * * SQL Data Type: decimal(38, 2)`),
+    PaymentStatus: z.string().nullable().describe(`
+        * * Field Name: PaymentStatus
+        * * Display Name: Payment Status
+        * * SQL Data Type: nvarchar(20)`),
+    NextPaymentDueDate: z.date().nullable().describe(`
+        * * Field Name: NextPaymentDueDate
+        * * Display Name: Next Payment Due Date
+        * * SQL Data Type: date`),
 });
 
 export type mjBizAppsSalesDealEntityType = z.infer<typeof mjBizAppsSalesDealSchema>;
