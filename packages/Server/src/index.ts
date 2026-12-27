@@ -130,20 +130,6 @@ export {
     LoadLinkDefaultPipelineToCompaniesAction,
 } from './custom/link-default-pipeline.action.js';
 export {
-    BaseInboxMessageAction,
     BindMessageToOpenDealAction,
     LoadBindMessageToOpenDealAction,
-    type InboxActionInputField,
-    type InboxActionInputFieldOption,
-    type InboxActionInputFieldType,
-    type InboxCreateConfirmedLinkParams,
-    type InboxCreatedLinkRef,
-    type InboxMessageActionContext,
-    type InboxMessageActionGroup,
-    type InboxMessageActionLinkedRecord,
-    type InboxMessageActionMessageRef,
-    type InboxMessageActionOffer,
-    type InboxMessageActionParticipant,
-    type InboxMessageActionResult,
-    type InboxMessageActionThreadRef,
 } from './custom/bind-message-to-open-deal.action.js';

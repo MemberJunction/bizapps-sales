@@ -33,6 +33,8 @@ const CLOSED_DEAL_ID = '66666666-6666-4666-8666-666666666699';
 const ENTITY_ID_PEOPLE = '99999999-9999-4999-8999-999999999901';
 const ENTITY_ID_ORGS = '99999999-9999-4999-8999-999999999902';
 const ENTITY_ID_DEALS = '99999999-9999-4999-8999-999999999910';
+const CURRENCY_GBP_ID = '88888888-8888-4888-8888-888888888801';
+const CURRENCY_BAD_ID = '88888888-8888-4888-8888-888888888899';
 
 interface MockProviderHarness {
     Provider: IMetadataProvider;
@@ -48,25 +50,30 @@ function createMockProvider(
         { ID: ENTITY_ID_DEALS, Name: 'MJ_BizApps_Sales: Deals' },
         { ID: '99999999-9999-4999-8999-999999999911', Name: 'MJ_BizApps_Sales: Deal Status Types' },
         { ID: '99999999-9999-4999-8999-999999999912', Name: 'MJ_BizApps_Sales: Deal Contact Roles' },
+        { ID: '99999999-9999-4999-8999-999999999913', Name: 'MJ_BizApps_Accounting: Currencies' },
     ];
     const calls: Array<{ Params: RunViewParams; User: UserInfo | undefined }> = [];
+
+    const runView = async (params: RunViewParams, user?: UserInfo) => {
+        calls.push({ Params: params, User: user });
+        return {
+            Success: true,
+            Results: resolver(params, user),
+            ErrorMessage: '',
+            TotalRowCount: 0,
+            RowCount: 0,
+            ExecutionTime: 1,
+            UserViewRunID: '',
+        };
+    };
 
     const provider = {
         Entities: entities,
         EntityByName: (name: string) =>
             entities.find((e) => e.Name.toLowerCase() === name.trim().toLowerCase()) ?? null,
-        RunView: async (params: RunViewParams, user?: UserInfo) => {
-            calls.push({ Params: params, User: user });
-            return {
-                Success: true,
-                Results: resolver(params, user),
-                ErrorMessage: '',
-                TotalRowCount: 0,
-                RowCount: 0,
-                ExecutionTime: 1,
-                UserViewRunID: '',
-            };
-        },
+        RunView: runView,
+        RunViews: async (paramsList: RunViewParams[], user?: UserInfo) =>
+            Promise.all(paramsList.map((p) => runView(p, user))),
     } as unknown as IMetadataProvider;
 
     return { Provider: provider, Calls: calls };
@@ -287,5 +294,53 @@ describe('BindMessageToOpenDealAction', () => {
         const tampered = await action.Execute(normalCtx, `bind-deal:${CLOSED_DEAL_ID}`);
         expect(tampered.Success).toBe(false);
         expect(tampered.ErrorMessage).toContain('not an eligible open deal');
+
+        // Repeated click on an already-linked open deal confirms idempotently
+        const repeatExec = await action.Execute(linkedCtx, `bind-deal:${DEAL_1_ID}`);
+        expect(repeatExec.Success).toBe(true);
+        expect(repeatExec.CreatedLinks?.[0]?.RecordID).toBe(DEAL_1_ID.toUpperCase());
+    });
+
+    it('formats deal amounts in the deal own CurrencyID (e.g. GBP) and falls back safely on invalid currency codes', async () => {
+        const harness = createMockProvider((params) => {
+            if (params.EntityName === 'MJ_BizApps_Sales: Deal Status Types') {
+                return [{ ID: OPEN_STATUS_ID }];
+            }
+            if (params.EntityName === 'MJ_BizApps_Accounting: Currencies') {
+                return [
+                    { ID: CURRENCY_GBP_ID, Code: 'GBP' },
+                    { ID: CURRENCY_BAD_ID, Code: 'NOT_A_CURRENCY' },
+                ];
+            }
+            if (params.EntityName === 'MJ_BizApps_Sales: Deals') {
+                return [
+                    {
+                        ID: DEAL_1_ID,
+                        Name: 'Cotswold Creamery 2027 Renewal',
+                        DealNumber: 'DEAL-UK-01',
+                        PipelineStage: 'Proposal',
+                        Amount: 120000,
+                        CurrencyID: CURRENCY_GBP_ID.toUpperCase(),
+                        Account: 'Cotswold Creamery',
+                    },
+                    {
+                        ID: DEAL_2_ID,
+                        Name: 'Fallback Currency Deal',
+                        DealNumber: 'DEAL-FB-02',
+                        PipelineStage: 'Discovery',
+                        Amount: 40000,
+                        CurrencyID: CURRENCY_BAD_ID,
+                        Account: 'Artisan Creamery',
+                    },
+                ];
+            }
+            return [];
+        });
+
+        const action = new BindMessageToOpenDealAction();
+        const offers = await action.Evaluate(createContext(harness.Provider));
+        expect(offers).toHaveLength(2);
+        expect(offers[0].Label).toBe('Bind to Deal: Cotswold Creamery 2027 Renewal (Proposal · £120K)');
+        expect(offers[1].Label).toBe('Bind to Deal: Fallback Currency Deal (Discovery · $40K)');
     });
 });

@@ -19,8 +19,10 @@
  * import from `@memberjunction/inbox-server` once it publishes in the target MJ edge release.
  */
 import {
+    LogError,
     RunView,
     type IMetadataProvider,
+    type RunViewParams,
     type UserInfo,
 } from '@memberjunction/core';
 import {
@@ -45,6 +47,8 @@ const ENTITY_SALES_ACCOUNTS = 'MJ_BizApps_Sales: Sales Accounts';
 const ENTITY_SALES_DEALS = 'MJ_BizApps_Sales: Deals';
 const ENTITY_SALES_DEAL_STATUS_TYPES = 'MJ_BizApps_Sales: Deal Status Types';
 const ENTITY_SALES_DEAL_CONTACT_ROLES = 'MJ_BizApps_Sales: Deal Contact Roles';
+const ENTITY_CURRENCIES = 'MJ_BizApps_Accounting: Currencies';
+const DEFAULT_DISPLAY_CURRENCY = 'USD';
 
 const DIRECT_OFFER_PREFIX = 'bind-deal:';
 const PICKER_OFFER_ID = 'bind-deal:select';
@@ -175,12 +179,19 @@ interface DealContactRoleRow {
     DealID?: string | null;
 }
 
+interface CurrencyCodeRow {
+    ID: string;
+    Code?: string | null;
+}
+
 interface OpenDealSummaryRow {
     ID: string;
     Name?: string | null;
     DealNumber?: string | null;
     PipelineStage?: string | null;
     Amount?: number | null;
+    CurrencyID?: string | null;
+    CurrencyCode?: string;
     Account?: string | null;
 }
 
@@ -207,21 +218,34 @@ function collectUniqueIdsForEntities(
     return ids;
 }
 
-function formatCompactCurrency(figure: number | null | undefined): string | null {
+function formatCompactCurrency(
+    figure: number | null | undefined,
+    currencyCode: string | null | undefined,
+): string | null {
     if (typeof figure !== 'number' || !Number.isFinite(figure)) {
         return null;
     }
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        notation: 'compact',
-        maximumFractionDigits: 1,
-    }).format(figure);
+    const candidateCode = (currencyCode ?? '').trim().toUpperCase() || DEFAULT_DISPLAY_CURRENCY;
+    try {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: candidateCode,
+            notation: 'compact',
+            maximumFractionDigits: 1,
+        }).format(figure);
+    } catch {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: DEFAULT_DISPLAY_CURRENCY,
+            notation: 'compact',
+            maximumFractionDigits: 1,
+        }).format(figure);
+    }
 }
 
 function buildDealSummaryTag(deal: OpenDealSummaryRow): string {
     const stageLabel = (deal.PipelineStage ?? '').trim();
-    const formattedFigure = formatCompactCurrency(deal.Amount);
+    const formattedFigure = formatCompactCurrency(deal.Amount, deal.CurrencyCode);
     return [stageLabel, formattedFigure].filter(Boolean).join(' · ');
 }
 
@@ -320,7 +344,8 @@ export class BindMessageToOpenDealAction extends BaseInboxMessageAction {
         }
 
         // Re-query eligible open deals strictly under ctx.ContextUser to enforce live RLS and open-status rules.
-        const openDeals = await this.findCandidateOpenDeals(ctx);
+        // Include already-linked open deals so repeated clicks confirm idempotently instead of reporting a false error.
+        const openDeals = await this.findCandidateOpenDeals(ctx, { IncludeAlreadyLinked: true });
         const matched = openDeals.find((deal) => UUIDsEqual(deal.ID, requestedDealId));
         if (!matched) {
             return {
@@ -362,6 +387,7 @@ export class BindMessageToOpenDealAction extends BaseInboxMessageAction {
 
     private async findCandidateOpenDeals(
         ctx: InboxMessageActionContext,
+        options: { IncludeAlreadyLinked?: boolean } = {},
     ): Promise<OpenDealSummaryRow[]> {
         if (
             !ctx.Provider.EntityByName(ENTITY_SALES_DEALS) ||
@@ -382,22 +408,22 @@ export class BindMessageToOpenDealAction extends BaseInboxMessageAction {
             return [];
         }
 
-        const alreadyLinkedDealKeys = new Set(
-            collectUniqueIdsForEntities(ctx, [ENTITY_SALES_DEALS]).map((id) => NormalizeUUID(id)),
-        );
+        const alreadyLinkedDealKeys = options.IncludeAlreadyLinked
+            ? new Set<string>()
+            : new Set(
+                  collectUniqueIdsForEntities(ctx, [ENTITY_SALES_DEALS]).map((id) => NormalizeUUID(id)),
+              );
 
         const rv = RunView.FromMetadataProvider(ctx.Provider);
-        const openStatusIds = await this.loadOpenDealStatusTypeIds(rv, ctx.ContextUser);
-        if (openStatusIds.length === 0) {
-            return [];
-        }
-
-        const roleDealIds = await this.loadBuyingTeamDealIds(
+        const { OpenStatusIds, RoleDealIds, CurrencyCodeById } = await this.loadPreDealLookups(
             rv,
             ctx.Provider,
             ctx.ContextUser,
             contactIds,
         );
+        if (OpenStatusIds.length === 0) {
+            return [];
+        }
 
         const matchPredicates: string[] = [];
         if (accountIds.length > 0) {
@@ -408,8 +434,8 @@ export class BindMessageToOpenDealAction extends BaseInboxMessageAction {
             matchPredicates.push(`PrimaryContactID IN (${contactList})`);
             matchPredicates.push(`BillingContactID IN (${contactList})`);
         }
-        if (roleDealIds.length > 0) {
-            matchPredicates.push(`ID IN (${sqlInList(roleDealIds)})`);
+        if (RoleDealIds.length > 0) {
+            matchPredicates.push(`ID IN (${sqlInList(RoleDealIds)})`);
         }
         if (matchPredicates.length === 0) {
             return [];
@@ -418,9 +444,17 @@ export class BindMessageToOpenDealAction extends BaseInboxMessageAction {
         const dealsRes = await rv.RunView<OpenDealSummaryRow>(
             {
                 EntityName: ENTITY_SALES_DEALS,
-                Fields: ['ID', 'Name', 'DealNumber', 'PipelineStage', 'Amount', 'Account'],
+                Fields: [
+                    'ID',
+                    'Name',
+                    'DealNumber',
+                    'PipelineStage',
+                    'Amount',
+                    'CurrencyID',
+                    'Account',
+                ],
                 ExtraFilter:
-                    `DealStatusTypeID IN (${sqlInList(openStatusIds)}) ` +
+                    `DealStatusTypeID IN (${sqlInList(OpenStatusIds)}) ` +
                     `AND (${matchPredicates.join(' OR ')})`,
                 OrderBy: '__mj_UpdatedAt DESC',
                 ResultType: 'simple',
@@ -428,6 +462,7 @@ export class BindMessageToOpenDealAction extends BaseInboxMessageAction {
             ctx.ContextUser,
         );
         if (!dealsRes.Success) {
+            LogError(`[${this.ActionKey}] Open deals lookup failed: ${dealsRes.ErrorMessage}`);
             return [];
         }
 
@@ -435,65 +470,107 @@ export class BindMessageToOpenDealAction extends BaseInboxMessageAction {
         for (const deal of dealsRes.Results) {
             const key = NormalizeUUID(deal.ID);
             if (alreadyLinkedDealKeys.has(key) || deduped.has(key)) continue;
-            deduped.set(key, deal);
+            const resolvedCurrency =
+                (deal.CurrencyID && CurrencyCodeById.get(NormalizeUUID(deal.CurrencyID))) ||
+                DEFAULT_DISPLAY_CURRENCY;
+            deduped.set(key, { ...deal, CurrencyCode: resolvedCurrency });
         }
         return [...deduped.values()];
     }
 
-    private async loadOpenDealStatusTypeIds(
+    private async loadPreDealLookups(
         rv: RunView,
+        provider: IMetadataProvider,
         contextUser: UserInfo,
-    ): Promise<string[]> {
-        const res = await rv.RunView<DealStatusTypeIdRow>(
+        contactIds: ReadonlyArray<string>,
+    ): Promise<{
+        OpenStatusIds: string[];
+        RoleDealIds: string[];
+        CurrencyCodeById: Map<string, string>;
+    }> {
+        const queries: RunViewParams[] = [
             {
                 EntityName: ENTITY_SALES_DEAL_STATUS_TYPES,
                 Fields: ['ID'],
                 ExtraFilter: 'IsOpen = 1 AND IsActive = 1',
                 ResultType: 'simple',
             },
-            contextUser,
-        );
-        if (!res.Success) {
-            return [];
-        }
-        return res.Results.map((row) => row.ID).filter((id) => Boolean(id));
-    }
+        ];
 
-    private async loadBuyingTeamDealIds(
-        rv: RunView,
-        provider: IMetadataProvider,
-        contextUser: UserInfo,
-        contactIds: ReadonlyArray<string>,
-    ): Promise<string[]> {
-        if (
-            contactIds.length === 0 ||
-            !provider.EntityByName(ENTITY_SALES_DEAL_CONTACT_ROLES)
-        ) {
-            return [];
-        }
-        const res = await rv.RunView<DealContactRoleRow>(
-            {
+        const hasContactRoles =
+            contactIds.length > 0 && Boolean(provider.EntityByName(ENTITY_SALES_DEAL_CONTACT_ROLES));
+        const rolesIndex = hasContactRoles ? queries.length : -1;
+        if (hasContactRoles) {
+            queries.push({
                 EntityName: ENTITY_SALES_DEAL_CONTACT_ROLES,
                 Fields: ['DealID'],
                 ExtraFilter: `SalesContactID IN (${sqlInList(contactIds)})`,
                 ResultType: 'simple',
-            },
-            contextUser,
-        );
-        if (!res.Success) {
-            return [];
+            });
         }
-        const seen = new Set<string>();
-        const dealIds: string[] = [];
-        for (const row of res.Results) {
-            const trimmed = (row.DealID ?? '').trim();
-            if (!trimmed) continue;
-            const key = NormalizeUUID(trimmed);
-            if (seen.has(key)) continue;
-            seen.add(key);
-            dealIds.push(trimmed);
+
+        const hasCurrencies = Boolean(provider.EntityByName(ENTITY_CURRENCIES));
+        const currenciesIndex = hasCurrencies ? queries.length : -1;
+        if (hasCurrencies) {
+            queries.push({
+                EntityName: ENTITY_CURRENCIES,
+                Fields: ['ID', 'Code'],
+                ResultType: 'simple',
+            });
         }
-        return dealIds;
+
+        const results = await rv.RunViews(queries, contextUser);
+
+        const statusRes = results[0];
+        if (statusRes && !statusRes.Success) {
+            LogError(`[${this.ActionKey}] Deal status types lookup failed: ${statusRes.ErrorMessage}`);
+        }
+        const openStatusIds = statusRes?.Success
+            ? (statusRes.Results as DealStatusTypeIdRow[])
+                  .map((row) => row.ID)
+                  .filter((id) => Boolean(id))
+            : [];
+
+        const roleDealIds: string[] = [];
+        if (rolesIndex >= 0) {
+            const rolesRes = results[rolesIndex];
+            if (rolesRes && !rolesRes.Success) {
+                LogError(`[${this.ActionKey}] Deal contact roles lookup failed: ${rolesRes.ErrorMessage}`);
+            }
+            if (rolesRes?.Success) {
+                const seen = new Set<string>();
+                for (const row of rolesRes.Results as DealContactRoleRow[]) {
+                    const trimmed = (row.DealID ?? '').trim();
+                    if (!trimmed) continue;
+                    const key = NormalizeUUID(trimmed);
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    roleDealIds.push(trimmed);
+                }
+            }
+        }
+
+        const currencyCodeById = new Map<string, string>();
+        if (currenciesIndex >= 0) {
+            const currRes = results[currenciesIndex];
+            if (currRes && !currRes.Success) {
+                LogError(`[${this.ActionKey}] Currencies lookup failed: ${currRes.ErrorMessage}`);
+            }
+            if (currRes?.Success) {
+                for (const row of currRes.Results as CurrencyCodeRow[]) {
+                    const code = (row.Code ?? '').trim().toUpperCase();
+                    if (row.ID && code) {
+                        currencyCodeById.set(NormalizeUUID(row.ID), code);
+                    }
+                }
+            }
+        }
+
+        return {
+            OpenStatusIds: openStatusIds,
+            RoleDealIds: roleDealIds,
+            CurrencyCodeById: currencyCodeById,
+        };
     }
 }
 
