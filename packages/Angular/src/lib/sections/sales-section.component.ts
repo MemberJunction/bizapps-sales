@@ -174,7 +174,6 @@ const CREATES: Record<'deal' | 'account' | 'contact', string> = { deal: E_DEAL, 
 const E_DEAL_STATUS_TYPE = 'MJ_BizApps_Sales: Deal Status Types';
 const E_PIPELINE = 'MJ_BizApps_Sales: Pipelines';
 const E_FORECAST_CATEGORY_TYPE = 'MJ_BizApps_Sales: Forecast Category Types';
-const E_ORDER_LINE = 'MJ_BizApps_Orders: Order Lines';
 
 /** The defaults a null URL field stands for. */
 const DEFAULT_PERIOD: PeriodKey = 'quarter';
@@ -395,6 +394,11 @@ export class MJSSalesSectionComponent implements OnInit {
     public AllDealsView: MJUserViewEntityExtended | null = null;
     /** Identifies the newest All Deals view, so a slower superseded one cannot apply late. */
     private allDealsToken = 0;
+    /**
+     * The Product company filter's deal IDs, keyed by the companies picked (bizapps-sales#690). Shared by
+     * the Inspect list and All deals, which refresh together, so one pick costs one query.
+     */
+    private productDeals: { Key: string; IDs: Promise<string[]> } | null = null;
     /**
      * The shared pipeline view, read once per `Refresh()`. Both grids, and every deal list click, take a
      * copy of it instead of reading it again (bizapps-sales#261). Null when the Deals entity is not in
@@ -665,6 +669,8 @@ export class MJSSalesSectionComponent implements OnInit {
      */
     public async Refresh(quiet = false): Promise<void> {
         const token = ++this.refreshToken;
+        // A refresh re-reads the deals, so a line added since the last one must change what the filter keeps.
+        this.productDeals = null;
         if (!quiet) {
             this.Loading = true;
             this.DetailLoading = true;
@@ -1376,8 +1382,9 @@ export class MJSSalesSectionComponent implements OnInit {
     private async refreshInspectView(): Promise<void> {
         const token = ++this.inspectToken;
         try {
+            const productDealIDs = await this.productDealIDs();
             const view = this.pipelineView
-                ? await DealPipelineViewWith(this.pipelineView, this.inspectWhere())
+                ? await DealPipelineViewWith(this.pipelineView, this.inspectWhere(productDealIDs))
                 : null;
             // Two clicks in quick succession: only the latest one's view is shown.
             if (token === this.inspectToken) {
@@ -1396,7 +1403,7 @@ export class MJSSalesSectionComponent implements OnInit {
      * the list holds the deals the figure counted. `idle` is worked out from stage history in the
      * browser, so it is a list of at most the open deals' IDs.
      */
-    private inspectWhere(): string {
+    private inspectWhere(productDealIDs: readonly string[] | null): string {
         const key = this.InspectFilter;
         if (key === 'idle') {
             return DealInListWhere([...this.IdleIDs]);
@@ -1407,7 +1414,9 @@ export class MJSSalesSectionComponent implements OnInit {
             // to the roster's IDs, which the filter bar has already narrowed.
             return key === 'won' || key === 'closed' ? '1 = 0' : DealInListWhere(this.InspectRows.map((d) => d.ID));
         }
-        return InspectCriteriaWhere(key, tables, BusinessToday(this.singleCompanyID), { Window: this.Window, Filters: this.Filters, Arg: this.InspectArg });
+        return InspectCriteriaWhere(key, tables, BusinessToday(this.singleCompanyID), {
+            Window: this.Window, Filters: this.Filters, Arg: this.InspectArg, ProductDealIDs: productDealIDs,
+        });
     }
 
     /**
@@ -1419,7 +1428,31 @@ export class MJSSalesSectionComponent implements OnInit {
         const status = tableOf(E_DEAL_STATUS_TYPE);
         const pipeline = closedOnly ? status : tableOf(E_PIPELINE);
         const forecast = closedOnly ? status : tableOf(E_FORECAST_CATEGORY_TYPE);
-        return status && pipeline && forecast ? { Status: status, Pipeline: pipeline, Forecast: forecast, OrderLine: tableOf(E_ORDER_LINE) } : null;
+        return status && pipeline && forecast ? { Status: status, Pipeline: pipeline, Forecast: forecast } : null;
+    }
+
+    /**
+     * The deals the Product company filter keeps, or null with no product company picked. A failed lookup
+     * throws to the list that asked, which shows the reason, and is dropped so the next refresh retries.
+     */
+    private async productDealIDs(): Promise<string[] | null> {
+        const companies = this.Filters.ProductCompanyIDs;
+        if (!companies.length) {
+            return null;
+        }
+        const key = [...companies].sort().join(',');
+        if (this.productDeals?.Key !== key) {
+            this.productDeals = { Key: key, IDs: this.service.LoadProductCompanyDealIDs(companies) };
+        }
+        const pending = this.productDeals;
+        try {
+            return await pending.IDs;
+        } catch (e) {
+            if (this.productDeals === pending) {
+                this.productDeals = null;
+            }
+            throw e;
+        }
     }
 
     /**
@@ -1430,7 +1463,7 @@ export class MJSSalesSectionComponent implements OnInit {
     private async refreshAllDealsView(): Promise<void> {
         const token = ++this.allDealsToken;
         try {
-            const where = DealFiltersWhere(this.Filters, tableOf(E_ORDER_LINE)) || undefined;
+            const where = DealFiltersWhere(this.Filters, await this.productDealIDs()) || undefined;
             const view = this.pipelineView ? await DealPipelineViewWith(this.pipelineView, where) : null;
             // Two filter changes in quick succession: only the latest one's view is shown.
             if (token === this.allDealsToken) {

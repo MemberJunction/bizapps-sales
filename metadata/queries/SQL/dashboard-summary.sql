@@ -131,7 +131,9 @@ WITH scoped AS (
                             AND ol.CompanyID IN {{ ProductCompanyIDs | sqlIn }})
               {% endif %}
              THEN 1 ELSE 0 END                  AS InProductScope
-    FROM [__mj_BizAppsSales].Deal d
+    -- The Deals VIEW, never the Deal table: MJ refuses a non-Owner saved query that reads an RLS-protected
+    -- base table, and the view is where the database applies each caller's record access (Slice 6A).
+    FROM [__mj_BizAppsSales].vwDeals d
     /**
      * LEFT JOIN, NOT INNER -- `Deal.DealStatusTypeID` is NULLABLE.
      *
@@ -233,9 +235,12 @@ SELECT
     (SELECT COUNT(*) FROM scoped x WHERE x.HasLines = 0)                          AS NoLinesDealCount
 FROM scoped s
 -- One row: the business day. "Past its expected close" is a "today" question, so it compares
--- against the business day from fnBusinessToday() rather than the UTC day, which rolls over in the
--- evening for a business west of Greenwich (bc-aidp-next-golive#168).
-CROSS JOIN [__mj_BizAppsCommon].[fnBusinessToday]() AS bt
+-- against the business day rather than the UTC day, which rolls over in the evening for a business
+-- west of Greenwich (bc-aidp-next-golive#168). The scalar fnBusinessDayOf(now), never FROM
+-- fnBusinessToday(): MJ 6.3 refuses a saved query that reads a table function to every user but
+-- Owner and System, and the dashboard then showed "figures unavailable" (bizapps-sales#690).
+-- fnBusinessDayOf reads its zone from fnBusinessToday, so the two name the same day.
+CROSS JOIN (SELECT [__mj_BizAppsCommon].[fnBusinessDayOf](SYSDATETIMEOFFSET()) AS Today) AS bt
 WHERE s.InProductScope = 1
 GROUP BY s.CurrencyCode
 ORDER BY s.CurrencyCode;

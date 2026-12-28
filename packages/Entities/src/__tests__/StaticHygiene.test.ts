@@ -7,8 +7,7 @@ const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 const SLICE2_TS_FILES: readonly string[] = [
     'packages/Entities/src/__tests__/DealProposalArtifact.test.ts',
     'packages/Entities/src/__tests__/StaticHygiene.test.ts',
-    'packages/CoreEntitiesServer/src/DealArtifactPermissionDelegate.ts',
-    'packages/CoreEntitiesServer/src/__tests__/DealArtifactPermissionDelegate.test.ts',
+    'packages/CoreEntitiesServer/src/__tests__/RecordAccessPolicy.test.ts',
     'packages/IntegrationTests/src/checks/deal-proposal-artifact.checks.ts',
 ];
 

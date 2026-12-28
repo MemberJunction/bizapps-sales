@@ -121,6 +121,7 @@
 /* A load that stopped part-way: the reason and a Retry, in place of the page's content. */
 .load-failed {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
     margin: 0.75rem 0;
@@ -168,7 +169,7 @@
 
 .kpis {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
     gap: 0.75rem;
     margin-bottom: 1.1rem;
 }
@@ -224,6 +225,7 @@
 
 .ch {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
@@ -490,6 +492,7 @@ button.kpi {
     display: flex;
     gap: 0.5rem;
     height: 10rem;
+    overflow-x: auto;
 }
 .funnel__col {
     flex: 1;
@@ -604,7 +607,7 @@ button.kpi {
 .barlist { display: flex; flex-direction: column; gap: 0.5rem; }
 .barrow {
     display: grid;
-    grid-template-columns: 6.5rem 1fr auto;
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
     gap: 0.5rem;
     align-items: center;
     font-size: 0.8rem;
@@ -617,6 +620,10 @@ button.kpi {
     color: inherit;
     text-align: left;
     cursor: pointer;
+}
+.barrow b {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 .barrow .track { display: block; }
 .barrow .fill { display: block; }
@@ -634,6 +641,7 @@ button.kpi {
 
 .filter-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
     padding: 0.45rem 0.85rem 0;
@@ -668,5 +676,10 @@ button.kpi {
 }
 
 @media (max-width: 900px) {
-    .dash-split, .buckets { grid-template-columns: 1fr; }
+    .dash-split, .buckets { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .wrap { padding: 0.75rem 0.75rem 1.25rem; }
+    .funnel__col { flex: 1 0 4.5rem; min-width: 4.5rem; }
 }

@@ -148,25 +148,33 @@ describe('All Deals and the filter bar', () => {
 });
 
 describe('DealFiltersWhere', () => {
-    const LINES = { SchemaName: '__mj_BizAppsOrders', BaseView: 'vwOrderLines' };
-
     it('is empty with no list set', () => {
-        expect(DealFiltersWhere(NO_FILTERS, LINES)).toBe('');
+        expect(DealFiltersWhere(NO_FILTERS, null)).toBe('');
     });
 
-    it('matches a product company through the order lines, and nothing without that table', () => {
+    /**
+     * bizapps-sales#690: a subquery over Order Lines is refused for any caller whose Order Lines are
+     * row-filtered (MJ 6.3's ExtraFilter screen), which is every Sales User. The product company's deals
+     * are resolved first, by the same rule the figures use, and the list filters on their IDs.
+     */
+    it('matches a product company by the resolved deal IDs, never by a subquery over order lines', () => {
         const filters = { ...NO_FILTERS, ProductCompanyIDs: ['company-9'] };
 
-        expect(DealFiltersWhere(filters, LINES)).toBe(
-            "OrderID IN (SELECT OrderHeaderID FROM [__mj_BizAppsOrders].[vwOrderLines] WHERE CompanyID IN ('company-9'))",
-        );
+        expect(DealFiltersWhere(filters, ["d'1", 'd2'])).toBe("ID IN ('d''1','d2')");
+        expect(DealFiltersWhere(filters, ["d'1"])).not.toMatch(/OrderLine|SELECT/);
+    });
+
+    it('matches nothing when the IDs are not resolved, or none match', () => {
+        const filters = { ...NO_FILTERS, ProductCompanyIDs: ['company-9'] };
+
         expect(DealFiltersWhere(filters, null)).toBe('1 = 0');
+        expect(DealFiltersWhere(filters, [])).toBe('1 = 0');
     });
 
     it('applies no period', () => {
         const filters = { ...NO_FILTERS, PipelineIDs: ["p'1"] };
 
-        expect(DealFiltersWhere(filters, LINES)).toBe("PipelineID IN ('p''1')");
+        expect(DealFiltersWhere(filters, null)).toBe("PipelineID IN ('p''1')");
     });
 });
 
