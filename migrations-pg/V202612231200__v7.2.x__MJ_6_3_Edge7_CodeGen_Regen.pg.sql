@@ -1,6 +1,6 @@
 -- @mj-pg-provenance: split-bake v1 source=V202612231200__v7.2.x__MJ_6_3_Edge7_CodeGen_Regen.sql source-sha256=89b65bcb9936cdcf403f77120acdcaa21483b1bf490a113b1def6b4eb83d1d62 mode=baked
 -- ============================================================================
--- MemberJunction PostgreSQL Migration — V202612171200__v7.2.x__MJ_6_3_Edge7_CodeGen_Regen.sql
+-- MemberJunction PostgreSQL Migration — V202612231200__v7.2.x__MJ_6_3_Edge7_CodeGen_Regen.sql
 -- Split-and-regenerate with INLINE NATIVE CodeGen baking: hand-written DDL transpiled
 -- (AST dialect), metadata DML inline, and CodeGen objects (views/sprocs/triggers/grants)
 -- baked natively from `mj codegen`. Applies standalone via `mj migrate` — no deploy codegen.
