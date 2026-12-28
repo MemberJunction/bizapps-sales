@@ -212,8 +212,8 @@ const MUTATIONS = [
       to: 'assignNumber: true,',
       note: 'an existing deal is renumbered on every save, which is what SD10 forbids' },
     { id: 'M-SD11', file: SEQ, expect: ['SD11'],
-      from: '    const rows = await sqlProvider.ExecuteSQL(',
-      to: "    await sqlProvider.ExecuteSQL(sql, {}, { isMutation: true, description: 'MUTANT double-take' }, contextUser);\n    const rows = await sqlProvider.ExecuteSQL(" },
+      from: '    const rows = await database.ExecuteSQL<{ DealNumber?: string | null }>(',
+      to: "    await database.ExecuteSQL(sql, [], { isMutation: true, description: 'MUTANT double-take' }, contextUser);\n    const rows = await database.ExecuteSQL<{ DealNumber?: string | null }>(" },
     { id: 'M-SD15', file: DES, expect: ['SD15'],
       from: '        this.provisionEmbeddedOrder();',
       to: '        this.provisionEmbeddedOrder();\n        this.PaymentMethod = null;' },
@@ -868,8 +868,8 @@ const MUTATIONS = [
     // Half one: the warning stops reaching Issues. Routing still carries the reason, the workspace still
     // renders it, and a programmatic caller is blind again -- which is exactly the state before the fix.
     { id: 'M-RI1', file: CDO, expect: ['CD23'],
-      from: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                    ...routingIssues(routing, false),\n                ],',
-      to: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                ],',
+      from: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                    ...ownerStampIssues(deal),\n                    ...routingIssues(routing, false),\n                ],',
+      to: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                    ...ownerStampIssues(deal),\n                ],',
       note: 'a refused downstream route is reported in Routing only, so a caller reading Success and Issues sees unqualified success' },
 
     // Half two: THE ONE THAT MATTERS. Somebody reads a warning-severity Issue as a defect and "fixes" it

@@ -72,6 +72,18 @@
             "ID": "3B6C7D7F-63EA-4C62-92C7-E72322BD9AA1"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/product-mix-and-discount-depth.sql"
+          },
+          "primaryKey": {
+            "ID": "A5BC4411-DD6B-4BE0-9DAA-E5CA8158769F"
+          }
+        }
       ]
     }
   }

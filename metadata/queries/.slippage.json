@@ -51,6 +51,20 @@
     "sync": {
       "lastModified": "2026-08-26T00:25:22.743Z",
       "checksum": "52936a98b90a2b6a37a5820fa9bb434c9bd6a92502ca5f5619afc8c0a3f3a55a"
+    },
+    "relatedEntities": {
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/slippage.sql"
+          },
+          "primaryKey": {
+            "ID": "5A9D2756-7182-4B2F-B4DE-0CCDAB3DE5CA"
+          }
+        }
+      ]
     }
   }
 ]

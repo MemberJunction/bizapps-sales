@@ -1194,9 +1194,16 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
         if (product) {
             this.Working.CompanyID = product.CompanyID;
         }
-        // The previous product's default, named prices, holding and subscription answer say nothing about this one (#355).
+        // The previous product's default, named prices, priced figures, holding and subscription answer
+        // say nothing about this one (#355, #407). UnitPrice itself is deliberately left clean so
+        // Orders' `IsProductReplacedWithoutPriceEdit` re-prices the new product on save rather than
+        // treating the old product's stored price (or a cleared 0) as a stated override.
         this.EngineDefault = undefined;
         this.Applicable = [];
+        this.pricedUnit = null;
+        this.pricedTotal = null;
+        this.pricedDiscount = null;
+        this.productChanged = true;
         this.Holding = null;
         this.Working.SubscriptionAction = null;
         this.pendingConcessionID = null;
@@ -1591,6 +1598,8 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
     private pricedUnit: number | null = null;
     private pricedTotal: number | null = null;
     private pricedDiscount: number | null = null;
+    /** True after OnProductChange until Orders prices the new product, so the old product's stored price is not shown (#407). */
+    private productChanged = false;
     /** Set from the moment a reprice is scheduled until its answer lands, so a stale answer is not quoted. */
     private pricePending = false;
     public PricingNote: string | null = null;
@@ -1601,12 +1610,16 @@ export class MJSDealLineEditorComponent implements OnInit, AfterViewInit, OnDest
     /** Orders' answer when there is one, otherwise whatever the saved line already carries. */
     public get DisplayUnitPrice(): number | null {
         if (this.QuantityInvalid) return null;
-        return this.pricedUnit ?? (this.Working?.UnitPrice as number | null | undefined) ?? null;
+        if (this.pricedUnit != null) return this.pricedUnit;
+        if (this.productChanged) return null;
+        return (this.Working?.UnitPrice as number | null | undefined) ?? null;
     }
 
     public get DisplayLineTotal(): number | null {
         if (this.QuantityInvalid) return null;
-        return this.pricedTotal ?? (this.Working?.LineTotalNet as number | null | undefined) ?? null;
+        if (this.pricedTotal != null) return this.pricedTotal;
+        if (this.productChanged) return null;
+        return (this.Working?.LineTotalNet as number | null | undefined) ?? null;
     }
 
     /**

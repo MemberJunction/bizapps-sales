@@ -35,6 +35,18 @@
             "ID": "F40E2D44-358F-43A0-B6E1-C38229E0C50E"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/confirmed-orders-missing-agreement.sql"
+          },
+          "primaryKey": {
+            "ID": "26CD384E-3179-4461-954B-75EE7E127A1C"
+          }
+        }
       ]
     }
   }

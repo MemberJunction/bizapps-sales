@@ -69,6 +69,18 @@
             "ID": "4E1BB833-8CC3-4491-8915-A623D69DB114"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/deal-involvement-by-rep.sql"
+          },
+          "primaryKey": {
+            "ID": "52AEC827-9BC6-447D-B68F-4CDC0F08CAD0"
+          }
+        }
       ]
     }
   }

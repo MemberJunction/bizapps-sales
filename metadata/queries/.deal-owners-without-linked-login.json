@@ -42,6 +42,18 @@
             "ID": "4B9560C9-C8BE-45DE-B4D5-29712B3B0015"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/deal-owners-without-linked-login.sql"
+          },
+          "primaryKey": {
+            "ID": "3DABD002-640B-49B3-8DB6-3047DD56C26F"
+          }
+        }
       ]
     }
   }

@@ -292,6 +292,15 @@ function orderStatusIssues(deal: DealEntityServer): SalesCloseIssue[] {
     }));
 }
 
+function ownerStampIssues(deal: DealEntityServer): SalesCloseIssue[] {
+    return (deal.OwnerStampWarnings ?? []).map((Message) => ({
+        Section: 'deal' as const,
+        Field: 'OwnerEmployeeID',
+        Severity: 'warning' as const,
+        Message,
+    }));
+}
+
 /**
  * Writes one timeline Activity for a committed close or reopen (#381).
  *
@@ -853,6 +862,7 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                     ...taskIssues,
                     ...linkIssues,
                     ...orderStatusIssues(deal),
+                    ...ownerStampIssues(deal),
                     ...routingIssues(routing, false),
                 ],
                 IsWon: target.IsWon,
@@ -2000,7 +2010,7 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
             // anything that still cannot move.
             return {
                 Success: true,
-                Issues: orderStatusIssues(deal),
+                Issues: [...orderStatusIssues(deal), ...ownerStampIssues(deal)],
                 Unlocked: true,
                 // Appended by the save under the declaration above, so read from the deal afterwards.
                 DealStageEventID: deal.LastStageEventID,

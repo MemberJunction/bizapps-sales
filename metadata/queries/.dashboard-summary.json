@@ -32,6 +32,18 @@
             "ID": "2550EF6F-5997-46FD-98CB-5670BED139DA"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/dashboard-summary.sql"
+          },
+          "primaryKey": {
+            "ID": "630B4433-8635-4069-B1F1-C175DD59F053"
+          }
+        }
       ]
     },
     "primaryKey": {

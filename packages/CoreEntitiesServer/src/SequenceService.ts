@@ -15,8 +15,7 @@
  *
  * @module @mj-biz-apps/sales-core-entities-server
  */
-import { IMetadataProvider, UserInfo } from '@memberjunction/core';
-import { SQLServerDataProvider } from '@memberjunction/sqlserver-dataprovider';
+import { DatabasePlatform, DatabaseProviderBase, IMetadataProvider, UserInfo } from '@memberjunction/core';
 
 /**
  * This app's schema, in ONE place in this package.
@@ -26,6 +25,24 @@ import { SQLServerDataProvider } from '@memberjunction/sqlserver-dataprovider';
  * renamed for the PostgreSQL conversion, and the one that gets missed is the one nobody tested.
  */
 export const SALES_SCHEMA = '__mj_BizAppsSales';
+
+/**
+ * The PostgreSQL schema name, quoted. `migrations-pg/` creates the schema unquoted, which PostgreSQL
+ * folds to lowercase (`__mj_bizappssales`), while tables, columns and functions are created quoted in
+ * mixed case.
+ */
+export const SALES_SCHEMA_PG = '"__mj_bizappssales"';
+
+/** The SQL that returns the next deal number in a `DealNumber` column, per platform (#378). */
+const DEAL_NUMBER_SQL: Record<DatabasePlatform, string> = {
+    sqlserver: `
+        DECLARE @dealNumber NVARCHAR(50);
+        EXEC ${SALES_SCHEMA}.spAssignNextDealNumber
+            @DealNumber = @dealNumber OUTPUT;
+        SELECT @dealNumber AS DealNumber;
+    `,
+    postgresql: `SELECT ${SALES_SCHEMA_PG}."spAssignNextDealNumber"() AS "DealNumber"`,
+};
 
 /**
  * Atomically increments the singleton deal counter and returns the formatted `DEAL-{seq:000000}`.
@@ -39,19 +56,13 @@ export const SALES_SCHEMA = '__mj_BizAppsSales';
  *         the kind of thing found weeks later by a report that skips it.
  */
 export async function getNextDealNumber(contextUser: UserInfo, provider: IMetadataProvider): Promise<string> {
-    const sqlProvider = getSqlServerProvider(provider);
-    const sql = `
-        DECLARE @dealNumber NVARCHAR(50);
-        EXEC ${SALES_SCHEMA}.spAssignNextDealNumber
-            @DealNumber = @dealNumber OUTPUT;
-        SELECT @dealNumber AS DealNumber;
-    `;
-    // ExecuteSQL binds an OBJECT of parameters BY NAME. An array is treated as positional (p0), which
-    // would not match a named @-param — accounting's service records learning this the hard way, and the
-    // note is kept here because the sproc taking no inputs makes it easy to reintroduce later.
-    const rows = await sqlProvider.ExecuteSQL(
+    const database = getDatabaseProvider(provider);
+    const sql = DEAL_NUMBER_SQL[database.PlatformKey];
+    // spAssignNextDealNumber takes no input parameters; `DatabaseProviderBase.ExecuteSQL` accepts
+    // positional `[]` on both SQL Server and PostgreSQL (matching accounting's SequenceService).
+    const rows = await database.ExecuteSQL<{ DealNumber?: string | null }>(
         sql,
-        {},
+        [],
         { isMutation: true, description: 'spAssignNextDealNumber' },
         contextUser,
     );
@@ -62,9 +73,15 @@ export async function getNextDealNumber(contextUser: UserInfo, provider: IMetada
     return value;
 }
 
-function getSqlServerProvider(provider: IMetadataProvider): SQLServerDataProvider {
+function getDatabaseProvider(provider: IMetadataProvider): DatabaseProviderBase {
     if (!provider) {
         throw new Error('SequenceService: an IMetadataProvider must be injected — there is no global fallback');
     }
-    return provider as SQLServerDataProvider;
+    const database = provider as unknown as DatabaseProviderBase;
+    if (!(database.PlatformKey in DEAL_NUMBER_SQL)) {
+        throw new Error(
+            `SequenceService: deal numbering does not support the '${String(database.PlatformKey)}' database platform.`,
+        );
+    }
+    return database;
 }

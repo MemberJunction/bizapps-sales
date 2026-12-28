@@ -72,6 +72,18 @@
             "ID": "53D28B5D-8687-4B3B-BCE2-9B0FEB7BC5DD"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/forecast-history.sql"
+          },
+          "primaryKey": {
+            "ID": "C91D8F13-1730-45D3-90AD-B6D6F0143E9B"
+          }
+        }
       ]
     }
   }

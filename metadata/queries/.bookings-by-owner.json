@@ -69,6 +69,18 @@
             "ID": "25277EB4-ADC3-42D1-8216-D06C23487D5A"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/bookings-by-owner.sql"
+          },
+          "primaryKey": {
+            "ID": "DE90306A-6D5B-483A-B7C0-DC4BEC1BD411"
+          }
+        }
       ]
     }
   }

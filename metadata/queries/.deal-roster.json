@@ -32,6 +32,18 @@
             "ID": "D2F87B54-D90F-4C9D-BCBF-232D0E714B1A"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/deal-roster.sql"
+          },
+          "primaryKey": {
+            "ID": "A7B96C5C-24D1-4C16-B836-E35B6B142F64"
+          }
+        }
       ]
     },
     "primaryKey": {

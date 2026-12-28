@@ -69,6 +69,18 @@
             "ID": "073DDF1B-8051-4D44-975B-4026F13CDA98"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/pipeline-summary.sql"
+          },
+          "primaryKey": {
+            "ID": "20D07644-AC42-47E6-B48F-09694C7468C7"
+          }
+        }
       ]
     }
   }

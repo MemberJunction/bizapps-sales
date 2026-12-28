@@ -69,6 +69,18 @@
             "ID": "1639BBD1-43B3-4D29-9FCC-E64935555814"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/stage-conversion-and-dwell.sql"
+          },
+          "primaryKey": {
+            "ID": "B0055A5C-64F8-4102-BB51-CAB396D61ACF"
+          }
+        }
       ]
     }
   }

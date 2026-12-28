@@ -91,3 +91,35 @@ describe('the cases that must stay quiet', () => {
         expect(d.OwnerStampWarnings.length).toBe(0);
     });
 });
+
+describe('surfacing OwnerStampWarnings on LatestResult (#410)', () => {
+    it('appends the warning onto LatestResult.Message while keeping Success true', async () => {
+        const d = deal({ ownerDirty: true }) as Harness & {
+            LatestResult: { Success: boolean; Message: string };
+            surfaceOwnerStampWarnings(): void;
+        };
+        const latest = { Success: true, Message: '' };
+        Object.defineProperty(d, 'LatestResult', { value: latest, writable: true });
+
+        await d.overrideSuppliedOwnerStamp();
+        d.surfaceOwnerStampWarnings();
+
+        expect(latest.Success).toBe(true);
+        expect(latest.Message).toContain('set from the deal team');
+        expect(latest.Message).toContain('Internal team panel');
+    });
+
+    it('preserves an existing LatestResult.Message when appending', async () => {
+        const d = deal({ ownerDirty: true }) as Harness & {
+            LatestResult: { Success: boolean; Message: string };
+            surfaceOwnerStampWarnings(): void;
+        };
+        const latest = { Success: true, Message: 'Saved.' };
+        Object.defineProperty(d, 'LatestResult', { value: latest, writable: true });
+
+        await d.overrideSuppliedOwnerStamp();
+        d.surfaceOwnerStampWarnings();
+
+        expect(latest.Message).toMatch(/^Saved\. .*set from the deal team/);
+    });
+});
