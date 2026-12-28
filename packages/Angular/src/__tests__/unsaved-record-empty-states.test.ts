@@ -42,7 +42,7 @@ const PANELS: Panel[] = [
         label: 'Internal team',
         source: DEAL,
         anchor: 'SectionKey="internal-team"',
-        message: 'Save the deal first. Team members are recorded against it once it exists.',
+        message: 'The deal owner is added to the internal team automatically when this deal is saved.',
     },
     {
         label: 'Customer contacts',

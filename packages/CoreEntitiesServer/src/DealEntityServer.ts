@@ -68,6 +68,7 @@ import {
 } from '@mj-biz-apps/orders-entities';
 import {
     AlreadyWonRefusal,
+    CanCorrectDealCloseDate,
     DealCloseStampFields,
     DealFieldsEditableWhileLocked,
     DealFieldLabel,
@@ -76,6 +77,7 @@ import {
     DealOrderPricedEditRefusal,
     JoinLabels,
     SalesEngineBase,
+    ValidateCloseDate,
     type mjBizAppsSalesDealStageEventEntity,
 } from '@mj-biz-apps/sales-entities';
 
@@ -543,6 +545,14 @@ export class DealEntityServer extends DealEntity {
             );
         }
 
+        // Authorized Sales Admin / Finance users may correct `ActualCloseDate` on an already-closed
+        // deal without reopening it (golive#515, #571). `ClosedAt` and `ClosedByUserID` stay immutable.
+        const closeDateCorrection = await this.planCloseDateCorrection();
+        if (closeDateCorrection?.Refusal) {
+            return this.refuseSave(closeDateCorrection.Refusal);
+        }
+        const allowActualCloseDate = closeDateCorrection !== null;
+
         /**
          * THE CLOSE STAMPS ARE WRITTEN BY THE CLOSE AND THE REOPEN, AND BY NOTHING ELSE (#252).
          *
@@ -550,7 +560,7 @@ export class DealEntityServer extends DealEntity {
          * already closed. Runs before it so a refused save costs nothing, and so the message names the
          * stamp rather than the lock.
          */
-        const stampRefusal = this.closeStampEditRefusal();
+        const stampRefusal = this.closeStampEditRefusal(allowActualCloseDate);
         if (stampRefusal) {
             const wonRefusal = await this.staleWonSaveRefusal();
             return this.refuseSave(wonRefusal ?? stampRefusal);
@@ -577,7 +587,7 @@ export class DealEntityServer extends DealEntity {
          * Runs BEFORE any transaction opens: a refused save should cost nothing.
          */
         if (this.IsSaved && !this._reopenInProgress) {
-            const refusal = await this.checkCloseLock(transition?.Kind === 'Reopen');
+            const refusal = await this.checkCloseLock(transition?.Kind === 'Reopen', allowActualCloseDate);
             if (refusal) {
                 return this.refuseSave(refusal);
             }
@@ -903,6 +913,9 @@ export class DealEntityServer extends DealEntity {
          */
         if (transition) {
             return this.runStatusTransition(transition);
+        }
+        if (closeDateCorrection && !closeDateCorrection.Refusal) {
+            await this.recordCloseDateCorrection(closeDateCorrection);
         }
         return true;
     }
@@ -2905,12 +2918,13 @@ export class DealEntityServer extends DealEntity {
      * `callerSuppliedValue` is the create-versus-update question `ownerStampEditRefusal` once got
      * wrong, so a deal CREATED with a stamp is refused too.
      */
-    private closeStampEditRefusal(): string | null {
+    private closeStampEditRefusal(allowActualCloseDate = false): string | null {
         if (this._closeInProgress || this._reopenInProgress) {
             return null;
         }
         const supplied = DealCloseStampFields().filter((name) =>
-            this.callerSuppliedValue(name, this.GetFieldByName(name)?.Value),
+            !(allowActualCloseDate && name === 'ActualCloseDate')
+            && this.callerSuppliedValue(name, this.GetFieldByName(name)?.Value),
         );
         if (supplied.length === 0) {
             return null;
@@ -2921,6 +2935,129 @@ export class DealEntityServer extends DealEntity {
             'use Expected Close Date. If this page was open while the deal was closed or reopened, ' +
             'reload it and try again. Nothing was changed.'
         );
+    }
+
+    /**
+     * Checks whether this save is an authorized post-close correction of `ActualCloseDate` (golive#515, #571).
+     * Returns null when `ActualCloseDate` was not edited or the deal is open (letting `closeStampEditRefusal`
+     * enforce the standard rule on open deals).
+     */
+    private async planCloseDateCorrection(): Promise<{
+        Refusal: string | null;
+        PriorDay: string | null;
+        NewDay: string | null;
+        IsWon: boolean;
+    } | null> {
+        if (!this.IsSaved || this._closeInProgress || this._reopenInProgress) {
+            return null;
+        }
+        if (!Array.isArray(this.Fields) || this.Fields.length === 0) {
+            return null;
+        }
+        const field = this.GetFieldByName('ActualCloseDate');
+        if (!field || !this.callerSuppliedValue('ActualCloseDate', field.Value)) {
+            return null;
+        }
+        const persistedStatusID = this.GetFieldByName('DealStatusTypeID')?.OldValue as string | null | undefined;
+        if (!persistedStatusID) {
+            return null;
+        }
+        const persisted = await this.readStatusLockFlags(persistedStatusID);
+        if (!persisted.LocksDeal) {
+            return null;
+        }
+        if (!CanCorrectDealCloseDate(this.ContextCurrentUser)) {
+            return {
+                Refusal: 'Only a Sales Admin or Finance user can change Actual Close Date on a closed deal.',
+                PriorDay: null,
+                NewDay: null,
+                IsWon: persisted.IsWon,
+            };
+        }
+        await BusinessTimeZoneEngine.Instance.Config(
+            false,
+            this.ContextCurrentUser,
+            this.ProviderToUse as unknown as IMetadataProvider,
+        );
+        const today = BusinessTimeZoneEngine.Instance.Today(this.CompanyID ?? undefined);
+        const newDay = ToCalendarDay(this.ActualCloseDate);
+        const check = ValidateCloseDate(newDay, today, true);
+        if (!check.Valid) {
+            return {
+                Refusal: check.Error ?? 'Close date is invalid.',
+                PriorDay: null,
+                NewDay: null,
+                IsWon: persisted.IsWon,
+            };
+        }
+        return {
+            Refusal: null,
+            PriorDay: ToCalendarDay(field.OldValue as Date | string | null | undefined),
+            NewDay: check.NormalizedDay,
+            IsWon: persisted.IsWon,
+        };
+    }
+
+    /**
+     * Records an append-only stage event auditing a post-close `ActualCloseDate` correction, and
+     * moves the linked Draft/Quoted order's `OrderDate` on a won deal (golive#515, #570).
+     */
+    private async recordCloseDateCorrection(plan: {
+        PriorDay: string | null;
+        NewDay: string | null;
+        IsWon: boolean;
+    }): Promise<void> {
+        if (!plan.NewDay) return;
+        try {
+            const provider = this.ProviderToUse as unknown as IMetadataProvider;
+            const event = await provider.GetEntityObject<mjBizAppsSalesDealStageEventEntity>(
+                'MJ_BizApps_Sales: Deal Stage Events',
+                this.ContextCurrentUser,
+            );
+            event.NewRecord();
+            event.DealID = this.ID;
+            event.FromStageID = this.PipelineStageID;
+            event.ToStageID = this.PipelineStageID;
+            event.FromDealStatusTypeID = this.DealStatusTypeID;
+            event.ToDealStatusTypeID = this.DealStatusTypeID;
+            event.ChangedAt = new Date();
+            event.ChangedByUserID = this.ContextCurrentUser?.ID ?? null;
+            event.AmountAtTransition = this.Amount ?? null;
+            event.ProbabilityAtTransition = this.Probability ?? null;
+            event.Notes = `Close date corrected from ${plan.PriorDay ?? '(blank)'} to ${plan.NewDay}.`;
+            await event.Save();
+        } catch (err) {
+            LogError(`DealEntityServer: could not append stage event for close date correction on deal ${this.ID}: ${err}`);
+        }
+
+        if (!plan.IsWon || !OrdersIsInstalled() || !this.OrderID || !this.ActualCloseDate) {
+            return;
+        }
+        try {
+            const order = this.OrderID_Object ?? (await this.OrderID_LoadObject());
+            if (!order) return;
+            if (IsBooked(order.Status)) {
+                this._orderStatusWarnings.push(
+                    `Close date updated to ${plan.NewDay}. The linked order is already confirmed, so its order date was not changed.`,
+                );
+                return;
+            }
+            if (order.Status === 'Voided') { // vocabulary-grep-allow: orders' fixed lifecycle
+                return;
+            }
+            const currentOrderDay = ToCalendarDay(order.OrderDate);
+            if (currentOrderDay !== plan.NewDay) {
+                order.OrderDate = this.ActualCloseDate;
+                if (!(await order.Save())) {
+                    const reason = order.LatestResult?.CompleteMessage?.trim() || 'Orders refused the update.';
+                    this._orderStatusWarnings.push(
+                        `Close date updated to ${plan.NewDay}, but the linked order date could not be updated: ${reason}`,
+                    );
+                }
+            }
+        } catch (err) {
+            LogError(`DealEntityServer: could not sync order date after close date correction on deal ${this.ID}: ${err}`);
+        }
     }
 
     /**
@@ -3066,7 +3203,7 @@ export class DealEntityServer extends DealEntity {
      * message then says to save the status change first rather than telling the caller to do what they
      * just did.
      */
-    private async checkCloseLock(reopening = false): Promise<string | null> {
+    private async checkCloseLock(reopening = false, allowActualCloseDate = false): Promise<string | null> {
         const persistedStatusID = this.GetFieldByName('DealStatusTypeID')?.OldValue as string | null | undefined;
         if (!persistedStatusID) {
             return null;
@@ -3128,6 +3265,7 @@ export class DealEntityServer extends DealEntity {
             f.Dirty
             && !editable.has(f.Name)
             && !statusRepair(f.Name)
+            && !(allowActualCloseDate && f.Name === 'ActualCloseDate')
             && !(f.Name === 'OwnerEmployeeID' && this.RosterDrivesThisSave);
         const changed = this.Fields.filter(frozen).map((f) => f.Name);
 

@@ -48,10 +48,10 @@ describe('deal form: the owner picker', () => {
         expect(p.OwnerError()).toMatch(/no owner role/);
     });
 
-    it('shows on a saved deal in edit mode only', () => {
+    it('shows in edit mode on both new and saved deals (golive#416)', () => {
         expect(panel(dealStub(true), true).ShowsOwnerPicker(OWNER)).toBe(true);
         expect(panel(dealStub(true), false).ShowsOwnerPicker(OWNER), 'read mode').toBe(false);
-        expect(panel(dealStub(false), true).ShowsOwnerPicker(OWNER), 'unsaved deal').toBe(false);
+        expect(panel(dealStub(false), true).ShowsOwnerPicker(OWNER), 'unsaved deal').toBe(true);
         expect(panel(dealStub(true), true).ShowsOwnerPicker({ name: 'CompanyID', type: 'textbox' })).toBe(false);
     });
 

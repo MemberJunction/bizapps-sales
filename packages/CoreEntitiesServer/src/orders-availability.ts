@@ -41,6 +41,7 @@ const ORDER_LINE_ENTITY = 'MJ_BizApps_Orders: Order Lines';
  * safe to call per close.
  */
 export function OrdersIsInstalled(): boolean {
+    if (!Metadata.Provider) return false;
     const md = new Metadata();
     const entities = md.Entities ?? [];
     return (

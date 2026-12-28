@@ -400,7 +400,7 @@ describe('the related sections on a new deal', () => {
 
     /** And each still says something rather than rendering an empty card. */
     it.each([
-        ['internal-team', /Save the deal first\. Team members/],
+        ['internal-team', /The deal owner is added to the internal team automatically/],
         ['buying-team', /Save the deal first\. Contacts are linked/],
     ])('%s explains itself while unsaved', (key, copy) => {
         const at = PANELS.indexOf(`SectionKey="${key}"`);

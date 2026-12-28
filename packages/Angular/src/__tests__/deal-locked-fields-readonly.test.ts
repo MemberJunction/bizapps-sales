@@ -190,11 +190,9 @@ describe("item 1's form half: the lines stop offering Add on a locked deal", () 
      */
     it('offers no way to add a line to a locked deal', () => {
         expect(linesPanel).not.toMatch(/<mj-explorer-entity-data-grid/);
-        expect(linesPanel).toMatch(/\[Locked\]="IsLocked"/);
-        expect(linesPanel).toMatch(/\(Add\)="AddLine\(\)"/);
-        const cards = readFileSync(new URL('../lib/form-panels/deal-line-cards.component.ts', import.meta.url), 'utf8');
-        const add = cards.indexOf('data-testid="lines-add"');
-        expect(cards.lastIndexOf('@if (!Locked) {', add), 'Add must sit under a not-locked gate').toBeGreaterThan(-1);
+        expect(linesPanel).toMatch(/<mjo-order-lines-editor/);
+        expect(linesPanel).toMatch(/\[EditMode\]="CanEditLines"/);
+        expect(linesPanel).toMatch(/return !this\.IsLocked/);
     });
 
     it('offers no delete on the lines, open deal or closed', () => {

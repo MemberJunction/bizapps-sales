@@ -28,7 +28,7 @@
     "@memberjunction/sqlserver-dataprovider": "6.3.0-edge.4",
     "@mj-biz-apps/common-activity-sync": "7.0.0",
     "@mj-biz-apps/common-entities": "7.0.0",
-    "@mj-biz-apps/orders-entities": "7.0.0",
+    "@mj-biz-apps/orders-entities": "7.1.0",
     "@mj-biz-apps/tasks-core": "7.0.0",
     "@mj-biz-apps/tasks-entities": "7.0.0",
     "@types/node": "^22.20.1",

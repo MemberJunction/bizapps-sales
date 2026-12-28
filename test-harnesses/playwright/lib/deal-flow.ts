@@ -195,16 +195,11 @@ export async function AddLines(page: Page, orderID: string, count: number): Prom
     ).map((r) => String(r.Name));
     expect(priceable.length, 'the host needs at least one product carrying a price rule').toBeGreaterThan(0);
 
+    const editor = page.locator('mjo-order-lines-editor:visible').first();
+    await RevealInForm(page, editor);
+    await expect(editor, 'a saved, open deal must render the embedded order lines editor').toBeVisible({ timeout: 30_000 });
+
     for (let i = 0; i < count; i += 1) {
-        const add = ByTestId(page, 'lines-add');
-        // Lines live in their own form section; the rail may be showing a different one.
-        await RevealInForm(page, add);
-        await expect(add, 'a saved, open deal must offer Add a product').toBeVisible({ timeout: 30_000 });
-        await add.click();
-
-        const editor = page.locator('[data-testid="line-editor"]:visible').first();
-        await expect(editor, 'Add a product must open the line editor').toBeVisible({ timeout: 20_000 });
-
         /**
          * The product box is a type-ahead showing a capped page of rows (golive#360), so each priceable
          * name is TYPED and kept only when the box offers it — a priced product can still be inactive
@@ -224,21 +219,18 @@ export async function AddLines(page: Page, orderID: string, count: number): Prom
         }
         await ChooseLineProduct(editor, usable[Math.min(i, usable.length - 1)]);
 
-        /**
-         * Quantity is the rep's to state and is not seeded, so a line without it cannot save — Save
-         * stays disabled with the reason beside it. Filled every time for that reason.
-         */
-        const quantity = editor.locator('[data-testid="line-quantity"]');
-        await quantity.fill(String(i + 1));
-        await quantity.blur();
-
-        const save = editor.locator('[data-testid="line-save"]');
-        await expect(save, 'the line must become saveable once product and quantity are set').toBeEnabled({
-            timeout: 20_000,
-        });
-        await save.click();
-        await expect(editor, 'the line editor must close once the line saves').toBeHidden({ timeout: 30_000 });
+        const card = editor.locator('.mjo-ol-card').last();
+        const quantity = card.locator('.mjo-ol-qty input').first();
+        if (await quantity.isVisible().catch(() => false)) {
+            await quantity.fill(String(i + 1));
+            await quantity.blur();
+        }
     }
+
+    const save = ByTestId(page, 'deal-lines-save');
+    await expect(save, 'Save products must appear once lines are added').toBeVisible({ timeout: 20_000 });
+    await save.click();
+    await expect(save, 'Save products must clear once the order saves').toBeHidden({ timeout: 30_000 });
 
     const rows = await QueryAll<{ ID: string }>(
         `SELECT ID FROM __mj_BizAppsOrders.OrderLine WHERE OrderHeaderID = '${orderID}'`,

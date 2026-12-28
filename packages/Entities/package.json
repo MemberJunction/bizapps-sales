@@ -22,7 +22,7 @@
     "@memberjunction/core": "6.3.0-edge.4",
     "@memberjunction/global": "6.3.0-edge.4",
     "@mj-biz-apps/common-entities": "7.0.0",
-    "@mj-biz-apps/orders-entities": "7.0.0",
+    "@mj-biz-apps/orders-entities": "7.1.0",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.9.3"
   },

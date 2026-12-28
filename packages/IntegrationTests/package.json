@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@mj-biz-apps/common-entities": "^7.0.0",
-    "@mj-biz-apps/orders-entities": "^7.0.0",
+    "@mj-biz-apps/orders-entities": "^7.1.0",
     "@mj-biz-apps/sales-core-entities-server": "^7.1.0",
     "@mj-biz-apps/sales-entities": "^7.1.0",
     "@mj-biz-apps/sales-server": "^7.1.0"

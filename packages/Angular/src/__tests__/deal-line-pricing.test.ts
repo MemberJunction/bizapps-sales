@@ -210,13 +210,10 @@ describe('after a line is saved', () => {
         // Constructed, not `Object.create`d: the panel's failure message is a signal field, which only a
         // constructor initializes.
         const p = new MJSDealLinesPanel();
-        p.EditorOpen = true;
-        p.EditingLineID = 'line-1';
         Object.defineProperty(p, 'Record', {
             value: { Save: async (o: { IgnoreDirtyState?: boolean }) => { saved.push(o); return true; } },
             configurable: true,
         });
-        Object.defineProperty(p, 'lineCards', { value: { Refresh: async () => {} }, configurable: true });
 
         await p.OnLineSaved();
 
@@ -228,7 +225,6 @@ describe('after a line is saved', () => {
          */
         expect(saved, 'the deal must be saved exactly once').toHaveLength(1);
         expect(saved[0]?.IgnoreDirtyState, 'without this the save is dropped before it is sent').toBe(true);
-        expect(p.EditorOpen, 'and the dialog closes').toBe(false);
     });
 });
 

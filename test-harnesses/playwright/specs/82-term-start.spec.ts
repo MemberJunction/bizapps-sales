@@ -46,25 +46,19 @@ interface Product extends Record<string, unknown> { ID: string; Name: string; Su
 /** The date a rep types. Deliberately not today's, so an inherited default cannot pass as a stored one. */
 const CHOSEN = '2026-09-01';
 
-/** The open line editor. */
+/** The embedded order lines editor. */
 function lineEditor(page: Page): Locator {
-    return page.locator('[data-testid="line-editor"]:visible').first();
+    return page.locator('mjo-order-lines-editor:visible').first();
 }
 
-/**
- * The term-start control, which the editor renders only while `ShowTermStart` holds.
- *
- * Its PRESENCE is asserted separately from its VALUE, because requirement 3 is "no field", not "an empty
- * field" — moving the `@if` from around the control to merely blanking it would break requirement 3
- * while a value assertion stayed green.
- */
+/** The term-start date input inside the embedded order lines editor. */
 function termStart(page: Page): Locator {
-    return lineEditor(page).locator('[data-testid="line-term-start"]');
+    return lineEditor(page).locator('input[type="date"]').first();
 }
 
-/** The "order date" hint, located by its element rather than by its text. */
+/** The "order date" hint inside the embedded order lines editor. */
 function inheritedHint(page: Page): Locator {
-    return lineEditor(page).locator('.mjs-le__hint');
+    return lineEditor(page).locator('.mjo-ol-term__hint, .mjo-ol-card__meta').first();
 }
 
 /** Points the open editor at a NAMED product, through the type-ahead. */
@@ -115,14 +109,9 @@ test.describe('a subscription line states its term start', () => {
         );
 
         await OpenSection(page, 'lines');
-        const add = ByTestId(page, 'lines-add');
-        // Lines live in their own form section and the rail may be showing a different one.
-        // OpenSection resolves the panel but does not move the rail; this does. Same call deal-flow's
-        // AddLines makes before the identical assertion, and a no-op when the button is already up.
-        await RevealInForm(page, add);
-        await expect(add, 'a saved, open deal must offer Add a product').toBeVisible({ timeout: 30_000 });
-        await add.click();
-        await expect(lineEditor(page), 'Add a product must open the line editor').toBeVisible({ timeout: 20_000 });
+        const editor = lineEditor(page);
+        await RevealInForm(page, editor);
+        await expect(editor, 'a saved, open deal must render the embedded order lines editor').toBeVisible({ timeout: 30_000 });
 
         /**
          * THE ONE-TIME PRODUCT FIRST. Requirement 3: no control at all, not a disabled or empty one. First,

@@ -80,33 +80,11 @@ test.afterAll(async () => {
 /** The panels a rep composes a deal through. Keys are the panels' `SectionKey`s in `deal-form.panels.ts`. */
 const WORKING_PANELS = ['pipeline', 'party', 'commercial', 'lines', 'motion', 'close'] as const;
 
-/** The line cards of the "What's being sold" panel on the active form. */
+/** The line cards of the "What's being sold" panel (`mjo-order-lines-editor`) on the active form. */
 function lineRows(page: Page): Locator {
     return DealForm(page)
         .locator('.mj-forms-panel[data-section-key="lines"]')
-        .locator('[data-testid="deal-line"]:visible');
-}
-
-/**
- * Opens a saved line in the restricted line editor by double-clicking its card.
- *
- * Local to this spec (and duplicated in 41) because `lib/deal-form.ts` has no row-level line helper
- * yet. Waits for the product select, which renders only once the editor has loaded the line.
- */
-async function openLineEditor(page: Page, row: Locator): Promise<Locator> {
-    await row.dblclick();
-    const editor = page.locator('[data-testid="line-editor"]:visible').first();
-    await expect(editor, 'double-clicking a line must open the line editor').toBeVisible({ timeout: 20_000 });
-    await expect(editor.locator('[data-testid="line-product"]'), 'the editor must load the line').toBeVisible({
-        timeout: 20_000,
-    });
-    return editor;
-}
-
-/** Closes the line editor without saving. */
-async function cancelLineEditor(editor: Locator): Promise<void> {
-    await editor.getByRole('button', { name: /^\s*Cancel\s*$/ }).click();
-    await expect(editor, 'Cancel must close the line editor').toBeHidden({ timeout: 15_000 });
+        .locator('mjo-order-lines-editor .mjo-ol-card:visible');
 }
 
 /**
@@ -231,23 +209,28 @@ test.describe('deal form — Phase 1 definition of done', () => {
              * draft still in memory. Quantity is read from the editor, not assumed from the order the grid
              * lists lines in: on a quantity-1 line the two figures may legitimately match.
              */
-            const editor = await openLineEditor(page, lineRows(page).first());
-            const figures = editor.locator('.mjs-le__readonly .mjs-le__ro-val');
-            await expect(figures, 'the editor renders unit price and line total, read-only').toHaveCount(2);
+            const firstCard = lineRows(page).first();
+            const unitEl = firstCard.locator('.mjo-ol-card__amt').first();
+            const totalEl = firstCard.locator('.mjo-ol-card__tot').first();
+            await expect(unitEl, 'the editor renders unit price read-only').toBeVisible();
+            await expect(totalEl, 'the editor renders line total read-only').toBeVisible();
 
             await expect
-                .poll(() => asNumber(figures.nth(0)), {
+                .poll(() => asNumber(unitEl), {
                     timeout: 30_000,
                     message:
                         'the unit price never carried a real figure — a dash or 0.00 here means the pricing '
                         + 'engine did not price the line, which is the one failure Rule 1 exists to make impossible',
                 })
                 .toBeGreaterThan(0);
-            const unitPrice = await asNumber(figures.nth(0));
-            const lineTotal = await asNumber(figures.nth(1));
+            const unitPrice = await asNumber(unitEl);
+            const lineTotal = await asNumber(totalEl);
             expect(lineTotal, 'the line total must be a real figure too').toBeGreaterThan(0);
 
-            const qty = Number((await editor.locator('[data-testid="line-quantity"]').inputValue()) || '0');
+            const qtyInput = firstCard.locator('.mjo-ol-qty input').first();
+            const qty = (await qtyInput.isVisible().catch(() => false))
+                ? Number((await qtyInput.inputValue()) || '0')
+                : Number((await firstCard.locator('.mjo-ol-qty__value').first().textContent())?.trim() || '0');
             if (qty > 1) {
                 expect(
                     lineTotal,
@@ -259,7 +242,6 @@ test.describe('deal form — Phase 1 definition of done', () => {
             }
             console.log(`  engine priced the line: unit=${unitPrice} total=${lineTotal}`);
             await shot(page, '40-04-priced');
-            await cancelLineEditor(editor);
         });
 
         // ── 4. Read back ────────────────────────────────────────────────────
