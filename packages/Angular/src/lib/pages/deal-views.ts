@@ -16,7 +16,7 @@ import { MJS_ENTITIES } from '../data/entity-names';
 import type { PeriodWindow } from './dashboard-period';
 import { GRID_DAY_FORMAT } from './dashboard-dates';
 import { InspectDateBounds, NO_OWNER_ARG, PERIOD_BOUND_KEYS, type InspectKey } from './dashboard-inspect';
-import { NO_FILTERS, type DashboardFilters } from './dashboard-filters';
+import { NO_FILTERS, SplitStageIDs, type DashboardFilters } from './dashboard-filters';
 
 export const SALES_PIPELINE_VIEW_NAME = 'Sales: Pipeline';
 
@@ -204,13 +204,11 @@ export interface SqlTable {
 
 const tableRef = (t: SqlTable): string => `[${t.SchemaName}].[${t.BaseView}]`;
 
-/** The tables an Inspect filter reads flags and product companies from. */
+/** The tables an Inspect filter reads type flags from. */
 export interface InspectTables {
     Status: SqlTable;
     Pipeline: SqlTable;
     Forecast: SqlTable;
-    /** Orders' order lines, for the Product company filter. Needed only while that filter is set. */
-    OrderLine?: SqlTable | null;
 }
 
 /** What narrows an Inspect list beside its own slice: the period, the filter bar, and an argument. */
@@ -220,6 +218,8 @@ export interface InspectScope {
     Filters?: DashboardFilters;
     /** The stage ID for `stage`; the owner's employee ID, or `NO_OWNER_ARG`, for `owner`. */
     Arg?: string | null;
+    /** The deals the Product company filter keeps, from `LoadProductCompanyDealIDs`. Read only while that filter is set. */
+    ProductDealIDs?: readonly string[] | null;
 }
 
 /** The Inspect slices {@link InspectCriteriaWhere} expresses as criteria. `idle` is a list of IDs. */
@@ -230,27 +230,44 @@ export type CriteriaInspectKey = Exclude<InspectKey, 'idle'>;
  * same criteria the Inspect lists apply, with no period. Empty when no list is set, so the grid lists
  * every deal.
  */
-export function DealFiltersWhere(filters: DashboardFilters, orderLineTable: SqlTable | null): string {
-    return filterParts(filters, orderLineTable).join(' AND ');
+export function DealFiltersWhere(filters: DashboardFilters, productDealIDs: readonly string[] | null): string {
+    return filterParts(filters, productDealIDs).join(' AND ');
 }
 
 /**
  * The filter bar's lists as criteria on the Deals view, the same rule each dashboard query applies.
- * Product company keeps a deal when one line of its order belongs to a selected company.
+ *
+ * Product company keeps a deal when one line of its order belongs to a selected company. That rule is
+ * NOT written here as a subquery over Order Lines (bizapps-sales#690): MJ 6.3 refuses an ExtraFilter
+ * subquery over an entity that is row-filtered for the caller, and Order Lines is, for every Sales
+ * User. `productDealIDs` are the deals `Sales: Deal Roster` keeps for the same companies, so the list
+ * and the figures share one definition, and the Deals view still applies the caller's own access.
  */
-function filterParts(filters: DashboardFilters, orderLineTable: SqlTable | null | undefined): string[] {
+function filterParts(filters: DashboardFilters, productDealIDs: readonly string[] | null | undefined): string[] {
     const parts: string[] = [];
     if (filters.CompanyIDs.length) parts.push(`CompanyID IN ${sqlList(filters.CompanyIDs)}`);
     if (filters.OwnerEmployeeIDs.length) parts.push(`OwnerEmployeeID IN ${sqlList(filters.OwnerEmployeeIDs)}`);
     if (filters.PipelineIDs.length) parts.push(`PipelineID IN ${sqlList(filters.PipelineIDs)}`);
+    const stage = stageFilterPart(filters.StageIDs);
+    if (stage) parts.push(stage);
     if (filters.ProductCompanyIDs.length) {
-        // Without the order-line table no deal can be shown to match, so the list says so by matching
-        // none rather than ignoring the filter and listing deals the figure did not count.
-        parts.push(orderLineTable
-            ? `OrderID IN (SELECT OrderHeaderID FROM ${tableRef(orderLineTable)} WHERE CompanyID IN ${sqlList(filters.ProductCompanyIDs)})`
-            : '1 = 0');
+        // Unresolved IDs match no deal, rather than ignoring the filter and listing deals the figure did not count.
+        parts.push(productDealIDs ? DealInListWhere(productDealIDs) : '1 = 0');
     }
     return parts;
+}
+
+/**
+ * The Stage list as one criterion (bc-aidp-next-golive#488): the picked stages, or no stage on a pipeline
+ * whose "No stage" entry is picked. The same rule as the queries' `StageIDs` / `UnstagedPipelineIDs`.
+ */
+function stageFilterPart(ids: readonly string[]): string | null {
+    const split = SplitStageIDs(ids);
+    const either: string[] = [];
+    if (split.StageIDs.length) either.push(`PipelineStageID IN ${sqlList(split.StageIDs)}`);
+    if (split.UnstagedPipelineIDs.length) either.push(`(PipelineStageID IS NULL AND PipelineID IN ${sqlList(split.UnstagedPipelineIDs)})`);
+    if (!either.length) return null;
+    return either.length === 1 ? either[0] : `(${either.join(' OR ')})`;
 }
 
 /** `column` inside the window. A null bound is no bound; a NULL date fails a bounded window. */
@@ -286,14 +303,14 @@ export function InspectCriteriaWhere(
     const bounded = PERIOD_BOUND_KEYS.includes(key) ? scope.Window : undefined;
     const status = (flag: string): string => `DealStatusTypeID IN (SELECT ID FROM ${tableRef(tables.Status)} WHERE ${flag} = 1)`;
     if (key === 'won' || key === 'closed') {
-        return [status(key === 'won' ? 'IsWon' : 'IsClosed'), ...windowParts('ActualCloseDate', bounded), ...filterParts(filters, tables.OrderLine)].join(' AND ');
+        return [status(key === 'won' ? 'IsWon' : 'IsClosed'), ...windowParts('ActualCloseDate', bounded), ...filterParts(filters, scope.ProductDealIDs)].join(' AND ');
     }
     const open = [
         status('IsOpen'),
         // Naming pipelines in the filter includes them, as the summary query's PipelineIDs does.
         ...(filters.PipelineIDs.length ? [] : [`PipelineID IN (SELECT ID FROM ${tableRef(tables.Pipeline)} WHERE IncludeInForecast = 1)`]),
     ];
-    return [...open, ...sliceParts(key, tables, today, scope.Arg ?? null), ...windowParts('ExpectedCloseDate', bounded), ...filterParts(filters, tables.OrderLine)]
+    return [...open, ...sliceParts(key, tables, today, scope.Arg ?? null), ...windowParts('ExpectedCloseDate', bounded), ...filterParts(filters, scope.ProductDealIDs)]
         .join(' AND ');
 }
 
@@ -361,10 +378,10 @@ export function DealWonInPeriodWhere(
     statusTable: SqlTable,
     window?: PeriodWindow,
     filters: DashboardFilters = NO_FILTERS,
-    orderLineTable: SqlTable | null = null,
+    productDealIDs: readonly string[] | null = null,
 ): string {
-    const tables: InspectTables = { Status: statusTable, Pipeline: statusTable, Forecast: statusTable, OrderLine: orderLineTable };
-    return InspectCriteriaWhere('won', tables, '', { Window: window, Filters: filters });
+    const tables: InspectTables = { Status: statusTable, Pipeline: statusTable, Forecast: statusTable };
+    return InspectCriteriaWhere('won', tables, '', { Window: window, Filters: filters, ProductDealIDs: productDealIDs });
 }
 
 /**

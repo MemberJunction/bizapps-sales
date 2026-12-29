@@ -23,12 +23,22 @@ import {
     type UserInfo,
 } from '@memberjunction/core';
 import { NormalizeUUID } from '@memberjunction/global';
+import { RetryTransientResult, type TransientRetryOptions } from './transient-retry.js';
 
 const E_DEAL = 'MJ_BizApps_Sales: Deals';
 const E_DEAL_STATUS = 'MJ_BizApps_Sales: Deal Status Types';
 const E_CONTRACT_ORDER = 'MJ_BizApps_Contracts: Contract Orders';
 /** Keeps each link lookup's IN list well inside SQL Server's parameter and statement limits. */
 const LOOKUP_CHUNK = 500;
+/** Explicit page size below MJ's default 1000-row UserViewMaxRows cap so pagination never truncates (#703). */
+const DEFAULT_PAGE_SIZE = 500;
+
+export interface ContractOrderRelinkOptions {
+    /** Retry policy for transient SQL timeouts and deadlocks. */
+    Retry?: TransientRetryOptions;
+    /** Page size for paginated RunView reads. Defaults to 500. */
+    PageSize?: number;
+}
 
 export type ContractOrderRelinkOutcome = 'LINKED' | 'NONE_MISSING' | 'SKIPPED' | 'QUERY_FAILED' | 'LINK_FAILED';
 
@@ -69,17 +79,19 @@ function safeID(id: string): string {
 export async function RelinkWonDealOrdersToContracts(
     provider: IMetadataProvider,
     user: UserInfo,
+    options?: ContractOrderRelinkOptions,
 ): Promise<ContractOrderRelinkResult> {
     if (!new Metadata().Entities.some((e) => e.Name === E_CONTRACT_ORDER)) {
         return result('SKIPPED', true, [
             'The installed bizapps-contracts has no order links yet; nothing to link until it is upgraded.',
         ]);
     }
-    const pairs = await readWonDealPairs(user);
+    const pageSize = Math.max(1, options?.PageSize ?? DEFAULT_PAGE_SIZE);
+    const pairs = await readWonDealPairs(user, options?.Retry, pageSize);
     if (typeof pairs === 'string') {
         return result('QUERY_FAILED', false, [pairs]);
     }
-    const existing = await readExistingLinks(pairs, user);
+    const existing = await readExistingLinks(pairs, user, options?.Retry, pageSize);
     if (typeof existing === 'string') {
         return result('QUERY_FAILED', false, [existing]);
     }
@@ -94,11 +106,20 @@ export async function RelinkWonDealOrdersToContracts(
     return out;
 }
 
-/** Won deals with both IDs set, or the error message when either read fails. */
-async function readWonDealPairs(user: UserInfo): Promise<ContractOrderPair[] | string> {
-    const statuses = await new RunView().RunView<{ ID: string }>(
-        { EntityName: E_DEAL_STATUS, ExtraFilter: 'IsWon = 1', Fields: ['ID'], ResultType: 'simple' },
-        user,
+/** Won deals with both IDs set, paginated past UserViewMaxRows, or the error message on failure. */
+async function readWonDealPairs(
+    user: UserInfo,
+    retry: TransientRetryOptions | undefined,
+    pageSize: number,
+): Promise<ContractOrderPair[] | string> {
+    const statuses = await RetryTransientResult(
+        () =>
+            new RunView().RunView<{ ID: string }>(
+                { EntityName: E_DEAL_STATUS, ExtraFilter: 'IsWon = 1', Fields: ['ID'], ResultType: 'simple' },
+                user,
+            ),
+        (r) => (r?.Success ? null : (r?.ErrorMessage ?? 'unknown error')),
+        retry,
     );
     if (!statuses.Success) {
         return `Could not read the deal statuses: ${statuses.ErrorMessage ?? 'unknown error'}`;
@@ -107,47 +128,91 @@ async function readWonDealPairs(user: UserInfo): Promise<ContractOrderPair[] | s
     if (wonIDs.length === 0) {
         return [];
     }
-    const deals = await new RunView().RunView<{ ID: string; ContractID: string; OrderID: string }>(
-        {
-            EntityName: E_DEAL,
-            ExtraFilter: `ContractID IS NOT NULL AND OrderID IS NOT NULL AND DealStatusTypeID IN (${wonIDs.join(',')})`,
-            Fields: ['ID', 'ContractID', 'OrderID'],
-            OrderBy: 'ID',
-            ResultType: 'simple',
-        },
-        user,
-    );
-    if (!deals.Success) {
-        return `Could not read the won deals: ${deals.ErrorMessage ?? 'unknown error'}`;
+    const filter = `ContractID IS NOT NULL AND OrderID IS NOT NULL AND DealStatusTypeID IN (${wonIDs.join(',')})`;
+    const pairs: ContractOrderPair[] = [];
+    for (let startRow = 0; ; startRow += pageSize) {
+        const deals = await RetryTransientResult(
+            () =>
+                new RunView().RunView<{ ID: string; ContractID: string; OrderID: string }>(
+                    {
+                        EntityName: E_DEAL,
+                        ExtraFilter: filter,
+                        Fields: ['ID', 'ContractID', 'OrderID'],
+                        OrderBy: 'ID',
+                        StartRow: startRow,
+                        MaxRows: pageSize,
+                        ResultType: 'simple',
+                    },
+                    user,
+                ),
+            (r) => (r?.Success ? null : (r?.ErrorMessage ?? 'unknown error')),
+            retry,
+        );
+        if (!deals.Success) {
+            return `Could not read the won deals: ${deals.ErrorMessage ?? 'unknown error'}`;
+        }
+        const rows = deals.Results ?? [];
+        for (const d of rows) {
+            pairs.push({ DealID: d.ID, ContractID: d.ContractID, OrderID: d.OrderID });
+        }
+        if (rows.length < pageSize) {
+            return pairs;
+        }
     }
-    return (deals.Results ?? []).map((d) => ({ DealID: d.ID, ContractID: d.ContractID, OrderID: d.OrderID }));
 }
 
-/** The contract/order pairs already linked, keyed by `pairKey`, or the error message on a failed read. */
-async function readExistingLinks(pairs: ContractOrderPair[], user: UserInfo): Promise<Set<string> | string> {
+/** The contract/order pairs already linked, paginated per chunk, or the error message on failure. */
+async function readExistingLinks(
+    pairs: ContractOrderPair[],
+    user: UserInfo,
+    retry: TransientRetryOptions | undefined,
+    pageSize: number,
+): Promise<Set<string> | string> {
     const contractIDs = [...new Set(pairs.map((p) => safeID(p.ContractID)))];
-    const views: RunViewParams[] = [];
-    for (let i = 0; i < contractIDs.length; i += LOOKUP_CHUNK) {
-        const chunk = contractIDs.slice(i, i + LOOKUP_CHUNK).map((id) => `'${id}'`);
-        views.push({
-            EntityName: E_CONTRACT_ORDER,
-            ExtraFilter: `ContractID IN (${chunk.join(',')})`,
-            Fields: ['ContractID', 'OrderID'],
-            ResultType: 'simple',
-        });
-    }
     const linked = new Set<string>();
-    if (views.length === 0) {
+    if (contractIDs.length === 0) {
         return linked;
     }
-    const results = await new RunView().RunViews<{ ContractID: string; OrderID: string }>(views, user);
-    for (const links of results) {
-        if (!links.Success) {
-            return `Could not read the existing contract order links: ${links.ErrorMessage ?? 'unknown error'}`;
+
+    let pending: Array<{ Filter: string; StartRow: number }> = [];
+    for (let i = 0; i < contractIDs.length; i += LOOKUP_CHUNK) {
+        const chunk = contractIDs.slice(i, i + LOOKUP_CHUNK).map((id) => `'${id}'`);
+        pending.push({ Filter: `ContractID IN (${chunk.join(',')})`, StartRow: 0 });
+    }
+
+    while (pending.length > 0) {
+        const views: RunViewParams[] = pending.map((p) => ({
+            EntityName: E_CONTRACT_ORDER,
+            ExtraFilter: p.Filter,
+            Fields: ['ContractID', 'OrderID'],
+            OrderBy: 'ID',
+            StartRow: p.StartRow,
+            MaxRows: pageSize,
+            ResultType: 'simple',
+        }));
+        const results = await RetryTransientResult(
+            () => new RunView().RunViews<{ ContractID: string; OrderID: string }>(views, user),
+            (batch) => {
+                const failed = batch.find((r) => !r?.Success);
+                return failed ? (failed.ErrorMessage ?? 'unknown error') : null;
+            },
+            retry,
+        );
+        const nextPending: Array<{ Filter: string; StartRow: number }> = [];
+        for (let i = 0; i < results.length; i++) {
+            const links = results[i];
+            if (!links.Success) {
+                return `Could not read the existing contract order links: ${links.ErrorMessage ?? 'unknown error'}`;
+            }
+            const rows = links.Results ?? [];
+            for (const link of rows) {
+                linked.add(pairKey(link.ContractID, link.OrderID));
+            }
+            if (rows.length >= pageSize) {
+                nextPending.push({ Filter: pending[i].Filter, StartRow: pending[i].StartRow + pageSize });
+            }
         }
-        for (const link of links.Results ?? []) {
-            linked.add(pairKey(link.ContractID, link.OrderID));
-        }
+        pending = nextPending;
     }
     return linked;
 }

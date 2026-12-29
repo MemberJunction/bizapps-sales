@@ -591,7 +591,7 @@ export class CloseWonTaskService {
             );
         }
 
-        const r = await new RunView().RunView<{ ID: string }>(
+        const r = await new RunView(provider as unknown as IRunViewProvider).RunView<{ ID: string }>(
             {
                 EntityName: E_TASK_TYPE,
                 ExtraFilter: `${column} = '${SafeText(String(value))}'`,
@@ -931,7 +931,7 @@ export class CloseWonTaskService {
          * Checked by READING the row, not by validating the id's shape. A well-formed id for a person
          * who was never seeded is exactly the case that caused this.
          */
-        const present = await this.assigneeExists(input.Assignee!.EntityName, input.Assignee!.RecordID, contextUser);
+        const present = await this.assigneeExists(input.Assignee!.EntityName, input.Assignee!.RecordID, provider, contextUser);
         if (present === false) {
             result.Issues.push(
                 `The ${kind} task was created but NOT routed: the configured assignee `
@@ -1005,21 +1005,18 @@ export class CloseWonTaskService {
      * call site. `ResultType: 'count_only'` so this asks the database a question about existence
      * rather than loading a person nobody reads.
      *
-     * AND NOT THROUGH THE INJECTED PROVIDER, which the note above `route`'s entity lookup might lead a
-     * reader to expect. That note is about the entity REGISTRY: resolving an EntityID from one provider
-     * and writing it through another is how an assignment ends up pointing at the wrong entity. This
-     * read resolves no id -- it asks whether a row is there -- and the row it asks about is a person who
-     * pre-dates the close, not something the injected provider has just written and only it can see. So
-     * `new RunView()` is used here, the same form every other read in this package takes. If the global
-     * provider cannot answer, that is the NULL case: the route goes ahead and says it could not tell.
+     * Routed through the injected provider so every read inside `Sales.CloseDeal`'s transaction shares
+     * its connection rather than reaching back into the global pool. If the read fails, that is the
+     * NULL case: the route goes ahead and says it could not tell.
      */
     private async assigneeExists(
         entityName: string,
         recordID: string,
+        provider: IMetadataProvider,
         contextUser: UserInfo,
     ): Promise<boolean | null> {
         try {
-            const view = await new RunView().RunView(
+            const view = await new RunView(provider as unknown as IRunViewProvider).RunView(
                 {
                     EntityName: entityName,
                     ExtraFilter: `ID = '${recordID.replace(/'/g, "''")}'`,

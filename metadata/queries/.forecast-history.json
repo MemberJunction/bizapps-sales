@@ -51,6 +51,28 @@
     "sync": {
       "lastModified": "2026-08-26T00:25:21.231Z",
       "checksum": "ef041a837a2a0925691c2595a714bef75a3aaee47afdf56edebe566e82895618"
+    },
+    "relatedEntities": {
+      "MJ: Query Permissions": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Developer"
+          },
+          "primaryKey": {
+            "ID": "551E2F20-B261-4839-BF59-C0BE9B62E9CF"
+          }
+        },
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Integration"
+          },
+          "primaryKey": {
+            "ID": "53D28B5D-8687-4B3B-BCE2-9B0FEB7BC5DD"
+          }
+        }
+      ]
     }
   }
 ]

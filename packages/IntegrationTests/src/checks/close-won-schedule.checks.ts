@@ -1,23 +1,25 @@
 /**
- * @fileoverview `close-won-schedule` — CS1–CS5. A deal's payment schedule reaches its order at Close Won,
- * and later edits to a won deal's schedule follow it (bc-aidp-next-golive#290).
+ * @fileoverview `close-won-schedule` — CS1–CS5. A deal's payment schedule is its ORDER's schedule
+ * (bc-aidp-next-golive#507). Nothing is copied from the deal's own schedule table any more, and Close Won
+ * refuses an order schedule that cannot be billed.
  *
- * Orders writes the rows (`Orders.ReplacePaymentSchedule`); these checks drive the sales side through the
- * real close operation and the real entity saves, and read the order's rows back from the database.
+ * The order's rows are written the way the deal form's editor writes them (`Orders.ReplacePaymentSchedule`);
+ * these checks drive the sales side through the real close operation and the real entity saves, and read
+ * the order's rows back from the database.
  *
- *   CS1  four deal rows become four order rows with the same dates and amounts at Close Won
- *   CS2  after Won, a row's new date saved from the grid reaches the order
- *   CS3  after Won, a row edit that leaves the rows out of tie is kept on the deal; the order keeps its
- *        previous schedule and the save says so
- *   CS4  after Won, an edit to an instalment the order has invoiced is refused and the deal row is unchanged
- *   CS5  a deal whose rows do not add up to the order cannot close Won
+ *   CS1  a deal whose order has no installments closes Won, and the order still has none
+ *   CS2  installments entered on the order that add up to it let the deal close Won, unchanged
+ *   CS3  installments one cent short of the order refuse the close, and the deal stays open
+ *   CS4  rows in the deal's own schedule table are not copied to the order at Close Won
+ *   CS5  after Won, a saved change to a row in the deal's own table leaves the order's schedule alone
  *
- * ⚠️ REQUIRES bizapps-orders with `Orders.ReplacePaymentSchedule`.
+ * ⚠️ REQUIRES bizapps-orders 5.56 or later (the schedule draft loader and its checks).
  *
  * @module @mj-biz-apps/sales-integration-tests
  */
 import { CompositeKey, RunView, type BaseEntity } from '@memberjunction/core';
 import { Assert, AssertEqual, IntegrationCheckRegistry, type NamedCheck } from '@memberjunction/testing-integration';
+import { OrdersReplacePaymentScheduleOperation, type OrdersReplacePaymentScheduleOutput } from '@mj-biz-apps/orders-entities';
 import { OrdersIsInstalled } from '@mj-biz-apps/sales-core-entities-server';
 import { SalesCloseDealOperation, type SalesCloseDealInput, type SalesCloseDealOutput } from '@mj-biz-apps/sales-entities';
 
@@ -71,8 +73,8 @@ function fourAmounts(gross: number): number[] {
     return [1, 1, 1, Math.round((gross - 3) * 100) / 100]; // money-grep-allow: a test fixture splits the order's own total so the rows tie; no price is derived.
 }
 
-/** A deal on the order-only pipeline, one line, with a four-row schedule tying to its order. */
-async function seedWithSchedule(ctx: Ctx, f: SalesFixture, tie = true): Promise<SeededOrderDeal & { Gross: number; Amounts: number[] }> {
+/** A deal on the order-only pipeline with one line, and the four amounts that add up to its order. */
+async function seedDeal(ctx: Ctx, f: SalesFixture): Promise<SeededOrderDeal & { Gross: number; Amounts: number[] }> {
     const seeded = await SeedDealOnPipeline(ctx, f, {
         PipelineID: f.OrderOnlyPolicyPipelineID,
         StageID: f.OrderOnlyPolicyStageID,
@@ -82,18 +84,29 @@ async function seedWithSchedule(ctx: Ctx, f: SalesFixture, tie = true): Promise<
     const { TotalGross } = await TxOne<{ TotalGross: number }>(ctx, `SELECT TotalGross FROM ${ORDERS_SCHEMA}.OrderHeader WHERE ID = '${seeded.OrderID}'`);
     const gross = Number(TotalGross);
     Assert(gross > 3, `setup: the seeded order needs a total above 3.00 to split, got ${gross}`);
-    const amounts = fourAmounts(gross);
-    if (!tie) amounts[3] = Math.round((amounts[3] - 0.01) * 100) / 100; // money-grep-allow: a deliberate one-cent shortfall for CS5.
+    return { ...seeded, Gross: gross, Amounts: fourAmounts(gross) };
+}
 
-    const deal = await loadDeal(ctx, seeded.DealID);
+/** Put four installments on the ORDER, the way the deal form's editor does while the order is a draft. */
+async function scheduleOnOrder(ctx: Ctx, orderID: string, amounts: number[]): Promise<void> {
+    const result = await new OrdersReplacePaymentScheduleOperation().Execute(
+        { OrderHeaderID: orderID, Rows: amounts.map((Amount, i) => ({ DueDate: DATES[i], Amount, Description: null })) },
+        { provider: ctx.Provider, user: ctx.User },
+    );
+    const output = (result as { Output?: OrdersReplacePaymentScheduleOutput })?.Output;
+    Assert(!!output?.Success, `setup: the order's schedule could not be saved — ${JSON.stringify(result).slice(0, 300)}`);
+}
+
+/** Four rows in the deal's OWN schedule table, which nothing reads for billing any more. */
+async function scheduleOnDeal(ctx: Ctx, dealID: string, amounts: number[]): Promise<void> {
+    const deal = await loadDeal(ctx, dealID);
     await deal.PaymentSchedule.Load();
     for (let i = 0; i < 4; i++) {
         const row = await deal.PaymentSchedule.Create();
         row.PaymentDate = new Date(`${DATES[i]}T00:00:00Z`);
         row.Amount = amounts[i];
     }
-    Assert(await deal.Save(), `setup: the schedule could not be saved — ${deal.LatestResult?.CompleteMessage ?? ''}`);
-    return { ...seeded, Gross: gross, Amounts: amounts };
+    Assert(await deal.Save(), `setup: the deal's own rows could not be saved — ${deal.LatestResult?.CompleteMessage ?? ''}`);
 }
 
 type DealWithSchedule = BaseEntity & {
@@ -127,109 +140,102 @@ async function dealRow(ctx: Ctx, dealID: string, date: string): Promise<BaseEnti
 const expected = (amounts: number[], dates = DATES, status = 'Scheduled') =>
     amounts.map((a, i) => `${i + 1}:${dates[i]}:${a.toFixed(2)}:${status}`).join(' | ');
 
+/** Whether the deal's persisted status is the won one. */
+async function dealIsWon(ctx: Ctx, seeded: SeededOrderDeal): Promise<boolean> {
+    const { DealStatusTypeID } = await TxOne<{ DealStatusTypeID: string | null }>(
+        ctx,
+        `SELECT DealStatusTypeID FROM __mj_BizAppsSales.Deal WHERE ID = '${seeded.DealID}'`,
+    );
+    return String(DealStatusTypeID ?? '').toLowerCase() === String(seeded.WonStatusID).toLowerCase();
+}
+
 export const CloseWonScheduleChecks: NamedCheck[] = [
     {
         Id: 'close-won-schedule.CS1',
-        Name: "CS1: four deal rows become the order's four instalments at Close Won",
+        Name: 'CS1: a deal whose order has no installments closes Won, and the order still has none',
         RequiresMutation: true,
         Fn: async (ctx) =>
             InRolledBackTransaction(ctx, async () => {
                 requireOrders();
                 const f = await ResolveSalesFixture(ctx);
-                const seeded = await seedWithSchedule(ctx, f);
-                AssertEqual(await orderSchedule(ctx, seeded.OrderID), '', 'nothing reaches the order before Won');
-
+                const seeded = await seedDeal(ctx, f);
                 const out = await close(ctx, { DealID: seeded.DealID, DealStatusTypeID: seeded.WonStatusID });
                 Assert(out.Success, `the close should succeed — ${JSON.stringify(out.Issues).slice(0, 400)}`);
-                AssertEqual(await orderSchedule(ctx, seeded.OrderID), expected(seeded.Amounts), 'one order row per deal row, same date and amount');
+                AssertEqual(await orderSchedule(ctx, seeded.OrderID), '', 'the order is billed in full: no installments were invented');
             }),
     },
     {
         Id: 'close-won-schedule.CS2',
-        Name: "CS2: after Won, a row's new date saved from the grid reaches the order",
+        Name: 'CS2: installments on the order that add up to it let the deal close Won, unchanged',
         RequiresMutation: true,
         Fn: async (ctx) =>
             InRolledBackTransaction(ctx, async () => {
                 requireOrders();
                 const f = await ResolveSalesFixture(ctx);
-                const seeded = await seedWithSchedule(ctx, f);
-                Assert((await close(ctx, { DealID: seeded.DealID, DealStatusTypeID: seeded.WonStatusID })).Success, 'setup: close Won');
+                const seeded = await seedDeal(ctx, f);
+                await scheduleOnOrder(ctx, seeded.OrderID, seeded.Amounts);
+                AssertEqual(await orderSchedule(ctx, seeded.OrderID), expected(seeded.Amounts), 'setup: the order holds the four installments');
 
-                const row = await dealRow(ctx, seeded.DealID, DATES[1]);
-                row.Set('PaymentDate', new Date('2027-03-15T00:00:00Z'));
-                Assert(await row.Save(), `the edit must save: ${row.LatestResult?.CompleteMessage ?? ''}`);
-                AssertEqual(
-                    await orderSchedule(ctx, seeded.OrderID),
-                    expected(seeded.Amounts, [DATES[0], '2027-03-15', DATES[2], DATES[3]]),
-                    "the order's instalment 2 moved with the deal row",
-                );
+                const out = await close(ctx, { DealID: seeded.DealID, DealStatusTypeID: seeded.WonStatusID });
+                Assert(out.Success, `the close should succeed — ${JSON.stringify(out.Issues).slice(0, 400)}`);
+                const after = (await orderSchedule(ctx, seeded.OrderID)).replace(/:[A-Za-z]+( \||$)/g, '$1');
+                AssertEqual(after, expected(seeded.Amounts).replace(/:[A-Za-z]+( \||$)/g, '$1'), 'the close left the dates and amounts as entered');
             }),
     },
     {
         Id: 'close-won-schedule.CS3',
-        Name: 'CS3: after Won, an edit that breaks the tie stays on the deal and the order keeps its schedule',
+        Name: 'CS3: installments one cent short of the order refuse the close, and the deal stays open',
         RequiresMutation: true,
         Fn: async (ctx) =>
             InRolledBackTransaction(ctx, async () => {
                 requireOrders();
                 const f = await ResolveSalesFixture(ctx);
-                const seeded = await seedWithSchedule(ctx, f);
-                Assert((await close(ctx, { DealID: seeded.DealID, DealStatusTypeID: seeded.WonStatusID })).Success, 'setup: close Won');
+                const seeded = await seedDeal(ctx, f);
+                const short = [...seeded.Amounts];
+                short[3] = Math.round((short[3] - 0.01) * 100) / 100; // money-grep-allow: a deliberate one-cent shortfall in a test fixture.
+                await scheduleOnOrder(ctx, seeded.OrderID, short);
 
-                const row = await dealRow(ctx, seeded.DealID, DATES[0]);
-                row.Set('Amount', 2);
-                Assert(await row.Save(), `a mid-edit row is kept: ${row.LatestResult?.CompleteMessage ?? ''}`);
-                Assert(/previous schedule/.test(String(row.LatestResult?.Message ?? '')), `the save says the order did not change: ${row.LatestResult?.Message}`);
-                AssertEqual(await orderSchedule(ctx, seeded.OrderID), expected(seeded.Amounts), 'the order keeps the schedule that ties');
+                const out = await close(ctx, { DealID: seeded.DealID, DealStatusTypeID: seeded.WonStatusID });
+                Assert(!out.Success, 'the close must be refused');
+                Assert(/\$0\.01 short of the \$[\d,.]+ order total/.test(JSON.stringify(out.Issues)), `the refusal says by how much: ${JSON.stringify(out.Issues).slice(0, 400)}`);
+                Assert(!(await dealIsWon(ctx, seeded)), 'the deal is not won');
+                AssertEqual(await orderSchedule(ctx, seeded.OrderID), expected(short), "the order's schedule is as the rep left it, to be fixed");
             }),
     },
     {
         Id: 'close-won-schedule.CS4',
-        Name: 'CS4: after Won, an edit to an instalment the order has invoiced is refused',
+        Name: "CS4: rows in the deal's own schedule table are not copied to the order at Close Won",
         RequiresMutation: true,
         Fn: async (ctx) =>
             InRolledBackTransaction(ctx, async () => {
                 requireOrders();
                 const f = await ResolveSalesFixture(ctx);
-                const seeded = await seedWithSchedule(ctx, f);
-                Assert((await close(ctx, { DealID: seeded.DealID, DealStatusTypeID: seeded.WonStatusID })).Success, 'setup: close Won');
+                const seeded = await seedDeal(ctx, f);
+                await scheduleOnDeal(ctx, seeded.DealID, seeded.Amounts);
 
-                // Sales never confirms or invoices, so the order is moved there directly; orders' own
-                // checks (schedule-replace RP4/RP5) drive the real path.
-                await exec(ctx, `UPDATE ${ORDERS_SCHEMA}.OrderHeader SET Status = 'Confirmed', ConfirmedAt = SYSDATETIMEOFFSET() WHERE ID = '${seeded.OrderID}'`);
-                await exec(
-                    ctx,
-                    `UPDATE ${ORDERS_SCHEMA}.OrderHeaderPaymentSchedule
-                        SET Status = 'Invoiced', DocumentNumber = CONCAT('CS4-', CONVERT(varchar(36), NEWID())), InvoicedAt = SYSDATETIMEOFFSET()
-                      WHERE OrderHeaderID = '${seeded.OrderID}' AND InstallmentNumber = 1`,
-                );
-                const before = await orderSchedule(ctx, seeded.OrderID);
-
-                const row = await dealRow(ctx, seeded.DealID, DATES[0]);
-                row.Set('PaymentDate', new Date('2026-11-15T00:00:00Z'));
-                Assert(!(await row.Save()), 'an edit to an invoiced instalment must be refused');
-                Assert(/Instalment 1/.test(row.LatestResult?.CompleteMessage ?? ''), `the refusal names it: ${row.LatestResult?.CompleteMessage}`);
-                const { PaymentDate } = await TxOne<{ PaymentDate: string }>(
-                    ctx,
-                    `SELECT CONVERT(varchar(10), PaymentDate, 23) AS PaymentDate FROM __mj_BizAppsSales.DealPaymentSchedule WHERE ID = '${row.Get('ID')}'`,
-                );
-                AssertEqual(PaymentDate, DATES[0], 'the deal row is unchanged');
-                AssertEqual(await orderSchedule(ctx, seeded.OrderID), before, 'and so is the order');
+                const out = await close(ctx, { DealID: seeded.DealID, DealStatusTypeID: seeded.WonStatusID });
+                Assert(out.Success, `the close should succeed — ${JSON.stringify(out.Issues).slice(0, 400)}`);
+                AssertEqual(await orderSchedule(ctx, seeded.OrderID), '', "the order's schedule is its own: nothing came across from the deal's table");
             }),
     },
     {
         Id: 'close-won-schedule.CS5',
-        Name: 'CS5: a deal whose rows do not add up to the order cannot close Won',
+        Name: "CS5: after Won, a change to a row in the deal's own table leaves the order's schedule alone",
         RequiresMutation: true,
         Fn: async (ctx) =>
             InRolledBackTransaction(ctx, async () => {
                 requireOrders();
                 const f = await ResolveSalesFixture(ctx);
-                const seeded = await seedWithSchedule(ctx, f, false);
-                const out = await close(ctx, { DealID: seeded.DealID, DealStatusTypeID: seeded.WonStatusID });
-                Assert(!out.Success, 'the close must be refused');
-                Assert(/does not tie|unscheduled/.test(JSON.stringify(out.Issues)), `the refusal says why: ${JSON.stringify(out.Issues).slice(0, 400)}`);
-                AssertEqual(await orderSchedule(ctx, seeded.OrderID), '', 'nothing reached the order');
+                const seeded = await seedDeal(ctx, f);
+                await scheduleOnOrder(ctx, seeded.OrderID, seeded.Amounts);
+                await scheduleOnDeal(ctx, seeded.DealID, seeded.Amounts);
+                Assert((await close(ctx, { DealID: seeded.DealID, DealStatusTypeID: seeded.WonStatusID })).Success, 'setup: close Won');
+                const before = await orderSchedule(ctx, seeded.OrderID);
+
+                const row = await dealRow(ctx, seeded.DealID, DATES[1]);
+                row.Set('PaymentDate', new Date('2027-03-15T00:00:00Z'));
+                Assert(await row.Save(), `the row saves on its own: ${row.LatestResult?.CompleteMessage ?? ''}`);
+                AssertEqual(await orderSchedule(ctx, seeded.OrderID), before, "the order's installments did not move");
             }),
     },
 ];
