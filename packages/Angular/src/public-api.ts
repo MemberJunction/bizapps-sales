@@ -21,7 +21,7 @@
 
 // Import entity package to trigger @RegisterClass decorators for entity subclasses
 import '@mj-biz-apps/sales-entities';
-import { LoadSalesDealEntities } from '@mj-biz-apps/sales-entities';
+import { LoadSalesDealEntities, LoadSalesEngineBase } from '@mj-biz-apps/sales-entities';
 
 // Import generated form components (triggers @RegisterClass for form components)
 import './lib/generated/generated-forms.module';
@@ -31,6 +31,7 @@ import { CLASS_REGISTRATIONS } from './lib/generated/class-registrations-manifes
 
 // Hand-authored surfaces. Importing the section is what registers the nav item's DriverClass.
 import { MJSSalesSectionComponent, SalesDealsSectionResource } from './lib/sections/sales-section.component';
+import { LoadSalesWidgets } from './lib/widgets';
 
 /**
  * PER-ENTITY FORMS (#89 P3). Each registers at explicit priority 2 against the same key its generated
@@ -64,9 +65,19 @@ import {
     MJSPersonDealTeamPanel,
     MJSPersonDealsPanel,
 } from './lib/form-panels/party-deals.panels';
+import {
+    MJSOrganizationPromotePanel,
+    MJSPersonPromotePanel,
+} from './lib/form-panels/promote-party.panels';
+import { MJSPromotePartyDialog } from './lib/form-panels/promote-party-dialog.component';
 import { MJSOrderRelatedPanel } from './lib/form-panels/order-related.panel';
+import { MJSDealStageEventNoticePanel } from './lib/form-panels/deal-stage-event-notice.panel';
 import { MJSAccountContactsPanel } from './lib/form-panels/account-contacts.panel';
 import { MJSContactAccountsPanel } from './lib/form-panels/contact-accounts.panel';
+import {
+    DealProposalPreviewComponent,
+    MJSDealProposalPanel,
+} from './lib/form-panels/deal-proposal-preview.panel';
 
 // Re-export for consumers
 export { CLASS_REGISTRATIONS } from './lib/generated/class-registrations-manifest';
@@ -112,9 +123,52 @@ export {
     MJSPersonDealsPanel,
     MJSPersonDealTeamPanel,
 } from './lib/form-panels/party-deals.panels';
+export {
+    AccountPromotePrefill,
+    ContactPromotePrefill,
+    MJSOrganizationPromotePanel,
+    MJSPersonPromotePanel,
+    type PromotePrefillReader,
+} from './lib/form-panels/promote-party.panels';
+export {
+    PROMOTIONS,
+    CreateParty,
+    PromoteParty,
+    ProspectAccountTypeID,
+    ReadProspectAccountTypeID,
+    SalesPartyRowExists,
+    type AccountTypeFlagRow,
+    type PartyRowReader,
+    type PromoteDeps,
+    type PromoteOutcome,
+} from './lib/data/promote-party';
+export {
+    MJSPromotePartyDialog,
+    PROMOTE_KINDS,
+    RunPromotableLookup,
+    type PromotableRow,
+    type PromoteKind,
+} from './lib/form-panels/promote-party-dialog.component';
 export { MJSOrderRelatedPanel } from './lib/form-panels/order-related.panel';
+export { MJSDealStageEventNoticePanel, STAGE_EVENT_APPEND_ONLY_NOTICE } from './lib/form-panels/deal-stage-event-notice.panel';
 export { MJSAccountContactsPanel } from './lib/form-panels/account-contacts.panel';
 export { MJSContactAccountsPanel } from './lib/form-panels/contact-accounts.panel';
+export {
+    BuildDealProposalPreviewBatchParams,
+    BuildUnlinkedDealProposalState,
+    DEAL_PROPOSAL_PREVIEW_EXPANDED_PREF_KEY,
+    DealProposalPreviewComponent,
+    LoadDealProposalPreviewState,
+    MJSDealProposalPanel,
+    ReadOwnProperty,
+    ResolveDealProposalIconClass,
+    StripMarkdownToPlainText,
+    type DealProposalArtifactSummary,
+    type DealProposalArtifactVersionSummary,
+    type DealProposalGuestShareLinkSummary,
+    type DealProposalPreviewPhase,
+    type DealProposalPreviewState,
+} from './lib/form-panels/deal-proposal-preview.panel';
 export { AccountContactsWhere, ContactAccountsWhere } from './lib/form-panels/account-contacts';
 export {
     OrderRelatedLinks,
@@ -152,12 +206,14 @@ export function LoadBizAppsSalesClient(): void {
     // generated class — but validates against nothing except the database's own constraints. The user
     // would then get a server rejection where the form should have marked the field.
     LoadSalesDealEntities();
+    LoadSalesEngineBase();
 
     // One anchor PER custom form, for the reason given above: a production build drops an import that
     // nothing references, the priority-2 registration never fires, and the GENERATED form silently wins.
     // The symptom would be a Deal form that lets you edit a locked deal — a missing guard, not an error.
     void DealFormComponentExtended;
     void DealStageEventFormComponentExtended;
+    void MJSDealStageEventNoticePanel;
     void MJSDealHeroPanel;
     void DealFormPolicy;
     void MJSDealOverviewPanel;
@@ -172,8 +228,13 @@ export function LoadBizAppsSalesClient(): void {
     void MJSDealActivityPanel;
     void MJSDealHistoryPanel;
     void MJSDealSchedulePanel;
+    void MJSDealProposalPanel;
+    void DealProposalPreviewComponent;
     void MJSOrganizationDealsPanel;
     void MJSPersonDealsPanel;
+    void MJSOrganizationPromotePanel;
+    void MJSPersonPromotePanel;
+    void MJSPromotePartyDialog;
     void MJSPersonDealTeamPanel;
     void MJSAccountContactsPanel;
     void MJSContactAccountsPanel;
@@ -184,7 +245,13 @@ export function LoadBizAppsSalesClient(): void {
     void CLASS_REGISTRATIONS;
     void MJSSalesSectionComponent;
     void SalesDealsSectionResource;
+
+    // Compiled Home / metadata dashboard widgets.
+    LoadSalesWidgets();
 }
+
+/** Compiled Home and dashboard widgets for BizApps Sales. */
+export * from './lib/widgets';
 
 /** S-US9 — the deal activity timeline. Standalone, so a host can drop it anywhere. */
 export * from './lib/activities/deal-activity-timeline.component';

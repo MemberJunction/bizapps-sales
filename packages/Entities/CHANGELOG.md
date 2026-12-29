@@ -1,5 +1,248 @@
 # @mj-biz-apps/sales-entities
 
+## 7.1.0
+
+### Minor Changes
+
+- 3b7aa72: Release Metadata_Sync for #690: installed databases receive the new SQL of `Sales: Dashboard Summary`, `Sales: Deal Roster`, `Sales: Won Deals With Unconfirmed Orders` and `Sales: Stage Conversion and Dwell`, and the `MJ: Query Permissions` that limit the first three to the Developer and Integration roles. Without this migration a host keeps the queries MJ 6.3 refuses.
+- 16e576f: Sales > Dashboard and Sales > Board load again for users who are not Owner or System on MJ 6.3 (#690). `Sales: Deal Roster`, `Sales: Dashboard Summary` and `Sales: Won Deals With Unconfirmed Orders` read today's business day from the scalar `fnBusinessDayOf(SYSDATETIMEOFFSET())` instead of the table function `fnBusinessToday()`, which MJ 6.3's saved-query relation gate refuses (MemberJunction/MJ#7624). The day is the same: `fnBusinessDayOf` reads its time zone from `fnBusinessToday`. A unit test runs every saved query through MJ's own gate, against the entities a host registers.
+
+  Those three queries now run only for the Developer and Integration roles (`MJ: Query Permissions`). MJ applies no Record Access filter to a saved query (MemberJunction/MJ#7528), so for anyone else they would show every deal; for Sales Users and UI users the Board, the dashboard figures and the Product company filter stay unavailable, as they were on MJ 6.3 before this change (a RunView-based path for them is #692). A new unit test fails any saved query that reads a Record-Access-filtered entity without such a role list; the 20 queries that already did are listed in it and tracked in #692.
+
+  `Sales: Dashboard Summary` and `Sales: Stage Conversion and Dwell` read deals from the `vwDeals` view instead of the `Deal` table, so they keep working on a host that puts Deals under native row-level security (MJ refuses a saved query that reads a protected base table).
+
+  Two reads the Sales section made were refused by MJ 6.3's ExtraFilter screen for any user whose deals or order lines are row-filtered, which is every Sales User:
+
+  - "Stalled in stage" always showed 0, because the stage history read failed (the error was only logged). The history is now read in two steps: the open deals, then their stage events by ID.
+  - With a Product company picked, the list filter for All deals and the dashboard's deal lists was a subquery over Order Lines, which MJ refuses for these users. The matching deals now come from `Sales: Deal Roster` (the rule the figures use), and the lists filter Deals by their IDs, so each user still sees only the deals they may read. A user whose roles cannot run the roster gets a plain message instead of MJ's refusal.
+
+## 7.0.0
+
+### Major Changes
+
+- 16b8c08: Release BizApps Sales `v7.0.0` for MemberJunction `6.3` (`>=6.3.0-edge.4 <6.4.0`), aligning with upstream BizApps `7.0.0` (`common`, `tasks`, `accounting`, `orders`, and `contracts`), direct-from-`next` release-line configuration, and consolidated MJ 6.3 / PostgreSQL parity migrations and metadata sync.
+
+### Minor Changes
+
+- 3d1863c: Label the `People -> Deal Team Members` (`PersonID`) relationship as `"Partner deal team"` so form related-entity tabs and relationship pickers reflect that `PersonID` rows represent non-employee deal team members (partner reps and contractors; employees link via `EmployeeID`) and separate them from customer buying roles (`Deal Contact Roles`).
+- cde4c0d: Consolidate MJ 6.3 (`v7.0.x`) edge-only migrations (`Deal.ProposalArtifactID` and Record Access Slice 6A) into `V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge` (with lowercase PostgreSQL schema fixes) and port band-aware migration watermark checks.
+- 58670e0: Add nullable `Deal.ProposalArtifactID` FK to MJ Docs (`MJ: Artifacts`) with filtered index `IX_Deal_ProposalArtifactID`, deterministic split-bake v1 PostgreSQL parity migration, entity/GraphQL/form CodeGen regeneration, `DealArtifactPermissionDelegate` for delegated artifact authorization, dual-DBMS seeded integration verification, and the optional `@memberjunction/ng-artifacts` `DealProposalPreviewComponent` / `MJSDealProposalPanel` UI preview with OpenApp v3 readiness and unit/Playwright verification.
+- 497d45b: Implement Record Access Slice 6A for BizApps Sales: declare `MJ: Entity Access Policies` on Deals, Deal Team Members, Deal Payment Schedules, Deal Contact Roles, Deal Stage Events, Sales Accounts, Sales Contacts, and Forecast Snapshots; emit dual-DB (SQL Server + PostgreSQL) projection triggers, atomic backfill-before-flip (`RecordAccessModel = 'RecordGrant'`), and `Native / Native` RLS filters satisfying the Section 5.2 reporting-chain and deal-peer matrix; retire `DealArtifactPermissionDelegate`.
+- c3ced4d: Add `SalesEngineBase` (`@RegisterForStartup()`, `BaseEngine` / `BaseSingleton`) in `@mj-biz-apps/sales-entities` to cache all 13 bounded non-RLS sales reference and taxonomy tables (`Pipelines`, `Pipeline Stages`, `Pipeline Companies`, `Deal Status Types`, `Deal Types`, `Forecast Category Types`, `Loss Reasons`, `Deal Roles`, `Account Types`, `Buying Role Types`, `Lead Source Types`, `Lifecycle Stage Types`, `Deal Digest Audience Types`) with active `ProviderToUse` override, `CanRead` gating, user-switch eviction, `InvalidateCache()`, and O(1) lookup helpers. Wire `SalesEngineBase` across forms, panels, workspace lookups, entity servers, remote operations, and digest runs, and collapse multi-query `RunView` waterfalls into single `RunViews` batches in `MJSDealHeroPanel`, `MJSDealLineCardsComponent`, `ActivityWriterService`, `LogActivityAction`, `SendDealScheduleToOrder`, and `LoadLapsedDeals`. Document the Canonical 5-Rule BizApps Performance & Caching Standard in `CLAUDE.md` and `AGENTS.md`.
+- 5919dcf: Raising a deal line's discount now withdraws the line's earlier concession instead of deleting it (golive #403). The earlier Pending or Approved Price/Scope concession is set to Withdrawn, so orders keeps it as a record and counts it toward nothing, and an Account Director, who may record concessions but not delete them, can raise a discount. If orders refuses the withdrawal, the new concession is not recorded and the refusal is returned, instead of being logged while both concessions stayed counted.
+
+  Sales depends on Orders releases containing the `Withdrawn` concession status (introduced in Orders 5.50.0 / Accounting 0.24.0; in v7.0.0 Sales targets Orders `>=7.0.0 <8.0.0` and Accounting `>=7.0.0 <8.0.0`).
+
+### Patch Changes
+
+- 670d8ec: A deal's MRR and ARR now come from its order, beside Amount (golive #485). Each deal save that refreshes Amount from the order's total also copies the order's recurring monthly and annual totals onto MRR and ARR. Those totals arrive with the orders release that adds `OrderHeader.RecurringMonthlyTotal` and `RecurringAnnualTotal`; on a host running an older orders release, MRR and ARR stay as typed. Once a deal's amount comes from its order, Amount, MRR and ARR are read-only on the deal form and a save that types one is refused; a deal without products keeps all three typed.
+- c30d83e: Move `@mj-biz-apps/sales-actions` from `packages.shared` to `packages.server` in `mj-app.json`. Because it imports `@memberjunction/actions` and depends on `@mj-biz-apps/sales-core-entities-server` (server-only), listing it under `shared` caused MJExplorer's browser build to pull in server-only dependencies.
+- 567dd67: `next` now builds against MJ 6.3: every `@memberjunction/*` range, the overrides and `mj-app.json`'s `mjVersionRange` target the MJ 6.3 line (`>=6.3.0-edge.4 <6.4.0`), as every BizApps Open App now does. Release lines keep their own MJ caps.
+
+## 6.35.0
+
+### Minor Changes
+
+- 4152e32: A deal's payment schedule is its order's schedule (bc-aidp-next-golive#507).
+
+  - **Deal form.** The Payment schedule section shows the order's installments (number, due date, amount, status, invoice) and edits them in the orders app's payment schedule editor, where an installment can also be tied to specific lines and given its own invoice text. The grid over the deal's own schedule table is gone. When the installments do not add up to the order, the section says by how much and that the deal cannot be closed as won until they match.
+  - **No more copy.** The deal's schedule rows are no longer sent to the order at Close Won, on a save of a won deal, or when a single row is saved. `SendDealScheduleToOrder`, `ToOrderRow`, `ReadOutcome`, `KeptOnDealNote`, `WonDealOrderID` and `StatusIsWon` are removed from `@mj-biz-apps/sales-core-entities-server`. The `Deal Payment Schedules` table and entity stay, unused, so existing rows remain readable.
+  - **Close Won** refuses a deal whose order has installments that do not add up to the order, or an installment that is incomplete or whose lines do not add up to it. An order with no installments closes as before.
+  - **Dates and money on the deal record** follow the order form: dates read MM/DD/YYYY (header, Overview, next step, line cards, line editor, proposal, activity timeline), and Amount, MRR, ARR and a line's dollar discount are typed into boxes that show and accept `$12,500.00`. Discount refusals print dollar amounts.
+  - **Line note.** A line's Description is labelled Internal note, as on the order form, and its help says it is not printed on the invoice.
+  - Requires bizapps-orders 5.56.0 or later (`mj-app.json` and the `@mj-biz-apps/orders-*` peer ranges).
+  - The Chief of Staff skill template points at the order's schedule rows.
+
+- b88f687: Achieve 100% PostgreSQL migration parity for `lts/6.2` / `lts/6.1` (all missing `migrations-pg/*.pg.sql` counterparts added and verified on clean-room PostgreSQL 17).
+
+## 6.34.3
+
+## 6.34.2
+
+## 6.34.1
+
+## 6.34.0
+
+### Minor Changes
+
+- 7846ada: Installed databases now get this release's metadata (V202611241945 Metadata_Sync): the Contract Processing task type's description says to upload the signed agreement in the contract's Executed agreement section and mark it as the executed agreement. The update runs only while the row still holds the previous release's description, so a host that edited it keeps its own.
+
+## 6.33.0
+
+### Minor Changes
+
+- 92683d6: A weekly Lapsed Close Date Digest emails each audience the open deals whose expected close date has passed or was never set. Who receives it, and how each email reads, is data: Company Leader, CEO, CFO and CTO audiences carry their own rules (portfolio-wide or per company, a minimum number of days lapsed, whether deals with no close date are listed, whether to send when nothing is lapsed), and recipients are chosen per audience and company. Adds the Deal Digest Audience Types and Deal Digest Recipients entities.
+
+  Emails are sent as the company's default Mailbox identity, display name included, falling back to the `DigestFromAddress` setting. The job's `StartingPayload` fails closed: an absent field takes its default, but a field that is present and unreadable — `{"dryRun": "true"}`, say — ends the run `Failed` without sending, rather than being ignored and mailing the real roster.
+
+- ec48344: Installed databases now get this release's metadata (V202611231318 Metadata_Sync) for the Lapsed Close Date Digest: the four Deal Digest Audience Types (Company Leader, CEO, CFO, CTO), the `Sales — Lapsed Close Date Digest` agent, its weekly job (created Disabled), the three blank Sales settings ExplorerBaseUrl, DigestFromAddress and DigestProvider, and Sales Admin / Sales User permissions on Deal Digest Recipients and Deal Digest Audience Types. Every row is create-only: a host that already has it keeps its own values.
+
+### Patch Changes
+
+- af98090: Accept bizapps-accounting and bizapps-contracts 1.x as well as 0.x. Both apps leave 0.x with their first release-line release (1.0.0), so `mj-app.json`'s `dependencies` on them, and the integration tests' ranges on their packages, are widened from `<1.0.0` to `<2.0.0` with the same floors. No resolved version changes. No published package declares these ranges; the change ships in `mj-app.json`, which the installer reads.
+
+## 6.32.0
+
+### Minor Changes
+
+- 483cb76: Installed databases now get this release's metadata (V202611182210 Metadata_Sync): the new SQL of seven dashboard and reporting queries with their new and updated fields, the B2B pipeline's close-won contract type as the code `ORDER_FORM`, the Sales: Pipeline view's Amount and Currency columns, the Close Deal and Reopen Deal type definitions, and Deals' three predicted-win fields taken off the generated form and default views. A host that changed the pipeline policy or the view layout keeps its own.
+- b582eea: Post-go-live sales consolidation:
+  - Enforce single-holder (`AllowsMultiplePerDeal = 0`) and employee-only owner (`IsOwnerRole = 1`) rules on `DealTeamMember` saves, and clear `Deal.OwnerEmployeeID` when the owner row is deactivated.
+  - Record deal close and reopen transitions in the activity timeline, verify `DealID` existence in `ActivityWriterService.LogActivity`, and refusal-check `PeriodEnd < PeriodStart` in `RunSalesForecastSnapshotAction`.
+  - Show `WeightedAmount` on open deals and hide it on closed deals, differentiate close-stamp refusal hints (`ActualCloseDate` vs `ClosedAt`/`ClosedByUserID`), preserve the current inactive closing status in the status dropdown, and lock non-carve-out fields across all form panels when a deal is closed.
+  - Align dashboard, win-rate, bookings, forecast, involvement, and unconfirmed-won-order queries on `CalendarDayIn` (`BusinessTimeZone()`) and `DealStatusType` flags, format pipeline view `Amount` as currency, and compare board idle days by calendar day.
+  - Auto-number `DealPaymentSchedule.DisplayOrder` on insert, guard `MJSDealSchedulePanel.readRows` against out-of-order replies, and flag discounted line cards as `Discount not covered` when an earlier approval covers less than orders' current priced discount.
+
+### Patch Changes
+
+- 2565036: The refusal for a discount typed between 0 and 1 now names a rounded percent ("7%") instead of floating-point noise ("7.000000000000001%"). Fixes #295.
+
+## 6.31.1
+
+## 6.31.0
+
+### Minor Changes
+
+- 99e202b: A pipeline can route its close-won tasks to a role: the new `Pipeline.CloseWonAssigneeRoleID` (Close Won Assignee Role) assigns each Order Review and Contract Processing task to that MJ role, so every holder of the role sees it. When a pipeline has both a Close Won Assignee person and a role, the person gets the task.
+- 4cb29a0: `V202611121753__v6.31.x__ISA_Parent_Computed_Columns.sql` and its PostgreSQL counterpart bring three
+  inherited parent COMPUTED columns into this app's IS-A views, which CodeGen emits but no migration
+  carried: `Organization.WebsiteDomain` onto `vwSalesAccounts`, and `Person.DisplayName` and
+  `Person.EmailDomain` onto `vwSalesContactsGenerated` (the app-owned `vwSalesContacts` wrapper is
+  `SELECT g.*`, and CodeGen's own `sp_refreshview` call carries them through to it). MJ's
+  `InheritedParentColumns` selects a parent field that is `IsVirtual` AND `IsComputed`, because such a
+  column lives on the parent table; the IS-A parent-field sync that MJ Setup runs skips virtual fields,
+  so these three were absent from the views with no field row and no failure to show it. Captured from a
+  single CodeGen pass against MJ core v6.2.1; a second pass emitted nothing, and applying the migration
+  to a clean pre-drift database and regenerating emitted no SQL at all.
+
+  `metadata/entity-fields/.sales-contact-name-field.json` clears `IsNameField` and
+  `AutoUpdateIsNameField` on `Sales Contacts.FirstName`, so the pinned `DisplayNameAndEmail` stays the
+  only flagged name field. CodeGen picks one name field per entity and clears the others, but only those
+  with `AutoUpdateIsNameField = 1` — a pinned field is never touched in either direction. The pinned
+  field here is also ineligible to win, because `isFieldEligibleForNameField` rejects any `IsVirtual`
+  field that is not an inherited IS-A column and `DisplayNameAndEmail` is a sales-only concat in
+  `vwSalesContactsGenerated` rather than a column on `Person`. So on the pass that added the two
+  inherited Person columns, the reconciler fell through to its AI-ranked candidates, picked `FirstName`,
+  and could not clear the pinned one — leaving two fields flagged, with the view generator taking the
+  lower `Sequence`. Every denormalized contact-name column in the schema was then regenerated to join
+  `FirstName` — `SalesContact` on Deal Contact Roles, `PrimaryContact`/`BillingContact` on Deals,
+  `DefaultPrimaryContact`/`DefaultBillingContact` on Sales Accounts — narrowing `nvarchar(753)` to
+  `nvarchar(100)` and showing a bare first name on every deal and account surface. It also inverted
+  golive#259, whose picker fix is built by subtracting the name field from the column plan.
+
+  Also fixes `DealEntityServer.defaultCreationDateOnCreate()`, which read a private `_NeverSet` through
+  a cast; MJ 6.2.0 renamed that backing field and exposed a public `NeverSet` getter, so the cast read
+  `undefined` and every new deal silently kept its `NewRecord()` instant instead of the server save
+  clock (#532).
+
+- 37983bb: Installed databases now get the two promote-picker queries ("Sales: Party Lookup Promotable Accounts" and "Sales: Party Lookup Promotable Contacts") and Sales Contacts' FirstName marked as not a name field, with auto-update off (V202611131630 Metadata_Sync). Without the queries the promote dialog finds nothing; without the name-field change CodeGen can flag FirstName as a second name field and deal and account screens show a bare first name.
+
+## 6.30.0
+
+### Minor Changes
+
+- 11e699f: The v6.28.x Metadata_Sync resolves each query field's `SourceEntityFieldID` on the target database from its source entity and field name, with the shipped ID first, and leaves it NULL when the field is not there. It wrote the build database's entity field IDs as literals, which differ between databases, so the install failed on `FK_QueryField_SourceEntityField`. The migration has not been applied anywhere, so it is corrected in place, Postgres counterpart included.
+
+## 6.29.0
+
+### Minor Changes
+
+- 00c22d3: The v6.28.x Metadata_Sync resolves the "Sales: Confirmed Orders Missing Agreement" query's category to this app's own Sales category (its ID first, then by name). It looked the category up by name alone, which fails with "Subquery returned more than 1 value" on a database holding two categories named Sales, so 6.28.0 could not install there. The migration has not been applied anywhere, so it is corrected in place. The Postgres counterpart gets the same lookup.
+
+## 6.28.0
+
+### Minor Changes
+
+- 8be0442: Add the `Sales: Confirmed Orders Missing Agreement` query: confirmed orders with no deal, no contract, no signed date, or no file in the Executed Agreement category, one row per order with a flag for each check. Web orders, returns, subscription auto-renewals and migrated orders are left out; Payment Link orders are checked for a deal only (golive #388).
+- acb1c0a: Release seed for the confirmed-orders check: `V…__v6.28.x__Metadata_Sync` creates the `Sales: Confirmed Orders Missing Agreement` query with its fields, parameters and query entities, and sets its approved fingerprint while it has none. Every record is create-only, guarded on its ID or key, so a host that already has the query keeps its copy. It has a Postgres counterpart.
+
+## 6.27.0
+
+### Minor Changes
+
+- edf5a94: Release seed for the deal-delete permission model: `V…__v6.27.x__Metadata_Sync` creates the `MJ.BizApps.Sales.Deal.Delete` and `.DeleteOwn` authorizations, the Sales User and Sales Admin roles, their read and delete permissions on Deals, and the grants (Sales User → DeleteOwn; Sales Admin and Developer → Delete). Every record is create-only, guarded on its ID or natural key, so a host's existing roles and later changes are kept. Assigning users to the roles is left to each host.
+
+## 6.26.0
+
+### Minor Changes
+
+- ede0517: Move to MemberJunction's 6.2 LTS line: every `@memberjunction/*` range and the core/global overrides are `^6.2.1` (exact `6.2.1` devDependency anchors), and `mjVersionRange` is `>=6.2.1 <7.0.0`. Hosts must run MJ 6.2.1 or later to install this release.
+- 24c0b46: The 6.26 Metadata_Sync ships the HidePipelines Sales application setting ("false"), so a host that upgrades by migration gets it as one that ran `mj sync push` does. It is create-only: a host that already has the setting keeps its value. It has a Postgres counterpart.
+
+## 6.25.0
+
+### Minor Changes
+
+- 73e4527: A pipeline can serve several selling companies. The new `Pipeline Companies` entity links a pipeline
+  to each company that sells through it, with `IsActive` to retire a link without touching existing
+  deals; `Pipeline.CompanyID` is removed. Every existing pipeline is linked to the company it had.
+
+  A deal's company is now the rep's choice: the company is picked first and the pipelines offered are
+  the ones actively linked to it. The server refuses a deal whose company is not linked to its pipeline,
+  instead of copying the company from the pipeline. Pipeline lookups by company resolve through the
+  link table.
+
+- c983e92: The 6.25 Metadata_Sync ships the Link Default Pipeline To Companies action and the Party Lookup Accounts query change, so a host that upgrades by migration gets the same metadata as one that ran `mj sync push`. It has a Postgres counterpart.
+
+## 6.24.1
+
+### Patch Changes
+
+- b4fca8a: Restore the Acronym field on Sales Accounts. Sales Accounts inherit it from Organization (Common 5.57+), and the 6.24.0 generated code dropped it, so every Sales Account form failed to load with "Cannot query field Acronym". Common is now required at 5.60.0 or later, the version AIDP Next runs, so CodeGen in this repo keeps the field.
+
+## 6.24.0
+
+### Minor Changes
+
+- da41816: Deals carry a `CreationDate` — the business creation date the deal ages from, defaulted to the
+  record's creation instant and editable afterwards (#532).
+
+  `__mj_CreatedAt` could not do this job: it records when the ROW was written, so an imported deal
+  carries import day rather than deal day, and it is not editable. Existing deals are backfilled from
+  the earliest evidence the deal existed — their row stamp, or their first stage transition when that
+  is earlier — the same rule `Sales: Deal Cycle Time` already infers at query time.
+
+  The field is on the deal form's Pipeline tab, beside the forecast fields. It is not offered while a
+  deal is unsaved, since the default is correct for a deal created here.
+
+- 4a3226a: Close and lock hardening: validate caller-supplied IDs and fail closed on loss-reason and deal-type lookup errors in `Sales.CloseDeal` and `Sales.ReopenDeal`; keep client-generated `ConcessionID` across discount-concession retries so a resend after a timeout is idempotent; return a specific refusal naming the deal and contract when a close or stale pre-close save hits an already-Won deal; and allow a closed deal whose persisted `AccountID` is blank to have its account set once without reopening.
+- c4808fa: Release seed for 6.24, second part: `V202611061600__v6.24.x__Metadata_Sync.sql` and its PostgreSQL counterpart create the optional `Parties` input on the "Log Deal Activity" action, so installed hosts can pass the people and organizations to link.
+- c96a138: Release seed for 6.24: `V202611061330__v6.24.x__Metadata_Sync.sql` and its PostgreSQL counterpart carry this release's metadata to hosts, which install by migration and never read `metadata/`: the `Sales.RecordDiscountConcession` remote operation's input type gains the optional `ConcessionID`, so a resend after a timeout finds the concession the first attempt wrote.
+
+## 6.23.4
+
+## 6.23.3
+
+## 6.23.2
+
+## 6.23.1
+
+## 6.23.0
+
+### Minor Changes
+
+- 62e89d6: Deal: new Lead Source Detail field, the specific event, campaign or person behind the deal's lead source, as free text. The Deal form now shows Lead Source and Lead Source Detail on the Pipeline section instead of Motion. Adds a migration (Deal.LeadSourceDetail).
+
+## 6.22.1
+
+### Patch Changes
+
+- 9e6d67e: Deal line: picking a revenue band for a buyer whose revenue is unknown no longer demands a price override reason. Orders 5.40.0 treats that pick as the rules' price and hides its reason box, but the deal line still asked for a reason, so the line could not be saved. Requires Orders 5.40.0.
+
+## 6.22.0
+
+### Minor Changes
+
+- a279840: A discounted deal line now says where its concession stands: awaiting approval, rejected, or not recorded, with Record again on the last two, which opens the line editor to record a new one. The editor asks for a discount reason when orders' priced discount for the line is worth more than the largest Pending or Approved concession on it, instead of when the percent rose over the saved percent, so it asks again after a refused concession and when the quantity or price rises at the same percent. It asks nothing, and shows no "cannot be confirmed" notice, for a line orders records no price concession on (a product no rule prices, a renewal line). New exports from `sales-entities`: `LineDiscountNeedsConcession`, `LargestStandingConcessionValue`, `ResolveLineConcessionState`, `LoadLineConcessionRows`, `ConcessionIsPending`, `ConcessionWasRejected`. `DealLineCardRow` gains `OrderHeaderID`, `ProductPriceID` and `RenewsSubscriptionID`.
+- 7761d34: A deal line for a product that names no subscription type of its own, but inherits one from its product type, is now treated as a subscription, as orders' confirm treats it. The line editor shows Term start and asks whether the line is the next term of a subscription the customer already holds, and the line cards show its term start. `sales-entities` adds `WithInheritedSubscriptionType` and `E_ORDERS_PRODUCT_TYPE`, and `ProductLookup` gains `ProductTypeID` (also in `PRODUCT_LOOKUP_FIELDS`).
+- df7d0bb: A pipeline names the person its close-won tasks go to, and an upgrade keeps it.
+
+  The Order Review and Contract Processing tasks raised when a deal closes Won were routed to `CloseWonTasks.AssigneeRecordID` inside the pipeline's Close Won Policy. The default pipelines ship that policy in metadata with the assignee empty, and installing the app writes the shipped policy back over the database, so an assignee a deployment set there was lost on the next upgrade.
+
+  Pipelines now have a `CloseWonAssigneePersonID` column, a foreign key to People, shown on the pipeline form. The app's metadata never sets it, so an upgrade leaves it alone, and the database refuses a person who does not exist. A won close uses it ahead of the policy's assignee; when it is empty the policy value is used as before, and when both are empty the tasks are created and reported as not routed.
+
+  The demo seed sets its partner rep on the new column instead of in the policy JSON.
+
 ## 6.21.0
 
 ### Minor Changes

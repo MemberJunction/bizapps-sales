@@ -65,6 +65,7 @@ import {
 } from '@mj-biz-apps/sales-core-entities-server';
 
 import {
+    CompanyForPipeline,
     E_DEAL,
     E_EMPLOYEE,
     E_SCHEDULE,
@@ -123,7 +124,8 @@ async function openDeal(
     deal.DealTypeID = f.DealTypeID;
     deal.DealStatusTypeID = f.OpenStatusID;
     deal.AccountID = f.AccountID;
-    deal.CompanyID = f.PipelineCompanyID;
+    // The named pipeline's own company: the server refuses one not linked to the pipeline.
+    deal.CompanyID = CompanyForPipeline(f, pipelineID);
     deal.TermMonths = 12;
 
     for (const seed of instalments) {
@@ -718,6 +720,31 @@ export const CloseDealChecks: NamedCheck[] = [
                 Assert(
                     !(await locked.Save()),
                     'a field outside the shared set must still be refused — otherwise the lock is advisory',
+                );
+
+                /**
+                 * AND `CreationDate` BY NAME (#532), which the `Name` probe above does not cover.
+                 *
+                 * `Name` proves the lock holds SOMETHING. This proves it holds the one field most
+                 * likely to be carved out later, because the column exists IN ORDER to be editable —
+                 * it is the business creation date a rep corrects when an import got it wrong — and on
+                 * a closed deal only the lock stops that. Adding it to the editable set would leave
+                 * every assertion above still passing while the deal's aging basis became rewritable
+                 * after close, which is the kind of green nobody investigates.
+                 *
+                 * A FRESH ENTITY, because `locked` is still dirty from the refused rename: reusing it
+                 * would let the rename produce the refusal and this probe would prove nothing.
+                 */
+                const lockedDate = await md.GetEntityObject<mjBizAppsSalesDealEntity>(E_DEAL, ctx.User);
+                Assert(await lockedDate.Load(lockedID), 'the locked deal reloads for the CreationDate probe');
+                Assert(
+                    !DealFieldsEditableWhileLocked(true).has('CreationDate'),
+                    'CreationDate must NOT be carved out of the lock: a closed deal keeps the creation date it closed with (#532)',
+                );
+                lockedDate.CreationDate = new Date('2020-01-01T00:00:00.000Z');
+                Assert(
+                    !(await lockedDate.Save()),
+                    'CreationDate must be refused on a locked deal (#532)',
                 );
             }),
     },
@@ -3245,6 +3272,19 @@ export const CloseDealChecks: NamedCheck[] = [
                     LineCount: 1,
                 });
 
+                // Stamp a pre-close ServicePeriodEnd so the post-close edit changes an already-set date
+                // rather than filling a blank (which Orders golive#322 exempts before confirm).
+                const preLineRow = await TxOne<{ ID: string }>(
+                    ctx,
+                    `SELECT TOP 1 ID FROM ${ORDERS_SCHEMA}.OrderLine WHERE OrderHeaderID = '${seeded.OrderID}'`,
+                );
+                const preLine = await ProviderOf(ctx).GetEntityObject<mjBizAppsOrdersOrderLineEntity>(
+                    E_ORDER_LINE, ctx.User,
+                );
+                Assert(await preLine.Load(String(preLineRow.ID)), 'setup: the open deal\'s order line loads');
+                preLine.ServicePeriodEnd = LOCKED_LINE_END;
+                Assert(await preLine.Save(), `setup: the open deal's order line saves — ${preLine.LatestResult?.CompleteMessage ?? ''}`);
+
                 const out = await close(ctx, { DealID: seeded.DealID, DealStatusTypeID: seeded.WonStatusID });
                 Assert(out.Success, `the won close failed: ${JSON.stringify(out.Issues)}`);
                 Assert(out.Locked, 'the won status carries LocksDeal, so the close must report Locked');
@@ -3400,7 +3440,267 @@ export const CloseDealChecks: NamedCheck[] = [
                 Assert(row.ClosedAt !== null, 'and ran the close, rather than reporting success on an open deal');
             }),
     },
+    {
+        Id: 'close-deal.CD43',
+        Name: 'CD43: Close Won refuses an unanswered line whose product INHERITS its subscription type from its product type (#504)',
+        RequiresMutation: true,
+        Fn: async (ctx) =>
+            InRolledBackTransaction(ctx, async () => {
+                /**
+                 * A product with no subscription type of its own takes its product type's default, and
+                 * confirm treats it as a subscription. The close's extend-or-new refusal reads orders'
+                 * `FindUnansweredHeldLines`, which before orders 5.40.0 read only the product's own column,
+                 * so an inheriting line closed Won unanswered and confirm moved it to the next term.
+                 *
+                 * The seeds hold no inheriting product, so the check makes one inside its transaction: a
+                 * sellable product moved onto a product type found by its `DefaultSubscriptionTypeID` flag
+                 * (never by name), with its own type cleared. The customer's existing subscription is made
+                 * the same way, from a first deal's line, for the holder the second deal's order names.
+                 */
+                const f = await ResolveSalesFixture(ctx);
+                const companyID = f.OrderOnlyPolicyCompanyID;
+                const inheritingType = await TxOne<{ ID: string; DefaultSubscriptionTypeID: string }>(
+                    ctx,
+                    `SELECT TOP 1 CAST(ID AS nvarchar(50)) AS ID,
+                            CAST(DefaultSubscriptionTypeID AS nvarchar(50)) AS DefaultSubscriptionTypeID
+                       FROM ${ORDERS_SCHEMA}.ProductType
+                      WHERE IsActive = 1 AND DefaultSubscriptionTypeID IS NOT NULL ORDER BY ID`,
+                );
+                const product = await TxOne<{ ID: string }>(
+                    ctx,
+                    `SELECT TOP 1 CAST(ID AS nvarchar(50)) AS ID FROM ${ORDERS_SCHEMA}.Product
+                      WHERE CompanyID = '${companyID}' AND Status = 'Active'
+                        AND (AvailableFrom IS NULL OR AvailableFrom <= CAST(GETUTCDATE() AS date))
+                        AND (AvailableTo IS NULL OR AvailableTo >= CAST(GETUTCDATE() AS date))
+                      ORDER BY Name`,
+                );
+                await TxExec(
+                    ctx,
+                    `UPDATE ${ORDERS_SCHEMA}.Product SET ProductTypeID = '${inheritingType.ID}', SubscriptionTypeID = NULL
+                      WHERE ID = '${product.ID}'`,
+                    'CD43: make a product inherit its subscription type',
+                );
+
+                const prior = await dealWithLine(ctx, f, 'CD43 earlier purchase', product.ID);
+                const current = await dealWithLine(ctx, f, 'CD43 unanswered inheriting line', product.ID);
+                const holder = await TxOne<{ HolderID: string | null }>(
+                    ctx,
+                    `SELECT CAST(COALESCE(l.ShipToOrganizationID, o.ShipToOrganizationID, o.BillToOrganizationID)
+                                 AS nvarchar(50)) AS HolderID
+                       FROM ${ORDERS_SCHEMA}.OrderLine l JOIN ${ORDERS_SCHEMA}.OrderHeader o ON o.ID = l.OrderHeaderID
+                      WHERE l.ID = '${current.LineID}'`,
+                );
+                Assert(!!holder.HolderID, 'setup: the deal\'s order names an organization the line is for');
+                await TxExec(
+                    ctx,
+                    `INSERT INTO ${ORDERS_SCHEMA}.Subscription
+                        (SubscriptionNumber, CompanyID, OrderLineID, SubscriptionTypeID, ProductID,
+                         HolderOrganizationID, Status, StartDate)
+                     VALUES ('CD43-${Date.now()}', '${companyID}', '${prior.LineID}',
+                             '${inheritingType.DefaultSubscriptionTypeID}', '${product.ID}',
+                             '${holder.HolderID}', 'Active', CAST(GETUTCDATE() AS date))`,
+                    'CD43: the customer already holds the product',
+                );
+
+                const out = await close(ctx, { DealID: current.DealID, DealStatusTypeID: f.WonStatusID });
+                Assert(!out.Success, 'Close Won must refuse a line that has not answered extend-or-new');
+                Assert(
+                    (out.Issues ?? []).some((i) => i.Field === 'SubscriptionAction' && i.Severity === 'error'),
+                    `the refusal names the line's choice: ${JSON.stringify(out.Issues)}`,
+                );
+                const row = await TxOne<{ DealStatusTypeID: string | null; ClosedAt: Date | null }>(
+                    ctx,
+                    `SELECT DealStatusTypeID, ClosedAt FROM ${SALES_SCHEMA}.Deal WHERE ID = '${current.DealID}'`,
+                );
+                Assert(row.ClosedAt === null, 'and the deal stays open');
+                Assert(
+                    String(row.DealStatusTypeID ?? '').toLowerCase() !== String(f.WonStatusID).toLowerCase(),
+                    'with its status unchanged',
+                );
+            }),
+    },
+    {
+        Id: 'close-deal.CD44',
+        Name: 'CD44: direct saves writing close stamps are refused, status-driven closes stamp them, and deactivating the locking status does not prevent reopen (#439, #461)',
+        RequiresMutation: true,
+        Fn: async (ctx) =>
+            InRolledBackTransaction(ctx, async () => {
+                const f = await ResolveSalesFixture(ctx);
+                const dealID = await openDeal(
+                    ctx, f, f.OrderOnlyPolicyPipelineID, f.OrderOnlyPolicyStageID, 'CD44 close-stamp guard',
+                );
+                const md = new Metadata();
+
+                for (const [field, value] of [
+                    ['ClosedAt', new Date('2026-08-01T12:00:00Z')],
+                    ['ActualCloseDate', new Date('2026-08-01T00:00:00Z')],
+                    ['ClosedByUserID', ctx.User.ID],
+                ] as const) {
+                    const attempt = await md.GetEntityObject<mjBizAppsSalesDealEntity>(E_DEAL, ctx.User);
+                    Assert(await attempt.Load(dealID), `the open deal loads before setting ${field}`);
+                    attempt.Set(field, value);
+                    Assert(
+                        !(await attempt.Save()),
+                        `a direct save setting ${field} outside Sales.CloseDeal must be refused`,
+                    );
+                }
+
+                const viaStatus = await md.GetEntityObject<mjBizAppsSalesDealEntity>(E_DEAL, ctx.User);
+                Assert(await viaStatus.Load(dealID), 'the open deal loads for a status-driven close');
+                viaStatus.DealStatusTypeID = f.WonStatusID;
+                Assert(
+                    await viaStatus.Save(),
+                    `a status-driven close must succeed: ${viaStatus.LatestResult?.CompleteMessage ?? ''}`,
+                );
+
+                const stamped = await TxOne<{
+                    ClosedAt: Date | null;
+                    ActualCloseDate: Date | null;
+                    ClosedByUserID: string | null;
+                }>(
+                    ctx,
+                    `SELECT ClosedAt, ActualCloseDate, ClosedByUserID FROM ${SALES_SCHEMA}.Deal WHERE ID = '${dealID}'`,
+                );
+                Assert(stamped.ClosedAt !== null, 'status-driven close stamped ClosedAt');
+                Assert(stamped.ActualCloseDate !== null, 'status-driven close stamped ActualCloseDate');
+                AssertEqual(
+                    String(stamped.ClosedByUserID ?? '').toLowerCase(),
+                    String(ctx.User.ID).toLowerCase(),
+                    'status-driven close stamped ClosedByUserID',
+                );
+
+                // Deactivate the locking status and verify ReopenDeal still unlocks and clears close stamps (#461).
+                const db = ctx.Provider as unknown as {
+                    ExecuteSQL: (
+                        sql: string,
+                        params: Record<string, unknown>,
+                        options: { isMutation: boolean; description: string },
+                        user: unknown,
+                    ) => Promise<unknown>;
+                };
+                await db.ExecuteSQL(
+                    `UPDATE ${SALES_SCHEMA}.DealStatusType SET IsActive = 0 WHERE ID = '${f.WonStatusID}'`,
+                    {},
+                    { isMutation: true, description: 'CD44 deactivate won status' },
+                    ctx.User,
+                );
+
+                const out = await reopen(ctx, {
+                    DealID: dealID,
+                    Reason: 'CD44: reopen while locking status is inactive (#461).',
+                });
+                Assert(out.Success, `reopen with inactive locking status failed — ${JSON.stringify(out.Issues)}`);
+                Assert(out.Unlocked, 'reopen reports Unlocked');
+
+                const reopened = await TxOne<{
+                    ClosedAt: Date | null;
+                    ActualCloseDate: Date | null;
+                    ClosedByUserID: string | null;
+                }>(
+                    ctx,
+                    `SELECT ClosedAt, ActualCloseDate, ClosedByUserID FROM ${SALES_SCHEMA}.Deal WHERE ID = '${dealID}'`,
+                );
+                Assert(reopened.ClosedAt === null, 'reopen cleared ClosedAt');
+                Assert(reopened.ActualCloseDate === null, 'reopen cleared ActualCloseDate');
+                Assert(reopened.ClosedByUserID === null, 'reopen cleared ClosedByUserID');
+            }),
+    },
+    {
+        Id: 'close-deal.CD45',
+        Name: 'CD45: a typed amount takes the order total when the deal closes and when it reopens, and stays frozen while locked (#643, #351)',
+        RequiresMutation: true,
+        Fn: async (ctx) =>
+            InRolledBackTransaction(ctx, async () => {
+                /**
+                 * A deal whose Amount was typed and whose lines were then edited from the order form is
+                 * never saved with a dirty order, so no ordinary save re-reads the total. The typed state
+                 * is written with raw SQL after the line exists, which is exactly what the order-form edit
+                 * leaves behind: a priced order, and a deal still holding a typed, uncomputed figure.
+                 * A one-time product keeps the close off the next-term question (#426).
+                 */
+                const f = await ResolveSalesFixture(ctx);
+                const product = await TxOne<{ ID: string }>(
+                    ctx,
+                    `SELECT TOP 1 CAST(p.ID AS nvarchar(50)) AS ID FROM ${ORDERS_SCHEMA}.Product p
+                       LEFT JOIN ${ORDERS_SCHEMA}.ProductType t ON t.ID = p.ProductTypeID
+                      WHERE p.CompanyID = '${f.OrderOnlyPolicyCompanyID}' AND p.Status = 'Active'
+                        AND p.SubscriptionTypeID IS NULL AND t.DefaultSubscriptionTypeID IS NULL
+                        AND (p.AvailableFrom IS NULL OR p.AvailableFrom <= CAST(GETUTCDATE() AS date))
+                        AND (p.AvailableTo IS NULL OR p.AvailableTo >= CAST(GETUTCDATE() AS date))
+                      ORDER BY p.Name`,
+                );
+                const { DealID: dealID } = await dealWithLine(ctx, f, 'CD45 typed amount at close', product.ID);
+                const order = await TxOne<{ OrderID: string; TotalGross: number | null }>(
+                    ctx,
+                    `SELECT CAST(d.OrderID AS nvarchar(50)) AS OrderID, o.TotalGross
+                       FROM ${SALES_SCHEMA}.Deal d JOIN ${ORDERS_SCHEMA}.OrderHeader o ON o.ID = d.OrderID
+                      WHERE d.ID = '${dealID}'`,
+                );
+                Assert(order.TotalGross !== null, 'setup: the order has a total');
+                const total = Number(order.TotalGross);
+                const typed = total + 1000;
+
+                const typeAmount = (label: string) => TxExec(
+                    ctx,
+                    `UPDATE ${SALES_SCHEMA}.Deal
+                        SET Amount = ${typed}, AmountIsComputed = 0, AmountComputedAt = NULL, AmountSourceHash = NULL
+                      WHERE ID = '${dealID}'`,
+                    `CD45: ${label}`,
+                );
+                const stored = () => TxOne<{ Amount: number; AmountIsComputed: boolean }>(
+                    ctx, `SELECT Amount, AmountIsComputed FROM ${SALES_SCHEMA}.Deal WHERE ID = '${dealID}'`,
+                );
+                const md = new Metadata();
+
+                await typeAmount('a typed amount over a priced order');
+                const closing = await md.GetEntityObject<mjBizAppsSalesDealEntity>(E_DEAL, ctx.User);
+                Assert(await closing.Load(dealID), 'the open deal loads');
+                closing.DealStatusTypeID = f.WonStatusID;
+                Assert(await closing.Save(), `the close must succeed: ${closing.LatestResult?.CompleteMessage ?? ''}`);
+                const afterClose = await stored();
+                AssertEqual(Number(afterClose.Amount), total, 'the close replaced the typed amount with the order total');
+                Assert(afterClose.AmountIsComputed === true, 'and marked it computed');
+
+                // #351: a permitted edit on the locked deal leaves even a stale figure alone.
+                await typeAmount('a figure that differs from the order on the locked deal');
+                const edit = await md.GetEntityObject<mjBizAppsSalesDealEntity>(E_DEAL, ctx.User);
+                Assert(await edit.Load(dealID), 'the closed deal loads');
+                edit.Description = 'CD45 permitted edit';
+                Assert(await edit.Save(), `the permitted edit must succeed: ${edit.LatestResult?.CompleteMessage ?? ''}`);
+                AssertEqual(Number((await stored()).Amount), typed, 'a permitted edit does not refresh a locked deal');
+
+                const out = await reopen(ctx, { DealID: dealID, Reason: 'CD45: reopen refreshes the amount.' });
+                Assert(out.Success, `the reopen failed — ${JSON.stringify(out.Issues)}`);
+                const afterReopen = await stored();
+                AssertEqual(Number(afterReopen.Amount), total, 'the reopen replaced the typed amount with the order total');
+                Assert(afterReopen.AmountIsComputed === true, 'and marked it computed');
+            }),
+    },
 ];
+
+/** An open deal on the order-only pipeline with one line for `productID`, saved; its ID and the line's. */
+async function dealWithLine(
+    ctx: Ctx,
+    f: SalesFixture,
+    name: string,
+    productID: string,
+): Promise<{ DealID: string; LineID: string }> {
+    const dealID = await openDeal(ctx, f, f.OrderOnlyPolicyPipelineID, f.OrderOnlyPolicyStageID, name);
+    const deal = await ProviderOf(ctx).GetEntityObject<DealEntity>(E_DEAL, ctx.User);
+    Assert(await deal.Load(dealID), `setup: ${name} reloads`);
+    const order = deal.OrderID_Object;
+    Assert(!!order, `setup: ${name} has an order`);
+    const line = await order.Lines.Create();
+    line.ProductID = productID;
+    line.Quantity = 1;
+    Assert(await deal.Save(), `setup: ${name}'s line could not be saved — ${deal.LatestResult?.CompleteMessage ?? ''}`);
+    const saved = await TxOne<{ ID: string }>(
+        ctx,
+        `SELECT CAST(ID AS nvarchar(50)) AS ID FROM ${ORDERS_SCHEMA}.OrderLine
+          WHERE OrderHeaderID = '${deal.OrderID}' AND ProductID = '${productID}'`,
+    );
+    return { DealID: dealID, LineID: saved.ID };
+}
 
 /** Orders' line entity, named here for the same reason as `ORDERS_SCHEMA`. */
 const E_ORDER_LINE = 'MJ_BizApps_Orders: Order Lines';

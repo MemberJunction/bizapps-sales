@@ -1,28 +1,31 @@
 <!--
-  The filter bar (bc-aidp-next-golive#350, #351): period, then the four lists. The fiscal year basis is
+  The filter bar (bc-aidp-next-golive#350, #351): period, then the lists. The fiscal year basis is
   the Period dropdown's tooltip, because a period whose boundaries are invisible is a figure that looks
   settled while meaning something else.
 -->
 <div class="filterbar" role="group" aria-label="Sales filters">
-  <label class="filterbar__period" [title]="State.PeriodTooltip">
-    <span class="filterbar__label">Period</span>
-    <select #periodSelect class="filterbar__select" data-testid="sales-period" aria-label="Reporting period"
-            (change)="PeriodChange.emit(periodSelect.value)">
-      @for (option of PeriodOptions; track option.Key) {
-        <option [value]="option.Key" [selected]="option.Key === State.Period">{{ option.Label }}</option>
-      }
-    </select>
-  </label>
-  <span class="muted filterbar__window" data-testid="sales-period-window">{{ State.WindowLabel }}</span>
-  @if (State.Period === 'custom') {
-    <!-- Native date inputs, the control MJ's filter builder uses for a date rule. -->
-    <span class="filterbar__range">
-      <input #rangeFrom type="date" class="filterbar__date" aria-label="From" data-testid="sales-period-from"
-             [value]="State.CustomStart ?? ''" (change)="CustomRangeChange.emit({ Start: rangeFrom.value, End: rangeTo.value })">
-      <span class="muted">to</span>
-      <input #rangeTo type="date" class="filterbar__date" aria-label="To" data-testid="sales-period-to"
-             [value]="State.CustomEnd ?? ''" (change)="CustomRangeChange.emit({ Start: rangeFrom.value, End: rangeTo.value })">
-    </span>
+  <!-- All Deals lists every deal, so it shows no period (bc-aidp-next-golive#453). -->
+  @if (!State.HidePeriod) {
+    <label class="filterbar__period" [title]="State.PeriodTooltip">
+      <span class="filterbar__label">Period</span>
+      <select #periodSelect class="filterbar__select" data-testid="sales-period" aria-label="Reporting period"
+              (change)="PeriodChange.emit(periodSelect.value)">
+        @for (option of PeriodOptions; track option.Key) {
+          <option [value]="option.Key" [selected]="option.Key === State.Period">{{ option.Label }}</option>
+        }
+      </select>
+    </label>
+    <span class="muted filterbar__window" data-testid="sales-period-window">{{ State.WindowLabel }}</span>
+    @if (State.Period === 'custom') {
+      <!-- Native date inputs, the control MJ's filter builder uses for a date rule. -->
+      <span class="filterbar__range">
+        <input #rangeFrom type="date" class="filterbar__date" aria-label="From" data-testid="sales-period-from"
+               [value]="State.CustomStart ?? ''" (change)="CustomRangeChange.emit({ Start: rangeFrom.value, End: rangeTo.value })">
+        <span class="muted">to</span>
+        <input #rangeTo type="date" class="filterbar__date" aria-label="To" data-testid="sales-period-to"
+               [value]="State.CustomEnd ?? ''" (change)="CustomRangeChange.emit({ Start: rangeFrom.value, End: rangeTo.value })">
+      </span>
+    }
   }
   <!-- One list: a popover of checkboxes. Its button says what is picked, "All" for none. -->
   @for (list of Lists; track list.Kind) {
@@ -33,7 +36,16 @@
         @if (!State.Options[list.Kind].length) {
           <span class="muted">Nothing to choose from yet.</span>
         }
-        @for (option of State.Options[list.Kind]; track option.ID) {
+        <!-- Stages: picks every listed stage whose status is open (bc-aidp-next-golive#488). -->
+        @if (list.Kind === 'StageIDs' && State.OpenStageIDs?.length) {
+          <button type="button" class="filterlist__preset" data-testid="sales-filter-open-stages" (click)="PickOpenStages()">
+            Open stages
+          </button>
+        }
+        @for (option of State.Options[list.Kind]; track option.ID; let i = $index) {
+          @if (GroupHeading(list.Kind, i); as heading) {
+            <span class="filterlist__group">{{ heading }}</span>
+          }
           <label class="filterlist__item">
             <input type="checkbox" [checked]="IsPicked(list.Kind, option.ID)" (change)="FilterToggled.emit({ Kind: list.Kind, ID: option.ID })">
             <span>{{ option.Name }}</span>
@@ -50,7 +62,7 @@
   }
   @if (State.NoLinesLeftOut) {
     <span class="filterbar__chip" data-testid="sales-filter-no-lines"
-          title="A deal matches a product company through the products on its lines. These deals have no products yet.">
+          title="These deals have no products yet, so the Product company filter leaves them out.">
       {{ State.NoLinesLeftOut }} {{ State.NoLinesLeftOut === 1 ? 'deal' : 'deals' }} with no products left out
     </span>
   }

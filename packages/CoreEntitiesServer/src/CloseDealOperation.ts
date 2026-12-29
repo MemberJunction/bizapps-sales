@@ -45,7 +45,10 @@ import { RegisterClass } from '@memberjunction/global';
 import { IsBooked } from '@mj-biz-apps/orders-entities';
 import { BusinessTimeZoneEngine, FromCalendarDay, ToCalendarDay } from '@mj-biz-apps/common-entities';
 import {
+    E_ACTIVITY,
+    AlreadyWonRefusal,
     SalesCloseDealOperation as SalesCloseDealOperationBase,
+    SalesEngineBase,
     SalesReopenDealOperation as SalesReopenDealOperationBase,
     StubDownstreamSeam,
     type ContractsCreateFromDealSeamInput,
@@ -61,10 +64,13 @@ import {
     type SalesReopenDealOutput,
 } from '@mj-biz-apps/sales-entities';
 
+import { ActivityWriterService } from './activities/ActivityWriterService.js';
 import { DealEntityServer } from './DealEntityServer.js';
+import { ReadOrderScheduleProblems } from './deal-order-schedule-check.js';
 import { OrdersIsInstalled } from './orders-availability.js';
+import { CloseTermMonths } from './deal-commercial-defaults.js';
 import { ContractsIsInstalled, LiveContractsSeam } from './LiveContractsSeam.js';
-import { CloseWonTaskDueAt, CloseWonTaskService, RaisesOrderReviewTask, ReadCloseWonTaskConfig } from './CloseWonTaskService.js';
+import { CloseWonTaskDueAt, CloseWonTaskService, RaisesOrderReviewTask, ReadCloseWonTaskConfig, WithPipelineAssignee } from './CloseWonTaskService.js';
 import {
     AnswerAsNextTerm,
     FindUnansweredSubscriptionLines,
@@ -85,6 +91,7 @@ const STAGE_ENTITY = 'MJ_BizApps_Sales: Pipeline Stages';
  * log is where the answer to "what stage was this deal in before it closed" already lives.
  */
 const STAGE_EVENT_ENTITY = 'MJ_BizApps_Sales: Deal Stage Events';
+const GUID_SHAPE = /^[0-9a-fA-F-]{36}$/;
 
 /** The behaviour flags a close reads off the target status. Never its name. */
 interface StatusFlags {
@@ -157,6 +164,30 @@ async function readStage(
     provider: IMetadataProvider,
     user: UserInfo,
 ): Promise<ClosingStageRow | null> {
+    if (!GUID_SHAPE.test(stageID)) {
+        return null;
+    }
+    const engine = SalesEngineBase.Instance;
+    const [stagesReady, statusesReady] = await Promise.all([
+        engine.EnsurePropertyLoaded('_PipelineStages', user, provider),
+        engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider),
+    ]);
+    if (stagesReady && statusesReady) {
+        const cachedStage = engine.PipelineStageById(stageID);
+        if (!cachedStage) {
+            return null;
+        }
+        const cachedStatus = cachedStage.DealStatusTypeID
+            ? engine.DealStatusTypeById(cachedStage.DealStatusTypeID)
+            : undefined;
+        return {
+            Probability: cachedStage.Probability ?? null,
+            ForecastCategoryTypeID: cachedStage.ForecastCategoryTypeID ?? null,
+            IsWon: cachedStatus?.IsWon === true,
+            IsLost: cachedStatus?.IsLost === true,
+        };
+    }
+
     const view = provider as unknown as IRunViewProvider;
     const stages = await view.RunView(
         {
@@ -176,7 +207,7 @@ async function readStage(
 
     let isWon = false;
     let isLost = false;
-    if (row.DealStatusTypeID) {
+    if (row.DealStatusTypeID && GUID_SHAPE.test(row.DealStatusTypeID)) {
         const statuses = await view.RunView(
             {
                 EntityName: DEAL_STATUS_ENTITY,
@@ -259,6 +290,50 @@ function orderStatusIssues(deal: DealEntityServer): SalesCloseIssue[] {
         Severity: 'warning' as const,
         Message,
     }));
+}
+
+/**
+ * Writes one timeline Activity for a committed close or reopen (#381).
+ *
+ * Linked to the deal, its primary contact, and its account via `ActivityWriterService`. Runs after the
+ * close or reopen transaction commits: a timeline write failure is logged and does not undo the close,
+ * because the deal and its stage event are the record of truth.
+ */
+async function writeTimelineActivity(
+    dealID: string,
+    title: 'Deal closed' | 'Deal reopened',
+    description: string,
+    startedAt: Date,
+    provider: IMetadataProvider,
+    user: UserInfo,
+): Promise<void> {
+    if (!Array.isArray(provider?.Entities) || !provider.Entities.some((e) => e.Name === E_ACTIVITY)) {
+        return;
+    }
+    try {
+        const result = await new ActivityWriterService().LogActivity(
+            {
+                DealID: dealID,
+                TypeCode: 'Note',
+                Title: title,
+                Description: description,
+                StartedAt: startedAt,
+                Direction: 'Internal',
+                Status: 'Logged',
+                Source: 'System',
+                IncludeDealParties: true,
+            },
+            provider,
+            user,
+        );
+        if (!result.Success) {
+            LogError(
+                `CloseDealOperation: '${title}' activity could not be written for deal ${dealID}: ${result.Issues.join(' | ')}`,
+            );
+        }
+    } catch (err) {
+        LogError(`CloseDealOperation: '${title}' activity threw for deal ${dealID}: ${err}`);
+    }
 }
 
 /**
@@ -440,9 +515,12 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
 
             const target = await this.loadStatusFlags(input.DealStatusTypeID, provider, user);
             if (!target) {
+                const message = !GUID_SHAPE.test(input.DealStatusTypeID)
+                    ? 'Deal status is not a valid ID.'
+                    : `Status ${input.DealStatusTypeID} was not found.`;
                 return {
                     ...empty,
-                    Issues: [issue('deal', `Status ${input.DealStatusTypeID} was not found.`, 'DealStatusTypeID')],
+                    Issues: [issue('deal', message, 'DealStatusTypeID')],
                 };
             }
 
@@ -451,6 +529,13 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                 ? await this.loadStatusFlags(deal.DealStatusTypeID, provider, user)
                 : null;
             if (current?.LocksDeal) {
+                if (current.IsWon) {
+                    const contractNumber = await this.readContractNumber(deal.ContractID, provider, user);
+                    return {
+                        ...empty,
+                        Issues: [issue('deal', AlreadyWonRefusal(deal.DealNumber || deal.Name, contractNumber))],
+                    };
+                }
                 return {
                     ...empty,
                     Issues: [
@@ -551,6 +636,17 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             // ── 4. Execute: one transaction, all-or-none ──────────────────────────
             await db.BeginTransaction();
             transactionOpen = true;
+
+            /**
+             * THE ORDER'S PAYMENT SCHEDULE MUST BE ONE IT CAN BILL (bc-aidp-next-golive#507).
+             *
+             * The installments are the order's own, edited from the deal form, and orders lets a draft
+             * or quoted order hold a schedule that does not add up yet. FIRST in the transaction, before
+             * any route runs and before the deal's save tells the order about the closing stage: a won
+             * stage that books the order would otherwise be refused there, and that refusal is only a
+             * warning on the deal (D-OS1). A deal with no installments passes: its order is billed in full.
+             */
+            if (target.IsWon) await this.requireBillableSchedule(deal.OrderID ? String(deal.OrderID) : null, provider, user);
 
             // Before the deal's save, which is what confirms the order and applies the answer.
             await AnswerAsNextTerm(validation.RenewalNextTerm);
@@ -718,6 +814,21 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             await db.CommitTransaction();
             transactionOpen = false;
 
+            const outcomeLabel = target.IsWon ? 'Outcome: Won.' : target.IsLost ? 'Outcome: Lost.' : 'Outcome: Closed.';
+            const closeBodyParts = [
+                outcomeLabel,
+                this.routingNote(routing, input.Notes, validation.LossReasonName),
+                input.LossNotes?.trim() ? `Loss notes: ${input.LossNotes.trim()}` : null,
+            ].filter(Boolean);
+            await writeTimelineActivity(
+                deal.ID,
+                'Deal closed',
+                closeBodyParts.join(' '),
+                deal.ClosedAt instanceof Date ? deal.ClosedAt : new Date(),
+                provider,
+                user,
+            );
+
             return {
                 Success: true,
                 /**
@@ -769,6 +880,22 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
         }
     }
 
+    /**
+     * Refuse a Close Won whose order carries a schedule it cannot bill, in orders' own words.
+     * A schedule that cannot be read refuses too: nothing was checked.
+     */
+    private async requireBillableSchedule(orderID: string | null, provider: IMetadataProvider, user: UserInfo): Promise<void> {
+        let problems: string[];
+        try {
+            problems = await ReadOrderScheduleProblems(orderID, provider, user);
+        } catch (err) {
+            throw new CloseRefusal(`Deal not closed: the order's payment schedule could not be checked. ${err instanceof Error ? err.message : String(err)}`);
+        }
+        if (problems.length) {
+            throw new CloseRefusal(`Deal not closed: the payment schedule does not match the order. ${problems.join(' ')} Update the payment schedule, then close the deal.`);
+        }
+    }
+
     /* ── Validation (§7.2 step 1–2) ─────────────────────────────────────────── */
 
     /**
@@ -787,6 +914,10 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
         const issues: SalesCloseIssue[] = [];
         let lossReasonName: string | null = null;
 
+        if (input.ClosingStageID && !GUID_SHAPE.test(input.ClosingStageID)) {
+            issues.push(issue('deal', 'Closing stage is not a valid ID.', 'ClosingStageID'));
+        }
+
         if (target.IsLost) {
             /**
              * THE CALLER'S REASON, NEVER THE ONE THE ROW HAPPENS TO CARRY (#400).
@@ -800,6 +931,8 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             const lossReasonID = input.LossReasonID ?? null;
             if (!lossReasonID) {
                 issues.push(issue('deal', 'A loss reason is required to close a deal as lost.', 'LossReasonID'));
+            } else if (!GUID_SHAPE.test(lossReasonID)) {
+                issues.push(issue('deal', 'Loss reason is not a valid ID.', 'LossReasonID'));
             } else {
                 /**
                  * `RequiresNotes` decides; `Name` is carried out for the close event's note and decides
@@ -822,12 +955,18 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                     user,
                 );
                 const row = (r.Results ?? [])[0] as { RequiresNotes?: boolean; Name?: string } | undefined;
-                const notes = input.LossNotes ?? null;
-                if (r.Success && row?.RequiresNotes === true && !notes?.trim()) {
-                    issues.push(issue('deal', 'This loss reason requires notes explaining the loss.', 'LossNotes'));
+                if (!r.Success) {
+                    issues.push(issue('deal', 'Loss reason could not be read.', 'LossReasonID'));
+                } else if (!row) {
+                    issues.push(issue('deal', `Loss reason ${lossReasonID} was not found.`, 'LossReasonID'));
+                } else {
+                    const notes = input.LossNotes ?? null;
+                    if (row.RequiresNotes === true && !notes?.trim()) {
+                        issues.push(issue('deal', 'This loss reason requires notes explaining the loss.', 'LossNotes'));
+                    }
+                    // The id is the fallback: an id in an audit note is recoverable by hand, a blank is not.
+                    lossReasonName = row.Name?.trim() || `reason ${lossReasonID}`;
                 }
-                // The id is the fallback: an id in an audit note is recoverable by hand, a blank is not.
-                lossReasonName = row?.Name?.trim() || `reason ${lossReasonID}`;
             }
         }
 
@@ -861,8 +1000,15 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
         if (unanswered.length === 0) {
             return { Issues: [], RenewalNextTerm: [] };
         }
-        if (await this.dealTypeRequiresRenewalSource(deal.DealTypeID, provider, user)) {
-            return { Issues: [], RenewalNextTerm: unanswered };
+        try {
+            if (await this.dealTypeRequiresRenewalSource(deal.DealTypeID, provider, user)) {
+                return { Issues: [], RenewalNextTerm: unanswered };
+            }
+        } catch (err) {
+            if (err instanceof CloseRefusal) {
+                return { Issues: [issue('deal', err.message, err.Field)], RenewalNextTerm: [] };
+            }
+            throw err;
         }
         return { Issues: unanswered.map(SubscriptionChoiceIssue), RenewalNextTerm: [] };
     }
@@ -884,22 +1030,52 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
     ): Promise<SalesCloseWonPolicy> {
         let fromPipeline: SalesCloseWonPolicy = {};
 
-        const view = provider as unknown as IRunViewProvider;
-        const r = await view.RunView(
-            {
-                EntityName: PIPELINE_ENTITY,
-                ExtraFilter: `ID = '${deal.PipelineID}'`,
-                ResultType: 'simple',
-                Fields: ['CloseWonPolicy'],
-            },
-            user,
-        );
-        const raw = ((r.Results ?? [])[0] as { CloseWonPolicy?: string } | undefined)?.CloseWonPolicy;
-        if (r.Success && raw) {
-            try {
-                fromPipeline = JSON.parse(raw) as SalesCloseWonPolicy;
-            } catch {
-                LogError(`Sales.CloseDeal: pipeline ${deal.PipelineID} has unparseable CloseWonPolicy; using defaults`);
+        if (deal.PipelineID) {
+            if (!GUID_SHAPE.test(deal.PipelineID)) {
+                throw new CloseRefusal('Pipeline is not a valid ID.', 'PipelineID');
+            }
+            const engine = SalesEngineBase.Instance;
+            if (await engine.EnsurePropertyLoaded('_Pipelines', user, provider)) {
+                const cached = engine.PipelineById(deal.PipelineID);
+                const raw = cached?.CloseWonPolicy;
+                if (raw) {
+                    try {
+                        fromPipeline = JSON.parse(raw) as SalesCloseWonPolicy;
+                    } catch {
+                        LogError(`Sales.CloseDeal: pipeline ${deal.PipelineID} has unparseable CloseWonPolicy; using defaults`);
+                    }
+                }
+                fromPipeline = WithPipelineAssignee(
+                    fromPipeline,
+                    cached?.CloseWonAssigneePersonID,
+                    cached?.CloseWonAssigneeRoleID,
+                );
+            } else {
+                const view = provider as unknown as IRunViewProvider;
+                const r = await view.RunView(
+                    {
+                        EntityName: PIPELINE_ENTITY,
+                        ExtraFilter: `ID = '${deal.PipelineID}'`,
+                        ResultType: 'simple',
+                        Fields: ['CloseWonPolicy', 'CloseWonAssigneePersonID', 'CloseWonAssigneeRoleID'],
+                    },
+                    user,
+                );
+                const row = (r.Results ?? [])[0] as
+                    | { CloseWonPolicy?: string | null; CloseWonAssigneePersonID?: string | null; CloseWonAssigneeRoleID?: string | null }
+                    | undefined;
+                const raw = row?.CloseWonPolicy;
+                if (r.Success && raw) {
+                    try {
+                        fromPipeline = JSON.parse(raw) as SalesCloseWonPolicy;
+                    } catch {
+                        LogError(`Sales.CloseDeal: pipeline ${deal.PipelineID} has unparseable CloseWonPolicy; using defaults`);
+                    }
+                }
+                // The pipeline's assignee columns outrank the assignee in its JSON; see WithPipelineAssignee.
+                fromPipeline = r.Success
+                    ? WithPipelineAssignee(fromPipeline, row?.CloseWonAssigneePersonID, row?.CloseWonAssigneeRoleID)
+                    : fromPipeline;
             }
         }
 
@@ -975,7 +1151,8 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                 ? await seam.RenewContractTerm({
                       ContractID: deal.RenewsContractID ?? '',
                       DealID: deal.ID,
-                      TermMonths: policy.TermMonths ?? deal.TermMonths ?? null,
+                      // The deal's own term beats the pipeline's (golive #486).
+                      TermMonths: CloseTermMonths(deal.TermMonths, policy.TermMonths),
                   })
                 : await seam.CreateContractFromDeal(await this.buildContractInput(deal, policy, provider, user));
 
@@ -1088,9 +1265,24 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
         provider: IMetadataProvider,
         user: UserInfo,
     ): Promise<string | null> {
-        if (!pipelineID || (!target.IsWon && !target.IsLost)) {
+        if (!pipelineID || !GUID_SHAPE.test(pipelineID) || (!target.IsWon && !target.IsLost)) {
             return null;   // an outcome that is neither won nor lost names no stage
         }
+        const engine = SalesEngineBase.Instance;
+        const [statusesReady, stagesReady] = await Promise.all([
+            engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider),
+            engine.EnsurePropertyLoaded('_PipelineStages', user, provider),
+        ]);
+        if (statusesReady && stagesReady) {
+            const matchingStatusIds = new Set(
+                (target.IsWon ? engine.WonDealStatusTypes : engine.LostDealStatusTypes).map((s) => String(s.ID).toLowerCase()),
+            );
+            const match = engine.StagesForPipeline(pipelineID, true).find(
+                (stageRow) => stageRow.DealStatusTypeID && matchingStatusIds.has(String(stageRow.DealStatusTypeID).toLowerCase()),
+            );
+            return match?.ID ? String(match.ID) : null;
+        }
+
         const view = provider as unknown as IRunViewProvider;
         const statuses = await view.RunView(
             {
@@ -1220,10 +1412,8 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
      * `DealStageEvent` is APPEND-ONLY and stamps `AmountAtTransition` / `ProbabilityAtTransition`,
      * because "what did we think this was worth when we closed it" is unanswerable later once amounts
      * change. The routing outcome goes into `Notes` — which is what preserves the intent of a close
-     * whose downstream was stubbed (D-CF1).
-     *
-     * §7 also calls for writing an `Activity` here. The Activity spine does not exist in common or MJ
-     * core, so that step is skipped and recorded in CLOSE-FLOW-DECISIONS.md D-CF5 rather than faked.
+     * whose downstream was stubbed (D-CF1). The timeline `Activity` is written after commit by
+     * `writeTimelineActivity` (`docs/DECISIONS.md` D-CF5).
      */
     private stampClose(
         deal: DealEntityServer,
@@ -1350,6 +1540,23 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
         provider: IMetadataProvider,
         user: UserInfo,
     ): Promise<StatusFlags | null> {
+        if (!GUID_SHAPE.test(statusID)) {
+            return null;
+        }
+        const engine = SalesEngineBase.Instance;
+        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider)) {
+            const cached = engine.DealStatusTypeById(statusID);
+            if (!cached) {
+                return null;
+            }
+            return {
+                ID: String(cached.ID),
+                IsWon: cached.IsWon === true,
+                IsLost: cached.IsLost === true,
+                IsClosed: cached.IsClosed === true,
+                LocksDeal: cached.LocksDeal === true,
+            };
+        }
         const view = provider as unknown as IRunViewProvider;
         const r = await view.RunView(
             {
@@ -1385,6 +1592,17 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
         if (!dealTypeID) {
             return false;
         }
+        if (!GUID_SHAPE.test(dealTypeID)) {
+            throw new CloseRefusal('Deal type is not a valid ID.', 'DealTypeID');
+        }
+        const engine = SalesEngineBase.Instance;
+        if (await engine.EnsurePropertyLoaded('_DealTypes', user, provider)) {
+            const cached = engine.DealTypeById(dealTypeID);
+            if (!cached) {
+                throw new CloseRefusal('Deal type could not be read.', 'DealTypeID');
+            }
+            return cached.RequiresRenewalSource === true;
+        }
         const view = provider as unknown as IRunViewProvider;
         const r = await view.RunView(
             {
@@ -1396,7 +1614,10 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             user,
         );
         const row = (r.Results ?? [])[0] as { RequiresRenewalSource?: boolean } | undefined;
-        return r.Success && row?.RequiresRenewalSource === true;
+        if (!r.Success || !row) {
+            throw new CloseRefusal('Deal type could not be read.', 'DealTypeID');
+        }
+        return row.RequiresRenewalSource === true;
     }
 
     private async buildContractInput(
@@ -1409,7 +1630,8 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             DealID: deal.ID,
             CompanyID: deal.CompanyID,
             ContractTypeCode: policy.ContractTypeCode ?? null,
-            TermMonths: policy.TermMonths ?? deal.TermMonths ?? null,
+            // The deal's own term beats the pipeline's (golive #486).
+            TermMonths: CloseTermMonths(deal.TermMonths, policy.TermMonths),
             // The AD's red-lines travel with the agreement — a contract that silently dropped them
             // would send a human reviewer in blind.
             ContractVariances: deal.ContractVariances,
@@ -1454,6 +1676,33 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
              */
         };
     }
+
+    private async readContractNumber(
+        contractID: string | null | undefined,
+        provider: IMetadataProvider,
+        user: UserInfo,
+    ): Promise<string | null> {
+        if (!contractID || !GUID_SHAPE.test(String(contractID))) {
+            return null;
+        }
+        try {
+            const rv = provider as unknown as IRunViewProvider | undefined;
+            if (!rv?.RunView) return null;
+            const result = await rv.RunView<{ ContractNumber: string | null }>(
+                {
+                    EntityName: 'MJ_BizApps_Contracts: Contracts',
+                    ExtraFilter: `ID = '${contractID}'`,
+                    ResultType: 'simple',
+                    Fields: ['ContractNumber'],
+                },
+                user,
+            );
+            if (!result?.Success) return null;
+            return (result.Results ?? [])[0]?.ContractNumber ?? null;
+        } catch {
+            return null;
+        }
+    }
 }
 
 /**
@@ -1477,6 +1726,12 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
         // §7.3 makes this mandatory: undoing a lock has to be explainable.
         if (!input.Reason?.trim()) {
             return { ...empty, Issues: [issue('deal', 'A reason is required to reopen a closed deal.', 'Reason')] };
+        }
+        if (input.StageID && !GUID_SHAPE.test(input.StageID)) {
+            return { ...empty, Issues: [issue('deal', 'Stage is not a valid ID.', 'StageID')] };
+        }
+        if (input.DealStatusTypeID && !GUID_SHAPE.test(input.DealStatusTypeID)) {
+            return { ...empty, Issues: [issue('deal', 'Deal status is not a valid ID.', 'DealStatusTypeID')] };
         }
 
         const db = provider as unknown as DatabaseProviderBase;
@@ -1659,7 +1914,7 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
             }
             // The close stamps describe a close that is no longer in effect; clearing them keeps every
             // rollup that tests `ClosedAt IS NOT NULL` honest. The event above preserves the history
-            // (CLOSE-FLOW-DECISIONS.md D-CF8).
+            // (docs/DECISIONS.md D-CF8).
             deal.ClosedAt = null;
             deal.ClosedByUserID = null;
             deal.ActualCloseDate = null;
@@ -1719,6 +1974,15 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
             await db.CommitTransaction();
             transactionOpen = false;
 
+            await writeTimelineActivity(
+                deal.ID,
+                'Deal reopened',
+                `Reason: ${input.Reason.trim()}${lossTrail}`,
+                new Date(),
+                provider,
+                user,
+            );
+
             // The reopen SUCCEEDS even when the order could not come back with it, and says what did
             // not happen rather than failing (D-OS1).
             //
@@ -1759,6 +2023,14 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
         provider: IMetadataProvider,
         user: UserInfo,
     ): Promise<{ ID: string; LocksDeal: boolean } | null> {
+        if (!GUID_SHAPE.test(statusID)) {
+            return null;
+        }
+        const engine = SalesEngineBase.Instance;
+        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider)) {
+            const cached = engine.DealStatusTypeById(statusID);
+            return cached ? { ID: String(cached.ID), LocksDeal: cached.LocksDeal === true } : null;
+        }
         const view = provider as unknown as IRunViewProvider;
         const r = await view.RunView(
             {
@@ -1824,23 +2096,31 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
         provider: IMetadataProvider,
         user: UserInfo,
     ): Promise<{ FromStageID: string | null; ProbabilityAtTransition: number | null } | null> {
-        const view = provider as unknown as IRunViewProvider;
-
-        const locking = await view.RunView(
-            {
-                EntityName: DEAL_STATUS_ENTITY,
-                ExtraFilter: 'LocksDeal = 1',
-                ResultType: 'simple',
-                Fields: ['ID'],
-            },
-            user,
-        );
-        if (!locking.Success) {
+        if (!dealID || !GUID_SHAPE.test(dealID)) {
             return null;
         }
-        const ids = (locking.Results ?? [])
-            .map((r) => String((r as { ID: string }).ID))
-            .filter(Boolean);
+        const view = provider as unknown as IRunViewProvider;
+        const engine = SalesEngineBase.Instance;
+        let ids: string[];
+        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider)) {
+            ids = engine.LockingDealStatusTypes.map((s) => String(s.ID)).filter(Boolean);
+        } else {
+            const locking = await view.RunView(
+                {
+                    EntityName: DEAL_STATUS_ENTITY,
+                    ExtraFilter: 'LocksDeal = 1',
+                    ResultType: 'simple',
+                    Fields: ['ID'],
+                },
+                user,
+            );
+            if (!locking.Success) {
+                return null;
+            }
+            ids = (locking.Results ?? [])
+                .map((r) => String((r as { ID: string }).ID))
+                .filter(Boolean);
+        }
         if (ids.length === 0) {
             return null;   // nothing in this host's vocabulary locks a deal, so nothing closed it
         }
@@ -1913,6 +2193,11 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
         provider: IMetadataProvider,
         user: UserInfo,
     ): Promise<{ ID: string; LocksDeal: boolean } | null> {
+        const engine = SalesEngineBase.Instance;
+        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', user, provider)) {
+            const first = engine.OpenDealStatusTypes[0];
+            return first ? { ID: String(first.ID), LocksDeal: first.LocksDeal === true } : null;
+        }
         const view = provider as unknown as IRunViewProvider;
         const r = await view.RunView(
             {

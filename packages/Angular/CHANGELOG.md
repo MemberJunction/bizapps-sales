@@ -1,5 +1,398 @@
 # @mj-biz-apps/sales-ng
 
+## 7.1.0
+
+### Minor Changes
+
+- 16e576f: Sales > Dashboard and Sales > Board load again for users who are not Owner or System on MJ 6.3 (#690). `Sales: Deal Roster`, `Sales: Dashboard Summary` and `Sales: Won Deals With Unconfirmed Orders` read today's business day from the scalar `fnBusinessDayOf(SYSDATETIMEOFFSET())` instead of the table function `fnBusinessToday()`, which MJ 6.3's saved-query relation gate refuses (MemberJunction/MJ#7624). The day is the same: `fnBusinessDayOf` reads its time zone from `fnBusinessToday`. A unit test runs every saved query through MJ's own gate, against the entities a host registers.
+
+  Those three queries now run only for the Developer and Integration roles (`MJ: Query Permissions`). MJ applies no Record Access filter to a saved query (MemberJunction/MJ#7528), so for anyone else they would show every deal; for Sales Users and UI users the Board, the dashboard figures and the Product company filter stay unavailable, as they were on MJ 6.3 before this change (a RunView-based path for them is #692). A new unit test fails any saved query that reads a Record-Access-filtered entity without such a role list; the 20 queries that already did are listed in it and tracked in #692.
+
+  `Sales: Dashboard Summary` and `Sales: Stage Conversion and Dwell` read deals from the `vwDeals` view instead of the `Deal` table, so they keep working on a host that puts Deals under native row-level security (MJ refuses a saved query that reads a protected base table).
+
+  Two reads the Sales section made were refused by MJ 6.3's ExtraFilter screen for any user whose deals or order lines are row-filtered, which is every Sales User:
+
+  - "Stalled in stage" always showed 0, because the stage history read failed (the error was only logged). The history is now read in two steps: the open deals, then their stage events by ID.
+  - With a Product company picked, the list filter for All deals and the dashboard's deal lists was a subquery over Order Lines, which MJ refuses for these users. The matching deals now come from `Sales: Deal Roster` (the rule the figures use), and the lists filter Deals by their IDs, so each user still sees only the deals they may read. A user whose roles cannot run the roster gets a plain message instead of MJ's refusal.
+
+### Patch Changes
+
+- Updated dependencies [3b7aa72]
+- Updated dependencies [16e576f]
+  - @mj-biz-apps/sales-entities@7.1.0
+
+## 7.0.0
+
+### Major Changes
+
+- 16b8c08: Release BizApps Sales `v7.0.0` for MemberJunction `6.3` (`>=6.3.0-edge.4 <6.4.0`), aligning with upstream BizApps `7.0.0` (`common`, `tasks`, `accounting`, `orders`, and `contracts`), direct-from-`next` release-line configuration, and consolidated MJ 6.3 / PostgreSQL parity migrations and metadata sync.
+
+### Minor Changes
+
+- da7e5a6: Set `Sales` application to `DefaultForNewUser: false` and `DefaultSequence: 500`, and declaratively disable the generated `__mj_BizAppsSales` schema application via `metadata/applications/.schema-app-disabled.json`.
+- 58670e0: Add nullable `Deal.ProposalArtifactID` FK to MJ Docs (`MJ: Artifacts`) with filtered index `IX_Deal_ProposalArtifactID`, deterministic split-bake v1 PostgreSQL parity migration, entity/GraphQL/form CodeGen regeneration, `DealArtifactPermissionDelegate` for delegated artifact authorization, dual-DBMS seeded integration verification, and the optional `@memberjunction/ng-artifacts` `DealProposalPreviewComponent` / `MJSDealProposalPanel` UI preview with OpenApp v3 readiness and unit/Playwright verification.
+- 35cc6dc: The Sales filter bar has a Stage list (golive #488). Stages are listed under each pipeline the Selling company and Pipeline filters allow (under the companies a pipeline serves while pipelines are hidden), each pipeline with a "No stage" entry for its deals that have no stage, and an "Open stages" button picks the listed stages whose status is open. The pick narrows every dashboard figure (Won and the win rate included), the deal lists, All Deals and the Board, where tabs and columns of stages not picked are hidden. It is kept in the URL as `stages`. `Sales: Dashboard Summary`, `Sales: Win Rate by Count and Value` and `Sales: Deal Roster` take two new optional parameters, `StageIDs` and `UnstagedPipelineIDs`.
+- 5919dcf: Raising a deal line's discount now withdraws the line's earlier concession instead of deleting it (golive #403). The earlier Pending or Approved Price/Scope concession is set to Withdrawn, so orders keeps it as a record and counts it toward nothing, and an Account Director, who may record concessions but not delete them, can raise a discount. If orders refuses the withdrawal, the new concession is not recorded and the refusal is returned, instead of being logged while both concessions stayed counted.
+
+  Sales depends on Orders releases containing the `Withdrawn` concession status (introduced in Orders 5.50.0 / Accounting 0.24.0; in v7.0.0 Sales targets Orders `>=7.0.0 <8.0.0` and Accounting `>=7.0.0 <8.0.0`).
+
+### Patch Changes
+
+- 670d8ec: A deal's MRR and ARR now come from its order, beside Amount (golive #485). Each deal save that refreshes Amount from the order's total also copies the order's recurring monthly and annual totals onto MRR and ARR. Those totals arrive with the orders release that adds `OrderHeader.RecurringMonthlyTotal` and `RecurringAnnualTotal`; on a host running an older orders release, MRR and ARR stay as typed. Once a deal's amount comes from its order, Amount, MRR and ARR are read-only on the deal form and a save that types one is refused; a deal without products keeps all three typed.
+- c3ced4d: Add `SalesEngineBase` (`@RegisterForStartup()`, `BaseEngine` / `BaseSingleton`) in `@mj-biz-apps/sales-entities` to cache all 13 bounded non-RLS sales reference and taxonomy tables (`Pipelines`, `Pipeline Stages`, `Pipeline Companies`, `Deal Status Types`, `Deal Types`, `Forecast Category Types`, `Loss Reasons`, `Deal Roles`, `Account Types`, `Buying Role Types`, `Lead Source Types`, `Lifecycle Stage Types`, `Deal Digest Audience Types`) with active `ProviderToUse` override, `CanRead` gating, user-switch eviction, `InvalidateCache()`, and O(1) lookup helpers. Wire `SalesEngineBase` across forms, panels, workspace lookups, entity servers, remote operations, and digest runs, and collapse multi-query `RunView` waterfalls into single `RunViews` batches in `MJSDealHeroPanel`, `MJSDealLineCardsComponent`, `ActivityWriterService`, `LogActivityAction`, `SendDealScheduleToOrder`, and `LoadLapsedDeals`. Document the Canonical 5-Rule BizApps Performance & Caching Standard in `CLAUDE.md` and `AGENTS.md`.
+- Updated dependencies [670d8ec]
+- Updated dependencies [3d1863c]
+- Updated dependencies [cde4c0d]
+- Updated dependencies [c30d83e]
+- Updated dependencies [567dd67]
+- Updated dependencies [16b8c08]
+- Updated dependencies [58670e0]
+- Updated dependencies [497d45b]
+- Updated dependencies [c3ced4d]
+- Updated dependencies [5919dcf]
+  - @mj-biz-apps/sales-entities@7.0.0
+
+## 6.35.0
+
+### Minor Changes
+
+- 4152e32: A deal's payment schedule is its order's schedule (bc-aidp-next-golive#507).
+
+  - **Deal form.** The Payment schedule section shows the order's installments (number, due date, amount, status, invoice) and edits them in the orders app's payment schedule editor, where an installment can also be tied to specific lines and given its own invoice text. The grid over the deal's own schedule table is gone. When the installments do not add up to the order, the section says by how much and that the deal cannot be closed as won until they match.
+  - **No more copy.** The deal's schedule rows are no longer sent to the order at Close Won, on a save of a won deal, or when a single row is saved. `SendDealScheduleToOrder`, `ToOrderRow`, `ReadOutcome`, `KeptOnDealNote`, `WonDealOrderID` and `StatusIsWon` are removed from `@mj-biz-apps/sales-core-entities-server`. The `Deal Payment Schedules` table and entity stay, unused, so existing rows remain readable.
+  - **Close Won** refuses a deal whose order has installments that do not add up to the order, or an installment that is incomplete or whose lines do not add up to it. An order with no installments closes as before.
+  - **Dates and money on the deal record** follow the order form: dates read MM/DD/YYYY (header, Overview, next step, line cards, line editor, proposal, activity timeline), and Amount, MRR, ARR and a line's dollar discount are typed into boxes that show and accept `$12,500.00`. Discount refusals print dollar amounts.
+  - **Line note.** A line's Description is labelled Internal note, as on the order form, and its help says it is not printed on the invoice.
+  - Requires bizapps-orders 5.56.0 or later (`mj-app.json` and the `@mj-biz-apps/orders-*` peer ranges).
+  - The Chief of Staff skill template points at the order's schedule rows.
+
+### Patch Changes
+
+- Updated dependencies [4152e32]
+- Updated dependencies [b88f687]
+  - @mj-biz-apps/sales-entities@6.35.0
+
+## 6.34.3
+
+### Patch Changes
+
+- 889a94b: Wording on the Deal form and the Board. Two lines of explanatory text are gone from the Deal form: the note under the Selling company list that only companies with a pipeline are listed, and the Status hint on a deal that has not been saved yet. A deal whose company has no pipeline still says why it cannot be saved and whom to ask. In the line editor, the service period hint says both dates are required, and the note under Unit price no longer says "Priced by Orders": it says the price is calculated from the product's pricing and how to change it, and it follows the line, saying the price was overridden once it is off the default and mentioning a discount once one is applied. Where a deal's amount comes from reads "Calculated automatically", "Entered manually" or "Amount not set" on the Deal form and the Board cards, and "entered manually" on the dashboard pipeline tile. A Board stage total says how many of its deals have an amount entered manually and how many have no amount set. Help text for Amount, MRR, ARR and Quantity no longer names the Orders app.
+  - @mj-biz-apps/sales-entities@6.34.3
+
+## 6.34.2
+
+### Patch Changes
+
+- 621fa6f: A deal's product line now has a Description field in the line editor, for a product whose name does not say what was sold. It is the order line's own description, so the invoice shows it after the product name, and the line card shows it under the product. The field takes up to 500 characters and locks with the rest of the line when the deal is locked.
+  - @mj-biz-apps/sales-entities@6.34.2
+
+## 6.34.1
+
+### Patch Changes
+
+- ea734c9: With the Hide pipelines setting on, the Board no longer shows its row of tabs or the Company label above the columns (golive #498). Each tab was named by its pipeline's company, so a company with two pipelines appeared twice. The Board now shows every pipeline the Selling company and Product company filters allow, one lane each. A lane's heading adds its pipeline's name only when two lanes in view belong to the same company. The Dashboard's Open deals by stage tabs follow the same rule. The Sales header, the Dashboard, Board and Settings menu items, and the All deals, Accounts and Contacts headings no longer carry a line of explanatory text. Several dashboard labels and tooltips are shorter: the Needs attention and Expected to close headings, the stalled-in-stage row and board flag (formerly idle), the No owner and product company tooltips, and the Hide pipelines description.
+  - @mj-biz-apps/sales-entities@6.34.1
+
+## 6.34.0
+
+### Minor Changes
+
+- 75ee0ce: A won deal whose contract has no file marked as its executed agreement shows a "No executed agreement" chip in the deal header, with a button that opens the contract. The deal and the order header now find the contract and decide the warning with one shared rule; the deal does not warn when there is no contract. The Contract Processing task type's description now says to upload the signed agreement and mark it as the executed agreement.
+
+### Patch Changes
+
+- 7e6476f: The deal's "Buying team" section is now "Customer contacts" (golive #428). Above its list it shows the deal's primary and billing contacts and says that anyone else on the customer side can be added, with a buying role optional. Account & people points to it and to Internal team for adding more people. When logging an activity, a deal contact with no role is listed as "Customer contact".
+- Updated dependencies [7846ada]
+  - @mj-biz-apps/sales-entities@6.34.0
+
+## 6.33.0
+
+### Patch Changes
+
+- 02db74c: The fields on the deal form's panels and in the deal line editor have a help icon beside the label that says what the field is and what setting it does, starting with Term start (golive #421). A line that asks for a service period no longer also shows Term start once its service start is entered: both wrote the same date. Several tooltips and hints that no longer matched the behaviour are corrected: the win rate, Best case and Pipeline forecast tooltips, the Close and Reopen hints, the board's unpriced-total note, the activity source badges and the discount approval hint.
+- Updated dependencies [af98090]
+- Updated dependencies [92683d6]
+- Updated dependencies [ec48344]
+  - @mj-biz-apps/sales-entities@6.33.0
+
+## 6.32.0
+
+### Minor Changes
+
+- b582eea: Post-go-live sales consolidation:
+  - Enforce single-holder (`AllowsMultiplePerDeal = 0`) and employee-only owner (`IsOwnerRole = 1`) rules on `DealTeamMember` saves, and clear `Deal.OwnerEmployeeID` when the owner row is deactivated.
+  - Record deal close and reopen transitions in the activity timeline, verify `DealID` existence in `ActivityWriterService.LogActivity`, and refusal-check `PeriodEnd < PeriodStart` in `RunSalesForecastSnapshotAction`.
+  - Show `WeightedAmount` on open deals and hide it on closed deals, differentiate close-stamp refusal hints (`ActualCloseDate` vs `ClosedAt`/`ClosedByUserID`), preserve the current inactive closing status in the status dropdown, and lock non-carve-out fields across all form panels when a deal is closed.
+  - Align dashboard, win-rate, bookings, forecast, involvement, and unconfirmed-won-order queries on `CalendarDayIn` (`BusinessTimeZone()`) and `DealStatusType` flags, format pipeline view `Amount` as currency, and compare board idle days by calendar day.
+  - Auto-number `DealPaymentSchedule.DisplayOrder` on insert, guard `MJSDealSchedulePanel.readRows` against out-of-order replies, and flag discounted line cards as `Discount not covered` when an earlier approval covers less than orders' current priced discount.
+
+### Patch Changes
+
+- 5e6438f: The Board gets an "All" tab (All companies / All pipelines) that shows every allowed pipeline at once, one lane per pipeline, and a horizontal scrollbar above the columns that stays at the top of the page. The deal line product search also matches the company name, and lists the whole active catalogue instead of the first 50 products, so other companies' products (bundle SKUs among them) are no longer hidden behind the deal's own company.
+- 78aaeb8: Deal line product picker: add an "Only selling company products" checkbox, checked by default. Unchecking it lists every company's products for multi-company deals; while checked, the list says how many search matches other companies have.
+- 50d2b85: Messages that send a person to a Sales admin now ask politely ("Please ask a Sales admin to…", "Please request this from a Sales Admin."), matching the permission wording in the other apps (bc-aidp-next-golive#493).
+- Updated dependencies [2565036]
+- Updated dependencies [483cb76]
+- Updated dependencies [b582eea]
+  - @mj-biz-apps/sales-entities@6.32.0
+
+## 6.31.1
+
+### Patch Changes
+
+- b8bc9c4: The deal line prompt for a product the customer already has uses the order line's new wording (golive #480): it asks "Is this line a renewal of that subscription, or a new one?" and the choices read "Renew <subscription>" and "Create new subscription". The Close Won and stage-change messages that send a rep to the prompt use the same words. Wording only: what each answer does is unchanged.
+- 05f18b5: A deal team row saved or deleted on its own can no longer leave an open deal with no owner: deleting, deactivating or re-roling the last active Owner row is refused with a message pointing at the Owner field (#568). The owner stamp now credits only an active owner row. The Sales Account's Contacts panel gains "Link person", which links an existing Sales Contact to the account (#443). Adds an integration check that Close Won refuses an unanswered line whose product inherits its subscription type (#504).
+  - @mj-biz-apps/sales-entities@6.31.1
+
+## 6.31.0
+
+### Minor Changes
+
+- a5e6f15: Promote an existing Organization or Person into sales, rather than re-entering it. Sales Accounts and
+  Sales Contacts are IS-A subtypes — `SalesAccount.ID` **is** `Organization.ID` — so a company
+  bizapps-common already holds needs only its subtype row inserted. Decided in `docs/DECISIONS.md`
+  D-PR1–D-PR4.
+
+  Three entry points: a card on Common's Organization and Person forms (contributed with
+  `@RegisterClassEx(BaseFormPanel)`, so bizapps-common is not modified), an **Add existing** button
+  beside **New** on the Sales Accounts and Contacts rail pages, and a link under the deal form's party
+  fields. All three open the same dialog, and `PromoteParty` runs MJ's sequence: `NewRecord()`,
+  `AttachToParent(CompositeKey.FromID(parentID))`, the child's own fields, `Save()`.
+
+  A promotion prefills `AccountTypeID` from the `AccountType` row flagged `IsProspect` — by flag, never
+  by the name `Prospect` — and leaves Lifecycle Stage, Owner and Territory null. `IsActive` and
+  `OptedOutOfOutreach` are the only NOT NULL columns on these children and `NewRecord()` seeds both, so
+  nothing else is required and nothing here may null them out.
+
+  It pre-checks existence before writing, which is not redundant: `AttachToParent` asks only whether the
+  PARENT row exists, so it returns true for an already-promoted record, and People and Organizations
+  carry `AllowMultipleSubtypes = 1` so nothing upstream refuses it. Without the check a second promotion
+  reaches the database and dies on `PK_SalesAccount` — a raw key violation with nothing in it a rep could
+  act on. A FAILED existence read refuses the promotion rather than trying anyway, deliberately the
+  opposite of the Deals panel's New gate, which fails open because the server's refusal there is a
+  sentence.
+
+  Adds `Sales: Party Lookup Promotable Accounts` and `Sales: Party Lookup Promotable Contacts`, the exact
+  complement of the deal pickers' own queries. The deal's pickers are NOT relaxed to include promotable
+  rows: common's `bizapps-party-field` cannot mark a row unselectable, so a promotable row there would be
+  selectable and would store an ID the server must refuse (D-PR2). New integration checks `PL7` and `PL8`
+  assert the pair partitions the set — disjoint and covering — so relaxing the picker's `EXISTS` cannot
+  stay green; verified by mutating that filter and watching both `PL3` and `PL7` go red.
+
+  The Deals panel on those forms now re-reads its own gate on a record refresh. A promotion does not
+  change the record's ID, so without that it kept saying "Not a sales customer" beside a record that had
+  just become one.
+
+  The dialog lists both halves of the directory: parties that already have their sales row are badged
+  and selected outright (writing nothing), while the rest promote on selection. When a search matches
+  nothing it offers to create a new one — an account from a name, a contact from first and last name,
+  since `Person.DisplayName` is a persisted computed column. The deal form's pickers now pass
+  `[AllowCreate]="false"`, so creation is reachable only after a search has come up empty rather than
+  competing with the matches still on screen (D-PR5).
+
+### Patch Changes
+
+- 4f120fb: A deal with no pipeline now says why it cannot be saved and what to do: its company has no pipeline (choose another company, or ask a Sales admin to link one), no company has a pipeline, or, with pipelines hidden, choose a company. The Stage panel shows the same warning before saving, the Company picker stays available when the deal's company has no pipeline, and the save lists the problem once instead of also reporting "Pipeline ID cannot be null" and "Company ID cannot be null".
+- 81b2c7a: Restore the declarative `[mjRecordLink]` directive (removed while the app built against MJ 6.1 LTS) now that MJ pins are on the 6.2 LTS line, which ships it.
+- Updated dependencies [99e202b]
+- Updated dependencies [4cb29a0]
+- Updated dependencies [37983bb]
+  - @mj-biz-apps/sales-entities@6.31.0
+
+## 6.30.0
+
+### Patch Changes
+
+- Updated dependencies [11e699f]
+  - @mj-biz-apps/sales-entities@6.30.0
+
+## 6.29.0
+
+### Patch Changes
+
+- Updated dependencies [00c22d3]
+  - @mj-biz-apps/sales-entities@6.29.0
+
+## 6.28.0
+
+### Minor Changes
+
+- b0c6867: All Deals shows the section's filter bar, without the period, so the list can be narrowed by selling company, product company, pipeline and deal owner; the selection carries across the Dashboard, the Board and All Deals (bc-aidp-next-golive#453).
+
+### Patch Changes
+
+- Updated dependencies [8be0442]
+- Updated dependencies [acb1c0a]
+  - @mj-biz-apps/sales-entities@6.28.0
+
+## 6.27.0
+
+### Patch Changes
+
+- 5880d0c: The Deal form's side rail shows the same items, in the same order, as before MJ 6.2: Overview, Pipeline, What's being sold, Payment schedule, Account & people, Commercial, Close, Buying team, Internal team, Motion, Activity, Stage history. MJ 6.2 folded Overview, Pipeline, Account & people, Commercial, Close and Motion into one Details item. Every Deal panel now declares `inclusion: 'Primary'`, and the claim that hides the generated field list moved from Overview to the hero.
+- Updated dependencies [edf5a94]
+  - @mj-biz-apps/sales-entities@6.27.0
+
+## 6.26.0
+
+### Minor Changes
+
+- a7aff3d: Deleting a deal works, under rules. A deal can be deleted only while it is open and has never been closed, and only when its order is not Confirmed. Holders of `MJ.BizApps.Sales.Deal.Delete` (new Sales Admin role, and Developer) can delete any such deal; holders of `MJ.BizApps.Sales.Deal.DeleteOwn` (new Sales User role) only deals they own. The deal's team, contacts, payment schedule and stage history are removed with it, and its order is deleted through orders as the system user, all in one transaction. A refused delete now says why instead of failing on a foreign key, and the Deal form shows that reason instead of "Error deleting record". New metadata: the two roles, the two authorizations, their grants, and read and delete permissions for both roles on Deals only. Neither role holds delete on any order entity, so neither can delete order rows directly.
+- 46bbe54: A new deal starts on its company's default pipeline, and a `HidePipelines` Sales application setting
+  hides pipelines across the app.
+
+  A new deal opened with the default company in the Company picker and no pipeline, so the rep had to
+  pick one. It now takes the company's default pipeline: the `IsDefault` pipeline when it is linked to
+  the company, otherwise its lowest `DisplayRank`.
+
+  `HidePipelines` ships as "false". An administrator turns it on from the new Settings page in Sales
+  (listed for users who can edit MJ's Application Settings), or in Application Settings itself. With it on, choosing a deal's company
+  always puts the deal on that company's default pipeline, and the Pipeline control, the Pipeline filter,
+  the Pipeline grid column and the Pipeline stats are gone. The board and the Open deals by stage card
+  name each tab by the companies its pipeline serves. With one pipeline, the board names no pipeline or company at all.
+
+  A company's default pipeline links are read oldest first, so when the default pipeline is linked to
+  every company, a new deal still starts in the company it was first linked to.
+
+  `scripts/consolidate-pipelines.sql` moves every deal onto one pipeline, links that pipeline to every
+  company and retires the others, for a site turning this on. It is a dry run unless run with `Apply=1`.
+
+### Patch Changes
+
+- Updated dependencies [ede0517]
+- Updated dependencies [24c0b46]
+  - @mj-biz-apps/sales-entities@6.26.0
+
+## 6.25.0
+
+### Minor Changes
+
+- 30d6104: The Deal form's Account picker finds a sales account by its acronym as a starts-with match, and shows
+  the acronym next to the website domain under the name ("NAR · nar.realtor"). Migration
+  `V202611061900` refreshes `vwSalesAccounts` and the Sales Account procedures to carry the Acronym
+  inherited from Organization (Common 5.57+) and registers its field, so saving a Sales Account no
+  longer fails with "Cannot query field Acronym". On a host where MJ Setup already registered that
+  field, the migration replaces its row.
+
+### Patch Changes
+
+- fa524d7: The deal's Activity grid no longer lists every activity in the system when the deal opens. The grid now loads only once the deal's activity filter is known (bc-aidp-next-golive#432).
+- d260a50: The deal line product picker now says when a search matches Draft products it does not offer, and
+  that they can be activated in Orders → Catalog (bc-aidp-next-golive#433).
+- 2f631b7: The order header's From row shows a "No executed agreement" warning (bc-aidp-next-golive#443) on an
+  order a won deal names when the deal has no contract, or its contract has no executed agreement
+  linked. Reversals and voided orders get no warning. Sending to Bill.com is unchanged.
+- b4c3d2e: The order header's From row names the contract by number and status, opens its executed agreement,
+  or says "Awaiting signed agreement" when the contract needs one and none is linked
+  (bc-aidp-next-golive#445). When the deal holds no `ContractID`, the contract its close created is
+  found by `CreatingRecordID`.
+- ddb39c7: A background re-read of the Deals section (after a deal save or a board drag) that takes longer than 30 seconds no longer replaces the board with a Retry panel. The board stays up and takes the new data when the slow reply lands. An explicit refresh still shows the Retry.
+- Updated dependencies [73e4527]
+- Updated dependencies [c983e92]
+  - @mj-biz-apps/sales-entities@6.25.0
+
+## 6.24.1
+
+### Patch Changes
+
+- b4fca8a: Restore the Acronym field on Sales Accounts. Sales Accounts inherit it from Organization (Common 5.57+), and the 6.24.0 generated code dropped it, so every Sales Account form failed to load with "Cannot query field Acronym". Common is now required at 5.60.0 or later, the version AIDP Next runs, so CodeGen in this repo keeps the field.
+- Updated dependencies [b4fca8a]
+  - @mj-biz-apps/sales-entities@6.24.1
+
+## 6.24.0
+
+### Minor Changes
+
+- 1ceea58: Logging an activity from a deal now lets the rep choose who it is linked to: the deal's account and primary contact start ticked and can be unticked, the billing contact and buying team can be ticked, and any other person or organization can be searched for and added. The Activity panel shows who the selected activity is linked to. `Log Activity` gains an optional `Parties` input (metadata); without it the action behaves as before. (golive #408)
+- 4a3226a: Close and lock hardening: validate caller-supplied IDs and fail closed on loss-reason and deal-type lookup errors in `Sales.CloseDeal` and `Sales.ReopenDeal`; keep client-generated `ConcessionID` across discount-concession retries so a resend after a timeout is idempotent; return a specific refusal naming the deal and contract when a close or stale pre-close save hits an already-Won deal; and allow a closed deal whose persisted `AccountID` is blank to have its account set once without reopening.
+
+### Patch Changes
+
+- Updated dependencies [da41816]
+- Updated dependencies [4a3226a]
+- Updated dependencies [c4808fa]
+- Updated dependencies [c96a138]
+  - @mj-biz-apps/sales-entities@6.24.0
+
+## 6.23.4
+
+### Patch Changes
+
+- ddb752d: The Sales board shows as soon as its deals, pipelines and stages load, without waiting for the win rate, the stage history or the grids; idle badges fill in when the stage history arrives. If the board's own reads take longer than 30 seconds, it shows the reason and a Retry instead of loading until a browser refresh.
+- 77bcd74: A saved owner or stage now shows everywhere without a browser refresh. The Sales board and dashboard re-read after any deal save in the browser, and an open deal tab reloads when another copy of its deal is saved, unless it is in edit mode or has unsaved changes.
+  - @mj-biz-apps/sales-entities@6.23.4
+
+## 6.23.3
+
+### Patch Changes
+
+- 6de2a0d: A deactivated pipeline stays on the Sales dashboard and board while it is kept in the forecast
+  (bc-aidp-next-golive#423).
+
+  `Pipeline.IsActive` now decides only whether a deal can be put in a pipeline. The Sales section's
+  pipeline list (dashboard Company and Pipeline filters, stage card, board) reads pipelines that are
+  active or have `IncludeInForecast = 1`, so a retired pipeline holding won and lost deals can be
+  deactivated without dropping out of the dashboard. The deal form still offers only active pipelines,
+  but a deal already in an inactive one keeps showing it, with its company, instead of "—".
+
+  - @mj-biz-apps/sales-entities@6.23.3
+
+## 6.23.2
+
+### Patch Changes
+
+- c1c73b9: A deal line's product is chosen from a type-ahead (name or SKU) instead of a plain list of every product. It ranks with orders' own add-product rule, lists the deal's company first, and warns before Save when the product belongs to another company, since that company books the line's revenue. Products orders marks as not sold new (`IsSellableNew` off) are no longer offered, on hosts whose orders has that column (golive#360).
+- dc2e50a: Sales app: Accounts and Contacts pages in the rail, under Customers, each listing its records with a New account / New contact button. The dashboard offers New account beside New deal.
+  - @mj-biz-apps/sales-entities@6.23.2
+
+## 6.23.1
+
+### Patch Changes
+
+- a73d09a: New Deal form: Lead Source and Lead Source Detail are offered while the deal is being created, on the Pipeline section, so a rep no longer has to save the deal and edit it again to record its source.
+  - @mj-biz-apps/sales-entities@6.23.1
+
+## 6.23.0
+
+### Minor Changes
+
+- 62e89d6: Deal: new Lead Source Detail field, the specific event, campaign or person behind the deal's lead source, as free text. The Deal form now shows Lead Source and Lead Source Detail on the Pipeline section instead of Motion. Adds a migration (Deal.LeadSourceDetail).
+
+### Patch Changes
+
+- Updated dependencies [62e89d6]
+  - @mj-biz-apps/sales-entities@6.23.0
+
+## 6.22.1
+
+### Patch Changes
+
+- 9e6d67e: Deal line: picking a revenue band for a buyer whose revenue is unknown no longer demands a price override reason. Orders 5.40.0 treats that pick as the rules' price and hides its reason box, but the deal line still asked for a reason, so the line could not be saved. Requires Orders 5.40.0.
+- Updated dependencies [9e6d67e]
+  - @mj-biz-apps/sales-entities@6.22.1
+
+## 6.22.0
+
+### Minor Changes
+
+- a279840: A discounted deal line now says where its concession stands: awaiting approval, rejected, or not recorded, with Record again on the last two, which opens the line editor to record a new one. The editor asks for a discount reason when orders' priced discount for the line is worth more than the largest Pending or Approved concession on it, instead of when the percent rose over the saved percent, so it asks again after a refused concession and when the quantity or price rises at the same percent. It asks nothing, and shows no "cannot be confirmed" notice, for a line orders records no price concession on (a product no rule prices, a renewal line). New exports from `sales-entities`: `LineDiscountNeedsConcession`, `LargestStandingConcessionValue`, `ResolveLineConcessionState`, `LoadLineConcessionRows`, `ConcessionIsPending`, `ConcessionWasRejected`. `DealLineCardRow` gains `OrderHeaderID`, `ProductPriceID` and `RenewsSubscriptionID`.
+- df7d0bb: A pipeline names the person its close-won tasks go to, and an upgrade keeps it.
+
+  The Order Review and Contract Processing tasks raised when a deal closes Won were routed to `CloseWonTasks.AssigneeRecordID` inside the pipeline's Close Won Policy. The default pipelines ship that policy in metadata with the assignee empty, and installing the app writes the shipped policy back over the database, so an assignee a deployment set there was lost on the next upgrade.
+
+  Pipelines now have a `CloseWonAssigneePersonID` column, a foreign key to People, shown on the pipeline form. The app's metadata never sets it, so an upgrade leaves it alone, and the database refuses a person who does not exist. A won close uses it ahead of the policy's assignee; when it is empty the policy value is used as before, and when both are empty the tasks are created and reported as not routed.
+
+  The demo seed sets its partner rep on the new column instead of in the policy JSON.
+
+### Patch Changes
+
+- f5dbce2: The deal form's Payment schedule panel shows the scheduled total and the remainder against the deal amount whenever the deal has instalments, and one sentence explaining a gap: an amount not yet scheduled, an amount over the deal, or an instalment with no date or no amount above zero. Amounts are compared in whole cents, so a schedule one cent off shows as off. Display only; orders' own check still decides whether the schedule reaches the order.
+- 7761d34: A deal line for a product that names no subscription type of its own, but inherits one from its product type, is now treated as a subscription, as orders' confirm treats it. The line editor shows Term start and asks whether the line is the next term of a subscription the customer already holds, and the line cards show its term start. `sales-entities` adds `WithInheritedSubscriptionType` and `E_ORDERS_PRODUCT_TYPE`, and `ProductLookup` gains `ProductTypeID` (also in `PRODUCT_LOOKUP_FIELDS`).
+- Updated dependencies [a279840]
+- Updated dependencies [7761d34]
+- Updated dependencies [df7d0bb]
+  - @mj-biz-apps/sales-entities@6.22.0
+
 ## 6.21.0
 
 ### Minor Changes

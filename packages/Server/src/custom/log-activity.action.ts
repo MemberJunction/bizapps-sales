@@ -30,19 +30,31 @@
  */
 import { BaseAction } from '@memberjunction/actions';
 import type { ActionParam, ActionResultSimple, RunActionParams } from '@memberjunction/actions-base';
-import { Metadata } from '@memberjunction/core';
+import { Metadata, RunView, type UserInfo } from '@memberjunction/core';
 import { RegisterClass } from '@memberjunction/global';
-import { ActivityWriterService } from '@mj-biz-apps/sales-core-entities-server';
-import type { ActivityTypeCode } from '@mj-biz-apps/sales-entities';
+import { ActivityWriterService, type ResolvedParty } from '@mj-biz-apps/sales-core-entities-server';
+import { E_DEAL, E_ORGANIZATION, E_PERSON, type ActivityTypeCode } from '@mj-biz-apps/sales-entities';
 
 const P_DEAL_ID = 'DealID';
 const P_TYPE_CODE = 'TypeCode';
 const P_TITLE = 'Title';
 const P_NOTES = 'Notes';
 const P_STARTED_AT = 'StartedAt';
+const P_PARTIES = 'Parties';
+
+/** A bound on one call's fan-out: a person ticks a handful of people, never hundreds. */
+export const MAX_PARTIES = 50;
+
+/** One person or organization the browser asks to link. The role is not the browser's to choose. */
+export type ChosenParty = Pick<ResolvedParty, 'Kind' | 'RecordID'>;
+
+/** The parsed `Parties` param: absent (null), the chosen list, or a refusal naming the bad entry. */
+type PartiesRead = { Parties: ChosenParty[] | null; Refusal: null } | { Parties?: undefined; Refusal: string };
 
 /** The codes a person may log by hand. A meeting arrives from the calendar, not from this form. */
 const LOGGABLE: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 'Email'];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function readParam(params: RunActionParams, name: string): unknown {
     return params.Params?.find((p) => p.Name?.toLowerCase() === name.toLowerCase())?.Value;
@@ -57,6 +69,45 @@ function readText(params: RunActionParams, name: string): string | null {
     return s ? s : null;
 }
 
+/**
+ * Reads `Parties`: a JSON array of `{ Kind: 'Person' | 'Organization', RecordID }`.
+ *
+ * ABSENT IS NOT EMPTY. Absent means "the service decides from the deal", which is every caller before
+ * #408. An empty array means the rep unticked everyone, so only the deal is linked.
+ */
+export function readParties(params: RunActionParams): PartiesRead {
+    const raw = readParam(params, P_PARTIES);
+    if (raw === null || raw === undefined || (typeof raw === 'string' && !raw.trim())) {
+        return { Parties: null, Refusal: null };
+    }
+    let list: unknown = raw;
+    if (typeof raw === 'string') {
+        try {
+            list = JSON.parse(raw);
+        } catch {
+            return { Refusal: 'Parties is not valid JSON.' };
+        }
+    }
+    if (!Array.isArray(list)) {
+        return { Refusal: 'Parties must be a list.' };
+    }
+    if (list.length > MAX_PARTIES) {
+        return { Refusal: `Parties lists ${list.length} entries; at most ${MAX_PARTIES} are accepted.` };
+    }
+    const parties: ChosenParty[] = [];
+    for (const [i, entry] of list.entries()) {
+        const e = (entry ?? {}) as { Kind?: unknown; RecordID?: unknown };
+        if (e.Kind !== 'Person' && e.Kind !== 'Organization') {
+            return { Refusal: `Parties entry ${i + 1}: '${String(e.Kind)}' is not Person or Organization.` };
+        }
+        if (typeof e.RecordID !== 'string' || !UUID.test(e.RecordID)) {
+            return { Refusal: `Parties entry ${i + 1}: '${String(e.RecordID)}' is not a record ID.` };
+        }
+        parties.push({ Kind: e.Kind, RecordID: e.RecordID });
+    }
+    return { Parties: parties, Refusal: null };
+}
+
 function setOutput(params: RunActionParams, name: string, value: unknown): void {
     const existing = params.Params?.find((p) => p.Name?.toLowerCase() === name.toLowerCase());
     if (existing) {
@@ -69,6 +120,17 @@ function setOutput(params: RunActionParams, name: string, value: unknown): void 
 
 @RegisterClass(BaseAction, 'Sales.LogActivity')
 export class LogActivityAction extends BaseAction {
+    /**
+     * Lets any signed-in user run this through the `RunAction` mutation, which otherwise runs an action
+     * with no `MJ: Action Authorizations` link for Owners only. Every rep logs activities, so Owner-only
+     * broke the deal pane for everyone else.
+     *
+     * The action makes its own decision instead: the caller must be able to read the deal
+     * (`callerCanReadDeal`), and the Activity and its links are saved as the caller, so their own
+     * entity permissions decide the write.
+     */
+    public static readonly AuthorizesCaller = true;
+
     protected async InternalRunAction(params: RunActionParams): Promise<ActionResultSimple> {
         try {
             return await this.log(params);
@@ -93,6 +155,36 @@ export class LogActivityAction extends BaseAction {
         }
         if (!title) {
             return { Success: false, ResultCode: 'BAD_INPUT', Message: 'A subject is required.' };
+        }
+        if (!UUID.test(dealID)) {
+            return { Success: false, ResultCode: 'BAD_INPUT', Message: `'${dealID}' is not a deal ID.` };
+        }
+
+        /**
+         * WHO GETS LINKED IS NOW THE BROWSER'S CHOICE (#408), so every ID it names is checked here, before
+         * anything is written: well-formed, a Person or an Organization, and readable by the caller. A bad
+         * entry refuses the whole call and is named; it is never dropped quietly.
+         */
+        const chosen = readParties(params);
+        if (chosen.Refusal !== null) {
+            return { Success: false, ResultCode: 'BAD_INPUT', Message: chosen.Refusal };
+        }
+
+        /**
+         * THE CALLER MUST BE ABLE TO SEE THE DEAL (and any chosen parties).
+         * When `Parties` are supplied, batch Deal + Person + Organization into ONE `RunViews` call
+         * instead of sequential `RunView` -> `RunViews` round trips.
+         */
+        const access = await this.verifyCallerReadAccess(dealID, chosen.Parties, params.ContextUser);
+        if (!access.DealReadable) {
+            return { Success: false, ResultCode: 'NOT_FOUND', Message: 'No deal you can see has that ID.' };
+        }
+        if (access.FirstUnreadableParty) {
+            return {
+                Success: false,
+                ResultCode: 'NOT_FOUND',
+                Message: `No ${access.FirstUnreadableParty.Kind.toLowerCase()} you can see has the ID '${access.FirstUnreadableParty.RecordID}'.`,
+            };
         }
 
         /**
@@ -143,11 +235,14 @@ export class LogActivityAction extends BaseAction {
                 Status: 'Logged',
                 Source: 'Manual',
                 /**
-                 * TRUE, which is the point of routing through the service. The deal's account and primary
-                 * contact become participants -- "where relevant to the account and contact" (S-US9) -- and
-                 * the pane's own version attached neither.
+                 * Without `Parties` (any caller before #408): TRUE, so the deal's account and primary contact
+                 * become participants -- "where relevant to the account and contact" (S-US9).
+                 *
+                 * With `Parties`: FALSE, and the list is exactly what gets linked. The compose form sends the
+                 * deal's own account and contact itself, ticked or not, so unticking one really drops it.
                  */
-                IncludeDealParties: true,
+                IncludeDealParties: chosen.Parties === null,
+                Parties: chosen.Parties?.map((p) => ({ ...p, Role: 'Participant' as const })),
             },
             Metadata.Provider,
             params.ContextUser,
@@ -170,6 +265,51 @@ export class LogActivityAction extends BaseAction {
             Message: `Logged ${code} with ${result.LinkCount} link(s).`
                 + (result.Issues.length ? ` Notes: ${result.Issues.join(' | ')}` : ''),
         };
+    }
+
+    /**
+     * Verifies caller read access to the deal and (when supplied) every chosen party.
+     * Batches Deal + Person + Organization into a single `RunViews` round trip when parties are
+     * present; runs a single `RunView` for the deal when no parties are supplied.
+     */
+    private async verifyCallerReadAccess(
+        dealID: string,
+        parties: ChosenParty[] | null,
+        contextUser: UserInfo,
+    ): Promise<{ DealReadable: boolean; FirstUnreadableParty: ChosenParty | null }> {
+        const dealParam = {
+            EntityName: E_DEAL,
+            ExtraFilter: `ID = '${dealID}'`,
+            ResultType: 'simple' as const,
+            Fields: ['ID'],
+        };
+        if (!parties || parties.length === 0) {
+            const dealRes = await new RunView().RunView<{ ID: string }>(dealParam, contextUser);
+            return {
+                DealReadable: dealRes.Success && (dealRes.Results ?? []).length > 0,
+                FirstUnreadableParty: null,
+            };
+        }
+
+        const inList = (kind: ChosenParty['Kind']): string =>
+            parties.filter((p) => p.Kind === kind).map((p) => `'${p.RecordID}'`).join(', ') || 'NULL';
+        const [dealRes, people, orgs] = await new RunView().RunViews(
+            [
+                dealParam,
+                { EntityName: E_PERSON, ExtraFilter: `ID IN (${inList('Person')})`, ResultType: 'simple', Fields: ['ID'] },
+                { EntityName: E_ORGANIZATION, ExtraFilter: `ID IN (${inList('Organization')})`, ResultType: 'simple', Fields: ['ID'] },
+            ],
+            contextUser,
+        );
+        const dealReadable = dealRes?.Success === true && (dealRes.Results ?? []).length > 0;
+        if (!dealReadable) {
+            return { DealReadable: false, FirstUnreadableParty: null };
+        }
+        const ids = (r: typeof people, kind: ChosenParty['Kind']): string[] =>
+            r?.Success ? ((r.Results ?? []) as { ID: string }[]).map((row) => `${kind}:${String(row.ID).toLowerCase()}`) : [];
+        const visible = new Set([...ids(people, 'Person'), ...ids(orgs, 'Organization')]);
+        const firstUnreadable = parties.find((p) => !visible.has(`${p.Kind}:${p.RecordID.toLowerCase()}`)) ?? null;
+        return { DealReadable: true, FirstUnreadableParty: firstUnreadable };
     }
 }
 

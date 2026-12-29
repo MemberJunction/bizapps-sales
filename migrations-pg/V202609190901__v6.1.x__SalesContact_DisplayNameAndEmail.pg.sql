@@ -1,27 +1,21 @@
--- ============================================================================
--- PostgreSQL counterpart of migrations/V202609190901__v6.1.x__SalesContact_DisplayNameAndEmail.sql
--- Written by hand from the T-SQL: the application-owned wrapper view, its grants, the
--- DisplayNameAndEmail EntityField row and the single-name-field update. See the T-SQL header for
--- why the column is derived in the view and why it joins vwPeople.
---
--- HOW IT DIFFERS FROM THE T-SQL FILE, AND ONLY HOW
---   * CREATE OR REPLACE VIEW instead of DROP + CREATE. The CodeGen CRUD functions return SETOF
---     vwSalesContacts, so PostgreSQL refuses to drop the view without CASCADE, which would drop
---     them too. The wrapper's columns are the generated view's columns plus one at the end, which
---     is the change CREATE OR REPLACE allows, and the functions keep working.
---   * The role checks become a pg_roles lookup; each grant still runs only for a role that exists.
---   * Length is read from information_schema as in the T-SQL. PostgreSQL types the expression as
---     unbounded text, so the T-SQL's fallback of 1000 is what lands.
--- ============================================================================
+-- @mj-pg-provenance: split-bake v1 source=V202609190901__v6.1.x__SalesContact_DisplayNameAndEmail.sql source-sha256=2bac7aa1ed26bd7045047b2a277276a3e75e95bca7e46d6b7e5410b83ba4b030 mode=baked
+-- =============================================================================
+-- PostgreSQL counterpart of V202609190901__v6.1.x__SalesContact_DisplayNameAndEmail.sql
+-- Replaces vwSalesContacts with the application-owned wrapper view adding
+-- DisplayNameAndEmail, grants SELECT to app roles if present, and registers
+-- DisplayNameAndEmail as the entity's name field.
+-- =============================================================================
+
+SET standard_conforming_strings = on;
 
 CREATE OR REPLACE VIEW __mj_bizappssales."vwSalesContacts"
 AS
 SELECT
     g.*,
     CASE
-        WHEN NULLIF(LTRIM(RTRIM(p."PrimaryEmail")), '') IS NULL
+        WHEN NULLIF(BTRIM(p."PrimaryEmail"), '') IS NULL
             THEN p."DisplayName"
-        ELSE CONCAT(p."DisplayName", ' (', LTRIM(RTRIM(p."PrimaryEmail")), ')')
+        ELSE CONCAT(p."DisplayName", ' (', BTRIM(p."PrimaryEmail"), ')')
     END AS "DisplayNameAndEmail"
 FROM
     __mj_bizappssales."vwSalesContactsGenerated" AS g
@@ -30,24 +24,19 @@ INNER JOIN
   ON
     g."ID" = p."ID";
 
--- Grants, because the T-SQL's DROP discards them; see its comment. CREATE OR REPLACE keeps the
--- existing grants, so these are no-ops on a host that already has them.
-DO $$
+DO $mj$
 BEGIN
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cdp_UI') THEN
-    GRANT SELECT ON __mj_bizappssales."vwSalesContacts" TO "cdp_UI";
-  END IF;
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cdp_Developer') THEN
-    GRANT SELECT ON __mj_bizappssales."vwSalesContacts" TO "cdp_Developer";
-  END IF;
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cdp_Integration') THEN
-    GRANT SELECT ON __mj_bizappssales."vwSalesContacts" TO "cdp_Integration";
-  END IF;
-END $$;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cdp_UI') THEN
+        GRANT SELECT ON __mj_bizappssales."vwSalesContacts" TO "cdp_UI";
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cdp_Developer') THEN
+        GRANT SELECT ON __mj_bizappssales."vwSalesContacts" TO "cdp_Developer";
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cdp_Integration') THEN
+        GRANT SELECT ON __mj_bizappssales."vwSalesContacts" TO "cdp_Integration";
+    END IF;
+END $mj$;
 
--- Register the derived column, and make it the entity's NAME field. See the T-SQL for why this
--- is an explicit INSERT, why Sequence is computed at apply time, and why the three AutoUpdate
--- flags are off.
 INSERT INTO ${mjSchema}."EntityField"
     ("EntityID", "Sequence", "Name", "DisplayName", "Description",
      "Type", "Length", "AllowsNull", "IsVirtual", "IsNameField",
@@ -64,22 +53,21 @@ SELECT
                WHERE c.table_schema = '__mj_bizappssales'
                  AND c.table_name   = 'vwSalesContacts'
                  AND c.column_name  = 'DisplayNameAndEmail'), 1000),
-    TRUE,    -- AllowsNull: a person with no email still has a name, and the expression never fails
-    TRUE,    -- IsVirtual: it exists in the view only
-    TRUE,    -- IsNameField: the entire point
-    FALSE,   -- AllowUpdateAPI: derived, so there is nothing to write back to
-    FALSE,   -- AllowUpdateInView
-    FALSE,   -- IncludeInGeneratedForm: it repeats fields the form already shows
-    FALSE,   -- AutoUpdateIsNameField
-    FALSE,   -- AutoUpdateDisplayName
-    FALSE    -- AutoUpdateDescription
+    TRUE,
+    TRUE,
+    TRUE,
+    FALSE,
+    FALSE,
+    FALSE,
+    FALSE,
+    FALSE,
+    FALSE
 FROM ${mjSchema}."Entity" e
 WHERE e."Name" = 'MJ_BizApps_Sales: Sales Contacts'
   AND NOT EXISTS (
         SELECT 1 FROM ${mjSchema}."EntityField" f
          WHERE f."EntityID" = e."ID" AND f."Name" = 'DisplayNameAndEmail');
 
--- Exactly one name field per entity, asked as "anything that is not this one", as in the T-SQL.
 UPDATE ${mjSchema}."EntityField" f
    SET "IsNameField" = FALSE
   FROM ${mjSchema}."Entity" e

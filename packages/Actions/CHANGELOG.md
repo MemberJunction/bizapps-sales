@@ -1,5 +1,190 @@
 # @mj-biz-apps/sales-actions
 
+## 7.1.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@7.1.0
+
+## 7.0.0
+
+### Major Changes
+
+- 16b8c08: Release BizApps Sales `v7.0.0` for MemberJunction `6.3` (`>=6.3.0-edge.4 <6.4.0`), aligning with upstream BizApps `7.0.0` (`common`, `tasks`, `accounting`, `orders`, and `contracts`), direct-from-`next` release-line configuration, and consolidated MJ 6.3 / PostgreSQL parity migrations and metadata sync.
+
+### Patch Changes
+
+- Updated dependencies [1cbf5a3]
+- Updated dependencies [a905198]
+- Updated dependencies [670d8ec]
+- Updated dependencies [16b8c08]
+- Updated dependencies [58670e0]
+- Updated dependencies [2487fec]
+- Updated dependencies [497d45b]
+- Updated dependencies [c3ced4d]
+- Updated dependencies [5919dcf]
+  - @mj-biz-apps/sales-core-entities-server@7.0.0
+
+## 6.35.0
+
+### Patch Changes
+
+- Updated dependencies [4152e32]
+  - @mj-biz-apps/sales-core-entities-server@6.35.0
+
+## 6.34.3
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.3
+
+## 6.34.2
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.2
+
+## 6.34.1
+
+### Patch Changes
+
+- Updated dependencies [6116bc5]
+- Updated dependencies [da7a6b0]
+  - @mj-biz-apps/sales-core-entities-server@6.34.1
+
+## 6.34.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.0
+
+## 6.33.0
+
+### Patch Changes
+
+- Updated dependencies [bd7548c]
+- Updated dependencies [92683d6]
+  - @mj-biz-apps/sales-core-entities-server@6.33.0
+
+## 6.32.0
+
+### Patch Changes
+
+- Updated dependencies [50d2b85]
+- Updated dependencies [b582eea]
+  - @mj-biz-apps/sales-core-entities-server@6.32.0
+
+## 6.31.1
+
+### Patch Changes
+
+- Updated dependencies [b8bc9c4]
+- Updated dependencies [05f18b5]
+  - @mj-biz-apps/sales-core-entities-server@6.31.1
+
+## 6.31.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.31.0
+
+## 6.30.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.30.0
+
+## 6.29.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.29.0
+
+## 6.28.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.28.0
+
+## 6.27.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.27.0
+
+## 6.26.0
+
+### Patch Changes
+
+- Updated dependencies [a7aff3d]
+  - @mj-biz-apps/sales-core-entities-server@6.26.0
+
+## 6.25.0
+
+### Patch Changes
+
+- Updated dependencies [dde07ee]
+  - @mj-biz-apps/sales-core-entities-server@6.25.0
+
+## 6.24.1
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.24.1
+
+## 6.24.0
+
+### Patch Changes
+
+- Updated dependencies [4a3226a]
+  - @mj-biz-apps/sales-core-entities-server@6.24.0
+
+## 6.23.4
+
+### Patch Changes
+
+- Updated dependencies [3c7b6da]
+  - @mj-biz-apps/sales-core-entities-server@6.23.4
+
+## 6.23.3
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.23.3
+
+## 6.23.2
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.23.2
+
+## 6.23.1
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.23.1
+
+## 6.23.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.23.0
+
+## 6.22.1
+
+### Patch Changes
+
+- Updated dependencies [9e6d67e]
+  - @mj-biz-apps/sales-core-entities-server@6.22.1
+
+## 6.22.0
+
+### Patch Changes
+
+- Updated dependencies [f5dbce2]
+- Updated dependencies [df7d0bb]
+  - @mj-biz-apps/sales-core-entities-server@6.22.0
+
 ## 6.21.0
 
 ### Patch Changes

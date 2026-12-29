@@ -1,5 +1,284 @@
 # @mj-biz-apps/sales-integration-tests
 
+## 7.1.0
+
+### Patch Changes
+
+- Updated dependencies [3b7aa72]
+- Updated dependencies [16e576f]
+  - @mj-biz-apps/sales-entities@7.1.0
+  - @mj-biz-apps/sales-core-entities-server@7.1.0
+  - @mj-biz-apps/sales-server@7.1.0
+
+## 7.0.0
+
+### Patch Changes
+
+- 5919dcf: Raising a deal line's discount now withdraws the line's earlier concession instead of deleting it (golive #403). The earlier Pending or Approved Price/Scope concession is set to Withdrawn, so orders keeps it as a record and counts it toward nothing, and an Account Director, who may record concessions but not delete them, can raise a discount. If orders refuses the withdrawal, the new concession is not recorded and the refusal is returned, instead of being logged while both concessions stayed counted.
+
+  Sales depends on Orders releases containing the `Withdrawn` concession status (introduced in Orders 5.50.0 / Accounting 0.24.0; in v7.0.0 Sales targets Orders `>=7.0.0 <8.0.0` and Accounting `>=7.0.0 <8.0.0`).
+
+- Updated dependencies [1cbf5a3]
+- Updated dependencies [a905198]
+- Updated dependencies [670d8ec]
+- Updated dependencies [3d1863c]
+- Updated dependencies [cde4c0d]
+- Updated dependencies [c30d83e]
+- Updated dependencies [567dd67]
+- Updated dependencies [16b8c08]
+- Updated dependencies [58670e0]
+- Updated dependencies [2487fec]
+- Updated dependencies [497d45b]
+- Updated dependencies [c3ced4d]
+- Updated dependencies [5919dcf]
+  - @mj-biz-apps/sales-core-entities-server@7.0.0
+  - @mj-biz-apps/sales-entities@7.0.0
+  - @mj-biz-apps/sales-server@7.0.0
+
+## 6.35.0
+
+### Patch Changes
+
+- Updated dependencies [4152e32]
+- Updated dependencies [b88f687]
+  - @mj-biz-apps/sales-core-entities-server@6.35.0
+  - @mj-biz-apps/sales-entities@6.35.0
+  - @mj-biz-apps/sales-server@6.35.0
+
+## 6.34.3
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.3
+- @mj-biz-apps/sales-entities@6.34.3
+- @mj-biz-apps/sales-server@6.34.3
+
+## 6.34.2
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.2
+- @mj-biz-apps/sales-entities@6.34.2
+- @mj-biz-apps/sales-server@6.34.2
+
+## 6.34.1
+
+### Patch Changes
+
+- Updated dependencies [6116bc5]
+- Updated dependencies [da7a6b0]
+  - @mj-biz-apps/sales-core-entities-server@6.34.1
+  - @mj-biz-apps/sales-entities@6.34.1
+  - @mj-biz-apps/sales-server@6.34.1
+
+## 6.34.0
+
+### Patch Changes
+
+- Updated dependencies [7846ada]
+  - @mj-biz-apps/sales-entities@6.34.0
+  - @mj-biz-apps/sales-core-entities-server@6.34.0
+  - @mj-biz-apps/sales-server@6.34.0
+
+## 6.33.0
+
+### Patch Changes
+
+- Updated dependencies [af98090]
+- Updated dependencies [bd7548c]
+- Updated dependencies [92683d6]
+- Updated dependencies [ec48344]
+  - @mj-biz-apps/sales-entities@6.33.0
+  - @mj-biz-apps/sales-core-entities-server@6.33.0
+  - @mj-biz-apps/sales-server@6.33.0
+
+## 6.32.0
+
+### Minor Changes
+
+- b582eea: Post-go-live sales consolidation:
+  - Enforce single-holder (`AllowsMultiplePerDeal = 0`) and employee-only owner (`IsOwnerRole = 1`) rules on `DealTeamMember` saves, and clear `Deal.OwnerEmployeeID` when the owner row is deactivated.
+  - Record deal close and reopen transitions in the activity timeline, verify `DealID` existence in `ActivityWriterService.LogActivity`, and refusal-check `PeriodEnd < PeriodStart` in `RunSalesForecastSnapshotAction`.
+  - Show `WeightedAmount` on open deals and hide it on closed deals, differentiate close-stamp refusal hints (`ActualCloseDate` vs `ClosedAt`/`ClosedByUserID`), preserve the current inactive closing status in the status dropdown, and lock non-carve-out fields across all form panels when a deal is closed.
+  - Align dashboard, win-rate, bookings, forecast, involvement, and unconfirmed-won-order queries on `CalendarDayIn` (`BusinessTimeZone()`) and `DealStatusType` flags, format pipeline view `Amount` as currency, and compare board idle days by calendar day.
+  - Auto-number `DealPaymentSchedule.DisplayOrder` on insert, guard `MJSDealSchedulePanel.readRows` against out-of-order replies, and flag discounted line cards as `Discount not covered` when an earlier approval covers less than orders' current priced discount.
+
+### Patch Changes
+
+- Updated dependencies [2565036]
+- Updated dependencies [50d2b85]
+- Updated dependencies [483cb76]
+- Updated dependencies [b582eea]
+  - @mj-biz-apps/sales-entities@6.32.0
+  - @mj-biz-apps/sales-core-entities-server@6.32.0
+  - @mj-biz-apps/sales-server@6.32.0
+
+## 6.31.1
+
+### Patch Changes
+
+- Updated dependencies [b8bc9c4]
+- Updated dependencies [05f18b5]
+  - @mj-biz-apps/sales-core-entities-server@6.31.1
+  - @mj-biz-apps/sales-entities@6.31.1
+  - @mj-biz-apps/sales-server@6.31.1
+
+## 6.31.0
+
+### Patch Changes
+
+- Updated dependencies [99e202b]
+- Updated dependencies [4cb29a0]
+- Updated dependencies [37983bb]
+  - @mj-biz-apps/sales-entities@6.31.0
+  - @mj-biz-apps/sales-core-entities-server@6.31.0
+  - @mj-biz-apps/sales-server@6.31.0
+
+## 6.30.0
+
+### Patch Changes
+
+- Updated dependencies [11e699f]
+  - @mj-biz-apps/sales-entities@6.30.0
+  - @mj-biz-apps/sales-core-entities-server@6.30.0
+  - @mj-biz-apps/sales-server@6.30.0
+
+## 6.29.0
+
+### Patch Changes
+
+- Updated dependencies [00c22d3]
+  - @mj-biz-apps/sales-entities@6.29.0
+  - @mj-biz-apps/sales-core-entities-server@6.29.0
+  - @mj-biz-apps/sales-server@6.29.0
+
+## 6.28.0
+
+### Patch Changes
+
+- Updated dependencies [8be0442]
+- Updated dependencies [acb1c0a]
+  - @mj-biz-apps/sales-entities@6.28.0
+  - @mj-biz-apps/sales-core-entities-server@6.28.0
+  - @mj-biz-apps/sales-server@6.28.0
+
+## 6.27.0
+
+### Patch Changes
+
+- Updated dependencies [edf5a94]
+  - @mj-biz-apps/sales-entities@6.27.0
+  - @mj-biz-apps/sales-core-entities-server@6.27.0
+  - @mj-biz-apps/sales-server@6.27.0
+
+## 6.26.0
+
+### Patch Changes
+
+- Updated dependencies [a7aff3d]
+- Updated dependencies [ede0517]
+- Updated dependencies [24c0b46]
+  - @mj-biz-apps/sales-core-entities-server@6.26.0
+  - @mj-biz-apps/sales-entities@6.26.0
+  - @mj-biz-apps/sales-server@6.26.0
+
+## 6.25.0
+
+### Patch Changes
+
+- Updated dependencies [dde07ee]
+- Updated dependencies [73e4527]
+- Updated dependencies [c983e92]
+  - @mj-biz-apps/sales-core-entities-server@6.25.0
+  - @mj-biz-apps/sales-entities@6.25.0
+  - @mj-biz-apps/sales-server@6.25.0
+
+## 6.24.1
+
+### Patch Changes
+
+- Updated dependencies [b4fca8a]
+  - @mj-biz-apps/sales-entities@6.24.1
+  - @mj-biz-apps/sales-server@6.24.1
+  - @mj-biz-apps/sales-core-entities-server@6.24.1
+
+## 6.24.0
+
+### Patch Changes
+
+- Updated dependencies [da41816]
+- Updated dependencies [1ceea58]
+- Updated dependencies [4a3226a]
+- Updated dependencies [c4808fa]
+- Updated dependencies [c96a138]
+  - @mj-biz-apps/sales-entities@6.24.0
+  - @mj-biz-apps/sales-server@6.24.0
+  - @mj-biz-apps/sales-core-entities-server@6.24.0
+
+## 6.23.4
+
+### Patch Changes
+
+- Updated dependencies [3c7b6da]
+  - @mj-biz-apps/sales-core-entities-server@6.23.4
+  - @mj-biz-apps/sales-entities@6.23.4
+  - @mj-biz-apps/sales-server@6.23.4
+
+## 6.23.3
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.23.3
+- @mj-biz-apps/sales-entities@6.23.3
+- @mj-biz-apps/sales-server@6.23.3
+
+## 6.23.2
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.23.2
+- @mj-biz-apps/sales-entities@6.23.2
+- @mj-biz-apps/sales-server@6.23.2
+
+## 6.23.1
+
+### Patch Changes
+
+- Updated dependencies [f616af3]
+  - @mj-biz-apps/sales-server@6.23.1
+  - @mj-biz-apps/sales-core-entities-server@6.23.1
+  - @mj-biz-apps/sales-entities@6.23.1
+
+## 6.23.0
+
+### Patch Changes
+
+- Updated dependencies [62e89d6]
+  - @mj-biz-apps/sales-entities@6.23.0
+  - @mj-biz-apps/sales-core-entities-server@6.23.0
+  - @mj-biz-apps/sales-server@6.23.0
+
+## 6.22.1
+
+### Patch Changes
+
+- Updated dependencies [9e6d67e]
+  - @mj-biz-apps/sales-entities@6.22.1
+  - @mj-biz-apps/sales-core-entities-server@6.22.1
+  - @mj-biz-apps/sales-server@6.22.1
+
+## 6.22.0
+
+### Patch Changes
+
+- Updated dependencies [f5dbce2]
+- Updated dependencies [a279840]
+- Updated dependencies [7761d34]
+- Updated dependencies [df7d0bb]
+  - @mj-biz-apps/sales-core-entities-server@6.22.0
+  - @mj-biz-apps/sales-entities@6.22.0
+  - @mj-biz-apps/sales-server@6.22.0
+
 ## 6.21.0
 
 ### Patch Changes

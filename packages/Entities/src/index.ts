@@ -38,6 +38,7 @@ export * from './downstream-seams';
  * all apply the same one.
  */
 export * from './product-filter';
+export * from './inherited-subscription-type';
 export * from './term-start';
 
 /**
@@ -52,6 +53,12 @@ export * from './close-lock';
  * stored figures, never a computation. See the file header for why it is no longer a timestamp test.
  */
 export * from './amount-freshness';
+
+/**
+ * Which deal money fields (Amount, MRR, ARR) are copied from the order once the deal has products, and
+ * the refusal for typing one then (golive #485). Shared by the Deal form and `DealEntityServer.Save()`.
+ */
+export * from './order-priced-fields';
 
 /**
  * The refusal a stage event edit or delete gets, shared by `DealStageEventEntityServer` and the Explorer
@@ -74,3 +81,9 @@ export * from './discount-concession.js';
 
 /** Activity vocabulary — shared, because the deal-activity pane needs the codes too. */
 export * from './activities/activity-vocabulary.js';
+
+/** Shared bounded reference & taxonomy engine (`BaseSingleton` + `@RegisterForStartup()`). */
+export * from './sales-engine-base.js';
+
+/** Open-deal lookup helper for a SalesAccount / SalesContact / Person. */
+export * from './open-deals.js';

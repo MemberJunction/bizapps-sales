@@ -3,33 +3,52 @@
  *
  * Replaces the generated `details` dump (one accordion of every column) with:
  *   Overview (exec briefing) · Pipeline · What's being sold · Payment schedule · Account · Commercial
- *   Close · Buying team · Internal team · Motion · Activity · Stage history
+ *   Close · Customer contacts · Internal team · Motion · Activity · Stage history
  *
- * `replacesSectionKey: 'details'` hides the generated field list. `contributionKey` equals each
- * panel's `SectionKey` so left-nav rail items attach. Overview is the only `inclusion: 'Primary'`
- * so it leads; the rest sort into the related band by `sortKey` (descending).
+ * The hero's `replacesSectionKey: 'details'` hides the generated field list. `contributionKey` equals
+ * each panel's `SectionKey` so left-nav rail items attach. Every panel declares `inclusion: 'Primary'`:
+ * MJ 6.2 files a panel at a field slot inside the Details rail item unless it declares an
+ * inclusion, and Primary panels lead the rail in `sortKey` order (descending), so the rail reads
+ * Overview, Pipeline, What's being sold, ... in the order it had before 6.2.
  *
  * @module @mj-biz-apps/sales-ng
  */
-import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation, inject, signal, type DoCheck } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CompositeKey, Metadata, RunView, type EntityInfo, EntitySaveOptions, type RunViewParams } from '@memberjunction/core';
 import { RegisterClassEx } from '@memberjunction/global';
 import { BusinessTimeZoneEngine, FromCalendarDay, ToCalendarDay } from '@mj-biz-apps/common-entities';
 import { PartyFieldComponent, type PartyKind } from '@mj-biz-apps/common-ng';
+import { LoadPaymentScheduleDraft, type PaymentScheduleDraft } from '@mj-biz-apps/orders-entities';
+import {
+    FormatDate,
+    FormatMoney,
+    FormatMoneyInput,
+    MJOMoneyInputDirective,
+    MJOPaymentScheduleEditorComponent,
+    ParseMoneyInput,
+} from '@mj-biz-apps/orders-ng';
+import { MJSPromotePartyDialog, type PromoteKind } from './promote-party-dialog.component';
+import { MJSFieldHelpDirective } from './field-help.component';
+import { DealFieldHelp } from './deal-field-help';
+import { CanCreateEntity } from '../data/promote-party';
 import { BaseFormPanel, BaseFormsModule, type FormContext } from '@memberjunction/ng-base-forms';
 import {
     EntityViewerModule,
     type AfterDataLoadEventArgs,
     type RecordOpenedEvent,
+    type RecordSelectedEvent,
     type ViewRelatedRecordNavigation,
 } from '@memberjunction/ng-entity-viewer';
 import {
     DealEntity,
+    DealMoneyComesFromOrder,
     IsDealCloseStamp,
     IsDealFieldEditableWhileLocked,
+    IsDealOrderPricedField,
     LoadDealStatusOptions,
+    SalesEngineBase,
     type DealStatusOption,
     type SalesCloseDealInput,
     type SalesCloseDealOutput,
@@ -38,15 +57,22 @@ import {
     type SalesReopenDealOutput,
 } from '@mj-biz-apps/sales-entities';
 import { DealActivityTimelineComponent } from '../activities/deal-activity-timeline.component';
+import { LinkedParties, type ActivityLinkFields, type LinkedParty } from '../activities/deal-activity-parties';
 import { RelatedRecordTarget, SyntheticActivityView } from '../pages/deal-views';
 import { MJS_ENTITIES, MJS_FOREIGN_ENTITIES } from '../data/entity-names';
 import {
+    CHOOSE_PIPELINE_MESSAGE,
+    CompanyDefaultPipeline,
+    CompanyHasPipeline,
     CompanyLabel,
     InitialCompanyID,
+    NoPipelineMessage,
     OrderPipelinesByCompany,
     PipelineCompanies,
     PipelineLabel,
+    PipelineServesCompany,
     PipelinesForCompany,
+    PIPELINE_LINK_ORDER,
     type CompanyPipeline,
     type PipelineCompany,
 } from '../data/company-pipelines';
@@ -55,10 +81,20 @@ import { MJSDealLineCardsComponent } from './deal-line-cards.component';
 import { BusinessDayOf, DealCloseDay } from './deal-close-day';
 import { WeightedAmount } from './deal-weighted-amount';
 import { FormatDealMoney } from './deal-money';
+import { DealDay, MJSDayPipe } from './deal-day';
+import {
+    DealOrderScheduleGapSentence,
+    DealOrderScheduleRows,
+    type DealOrderScheduleFormat,
+    type DealOrderScheduleRow,
+} from './deal-order-schedule';
 import { StageMoveHintsFor, type StageDefaults, type StageMoveHints } from './deal-stage-preview';
 import { IsFieldReadable } from './field-readable';
+import { DealContactsSummary, type DealContactSummaryPart } from './deal-contacts-summary';
 import { SelectableStages } from '../data/selectable-stages';
 import { BillComCustomerWarning, CheckBillComCustomer } from '../data/billcom-customer';
+import type { DealFormLockState } from '../custom/deal-form.component';
+import { SalesSettings } from '../data/sales-settings';
 
 const E = MJS_ENTITIES.Deal;
 
@@ -81,6 +117,14 @@ export interface LossReasonOption {
  * way to find out the table was never seeded.
  */
 async function LoadLossReasons(): Promise<LossReasonOption[]> {
+    const engine = SalesEngineBase.Instance;
+    if (await engine.EnsurePropertyLoaded('_LossReasons')) {
+        return engine.ActiveLossReasons.map((r) => ({
+            ID: String(r.ID),
+            Name: String(r.Name),
+            RequiresNotes: r.RequiresNotes === true,
+        }));
+    }
     const result = await new RunView().RunView<{ ID: string; Name: string; RequiresNotes: boolean }>({
         EntityName: E_LOSS_REASON,
         ExtraFilter: 'IsActive = 1',
@@ -120,8 +164,12 @@ async function LoadEmployees(): Promise<EmployeeOption[] | null> {
     return (result.Results ?? []).map((e) => ({ ID: String(e.ID), Name: e.FirstLast ?? '(unnamed employee)' }));
 }
 
-/** One pipeline the deal may sit in, with the company it sells as (#327). */
-export type PipelineOption = CompanyPipeline;
+/**
+ * One pipeline the deal may sit in, as served by one of its linked companies (#327), with whether the
+ * pipeline and that link are active: an inactive one is offered only to the deal already in it
+ * (bc-aidp-next-golive#423).
+ */
+export type PipelineOption = CompanyPipeline & { IsActive: boolean; LinkIsActive: boolean };
 
 /**
  * One stage, carrying the pipeline that owns it — the whole point of the list — and the defaults a
@@ -134,7 +182,12 @@ export interface PipelineStageOption extends StageDefaults {
 }
 
 /**
- * Every active pipeline, for the picker that also decides which stages are offered.
+ * Every pipeline, active or not, for the picker that also decides which stages are offered.
+ *
+ * INACTIVE ONES ARE LOADED TOO (bc-aidp-next-golive#423). Deactivating a pipeline takes it off the
+ * picker for new choices, but a deal already in it still has to name it: with active-only rows a won
+ * deal in a retired pipeline showed "—" for its pipeline, and its select fell back to "— choose —".
+ * `PipelineOptions` offers an inactive pipeline only to the deal that sits in it.
  *
  * ORDERED THE WAY THE WORKSPACE ORDERS THEM, which is `DisplayRank` first.
  *
@@ -151,15 +204,49 @@ export interface PipelineStageOption extends StageDefaults {
  * the board use too, so the three lists still agree.
  */
 async function LoadPipelines(): Promise<PipelineOption[]> {
-    const result = await new RunView().RunView<PipelineRow>({
-        EntityName: MJS_ENTITIES.Pipeline,
-        ExtraFilter: 'IsActive = 1',
-        OrderBy: 'DisplayRank ASC, Name ASC',
-        ResultType: 'simple',
-        Fields: ['ID', 'Name', 'Code', 'CompanyID', 'Company', 'IsDefault', 'DisplayRank'],
-    });
-    if (!result?.Success) return [];
-    return OrderPipelinesByCompany((result.Results ?? []).map(ToPipelineOption));
+    const engine = SalesEngineBase.Instance;
+    const [pipelinesReady, linksReady] = await Promise.all([
+        engine.EnsurePropertyLoaded('_Pipelines'),
+        engine.EnsurePropertyLoaded('_PipelineCompanies'),
+    ]);
+    if (pipelinesReady && linksReady) {
+        const pipelineRows: PipelineRow[] = engine.Pipelines.map((p) => ({
+            ID: String(p.ID),
+            Name: String(p.Name),
+            Code: String(p.Code ?? ''),
+            IsDefault: p.IsDefault === true,
+            DisplayRank: Number(p.DisplayRank ?? 0),
+            IsActive: p.IsActive === true,
+        }));
+        const linkRows: PipelineLinkRow[] = engine.PipelineCompanies.map((l) => ({
+            PipelineID: String(l.PipelineID),
+            CompanyID: String(l.CompanyID),
+            Company: l.Company ?? null,
+            IsActive: l.IsActive === true,
+        }));
+        return OrderPipelinesByCompany(ToPipelineOptions(pipelineRows, linkRows));
+    }
+
+    const [pipelines, links] = await new RunView().RunViews([
+        {
+            EntityName: MJS_ENTITIES.Pipeline,
+            OrderBy: 'DisplayRank ASC, Name ASC',
+            ResultType: 'simple',
+            Fields: ['ID', 'Name', 'Code', 'IsDefault', 'DisplayRank', 'IsActive'],
+        },
+        {
+            // Inactive links too, for the same reason as inactive pipelines: a deal on a retired link
+            // still has to show its company.
+            EntityName: MJS_ENTITIES.PipelineCompany,
+            // Oldest link first, so the default company stays the one the default pipeline was first
+            // linked to when it is later linked to every company (see `DefaultCompanyID`).
+            OrderBy: PIPELINE_LINK_ORDER,
+            ResultType: 'simple',
+            Fields: ['PipelineID', 'CompanyID', 'Company', 'IsActive'],
+        },
+    ]);
+    if (!pipelines?.Success || !links?.Success) return [];
+    return OrderPipelinesByCompany(ToPipelineOptions(pipelines.Results as PipelineRow[], links.Results as PipelineLinkRow[]));
 }
 
 /** A pipeline row as `ResultType: 'simple'` returns it. */
@@ -167,22 +254,39 @@ interface PipelineRow {
     ID: string;
     Name: string;
     Code: string;
-    CompanyID: string;
-    Company: string | null;
     IsDefault: boolean;
     DisplayRank: number;
+    IsActive: boolean;
 }
 
-function ToPipelineOption(r: PipelineRow): PipelineOption {
-    return {
-        ID: String(r.ID),
-        Name: String(r.Name),
-        Code: String(r.Code ?? ''),
-        CompanyID: String(r.CompanyID),
-        CompanyName: r.Company ?? null,
-        IsDefault: !!r.IsDefault,
-        DisplayRank: Number(r.DisplayRank ?? 0),
-    };
+/** A `PipelineCompany` row as `ResultType: 'simple'` returns it. */
+interface PipelineLinkRow {
+    PipelineID: string;
+    CompanyID: string;
+    Company: string | null;
+    IsActive: boolean;
+}
+
+/** One option per (pipeline, linked company). A pipeline with no link offers no company, so no option. */
+function ToPipelineOptions(pipelines: readonly PipelineRow[], links: readonly PipelineLinkRow[]): PipelineOption[] {
+    const options: PipelineOption[] = [];
+    for (const r of pipelines) {
+        const id = String(r.ID).toLowerCase();
+        for (const link of links.filter((l) => String(l.PipelineID).toLowerCase() === id)) {
+            options.push({
+                ID: String(r.ID),
+                Name: String(r.Name),
+                Code: String(r.Code ?? ''),
+                CompanyID: String(link.CompanyID),
+                CompanyName: link.Company ?? null,
+                IsDefault: !!r.IsDefault,
+                DisplayRank: Number(r.DisplayRank ?? 0),
+                IsActive: !!r.IsActive,
+                LinkIsActive: !!link.IsActive,
+            });
+        }
+    }
+    return options;
 }
 
 /**
@@ -197,6 +301,18 @@ function ToPipelineOption(r: PipelineRow): PipelineOption {
  * alphabetically -- Discovery, Lost, Negotiation, Proposal, Qualification, Signed.
  */
 async function LoadPipelineStages(): Promise<PipelineStageOption[]> {
+    const engine = SalesEngineBase.Instance;
+    if (await engine.EnsurePropertyLoaded('_PipelineStages')) {
+        return engine.ActivePipelineStages.map((r) => ({
+            ID: String(r.ID),
+            Name: String(r.Name),
+            PipelineID: String(r.PipelineID),
+            Probability: r.Probability == null ? null : Number(r.Probability),
+            ForecastCategoryTypeID: r.ForecastCategoryTypeID ?? null,
+            ForecastCategoryType: r.ForecastCategoryType ?? null,
+            DealStatusTypeID: r.DealStatusTypeID ?? null,
+        }));
+    }
     const result = await new RunView().RunView<{
         ID: string; Name: string; PipelineID: string;
         Probability: number | null; ForecastCategoryTypeID: string | null; ForecastCategoryType: string | null;
@@ -450,8 +566,9 @@ const CLOSE_ACTION_STYLES = `
     }
     .mjs-close-action__start:hover { background: var(--mj-bg-surface-hover); }
     .mjs-close-action__hint { color: var(--mj-text-muted); font-size: 0.78rem; }
-    .mjs-close-action__form { display: flex; flex-direction: column; gap: var(--mj-space-3); max-width: 520px; }
-    .mjs-close-action__row { display: flex; gap: var(--mj-space-4); align-items: center; }
+    .mjs-close-action__form { display: flex; flex-direction: column; gap: var(--mj-space-3); max-width: 520px; width: 100%; }
+    .mjs-close-action__row { display: flex; flex-wrap: wrap; gap: var(--mj-space-2) var(--mj-space-4); align-items: center; }
+    .mjs-close-action__row > label { display: inline-flex; align-items: center; gap: var(--mj-space-1); white-space: nowrap; }
     .mjs-close-action__outcome { border: 0; margin: 0; padding: 0; min-width: 0; }
     .mjs-close-action__legend { padding: 0; margin-bottom: 4px; font-size: 0.78rem; color: var(--mj-text-muted); }
     .mjs-close-action__field { display: flex; flex-direction: column; gap: 4px; }
@@ -470,6 +587,9 @@ const CLOSE_ACTION_STYLES = `
     .mjs-close-action__msg.is-error { color: var(--mj-status-warning); font-weight: 500; }
     .mjs-close-action__issue { font-size: 0.78rem; color: var(--mj-status-warning); }
     .mjs-close-action__note { font-size: 0.78rem; color: var(--mj-text-muted); }
+    @media (max-width: 600px) {
+        .mjs-close-action { padding: var(--mj-space-3) var(--mj-space-4); }
+    }
 `;
 
 /**
@@ -616,6 +736,11 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
      */
     public readonly FieldIdPrefix = `mjs-deal-panel-${++dealFieldPanelInstances}`;
 
+    /** What the help icon beside this field's label says, or null for a field with no icon. */
+    public Help(fieldName: string): string | null {
+        return DealFieldHelp(fieldName);
+    }
+
     /**
      * Whether a `currency` field should be drawn by the panel rather than by `mj-form-field`.
      *
@@ -702,7 +827,17 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
      * it is.
      */
     public FieldTrackKey(f: DealFieldSpec): string {
-        return CREATION_PARTY_CONTACT_FIELDS.includes(f.name) ? `${f.name}:${this.contactRenderKey()}` : f.name;
+        if (CREATION_PARTY_CONTACT_FIELDS.includes(f.name)) {
+            return `${f.name}:${this.contactRenderKey()}`;
+        }
+        // Keyed on its OWN signal, which only a promotion bumps. Choosing an account must NOT rebuild
+        // this field -- that would tear the picker down under the rep mid-pick, which is what
+        // `deal-account-default-contacts` pins. A promotion is the one case where it has to re-read,
+        // because the row it would have shown did not exist when it last rendered.
+        if (f.name === 'AccountID') {
+            return `AccountID:${this.accountRenderKey()}`;
+        }
+        return f.name;
     }
 
     /**
@@ -712,9 +847,128 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
     public readonly AccountDefaultsError = signal<string | null>(null);
     public readonly BillComCustomerWarning = signal<string | null>(null);
     private readonly contactRenderKey = signal(0);
+    /** `protected`: the party panel bumps it when a promotion adds the row the picker could not offer. */
+    protected readonly accountRenderKey = signal(0);
+
+    // ── Reaching a record the picker cannot offer (D-PR2 / D-PR3) ──────────────
+
+    /** Which promotion the dialog is doing; meaningless while `PromoteOpen` is false. */
+    public PromoteKind: PromoteKind = 'Account';
+    public PromoteOpen = false;
+    /** The field the dialog was opened from, so the promoted record lands in the right one. */
+    private promoteField: string | null = null;
+
+    /**
+     * `'account'` for the account field, `'contact'` for either contact field, null for anything
+     * else. Derived from the field's party Kind rather than its name, so a fourth party field added
+     * to the spec list gets the affordance without this method being touched.
+     */
+    public PromotableFieldKind(f: DealFieldSpec): 'account' | 'contact' | null {
+        if (!f.party) return null;
+        const kind = f.party.Kind === 'Organization' ? 'account' : 'contact';
+        // The dialog can promote or CREATE, so offering the route to someone who may do neither sends
+        // them to a server refusal. Same rule as the promote card (D-PR4): promotion rides on the
+        // create permission rather than carrying one of its own.
+        const child = kind === 'account' ? MJS_ENTITIES.SalesAccount : MJS_ENTITIES.SalesContact;
+        return this.CanCreateChild(child) ? kind : null;
+    }
+
+    /** Whether this user may create the child entity. Replaced in tests. */
+    public CanCreateChild: (entityName: string) => boolean = (entityName) => CanCreateEntity(entityName);
+
+    public PromoteLinkFor(f: DealFieldSpec): string {
+        // Names the FIELD the rep is looking at, then where to look and what they can add. The
+        // field's own label is Account, not Sales Account, so the link matching it reads as part of
+        // the field rather than as a sentence about the data model.
+        return this.PromotableFieldKind(f) === 'account'
+            ? "Can't find the Account? Search Organizations / Add Account."
+            : "Can't find the Contact? Search People / Add Contact.";
+    }
+
+    public OpenPromote(f: DealFieldSpec): void {
+        const kind = this.PromotableFieldKind(f);
+        if (!kind) return;
+        this.PromoteKind = kind === 'account' ? 'Account' : 'Contact';
+        this.promoteField = f.name;
+        this.PromoteOpen = true;
+    }
+
+    public ClosePromote(): void {
+        this.PromoteOpen = false;
+        this.promoteField = null;
+    }
+
+    /**
+     * The promoted record's ID IS its Organization's or Person's ID (IsA), so it can be stored
+     * straight into the field the rep opened the dialog from.
+     *
+     * It then runs the SAME field-change path a normal pick runs, rather than re-deriving what
+     * choosing an account means: filling the deal's empty contacts and the Bill.com check both live
+     * there (#254). The account field is re-keyed because the row it would now show did not exist
+     * when it last rendered.
+     */
+    public async OnPromoted(id: string): Promise<void> {
+        const field = this.promoteField;
+        this.PromoteOpen = false;
+        this.promoteField = null;
+        if (!field || !this.Record) return;
+        this.Record.Set(field, id);
+        // RE-KEY WHICHEVER FIELD IT WAS. The reason given for the account field applies just as much
+        // to a contact: the row the picker would now show did not exist when it last rendered, so
+        // without this a contact promoted or created from the dialog can sit blank in its own picker
+        // until the form reloads. `OnFieldValueChange` deliberately does NOT bump these — tearing a
+        // picker down mid-pick is what `deal-account-default-contacts` pins — so a promotion is the
+        // one caller that must.
+        if (field === 'AccountID') {
+            this.accountRenderKey.update((k) => k + 1);
+        } else if (CREATION_PARTY_CONTACT_FIELDS.includes(field)) {
+            this.contactRenderKey.update((k) => k + 1);
+        }
+        await this.OnFieldValueChange({ FieldName: field });
+    }
+
 
     public DrawsOwnMoney(f: DealFieldSpec): boolean {
-        return f.currency === true && !(this.EditMode && this.FieldEditable(f.name));
+        return f.currency === true && !this.EditsOwnMoney(f);
+    }
+
+    /**
+     * Whether a `currency` field is typed into a money box the panel draws (bc-aidp-next-golive#507).
+     *
+     * The shared control edits it as a bare number (`12500`). The money box shows and accepts
+     * `$12,500.00`; it writes through `Record.Set` and the same field-change path the shared control
+     * uses, so dirty tracking and the lock are the record's and the server's, as before.
+     *
+     * A viewer field-level security will not let read the field gets no box: `FieldEditable` does not
+     * ask whether the field is readable, and a blank box would let them type over an amount they
+     * cannot see. The field stays with the read side, where `ShowsMoney` hides it.
+     */
+    public EditsOwnMoney(f: DealFieldSpec): boolean {
+        return f.currency === true && this.EditMode && this.FieldEditable(f.name) && this.FieldReadable(f.name);
+    }
+
+    /** The stored amount for the money box, or null when empty or not readable. */
+    public MoneyAmount(f: DealFieldSpec): number | null {
+        if (!this.FieldReadable(f.name)) return null;
+        const value = this.Record?.Get(f.name) as number | null | undefined;
+        return value === null || value === undefined || !Number.isFinite(Number(value)) ? null : Number(value);
+    }
+
+    /**
+     * Store what was typed in a money box. An emptied box clears the field; text that is not an amount
+     * is put back to what the field holds, so the box never shows something the record does not.
+     */
+    public async OnMoneyChange(f: DealFieldSpec, event: Event): Promise<void> {
+        if (!this.EditsOwnMoney(f)) return;
+        const input = event.target as HTMLInputElement;
+        const typed = ParseMoneyInput(input.value);
+        if (typed === null && input.value.trim() !== '') {
+            input.value = FormatMoneyInput(this.MoneyAmount(f));
+            return;
+        }
+        if (typed === this.MoneyAmount(f)) return;
+        this.Record.Set(f.name, typed);
+        await this.OnFieldValueChange({ FieldName: f.name });
     }
 
     /**
@@ -764,12 +1018,12 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
         /**
          * SERVER-MAINTAINED STAMPS ARE NEVER EDITABLE, on an open deal or a closed one.
          *
-         * Checked BEFORE the lock, because the lock is not the reason: `stampCompanyFromPipeline()`
-         * overwrites a supplied CompanyID from the pipeline's company, and `ownerStampEditRefusal()`
+         * Checked BEFORE the lock, because the lock is not the reason: `ownerStampEditRefusal()`
          * REFUSES a supplied OwnerEmployeeID outright -- the owner comes from the deal team via
-         * `stampOwnerFromTeam()`. Offering either as an editable control invites a rep to choose a
-         * value the save then discards or rejects, which is the "accepts typing, refuses on save"
-         * behaviour golive#206 item 3 exists to delete.
+         * `stampOwnerFromTeam()`. CompanyID is chosen with Company on the Pipeline panel, which offers
+         * only companies linked to a pipeline; a free lookup here would offer any company and the save
+         * would refuse one the pipeline does not serve. Offering either as an editable control invites
+         * the "accepts typing, refuses on save" behaviour golive#206 item 3 exists to delete.
          *
          * They stay RENDERED and keep `link: 'Record'`, so the company and the owner are still
          * visible and still navigable. What goes away is the invitation to type into them.
@@ -777,12 +1031,27 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
         if (this.Fields?.find((f) => f.name === fieldName)?.serverMaintained === true) return false;
         // The close stamps likewise, from the set the entity server refuses writes against (#252).
         if (IsDealCloseStamp(fieldName)) return false;
+        // Amount, MRR and ARR come from the order once the deal has products (golive #485); the save
+        // refuses a typed one by the same rule.
+        if (IsDealOrderPricedField(fieldName) && DealMoneyComesFromOrder(this.persistedAmountIsComputed())) return false;
 
-        const form = this.FormComponent as unknown as { IsLocked?: boolean; IsLost?: boolean } | undefined;
+        const form = this.FormComponent as unknown as Partial<DealFormLockState> | undefined;
         const locked = form?.IsLocked === true;
+        const recordAccountOld = this.Record?.GetFieldByName?.('AccountID')?.OldValue as string | null | undefined;
+        const accountBlank =
+            form?.IsPersistedAccountBlank !== undefined
+                ? form.IsPersistedAccountBlank
+                : this.Record !== undefined && (!recordAccountOld || String(recordAccountOld).trim() === '');
         // The outcome rides along with the lock, from the same resolver, because golive#206 keeps Loss
-        // Notes editable on a LOST deal and frozen on a won one.
-        return !locked || IsDealFieldEditableWhileLocked(fieldName, form?.IsLost === true);
+        // Notes editable on a LOST deal and frozen on a won one; golive#306 keeps Account editable when
+        // the closed deal was saved without one.
+        return !locked || IsDealFieldEditableWhileLocked(fieldName, form?.IsLost === true, accountBlank);
+    }
+
+    /** `AmountIsComputed` as the saved row holds it, which is what the order-priced rule reads. */
+    private persistedAmountIsComputed(): boolean | null {
+        const field = this.Record?.GetFieldByName?.('AmountIsComputed');
+        return (field ? field.OldValue : this.Record?.AmountIsComputed) as boolean | null;
     }
 
     /**
@@ -874,8 +1143,11 @@ const CREATION_PARTY_CONTACT_FIELDS: readonly string[] = ['PrimaryContactID', 'B
  * what this subset existed to arrange for them. *
  * `ExpectedCloseDate` is here because it moved into `PIPELINE_FIELDS` (#252) and was already offered
  * on a new deal from the Commercial panel; leaving it out would have dropped it from creation.
+ *
+ * `LeadSourceTypeID` and `LeadSourceDetail` are here because where a deal came from is known when it
+ * is created. Without them a rep had to save the deal and edit it again just to record its source.
  */
-const CREATION_PIPELINE_FIELDS: readonly string[] = ['DealTypeID', 'ExpectedCloseDate'];
+const CREATION_PIPELINE_FIELDS: readonly string[] = ['DealTypeID', 'ExpectedCloseDate', 'LeadSourceTypeID', 'LeadSourceDetail'];
 
 /**
  * Every field the party panel owns, at module scope rather than as an instance initializer.
@@ -887,7 +1159,7 @@ const CREATION_PIPELINE_FIELDS: readonly string[] = ['DealTypeID', 'ExpectedClos
  */
 const PARTY_FIELDS: readonly DealFieldSpec[] = [
     { name: 'AccountID', type: 'textbox', link: 'Record', party: { Kind: 'Organization', QueryName: 'Sales: Party Lookup Accounts' } },
-    // Derived by stampCompanyFromPipeline() / stampOwnerFromTeam(); see serverMaintained.
+    // CompanyID is set by the Pipeline panel's Company picker; OwnerEmployeeID by stampOwnerFromTeam(). See serverMaintained.
     { name: 'CompanyID', type: 'textbox', link: 'Record', serverMaintained: true },
     { name: 'OwnerEmployeeID', type: 'textbox', link: 'Record', serverMaintained: true },
     { name: 'PrimaryContactID', type: 'textbox', link: 'Record', party: { Kind: 'Person', QueryName: 'Sales: Party Lookup Contacts' } },
@@ -926,7 +1198,7 @@ interface DealFieldSpec {
      */
     noLink?: boolean;
     /**
-     * A MONEY COLUMN: shown formatted as currency when reading, edited as a plain number.
+     * A MONEY COLUMN: shown formatted as currency when reading, and typed into a money box when editing.
      *
      * ── WHY THE PANEL DRAWS THIS ITSELF (bc-aidp-next-golive#259 item 5) ───────────────────────
      *
@@ -940,16 +1212,39 @@ interface DealFieldSpec {
      * renders the read side the way the Status control already renders itself a few hundred lines up
      * — this file's established answer to "the shared control cannot express what this field needs".
      *
-     * EDIT MODE STAYS ON `mj-form-field`, which is the important half. Typing into a formatted string
-     * is a parsing problem nobody asked us to solve, and routing the edit through the shared control
-     * keeps its validation, its lock handling and its dirty tracking rather than reimplementing three
-     * things to change one.
+     * EDITING IS A MONEY BOX the panel draws too (bc-aidp-next-golive#507): orders' `mjoMoneyInput`,
+     * which shows and accepts `$12,500.00`. It writes through `Record.Set`, so validation, the lock
+     * and dirty tracking stay the record's and the server's. Edit mode used to stay on `mj-form-field`,
+     * which shows a bare number.
      */
     currency?: boolean;
 }
 
 const EMPTY_STATE_STYLES =
     '.mjs-deal-empty { margin: 0; padding: var(--mj-space-4) var(--mj-space-5); color: var(--mj-text-muted); }';
+
+/** The lines above the Customer contacts grid: who is already on the deal, and who belongs in the grid. */
+const CONTACTS_HINT_STYLES =
+    '.mjs-deal-hint { margin: 0; padding: var(--mj-space-3) var(--mj-space-5) 0; color: var(--mj-text-muted); font-size: var(--mj-text-sm); }';
+
+/**
+ * The link under a party field that opens the promote dialog. A button, not an anchor: it performs an
+ * action rather than going somewhere, which is also what keeps it reachable by keyboard for free.
+ */
+const PROMOTE_LINK_STYLES = `
+.mjs-promote-link {
+    display: block;
+    margin-top: var(--mj-space-1);
+    padding: 0;
+    background: none;
+    border: 0;
+    font-size: var(--mj-text-sm);
+    color: var(--mj-brand-primary);
+    cursor: pointer;
+    text-align: left;
+}
+.mjs-promote-link:hover { text-decoration: underline; }
+`;
 
 const FIELD_STYLES = `
     .mjs-fields {
@@ -958,7 +1253,18 @@ const FIELD_STYLES = `
         gap: var(--mj-space-4) var(--mj-space-5);
         padding: var(--mj-space-4) var(--mj-space-5);
     }
-    @media (max-width: 720px) { .mjs-fields { grid-template-columns: 1fr; } }
+    /* Slot-mounted panels sit inside two display:contents hosts, so MJ's direct-child flex-shrink: 0
+       selector (.mj-forms-all-panels > *) does not reach their mj-collapsible-panel (#397). */
+    .mj-forms-layout--left-nav .mj-forms-all-panels mj-collapsible-panel:not(.mj-panel--related-entity) {
+        flex-shrink: 0;
+    }
+    @media (max-width: 1024px) { .mjs-fields { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 720px) {
+        .mj-forms-layout--left-nav > .mj-forms-chrome-rail { flex: 0 0 auto; }
+    }
+    @media (max-width: 600px) {
+        .mjs-fields { padding: var(--mj-space-3) var(--mj-space-4); }
+    }
     .mjs-field { min-width: 0; }
     .mjs-field--span { grid-column: 1 / -1; }
     /* The Status control's hints. Previously dw-field__hint, which is defined only in the deal
@@ -975,7 +1281,7 @@ const FIELD_STYLES = `
     .mjs-reopen { display: flex; flex-direction: column; gap: var(--mj-space-2); margin-top: var(--mj-space-2); }
     .mjs-reopen__field { display: flex; flex-direction: column; gap: var(--mj-space-1); font-size: 0.82rem; }
     .mjs-reopen__field textarea { width: 100%; font: inherit; }
-    .mjs-reopen__row { display: flex; gap: var(--mj-space-2); }
+    .mjs-reopen__row { display: flex; flex-wrap: wrap; gap: var(--mj-space-2); }
     .mjs-reopen__confirm {
         border: 1px solid var(--mj-brand-primary); background: var(--mj-brand-primary);
         color: var(--mj-brand-on-primary); border-radius: var(--mj-radius-sm);
@@ -990,9 +1296,19 @@ const FIELD_STYLES = `
     .mjs-reopen__msg.is-error { color: var(--mj-status-warning); font-weight: 500; }
     .mjs-reopen__issue { font-size: 0.78rem; color: var(--mj-status-warning); }
     .mjs-reopen__note { font-size: 0.78rem; color: var(--mj-text-muted); }
-    .mjs-field .mj-forms-field {
-        display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0;
+    /* Label above control, as a two-column grid so a help icon can share the label's line: the label
+       takes the first column, the icon after it the second, and everything else spans both. It was a
+       flex column, in which an icon beside the label would have taken a row of its own. The party
+       field is common's and stacks the same way, so it gets the same grid. The extra class outranks
+       the emulated rule each control ships with, whatever order the stylesheets load in. */
+    .mjs-fields .mjs-field .mj-forms-field, .mjs-fields .mjs-field .bizapps-party-field {
+        display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 0; padding: 0;
     }
+    .mjs-fields .mjs-field .mj-forms-field > :not(.mj-forms-field-label, .mj-forms-field-label-row, mjs-field-help),
+    .mjs-fields .mjs-field .bizapps-party-field > :not(.bizapps-party-field-label, mjs-field-help) {
+        grid-column: 1 / -1;
+    }
+    .mjs-field mjs-field-help, .mjs-fields .mjs-field .bizapps-party-field-create { justify-self: start; }
     .mjs-field .mj-forms-field-label {
         font-size: var(--mj-text-xs); font-weight: 700; letter-spacing: .06em;
         text-transform: uppercase; color: var(--mj-text-muted);
@@ -1067,14 +1383,13 @@ const FIELD_STYLES = `
         sortKey: 200,
         contributionKey: 'overview',
         inclusion: 'Primary',
-        replacesSectionKey: 'details',
     },
 })
 @Component({
     selector: 'mjs-deal-overview-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule],
+    imports: [CommonModule, BaseFormsModule, MJSDayPipe],
     template: `
         <mj-collapsible-panel
             SectionKey="overview"
@@ -1142,7 +1457,11 @@ const FIELD_STYLES = `
                                 <div class="l">Account</div>
                                 <div class="v">
                                     @if (Record.AccountID && G('Account')) {
-                                        <button type="button" class="mjs-ov-link" (click)="OpenAccount($event)">{{ G('Account') }}</button>
+                                        <button type="button" class="mjs-ov-link"
+                                            [mjRecordLink]="Record"
+                                            FieldName="AccountID"
+                                            [HandleClick]="false"
+                                            (click)="OpenAccount($event)">{{ G('Account') }}</button>
                                     } @else { {{ G('Account') || '—' }} }
                                 </div>
                             </div>
@@ -1150,12 +1469,18 @@ const FIELD_STYLES = `
                                 <div class="l">Owner</div>
                                 <div class="v">
                                     @if (Record.OwnerEmployeeID && G('OwnerEmployee')) {
-                                        <button type="button" class="mjs-ov-link" (click)="OpenOwner($event)">{{ G('OwnerEmployee') }}</button>
+                                        <button type="button" class="mjs-ov-link"
+                                            [mjRecordLink]="Record"
+                                            FieldName="OwnerEmployeeID"
+                                            [HandleClick]="false"
+                                            (click)="OpenOwner($event)">{{ G('OwnerEmployee') }}</button>
                                     } @else { {{ G('OwnerEmployee') || 'No owner' }} }
                                 </div>
                             </div>
                             <div><div class="l">Stage</div><div class="v">{{ G('PipelineStage') || '—' }}</div></div>
-                            <div><div class="l">Pipeline</div><div class="v">{{ G('Pipeline') || '—' }}</div></div>
+                            @if (ShowPipelineRow) {
+                                <div><div class="l">Pipeline</div><div class="v">{{ G('Pipeline') || '—' }}</div></div>
+                            }
                             <div><div class="l">Type</div><div class="v">{{ G('DealType') || '—' }}</div></div>
                             <div><div class="l">Selling as</div><div class="v">{{ G('Company') || '—' }}</div></div>
                             <!-- WHY A DEAL WAS LOST is the single most useful thing on a lost deal, and
@@ -1210,7 +1535,7 @@ const FIELD_STYLES = `
                         <header><i class="fa-solid fa-person-walking"></i> Next move</header>
                         <p class="mjs-ov-next">{{ Record.NextStep }}</p>
                         @if (Record.NextStepDate) {
-                            <div class="muted">Due {{ Record.NextStepDate | date: 'd MMM y' : 'UTC' }}
+                            <div class="muted">Due {{ Record.NextStepDate | mjsDay }}
                                 @if (NextStepOverdue) { · overdue }
                             </div>
                         }
@@ -1240,24 +1565,26 @@ const FIELD_STYLES = `
             display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: var(--mj-space-3);
         }
-        @media (max-width: 900px) { .mjs-ov-strip { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 900px) { .mjs-ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .mjs-ov-kpi {
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md); padding: var(--mj-space-3) var(--mj-space-4);
+            min-width: 0;
         }
         .mjs-ov-kpi .l {
             font-size: var(--mj-text-xs); text-transform: uppercase; letter-spacing: .04em;
             color: var(--mj-text-muted); font-weight: 700;
         }
-        .mjs-ov-kpi .v { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; line-height: 1.2; }
+        .mjs-ov-kpi .v { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; line-height: 1.2; overflow-wrap: anywhere; }
         .mjs-ov-kpi .s { color: var(--mj-text-muted); font-size: var(--mj-text-sm); margin-top: 2px; }
         .mjs-ov-kpi[data-tone='warning'] .v { color: var(--mj-status-warning-text); }
         .mjs-ov-kpi[data-tone='success'] .v { color: var(--mj-status-success-text); }
         .mjs-ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mj-space-3); }
-        @media (max-width: 800px) { .mjs-ov-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 800px) { .mjs-ov-grid { grid-template-columns: minmax(0, 1fr); } }
         .mjs-ov-card {
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md); padding: var(--mj-space-3) var(--mj-space-4);
+            min-width: 0;
         }
         .mjs-ov-card--wide { grid-column: 1 / -1; }
         .mjs-ov-card header {
@@ -1265,12 +1592,13 @@ const FIELD_STYLES = `
             font-weight: 700; margin-bottom: var(--mj-space-3); color: var(--mj-text-primary);
         }
         .mjs-ov-card header i { color: var(--mj-brand-primary); width: 1.1rem; text-align: center; }
-        .mjs-ov-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mj-space-3); }
+        .mjs-ov-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mj-space-3); }
+        .mjs-ov-facts > div { min-width: 0; }
         .mjs-ov-facts .l {
             font-size: var(--mj-text-xs); text-transform: uppercase; letter-spacing: .04em;
             color: var(--mj-text-muted); font-weight: 700;
         }
-        .mjs-ov-facts .v { font-weight: 650; margin-top: 2px; }
+        .mjs-ov-facts .v { font-weight: 650; margin-top: 2px; overflow-wrap: anywhere; }
         /* The loss reason carries free-text notes under it, so it takes the full row rather than
            squeezing a sentence into a half-width cell. */
         .mjs-ov-fact--span { grid-column: 1 / -1; }
@@ -1285,6 +1613,12 @@ const FIELD_STYLES = `
         .mjs-ov-link:hover { text-decoration: underline; }
         .mjs-ov-next { margin: 0; font-size: 1.05rem; font-weight: 650; }
         .mjs-ov-empty, .muted { color: var(--mj-text-muted); margin: 0; }
+        @media (max-width: 600px) {
+            .mjs-ov { padding: var(--mj-space-3); }
+            .mjs-ov-kpi { padding: var(--mj-space-2) var(--mj-space-3); }
+            .mjs-ov-kpi .v { font-size: 1.05rem; }
+            .mjs-ov-facts { grid-template-columns: minmax(0, 1fr); }
+        }
     `],
 })
 export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
@@ -1302,6 +1636,14 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
      * initialisers — an absent signal means "not marked", never a throw out of a template binding.
      */
     private readonly businessZoneLoaded = signal(false);
+
+    /** The `HidePipelines` setting. */
+    public readonly HidePipelines = signal(SalesSettings.HidePipelinesIfLoaded);
+
+    /** Whether the overview names the pipeline. `?.()` for the `Object.create` reason given above. */
+    public get ShowPipelineRow(): boolean {
+        return !this.HidePipelines?.();
+    }
 
     /**
      * THE ZONE IS LOADED BEFORE THIS PANEL IS ASKED WHAT DAY IT IS (bc-aidp-next-golive#168).
@@ -1321,8 +1663,12 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
      * BaseFormPanel declares no lifecycle hook, so there is nothing to chain to.
      */
     public async ngOnInit(): Promise<void> {
-        await BusinessTimeZoneEngine.Instance.Config(false);
+        const [, hidePipelines] = await Promise.all([
+            BusinessTimeZoneEngine.Instance.Config(false),
+            SalesSettings.LoadHidePipelines(),
+        ]);
         this.businessZoneLoaded.set(true);
+        this.HidePipelines.set(hidePipelines);
     }
 
     /**
@@ -1352,12 +1698,12 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
         return p == null ? '—' : `${p}%`;
     }
     public get Provenance(): string {
-        if (this.Record?.Amount == null) return 'No amount yet';
-        return this.Record.AmountIsComputed ? 'Priced by Orders' : 'Entered manually';
+        if (this.Record?.Amount == null) return 'Amount not set';
+        return this.Record.AmountIsComputed ? 'Calculated automatically' : 'Entered manually';
     }
     public DateLabel(d: Date | string | null | undefined): string {
         if (!d) return '—';
-        return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        return DealDay(d) || '—';
     }
     public get CloseLabel(): string { return this.DateLabel(this.Record?.ExpectedCloseDate); }
     /**
@@ -1426,12 +1772,12 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
 
     /** Whether the PERSISTED status carries `IsLost`, as the form component resolved it once. */
     public get IsLost(): boolean {
-        return (this.FormComponent as unknown as { IsLost?: boolean } | undefined)?.IsLost === true;
+        return (this.FormComponent as unknown as Partial<DealFormLockState> | undefined)?.IsLost === true;
     }
 
     /** Whether the PERSISTED status carries `IsWon`. */
     public get IsWon(): boolean {
-        return (this.FormComponent as unknown as { IsWon?: boolean } | undefined)?.IsWon === true;
+        return (this.FormComponent as unknown as Partial<DealFormLockState> | undefined)?.IsWon === true;
     }
 
     /** "Outcome" once there is one; "Forecast" while the deal can still move. */
@@ -1601,24 +1947,37 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
     // Overview is an exec briefing and stays the lead for a SAVED deal, which is what it is for;
     // on a record with no data it is a page of blanks the user has to look past to find where
     // typing starts. This is the first panel that asks for anything.
-    metadata: { entity: E, slot: 'after-fields', sortKey: 90, contributionKey: 'pipeline', leadsWhenUnsaved: true },
+    metadata: { entity: E, slot: 'after-fields', sortKey: 90, contributionKey: 'pipeline', leadsWhenUnsaved: true, inclusion: 'Primary' },
 })
 @Component({
     selector: 'mjs-deal-pipeline-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, FormsModule, BaseFormsModule, PartyFieldComponent],
-    styles: [FIELD_STYLES],
+    imports: [CommonModule, FormsModule, BaseFormsModule, MJSFieldHelpDirective, PartyFieldComponent, MJSPromotePartyDialog],
+    styles: [FIELD_STYLES, PROMOTE_LINK_STYLES],
     template: `
-        <mj-collapsible-panel SectionKey="pipeline" SectionName="Pipeline" Icon="fa-solid fa-diagram-project"
+        <mj-collapsible-panel SectionKey="pipeline" [SectionName]="HidePipelines() ? 'Stage' : 'Pipeline'" Icon="fa-solid fa-diagram-project"
             [Form]="FormComponent" [FormContext]="FormContext">
             <div class="mjs-fields">
                 @for (f of Fields; track FieldTrackKey(f)) {
-                    <div class="mjs-field" [class.mjs-field--span]="f.span" [attr.data-field]="f.name">
+                    <div class="mjs-field" [class.mjs-field--span]="f.span" [attr.data-field]="f.name" [mjsFieldHelp]="Help(f.name)">
                         @if (f.party) {
                             <bizapps-party-field [Record]="Record" [FieldName]="f.name" [Kind]="f.party.Kind" [QueryName]="f.party.QueryName"
                                 [EditMode]="EditMode && FieldEditable(f.name)" [FormContext]="FormContext"
+                                [AllowCreate]="false"
                                 (ValueChange)="OnFieldValueChange($event)" (Navigate)="FormComponent.OnFormNavigate($event)"></bizapps-party-field>
+                            @if (EditMode && FieldEditable(f.name) && PromotableFieldKind(f)) {
+                                <!-- The picker only offers organizations and people that ALREADY have a
+                                     sales row, because it cannot mark a row unselectable (PL1/PL3). This
+                                     is the way to the ones it leaves out, so the rep reaches the existing
+                                     record instead of creating a second one (golive#259). -->
+                                <!-- A STATIC testid, scoped by the enclosing data-field. Built as
+                                     'deal-promote-' + kind it was greppable by nobody and invisible to
+                                     assert-harness-selectors, which collects literal data-testid only. -->
+                                <button type="button" class="mjs-promote-link"
+                                        data-testid="deal-promote-party"
+                                        (click)="OpenPromote(f)">{{ PromoteLinkFor(f) }}</button>
+                            }
                         } @else {
                             <mj-form-field [Record]="Record" [ShowLabel]="true" [FieldName]="f.name" [Type]="f.type"
                                 [EditMode]="EditMode && FieldEditable(f.name)" [FormContext]="FormContext" [LinkType]="f.link ?? 'None'"
@@ -1650,17 +2009,22 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
                      Pipeline is here too because choosing one chooses which stages exist; a plain
                      binding gives nowhere to clear a stage that has just become meaningless. The deal
                      workspace has always done both, which is why testers were told to use it. -->
-                <!-- COMPANY FIRST, then its pipelines (#327). Not a field of the deal: the deal's
-                     company is the pipeline's, so this only narrows the Pipeline list, and choosing a
-                     company picks that company's first pipeline. Hidden when one company owns every
-                     pipeline, where it would offer no choice. -->
-                @if (EditMode && FieldEditable('PipelineID') && CompanyOptions.length > 1) {
-                    <div class="mjs-field" data-field="PipelineCompany">
+                <!-- COMPANY FIRST, then its pipelines (#327). Writes Deal.CompanyID and narrows the
+                     Pipeline list to the pipelines linked to that company; a current pipeline the
+                     company does not use moves to its first one. Hidden when one company has every
+                     pipeline, where it would offer no choice and SetPipeline fills the company.
+                     With pipelines hidden (the HidePipelines setting) this is the only choice: the
+                     company's default pipeline follows it, and the Pipeline control below is gone. -->
+                @if (EditMode && FieldEditable('PipelineID') && ShowCompanyPicker) {
+                    <div class="mjs-field" data-field="PipelineCompany" [mjsFieldHelp]="Help('PipelineCompany')">
                         <div class="mj-forms-field mj-forms-field--editing">
                             <label class="mj-forms-field-label" [attr.for]="FieldIdPrefix + '-company'">Company</label>
                             <select [id]="FieldIdPrefix + '-company'" [ngModel]="SelectedCompanyID" data-testid="deal-pipeline-company"
                                     (ngModelChange)="SetCompany($event)"
                                     [compareWith]="CompareID">
+                                @if (!CompanyIsListed) {
+                                    <option [ngValue]="Record.CompanyID" disabled>{{ DealCompanyName ?? 'Current company' }} (no pipeline)</option>
+                                }
                                 @for (c of CompanyOptions; track c.CompanyID) {
                                     <option [ngValue]="c.CompanyID">{{ CompanyText(c) }}</option>
                                 }
@@ -1668,8 +2032,16 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
                         </div>
                     </div>
                 }
+                <!-- Says why the deal has no pipeline and what to do, before a save refuses it. The
+                     save's own refusal says the same, through DealFormComponentExtended. -->
+                @if (NoPipelineHint; as hint) {
+                    <div class="mjs-hint mjs-hint--warning" role="status" data-testid="deal-no-pipeline-hint">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ hint }}
+                    </div>
+                }
 
-                <div class="mjs-field" data-field="PipelineID">
+                @if (!HidePipelines()) {
+                <div class="mjs-field" data-field="PipelineID" [mjsFieldHelp]="Help('PipelineID')">
                     <!-- The editing modifier class is MJ's own marker for a field it is currently
                          letting you edit, and FieldIsEditable in the Explorer harness reads exactly
                          that. A dedicated control that omits it reports frozen while perfectly
@@ -1698,8 +2070,9 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
                         }
                     </div>
                 </div>
+                }
 
-                <div class="mjs-field" data-field="PipelineStageID">
+                <div class="mjs-field" data-field="PipelineStageID" [mjsFieldHelp]="Help('PipelineStageID')">
                     <!-- The editing modifier class is MJ's own marker for a field it is currently
                          letting you edit, and FieldIsEditable in the Explorer harness reads exactly
                          that. A dedicated control that omits it reports frozen while perfectly
@@ -1717,11 +2090,11 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
                                     <option [ngValue]="st.ID">{{ st.Name }}</option>
                                 }
                             </select>
-                            @if (!StageIsEditable) {
+                            @if (!StageIsEditable && !NoPipelineHint) {
                                 <!-- Says which of the two it is. An empty disabled control otherwise
                                      reads as "broken" whether the pipeline is unset or has no stages. -->
                                 <div class="mjs-hint" data-testid="stage-hint">
-                                    {{ Record.PipelineID ? 'This pipeline has no active stages.' : 'Choose a pipeline first.' }}
+                                    {{ Record.PipelineID ? (HidePipelines() ? 'This company has no active stages.' : 'This pipeline has no active stages.') : (HidePipelines() ? 'Choose a company first.' : 'Choose a pipeline first.') }}
                                 </div>
                             }
                         } @else {
@@ -1736,7 +2109,7 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
                      the close running. The deal workspace has never offered them; this brings the form
                      into line with it rather than the other way round. One door, and it is the audited
                      one. -->
-                <div class="mjs-field" data-field="DealStatusTypeID">
+                <div class="mjs-field" data-field="DealStatusTypeID" [mjsFieldHelp]="Help('DealStatusTypeID')">
                     <div class="mj-forms-field">
                         <label class="mj-forms-field-label" [attr.for]="EditMode ? FieldIdPrefix + '-status' : null">Status</label>
                         @if (EditMode) {
@@ -1835,17 +2208,17 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
                                  A CLOSING STATUS, never a list of names: a deployment can rename Won,
                                  and this one already has TWO losing statuses.
 
-                                 AN UNSAVED DEAL GETS ITS OWN HINT: it has no status yet, the server
-                                 gives it an open one on save, and the Close panel offers Close only
-                                 after that first save. -->
-                            @if (!Record.IsSaved) {
-                                <small class="mjs-field__hint">No status yet. The deal saves as open; close it after saving.</small>
-                            } @else if (StatusIsMissing) {
-                                <small class="mjs-field__hint">Missing. This deal's status no longer exists. Pick an open status and save to repair it.</small>
-                            } @else if (CurrentStatusIsClosing && !PendingReopenStatusID) {
-                                <small class="mjs-field__hint">Closed. Pick an open status to reopen it, or use Reopen on the Close panel.</small>
-                            } @else if (!CurrentStatusIsClosing) {
-                                <small class="mjs-field__hint">Open. Pick a closing status to close the deal, or use Close on the Close panel.</small>
+                                 AN UNSAVED DEAL GETS NO HINT: it has no status yet, and the open-deal
+                                 hint would call it open and point at a Close it cannot have before its
+                                 first save. So every hint sits inside the saved-deal block. -->
+                            @if (Record.IsSaved) {
+                                @if (StatusIsMissing) {
+                                    <small class="mjs-field__hint">Missing. This deal's status no longer exists. Pick an open status and save to repair it.</small>
+                                } @else if (CurrentStatusIsClosing && !PendingReopenStatusID) {
+                                    <small class="mjs-field__hint">Closed. Pick an open status to reopen it, or use Reopen on the Close panel.</small>
+                                } @else if (!CurrentStatusIsClosing) {
+                                    <small class="mjs-field__hint">Open. Pick a closing status to close the deal, or use Close on the Close panel.</small>
+                                }
                             }
                         } @else {
                             <div class="mj-forms-field-value">{{ CurrentStatusName || '—' }}</div>
@@ -1876,6 +2249,12 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
                 </div>
             </div>
         </mj-collapsible-panel>
+        @if (PromoteOpen) {
+            <mjs-promote-party-dialog
+                [PromoteKind]="PromoteKind"
+                (PartyChosen)="OnPromoted($event)"
+                (Closed)="ClosePromote()"></mjs-promote-party-dialog>
+        }
     `,
 })
 export class MJSDealPipelinePanel extends MJSDealFieldPanel {
@@ -1895,14 +2274,25 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
     private readonly pipelines = signal<PipelineOption[]>([]);
     private readonly stages = signal<PipelineStageOption[]>([]);
 
+    /** Whether the pipelines have loaded, so an empty list is not read as "no company has a pipeline". `?.` for the `Object.create` suites. */
+    private readonly pipelinesLoaded = signal(false);
+
+    /**
+     * The `HidePipelines` setting. A signal for the reason `statuses` is one. Starts from the engine when
+     * it is already loaded: the form's rail takes this panel's name when it is first built, so a name
+     * that changed only after `ngOnInit` read the setting stayed "Pipeline" there.
+     */
+    public readonly HidePipelines = signal(SalesSettings.HidePipelinesIfLoaded);
+
     public async ngOnInit(): Promise<void> {
         // BaseFormPanel declares no lifecycle hook, so there is nothing to chain to. Angular calls this
         // on the component regardless of whether the base class has one.
         const settled = await Promise.allSettled([
-            LoadDealStatusOptions(),
+            LoadDealStatusOptions(undefined, this.Record?.DealStatusTypeID),
             LoadLossReasons(),
             LoadPipelines(),
             LoadPipelineStages(),
+            SalesSettings.LoadHidePipelines(),
         ]);
         const valueOf = <T>(r: PromiseSettledResult<T>): T | null =>
             r.status === 'fulfilled' ? r.value : null; // vocabulary-grep-allow: PromiseSettledResult discriminant, not a domain status
@@ -1919,10 +2309,13 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
         const loadedStages = valueOf(settled[3] as PromiseSettledResult<PipelineStageOption[]>);
         if (loadedPipelines) {
             this.pipelines.set(loadedPipelines);
+            this.pipelinesLoaded?.set(true);
         }
         if (loadedStages) {
             this.stages.set(loadedStages);
         }
+        this.HidePipelines.set(valueOf(settled[4] as PromiseSettledResult<boolean>) ?? false);
+        this.FillDefaultPipeline();
 
         if (!loadedStatuses || !loadedReasons || !loadedPipelines || !loadedStages) {
             this.ActionFailed = true;
@@ -1934,26 +2327,102 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
 
     /** The selected company's pipelines, in picker order (#327). */
     public get PipelineOptions(): PipelineOption[] {
-        return PipelinesForCompany(this.pipelines(), this.SelectedCompanyID);
+        return PipelinesForCompany(this.offeredPipelines, this.SelectedCompanyID);
     }
 
-    /** Every company that owns a pipeline, default company first. */
+    /** Every company with a pipeline linked to it, default company first. */
     public get CompanyOptions(): PipelineCompany[] {
-        return PipelineCompanies(this.pipelines());
+        return PipelineCompanies(this.offeredPipelines);
+    }
+
+    /** Whether the deal's company is in the Company list, which holds only companies with a pipeline. */
+    public get CompanyIsListed(): boolean {
+        const id = this.Record?.CompanyID;
+        return !id || CompanyHasPipeline(this.offeredPipelines, id);
     }
 
     /**
-     * The current pipeline's company, else the default company. Derived rather than stored: choosing a
-     * company also chooses its pipeline, so the pipeline always says which company is selected.
+     * The Company picker shows when there is a choice to make: several companies, or a deal whose company
+     * has no pipeline while another company has one. Without the second, a deal on a company with no
+     * pipeline could not be moved off it when only one other company has a pipeline.
      */
-    public get SelectedCompanyID(): string | null {
-        return InitialCompanyID(this.pipelines(), this.Record?.PipelineID ?? null);
+    public get ShowCompanyPicker(): boolean {
+        return this.CompanyOptions.length > 1 || (!this.CompanyIsListed && this.CompanyOptions.length > 0);
     }
 
-    /** Moves the deal to the company's first pipeline, which clears a stage the old one owned. */
+    /** The deal's company name, from the deal or the pipeline links; null when neither has it. */
+    public get DealCompanyName(): string | null {
+        const id = this.Record?.CompanyID ?? null;
+        const listed = this.CompanyOptions.find((c) => c.CompanyID.toLowerCase() === String(id ?? '').toLowerCase());
+        return this.Record?.Company || listed?.CompanyName || null;
+    }
+
+    /**
+     * Why the deal has no pipeline, when that is something other than an unmade choice in a visible
+     * Pipeline field: its company has none, no company has one, or pipelines are hidden. Null while the
+     * deal has a pipeline, outside edit mode, and until the pipelines load.
+     */
+    public get NoPipelineHint(): string | null {
+        if (!this.Record || this.Record.PipelineID || !this.EditMode || !this.pipelinesLoaded?.()) return null;
+        const companyID = this.Record.CompanyID || null;
+        const message = NoPipelineMessage({
+            HidePipelines: this.HidePipelines(),
+            CompanyID: companyID,
+            CompanyName: companyID ? this.DealCompanyName : null,
+            CompanyHasPipeline: CompanyHasPipeline(this.offeredPipelines, companyID),
+            OtherCompanyHasPipeline: this.CompanyOptions.some((c) => c.CompanyID.toLowerCase() !== String(companyID ?? '').toLowerCase()),
+        });
+        return message === CHOOSE_PIPELINE_MESSAGE ? null : message;
+    }
+
+    /**
+     * The active pipelines on active links, plus the deal's own pipeline and company when either is
+     * retired (bc-aidp-next-golive#423).
+     */
+    private get offeredPipelines(): PipelineOption[] {
+        const id = String(this.Record?.PipelineID ?? '').toLowerCase();
+        const company = String(this.Record?.CompanyID ?? '').toLowerCase();
+        const isDealsOwn = (p: PipelineOption): boolean =>
+            !!id && p.ID.toLowerCase() === id && p.CompanyID.toLowerCase() === company;
+        return this.pipelines().filter((p) => (p.IsActive && p.LinkIsActive) || isDealsOwn(p));
+    }
+
+    /**
+     * The deal's company, else the default company. The company is the rep's choice and is chosen
+     * first; a pipeline serves several companies, so it cannot say which one is selected.
+     */
+    public get SelectedCompanyID(): string | null {
+        return InitialCompanyID(this.offeredPipelines, this.Record?.CompanyID ?? null);
+    }
+
+    /**
+     * Puts a deal with no pipeline on the selected company's default pipeline, writing that company too.
+     *
+     * A new deal opened with the default company showing in the Company picker and an empty Pipeline, so
+     * the rep had to choose a pipeline the company already implied. Keyed on the absent pipeline rather
+     * than on newness, as `company-from-pipeline.ts` explains for the company.
+     */
+    public FillDefaultPipeline(): void {
+        if (!this.Record || this.Record.PipelineID || !this.EditMode || !this.FieldEditable('PipelineID')) return;
+        const company = this.SelectedCompanyID;
+        if (company) this.SetCompany(company);
+    }
+
+    /**
+     * Sets the deal's company, and moves the deal to the company's default pipeline when its current one
+     * does not serve that company (which clears a stage the old pipeline owned). With pipelines hidden the
+     * deal always moves to the default, since the rep has no other way to choose a pipeline.
+     */
     public SetCompany(companyID: string | null): void {
-        const first = PipelinesForCompany(this.pipelines(), companyID)[0];
-        if (first) this.SetPipeline(first.ID);
+        if (!this.Record || !companyID) return;
+        this.Record.CompanyID = companyID;
+        const fallback = CompanyDefaultPipeline(this.offeredPipelines, companyID);
+        const keep = !this.HidePipelines() && PipelineServesCompany(this.offeredPipelines, this.Record.PipelineID ?? null, companyID);
+        if (fallback && !keep && fallback.ID.toLowerCase() !== String(this.Record.PipelineID ?? '').toLowerCase()) {
+            this.SetPipeline(fallback.ID);
+        }
+        // The Bill.com customer is per company.
+        if (this.Record.AccountID) void this.CheckBillComCustomer();
     }
 
     public PipelineText(pipeline: PipelineOption): string {
@@ -1995,13 +2464,18 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
     /**
      * Choosing a pipeline also chooses which stages exist, so it cannot be a plain field binding.
      *
-     * `CompanyID` is NOT set here. `DealEntityServer` forces it from the pipeline on every save,
-     * ignoring whatever a caller supplies, so writing it here would be stating something this form has
-     * no standing to know.
+     * The deal keeps its company. The picker offers only the selected company's pipelines, so they
+     * agree; the one case they do not is a deal with no company yet (a new deal, or the Company picker
+     * hidden because one company has every pipeline), which takes the selected company.
+     * `DealEntityServer` refuses a company the pipeline is not linked to.
      */
     public SetPipeline(pipelineID: string | null): void {
         if (!this.Record) return;
         this.Record.PipelineID = pipelineID as string;
+        const company = this.SelectedCompanyID;
+        if (!this.Record.CompanyID && company && PipelineServesCompany(this.offeredPipelines, pipelineID, company)) {
+            this.Record.CompanyID = company;
+        }
 
         // A stage from the previous pipeline is meaningless now. Cleared rather than remapped: there
         // is no honest translation from one pipeline's process to another's, which is the same
@@ -2010,7 +2484,7 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
         if (!stages.some((st) => st.ID.toLowerCase() === String(this.Record?.PipelineStageID ?? '').toLowerCase())) {
             this.Record.PipelineStageID = null as unknown as string;
         }
-        // A new pipeline can mean a new selling company, and the Bill.com customer is per company.
+        // The Bill.com check reads the deal's pipeline too.
         if (this.Record.AccountID) void this.CheckBillComCustomer();
     }
 
@@ -2062,7 +2536,9 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
     public get CurrentPipelineName(): string | null {
         const id = String(this.Record?.PipelineID ?? '').toLowerCase();
         if (!id) return null;
-        const pipeline = this.pipelines().find((p) => p.ID.toLowerCase() === id);
+        const company = String(this.Record?.CompanyID ?? '').toLowerCase();
+        const rows = this.pipelines().filter((p) => p.ID.toLowerCase() === id);
+        const pipeline = rows.find((p) => p.CompanyID.toLowerCase() === company) ?? rows[0];
         return pipeline ? PipelineLabel(pipeline) : null;
     }
 
@@ -2108,14 +2584,18 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
      * workspace onto the flag is its own change.
      */
     public get SelectableStatuses(): DealStatusOption[] {
+        // Only ACTIVE statuses may be picked as a target (#461); the deal's own deactivated status row
+        // stays in `statuses()` so `currentStatus`, `CurrentStatusName`, `CurrentStatusIsClosing` and
+        // `StatusIsEditable` still resolve it and let a closed deal in a deactivated status be reopened.
+        const active = this.statuses().filter((s) => s.IsActive !== false);
         // A CLOSED deal may only move to a non-locking status, and that move is a reopen. Offering it
         // another closing status would be neither a close nor a reopen, and the server has no path for it.
         // A deal whose status row is gone may only move to an open one too: the server refuses a close
         // from a status it cannot read (#402).
         if (this.CurrentStatusIsClosing || this.StatusIsMissing) {
-            return this.statuses().filter((s) => !s.LocksDeal);
+            return active.filter((s) => !s.LocksDeal);
         }
-        return this.statuses();
+        return active;
     }
 
     /** The display name of whatever status the deal currently holds. */
@@ -2162,7 +2642,7 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
      * contain -- a DEACTIVATED row still exists, says whether it locks, and stays read-only here.
      */
     public get StatusIsMissing(): boolean {
-        const form = this.FormComponent as unknown as { IsStatusMissing?: boolean } | undefined;
+        const form = this.FormComponent as unknown as Partial<DealFormLockState> | undefined;
         return this.Record?.IsSaved === true && form?.IsStatusMissing === true;
     }
 
@@ -2483,34 +2963,53 @@ const PIPELINE_FIELDS: readonly DealFieldSpec[] = [
         { name: 'DealTypeID', type: 'textbox', link: 'Record' },
         { name: 'ForecastCategoryTypeID', type: 'textbox', link: 'Record' },
         { name: 'Probability', type: 'number' },
+        // The business creation date the deal ages from (#532). Beside the forecast fields, because
+        // aging is read alongside them. NOT a mirror of `__mj_CreatedAt`: that column is the immutable
+        // row stamp, and for an imported deal it holds import day rather than deal day. This one is the
+        // editable business fact, which is why it is offered here at all.
+        //
+        // `datepicker` RENDERS `<input type="date">`, SO EDITING DROPS THE TIME. `mj-form-field` reads
+        // the value through `DateInputValue` (`toISOString().split('T')[0]`) and writes it back through
+        // `OnDateChange` (`new Date('2026-11-04')`, i.e. midnight UTC), so a rep who edits this field
+        // collapses its stored time. Accepted deliberately: the `GETUTCDATE()` default stores full
+        // precision, only a manual edit coarsens it, and aging is day-grained either way. MJ's
+        // form-field has no date+time type on the 6.1 LTS line (its Type union ends at `numerictextbox`)
+        // and this app may not grow a second editable control for a field the shared one already owns.
+        // Revisit when an MJ `datetimepicker` lands.
+        { name: 'CreationDate', type: 'datepicker' },
         // Beside stage and probability, where a rep forecasting the deal looks for it. It sat in
         // Commercial, and a rep who could not find it typed the expected day into Actual Close Date
         // instead (#252). One binding: it is no longer in COMMERCIAL_FIELDS.
         { name: 'ExpectedCloseDate', type: 'datepicker' },
+        // Where the deal came from, with the pipeline fields rather than in Motion, where sales did not
+        // look for it. The detail is the specific event, campaign or person within that channel, free
+        // text carried over from the CRM the deals were imported from.
+        { name: 'LeadSourceTypeID', type: 'textbox', link: 'Record' },
+        { name: 'LeadSourceDetail', type: 'textbox' },
 ];
 
 @RegisterClassEx(BaseFormPanel, {
     key: 'sales:deal-party',
     skipNullKeyWarning: true,
-    metadata: { entity: E, slot: 'after-fields', sortKey: 80, contributionKey: 'party' },
+    metadata: { entity: E, slot: 'after-fields', sortKey: 80, contributionKey: 'party', inclusion: 'Primary' },
 })
 @Component({
     selector: 'mjs-deal-party-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, FormsModule, BaseFormsModule, PartyFieldComponent],
-    styles: [FIELD_STYLES],
+    imports: [CommonModule, FormsModule, BaseFormsModule, MJSFieldHelpDirective, PartyFieldComponent, MJSPromotePartyDialog],
+    styles: [FIELD_STYLES, PROMOTE_LINK_STYLES],
     template: `
         <mj-collapsible-panel SectionKey="party" SectionName="Account &amp; people" Icon="fa-solid fa-building"
             [Form]="FormComponent" [FormContext]="FormContext">
             <div class="mjs-fields">
                 @for (f of Fields; track FieldTrackKey(f)) {
-                    <div class="mjs-field" [class.mjs-field--span]="f.span" [attr.data-field]="f.name">
+                    <div class="mjs-field" [class.mjs-field--span]="f.span" [attr.data-field]="f.name" [mjsFieldHelp]="Help(f.name)">
                         @if (ShowsOwnerPicker(f)) {
                             <!-- THE OWNER IS CHANGED THROUGH THE DEAL TEAM, never typed. The column is a
                                  server-maintained stamp; SetOwner swaps the owner-role team row and the
                                  server derives the stamp from it on save. Saved deals only: a new deal
-                                 takes the account owner by default, and SetOwner reads the team first. -->
+                                 takes its creator as owner by default, and SetOwner reads the team first. -->
                             <div class="mj-forms-field mj-forms-field--editing">
                                 <label class="mj-forms-field-label" for="mjs-deal-owner">{{ OwnerLabel }}</label>
                                 <select id="mjs-deal-owner" data-testid="deal-owner-picker"
@@ -2529,16 +3028,34 @@ const PIPELINE_FIELDS: readonly DealFieldSpec[] = [
                         } @else if (f.party) {
                             <bizapps-party-field [Record]="Record" [FieldName]="f.name" [Kind]="f.party.Kind" [QueryName]="f.party.QueryName"
                                 [EditMode]="EditMode && FieldEditable(f.name)" [FormContext]="FormContext"
+                                [AllowCreate]="false"
                                 (ValueChange)="OnFieldValueChange($event)" (Navigate)="FormComponent.OnFormNavigate($event)"></bizapps-party-field>
+                            @if (EditMode && FieldEditable(f.name) && PromotableFieldKind(f)) {
+                                <!-- The picker only offers organizations and people that ALREADY have a
+                                     sales row, because it cannot mark a row unselectable (PL1/PL3). This
+                                     is the way to the ones it leaves out, so the rep reaches the existing
+                                     record instead of creating a second one (golive#259). -->
+                                <!-- A STATIC testid, scoped by the enclosing data-field. Built as
+                                     'deal-promote-' + kind it was greppable by nobody and invisible to
+                                     assert-harness-selectors, which collects literal data-testid only. -->
+                                <button type="button" class="mjs-promote-link"
+                                        data-testid="deal-promote-party"
+                                        (click)="OpenPromote(f)">{{ PromoteLinkFor(f) }}</button>
+                            }
                         } @else {
                             <mj-form-field [Record]="Record" [ShowLabel]="true" [FieldName]="f.name" [Type]="f.type"
                                 [EditMode]="EditMode && FieldEditable(f.name)" [FormContext]="FormContext" [LinkType]="f.link ?? 'None'"
                                 (ValueChange)="OnFieldValueChange($event)" (Navigate)="FormComponent.OnFormNavigate($event)"></mj-form-field>
                             @if (EditMode && f.name === 'CompanyID') {
-                                <small class="mjs-field__hint" data-testid="deal-company-hint">Set by the pipeline. Change it with Company on the Pipeline panel.</small>
+                                <small class="mjs-field__hint" data-testid="deal-company-hint">Change it with Company, beside the deal's stage.</small>
                             }
                         }
                     </div>
+                }
+                <!-- Where the rest of the people on a deal go (golive#428). Saved deals only: both
+                     sections say "Save the deal first" until then. -->
+                @if (ShowsMorePeoplePointer) {
+                    <small class="mjs-field__hint mjs-field--span" data-testid="deal-party-more-people">Add more customer contacts under Customer contacts. Add colleagues under Internal team.</small>
                 }
                 @if (AccountDefaultsError()) {
                     <div class="mjs-hint" data-testid="account-defaults-error">{{ AccountDefaultsError() }}</div>
@@ -2550,9 +3067,24 @@ const PIPELINE_FIELDS: readonly DealFieldSpec[] = [
                 }
             </div>
         </mj-collapsible-panel>
+        @if (PromoteOpen) {
+            <mjs-promote-party-dialog
+                [PromoteKind]="PromoteKind"
+                (PartyChosen)="OnPromoted($event)"
+                (Closed)="ClosePromote()"></mjs-promote-party-dialog>
+        }
     `,
 })
 export class MJSDealPartyPanel extends MJSDealFieldPanel {
+    /**
+     * The line pointing to Customer contacts and Internal team (golive#428). Saved deals only: until
+     * then both sections say "Save the deal first", and this panel has lent its contact fields to the
+     * Overview. A hint, not a panel body, so it has no empty state of its own.
+     */
+    public get ShowsMorePeoplePointer(): boolean {
+        return this.Record?.IsSaved === true;
+    }
+
     /**
      * Record links on these fields emit `Navigate` from `mj-form-field`. That output must be
      * forwarded to `FormComponent.OnFormNavigate`, which Explorer maps onto
@@ -2598,7 +3130,7 @@ export class MJSDealPartyPanel extends MJSDealFieldPanel {
     /**
      * Whether the owner field renders as the picker rather than as the read-only stamp.
      *
-     * SAVED DEALS ONLY: a new deal takes the account owner by default when it is first saved, and
+     * SAVED DEALS ONLY: a new deal takes its creator as owner by default when it is first saved, and
      * `SetOwner` loads the deal team before changing it. NOT GATED ON THE LOCK: reassigning a rep after
      * close is record-keeping (golive#206), and the server allows it when the team drives the save.
      */
@@ -2658,20 +3190,20 @@ const COMMERCIAL_FIELDS: DealFieldSpec[] = [
 @RegisterClassEx(BaseFormPanel, {
     key: 'sales:deal-commercial',
     skipNullKeyWarning: true,
-    metadata: { entity: E, slot: 'after-fields', sortKey: 70, contributionKey: 'commercial' },
+    metadata: { entity: E, slot: 'after-fields', sortKey: 70, contributionKey: 'commercial', inclusion: 'Primary' },
 })
 @Component({
     selector: 'mjs-deal-commercial-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule],
+    imports: [CommonModule, BaseFormsModule, MJSFieldHelpDirective, MJOMoneyInputDirective],
     styles: [FIELD_STYLES],
     template: `
         <mj-collapsible-panel SectionKey="commercial" SectionName="Commercial" Icon="fa-solid fa-coins"
             [Form]="FormComponent" [FormContext]="FormContext">
             <div class="mjs-fields">
                 @for (f of Fields; track f.name) {
-                    <div class="mjs-field" [class.mjs-field--span]="f.span" [attr.data-field]="f.name">
+                    <div class="mjs-field" [class.mjs-field--span]="f.span" [attr.data-field]="f.name" [mjsFieldHelp]="Help(f.name)">
                         @if (DrawsOwnMoney(f)) {
                             <!-- Read-only money. See DealFieldSpec.currency for why this is not
                                  mj-form-field; the class names are the shared control's own, so the
@@ -2682,6 +3214,15 @@ const COMMERCIAL_FIELDS: DealFieldSpec[] = [
                                     <span class="mj-forms-field-value mjs-field__money">{{ MoneyValue(f) }}</span>
                                 </div>
                             }
+                        } @else if (EditsOwnMoney(f)) {
+                            <!-- Editable money: a box that shows and accepts $12,500.00, as the order
+                                 form's do (bc-aidp-next-golive#507). The class names are the shared
+                                 control's, so the row sits with the ones around it. -->
+                            <div class="mj-forms-field mj-forms-field--editing">
+                                <label class="mj-forms-field-label" [attr.for]="FieldIdPrefix + '-' + f.name">{{ MoneyLabel(f) }}</label>
+                                <input type="text" mjoMoneyInput class="mj-forms-field-input mjs-field__money" placeholder="$0.00"
+                                    [id]="FieldIdPrefix + '-' + f.name" [mjoMoneyValue]="MoneyAmount(f)" (change)="OnMoneyChange(f, $event)" />
+                            </div>
                         } @else {
                             <mj-form-field [Record]="Record" [ShowLabel]="true" [FieldName]="f.name" [Type]="f.type"
                                 [EditMode]="EditMode && FieldEditable(f.name)" [FormContext]="FormContext" [LinkType]="f.link ?? 'None'"
@@ -2700,7 +3241,7 @@ export class MJSDealCommercialPanel extends MJSDealFieldPanel {
 @RegisterClassEx(BaseFormPanel, {
     key: 'sales:deal-lines',
     skipNullKeyWarning: true,
-    metadata: { entity: E, slot: 'after-related', sortKey: 89, contributionKey: 'lines' },
+    metadata: { entity: E, slot: 'after-related', sortKey: 89, contributionKey: 'lines', inclusion: 'Primary' },
 })
 @Component({
     selector: 'mjs-deal-lines-panel',
@@ -2789,7 +3330,7 @@ export class MJSDealLinesPanel extends BaseFormPanel<DealEntity> {
     }
 
     public get IsLocked(): boolean {
-        return (this.FormComponent as unknown as { IsLocked?: boolean } | undefined)?.IsLocked === true;
+        return (this.FormComponent as unknown as Partial<DealFormLockState> | undefined)?.IsLocked === true;
     }
 
     /** The line count, for the section badge, after each load of the cards. */
@@ -2899,7 +3440,7 @@ export class MJSDealLinesPanel extends BaseFormPanel<DealEntity> {
             );
             return;
         }
-        await (this.FormComponent as unknown as { RefreshDealState?: () => Promise<void> } | undefined)?.RefreshDealState?.();
+        await (this.FormComponent as unknown as Partial<DealFormLockState> | undefined)?.RefreshDealState?.();
     }
 
     /**
@@ -2922,20 +3463,20 @@ export class MJSDealLinesPanel extends BaseFormPanel<DealEntity> {
 @RegisterClassEx(BaseFormPanel, {
     key: 'sales:deal-motion',
     skipNullKeyWarning: true,
-    metadata: { entity: E, slot: 'after-fields', sortKey: 48, contributionKey: 'motion' },
+    metadata: { entity: E, slot: 'after-fields', sortKey: 48, contributionKey: 'motion', inclusion: 'Primary' },
 })
 @Component({
     selector: 'mjs-deal-motion-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule],
+    imports: [CommonModule, BaseFormsModule, MJSFieldHelpDirective],
     styles: [FIELD_STYLES],
     template: `
         <mj-collapsible-panel SectionKey="motion" SectionName="Motion" Icon="fa-solid fa-person-walking"
             [Form]="FormComponent" [FormContext]="FormContext">
             <div class="mjs-fields">
                 @for (f of Fields; track f.name) {
-                    <div class="mjs-field" [class.mjs-field--span]="f.span" [attr.data-field]="f.name">
+                    <div class="mjs-field" [class.mjs-field--span]="f.span" [attr.data-field]="f.name" [mjsFieldHelp]="Help(f.name)">
                         <mj-form-field [Record]="Record" [ShowLabel]="true" [FieldName]="f.name" [Type]="f.type"
                             [EditMode]="EditMode && FieldEditable(f.name)" [FormContext]="FieldFormContext(f)" [LinkType]="f.link ?? 'None'"
                             (Navigate)="FormComponent.OnFormNavigate($event)"></mj-form-field>
@@ -2981,7 +3522,6 @@ export class MJSDealMotionPanel extends MJSDealFieldPanel {
     public readonly Fields: DealFieldSpec[] = [
         { name: 'NextStep', type: 'textbox', span: true },
         { name: 'NextStepDate', type: 'datepicker' },
-        { name: 'LeadSourceTypeID', type: 'textbox', link: 'Record' },
         { name: 'OrderID', type: 'textbox', noLink: true, serverMaintained: true },
         { name: 'ContractID', type: 'textbox', link: 'Record' },
         { name: 'RenewsContractID', type: 'textbox', link: 'Record' },
@@ -2992,13 +3532,13 @@ export class MJSDealMotionPanel extends MJSDealFieldPanel {
 @RegisterClassEx(BaseFormPanel, {
     key: 'sales:deal-close',
     skipNullKeyWarning: true,
-    metadata: { entity: E, slot: 'after-fields', sortKey: 60, contributionKey: 'close' },
+    metadata: { entity: E, slot: 'after-fields', sortKey: 60, contributionKey: 'close', inclusion: 'Primary' },
 })
 @Component({
     selector: 'mjs-deal-close-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, FormsModule, BaseFormsModule],
+    imports: [CommonModule, FormsModule, BaseFormsModule, MJSFieldHelpDirective],
     styles: [FIELD_STYLES, CLOSE_ACTION_STYLES],
     template: `
         <mj-collapsible-panel SectionKey="close" SectionName="Close" Icon="fa-solid fa-flag-checkered"
@@ -3016,8 +3556,8 @@ export class MJSDealMotionPanel extends MJSDealFieldPanel {
                             <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Close this deal
                         </button>
                         <small class="mjs-close-action__hint">
-                            Records the outcome, writes the stage history, and for a won B2B deal creates
-                            the contract and finance tasks.
+                            Records the outcome in the stage history and locks the deal. A won deal also
+                            gets its follow-up tasks, and a contract when its pipeline creates one.
                         </small>
                     } @else {
                         <div class="mjs-close-action__form" data-testid="close-panel">
@@ -3101,8 +3641,8 @@ export class MJSDealMotionPanel extends MJSDealFieldPanel {
                             <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reopen this deal
                         </button>
                         <small class="mjs-close-action__hint">
-                            Records the reason on the stage history, clears the close stamps and returns
-                            the order to the pipeline. Refused if the order has already booked.
+                            Records the reason in the stage history, clears the close date and returns the
+                            deal to its previous stage. Not available once the order is confirmed.
                         </small>
                     } @else {
                         <div class="mjs-close-action__form" data-testid="reopen-panel">
@@ -3151,7 +3691,7 @@ export class MJSDealMotionPanel extends MJSDealFieldPanel {
 
             <div class="mjs-fields">
                 @for (f of Fields; track f.name) {
-                    <div class="mjs-field" [class.mjs-field--span]="f.span" [attr.data-field]="f.name">
+                    <div class="mjs-field" [class.mjs-field--span]="f.span" [attr.data-field]="f.name" [mjsFieldHelp]="Help(f.name)">
                         <mj-form-field [Record]="Record" [ShowLabel]="true" [FieldName]="f.name" [Type]="f.type"
                             [EditMode]="EditMode && FieldEditable(f.name)" [FormContext]="FormContext" [LinkType]="f.link ?? 'None'"
                             (Navigate)="FormComponent.OnFormNavigate($event)"></mj-form-field>
@@ -3194,7 +3734,10 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
          * its own, and `CanClose` treats an unresolved status list as "not offerable" rather than
          * guessing.
          */
-        const settled = await Promise.allSettled([LoadDealStatusOptions(), LoadLossReasons()]);
+        const settled = await Promise.allSettled([
+            LoadDealStatusOptions(undefined, this.Record?.DealStatusTypeID),
+            LoadLossReasons(),
+        ]);
         const valueOf = <T>(r: PromiseSettledResult<T>): T | null =>
             r.status === 'fulfilled' ? r.value : null; // vocabulary-grep-allow: PromiseSettledResult discriminant, not a domain status
 
@@ -3264,9 +3807,9 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
         return ReopenReasonOrDefault(this.ReopenReason, null);
     }
 
-    /** The statuses a close may land in, by flag. Their names are the user's choice of outcome. */
+    /** The active statuses a close may land in, by flag (#461). Their names are the user's choice of outcome. */
     public get ClosingStatuses(): DealStatusOption[] {
-        return this.statuses().filter((s) => s.LocksDeal);
+        return this.statuses().filter((s) => s.LocksDeal && s.IsActive !== false);
     }
 
     /** The row the user picked, or null before they pick one. */
@@ -3546,7 +4089,7 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
     key: 'sales:deal-related-internal-team',
     skipNullKeyWarning: true,
     metadata: {
-        entity: E, slot: 'after-related', sortKey: 50, contributionKey: 'internal-team',
+        entity: E, slot: 'after-related', sortKey: 50, contributionKey: 'internal-team', inclusion: 'Primary',
         relatedEntity: MJS_ENTITIES.DealTeamMember, relatedJoinField: 'DealID',
     },
 })
@@ -3639,7 +4182,7 @@ export class MJSDealTeamGridPanel extends BaseFormPanel<DealEntity> {
     key: 'sales:deal-related-buying-team',
     skipNullKeyWarning: true,
     metadata: {
-        entity: E, slot: 'after-related', sortKey: 52, contributionKey: 'buying-team',
+        entity: E, slot: 'after-related', sortKey: 52, contributionKey: 'buying-team', inclusion: 'Primary',
         relatedEntity: MJS_ENTITIES.DealContactRole, relatedJoinField: 'DealID',
     },
 })
@@ -3648,10 +4191,18 @@ export class MJSDealTeamGridPanel extends BaseFormPanel<DealEntity> {
     standalone: true,
     imports: [CommonModule, BaseFormsModule],
     template: `
-        <mj-collapsible-panel SectionKey="buying-team" SectionName="Buying team" Icon="fa-solid fa-user-tag"
+        <mj-collapsible-panel SectionKey="buying-team" SectionName="Customer contacts" Icon="fa-solid fa-user-tag"
             Variant="related-entity" [Form]="FormComponent" [FormContext]="FormContext" [DefaultExpanded]="!Record.IsSaved"
             [BadgeCount]="FormComponent.GetSectionRowCount('buying-team')">
             @if (Record.IsSaved) {
+                <!-- golive#428: reps read "Buying team" as roles only, and could not see the deal's
+                     primary and billing contacts here. Those two are fields on the deal, not rows in
+                     this grid, so they are shown above it and set in Account & people. What may be
+                     printed is decided in deal-contacts-summary.ts. -->
+                @if (ContactsSummary; as summary) {
+                    <p class="mjs-deal-hint" data-testid="deal-contacts-summary">{{ summary }}. Set them under Account &amp; people.</p>
+                }
+                <p class="mjs-deal-hint" data-testid="deal-contacts-hint">Add anyone else involved on the customer side. A buying role is optional.</p>
                 <mj-explorer-entity-data-grid
                     [Params]="FormComponent.BuildRelationshipViewParamsByEntityName(Entity, 'DealID')"
                     [NewRecordValues]="FormComponent.NewRecordValues(Entity, 'DealID')"
@@ -3665,12 +4216,32 @@ export class MJSDealTeamGridPanel extends BaseFormPanel<DealEntity> {
             }
         </mj-collapsible-panel>
     `,
-    styles: [EMPTY_STATE_STYLES],
+    styles: [EMPTY_STATE_STYLES, CONTACTS_HINT_STYLES],
 })
 export class MJSDealBuyingTeamPanel extends BaseFormPanel<DealEntity> {
     public readonly Entity = MJS_ENTITIES.DealContactRole;
     public OnDataLoad(event: AfterDataLoadEventArgs): void {
         this.FormComponent.SetSectionRowCount('buying-team', event.totalRowCount);
+    }
+
+    /** The deal's primary and billing contacts, as the line above the grid. See `deal-contacts-summary.ts`. */
+    public get ContactsSummary(): string | null {
+        return DealContactsSummary([
+            this.contactPart('Primary contact', 'PrimaryContactID', 'PrimaryContact'),
+            this.contactPart('Billing contact', 'BillingContactID', 'BillingContact'),
+        ]);
+    }
+
+    /** Reads the name only when field-level security allows it: `Get()` throws for a denied field (#403). */
+    private contactPart(label: string, idField: string, nameField: 'PrimaryContact' | 'BillingContact'): DealContactSummaryPart {
+        const provider = this.FormComponent?.ProviderToUse ?? Metadata.Provider;
+        const readable = IsFieldReadable(this.Record?.EntityInfo, nameField, provider?.CurrentUser);
+        return {
+            Label: label,
+            Name: readable ? this.Record[nameField] : null,
+            Readable: readable,
+            Changed: this.Record.GetFieldByName(idField)?.Dirty === true,
+        };
     }
 }
 
@@ -3678,7 +4249,7 @@ export class MJSDealBuyingTeamPanel extends BaseFormPanel<DealEntity> {
     key: 'sales:deal-related-activity',
     skipNullKeyWarning: true,
     metadata: {
-        entity: E, slot: 'after-related', sortKey: 46, contributionKey: 'activity',
+        entity: E, slot: 'after-related', sortKey: 46, contributionKey: 'activity', inclusion: 'Primary',
         relatedEntity: MJS_FOREIGN_ENTITIES.ActivityLink, relatedJoinField: 'RecordID',
     },
 })
@@ -3694,17 +4265,39 @@ export class MJSDealBuyingTeamPanel extends BaseFormPanel<DealEntity> {
                 <div class="mjs-deal-activity">
                     <mjs-deal-activity-timeline #compose [DealID]="Record.ID" [ComposeOnly]="true"
                         (Logged)="OnLogged()"></mjs-deal-activity-timeline>
-                    @if (ActivityEntity) {
+                    <!-- Mounted only once the deal's view exists: with no view the viewer loads every
+                         activity, and a view bound during that load is dropped (golive#432). -->
+                    @if (ActivityEntity && ActivityView) {
                         <div class="mjs-deal-activity__viewer">
                             <!-- New goes to the compose form above: it is the only path that links the new
                                  activity to this deal. -->
                             <mj-entity-viewer
                                 [Entity]="ActivityEntity"
                                 [ViewEntity]="ActivityView"
+                                (RecordSelected)="OnActivitySelected($event)"
                                 (RecordOpened)="OnActivityOpened($event)"
                                 (OpenRelatedRecordRequested)="OnActivityRelatedRecord($event)"
                                 (CreateRecordRequested)="compose.FocusCompose()">
                             </mj-entity-viewer>
+                        </div>
+                        <!-- Who the selected activity is linked to (#408): the grid has no column for it. -->
+                        <div class="mjs-deal-activity__links">
+                            @if (!Linked) {
+                                <span class="mjs-deal-activity__hint">Select an activity to see who it is linked to.</span>
+                            } @else {
+                                <span class="mjs-deal-activity__hint">Linked to:</span>
+                                @for (party of Linked; track $index) {
+                                    <span class="mjs-deal-activity__party" [title]="party.Role">
+                                        <i class="fa-solid" aria-hidden="true"
+                                            [class.fa-user]="party.Icon === 'person'"
+                                            [class.fa-building]="party.Icon === 'organization'"
+                                            [class.fa-at]="party.Icon === 'other'"></i>
+                                        {{ party.Name }}
+                                    </span>
+                                } @empty {
+                                    <span>this deal only</span>
+                                }
+                            }
                         </div>
                     }
                 </div>
@@ -3719,6 +4312,12 @@ export class MJSDealBuyingTeamPanel extends BaseFormPanel<DealEntity> {
             min-height: 420px; height: 480px;
             display: flex; flex-direction: column;
             border: 1px solid var(--mj-border-default); border-radius: var(--mj-radius-md); overflow: hidden;
+        }
+        .mjs-deal-activity__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mj-space-2); font-size: 0.8125rem; color: var(--mj-text-primary); }
+        .mjs-deal-activity__hint { color: var(--mj-text-muted); }
+        .mjs-deal-activity__party {
+            display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+            border: 1px solid var(--mj-border-default); border-radius: var(--mj-radius-sm);
         }
         .mjs-deal-activity__viewer mj-entity-viewer {
             display: flex; flex-direction: column; flex: 1 1 auto; height: 100%; width: 100%;
@@ -3740,8 +4339,58 @@ export class MJSDealActivityPanel extends BaseFormPanel<DealEntity> {
         void this.refreshView();
     }
 
+    /** The selected activity's links, or null when none is selected. */
+    public Linked: LinkedParty[] | null = null;
+    private selectedActivityID: string | null = null;
+
     public OnLogged(): void {
+        this.selectedActivityID = null;
+        this.Linked = null;
         void this.refreshView();
+    }
+
+    public async OnActivitySelected(event: RecordSelectedEvent): Promise<void> {
+        const id = String(event.compositeKey?.GetValueByFieldName('ID') ?? event.record?.['ID'] ?? '');
+        if (!id) return;
+        this.selectedActivityID = id;
+        const linked = await this.readLinkedParties(id);
+        if (this.selectedActivityID !== id) return; // a later click won
+        this.Linked = linked;
+        this.cdr.detectChanges();
+    }
+
+    /** One read of the activity's links, then one `RunViews` for the people's and organizations' names. */
+    private async readLinkedParties(activityID: string): Promise<LinkedParty[] | null> {
+        const md = new Metadata();
+        const idOf = (name: string): string => md.Entities.find((e) => e.Name === name)?.ID ?? '';
+        const ids = { Deal: idOf(MJS_ENTITIES.Deal), Person: idOf(MJS_FOREIGN_ENTITIES.Person), Organization: idOf(MJS_FOREIGN_ENTITIES.Organization) };
+        const rv = new RunView();
+        const links = await rv.RunView<ActivityLinkFields>({
+            EntityName: MJS_FOREIGN_ENTITIES.ActivityLink,
+            ExtraFilter: `ActivityID = '${activityID.replace(/'/g, "''")}'`,
+            Fields: ['Role', 'EntityID', 'RecordID', 'IdentityValue', 'Entity'],
+            OrderBy: 'Sequence',
+            ResultType: 'simple',
+        });
+        if (!links.Success) {
+            console.error('Deal activity: could not read the activity links', links.ErrorMessage);
+            return null;
+        }
+        const rows = links.Results ?? [];
+        const inList = (entityID: string): string =>
+            rows.filter((l) => l.EntityID?.toLowerCase() === entityID.toLowerCase() && l.RecordID)
+                .map((l) => `'${String(l.RecordID).replace(/'/g, "''")}'`).join(', ') || 'NULL';
+        const [people, orgs] = await rv.RunViews([
+            { EntityName: MJS_FOREIGN_ENTITIES.Person, ExtraFilter: `ID IN (${inList(ids.Person)})`, Fields: ['ID', 'DisplayName'], ResultType: 'simple' },
+            { EntityName: MJS_FOREIGN_ENTITIES.Organization, ExtraFilter: `ID IN (${inList(ids.Organization)})`, Fields: ['ID', 'Name'], ResultType: 'simple' },
+        ]);
+        for (const r of [people, orgs].filter((x) => !x?.Success)) {
+            console.error('Deal activity: could not read linked names; showing IDs', r?.ErrorMessage);
+        }
+        const names = new Map<string, string>();
+        for (const r of (people?.Results ?? []) as { ID: string; DisplayName: string }[]) names.set(r.ID.toLowerCase(), r.DisplayName);
+        for (const r of (orgs?.Results ?? []) as { ID: string; Name: string }[]) names.set(r.ID.toLowerCase(), r.Name);
+        return LinkedParties(rows, ids, String(this.Record.ID), names);
     }
 
     public OnActivityOpened(event: RecordOpenedEvent): void {
@@ -3796,7 +4445,7 @@ export class MJSDealActivityPanel extends BaseFormPanel<DealEntity> {
     key: 'sales:deal-related-stage-history',
     skipNullKeyWarning: true,
     metadata: {
-        entity: E, slot: 'after-related', sortKey: 44, contributionKey: 'stage-history',
+        entity: E, slot: 'after-related', sortKey: 44, contributionKey: 'stage-history', inclusion: 'Primary',
         relatedEntity: MJS_ENTITIES.DealStageEvent, relatedJoinField: 'DealID',
     },
 })
@@ -3843,62 +4492,187 @@ export class MJSDealHistoryPanel extends BaseFormPanel<DealEntity> {
     }
 }
 
-/** Undated instalments first on every platform, then by date, then by DisplayOrder within a date. */
-export const SCHEDULE_DATE_ORDER = 'CASE WHEN PaymentDate IS NULL THEN 0 ELSE 1 END, PaymentDate ASC, DisplayOrder ASC';
+/** How the Payment schedule panel prints the order's amounts and days: the way the order form does. */
+const SCHEDULE_FORMAT: DealOrderScheduleFormat = {
+    Money: (amount) => FormatMoney(amount),
+    Day: (day) => FormatDate(day, { Numeric: true }),
+};
 
 @RegisterClassEx(BaseFormPanel, {
     key: 'sales:deal-related-payment-schedule',
     skipNullKeyWarning: true,
     metadata: {
-        entity: E, slot: 'after-related', sortKey: 88, contributionKey: 'payment-schedule',
+        entity: E, slot: 'after-related', sortKey: 88, contributionKey: 'payment-schedule', inclusion: 'Primary',
+        // Still claimed, so the generic grid over the deal's own (now unused) schedule table stays off the form.
         relatedEntity: MJS_ENTITIES.DealPaymentSchedule, relatedJoinField: 'DealID',
     },
 })
 @Component({
     selector: 'mjs-deal-schedule-panel',
     standalone: true,
-    imports: [CommonModule, BaseFormsModule],
+    imports: [CommonModule, BaseFormsModule, MJOPaymentScheduleEditorComponent],
     template: `
         <mj-collapsible-panel SectionKey="payment-schedule" SectionName="Payment schedule" Icon="fa-solid fa-calendar-week"
             Variant="related-entity" [Form]="FormComponent" [FormContext]="FormContext" [DefaultExpanded]="!Record.IsSaved"
             [BadgeCount]="FormComponent.GetSectionRowCount('payment-schedule')">
-            @if (Record.IsSaved) {
-                <mj-explorer-entity-data-grid
-                    [Params]="ScheduleParams"
-                    [NewRecordValues]="FormComponent.NewRecordValues(Entity, 'DealID')"
-                    [AllowLoad]="FormComponent.IsSectionExpanded('payment-schedule')"
-                    [ShowToolbar]="true"
-                    (Navigate)="FormComponent.OnFormNavigate($event)"
-                    (AfterDataLoad)="OnDataLoad($event)">
-                </mj-explorer-entity-data-grid>
+            @if (Record.IsSaved && Record.OrderID) {
+                <!-- THE ORDER'S SCHEDULE, not a copy of it (bc-aidp-next-golive#507). The table is read
+                     with orders' loader and the editor below is orders' own, so the deal form and the
+                     order form show and change the same rows. Mounted on first expand and kept, so
+                     collapsing the section does not throw away an edit in progress. -->
+                @if (Opened) {
+                    @if (LoadError) {
+                        <p class="mjs-deal-empty" role="alert" data-testid="deal-schedule-error">
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ LoadError }}
+                        </p>
+                    } @else if (Schedule && !Editing) {
+                        @if (Rows.length) {
+                            <div class="mjs-deal-schedule-wrap">
+                                <table class="mjs-deal-schedule" data-testid="deal-schedule-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Installment</th>
+                                            <th>Due</th>
+                                            <th class="is-num">Amount</th>
+                                            <th>Status</th>
+                                            <th>Invoice</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (row of Rows; track row.Key) {
+                                            <tr>
+                                                <td>{{ row.Number }}</td>
+                                                <td>{{ row.Due }}</td>
+                                                <td class="is-num">{{ row.Amount }}</td>
+                                                <td>{{ row.Status }}</td>
+                                                <td>{{ row.Invoice }}</td>
+                                            </tr>
+                                            @if (row.Note) {
+                                                <tr class="mjs-deal-schedule__note"><td></td><td colspan="4">Internal note: {{ row.Note }}</td></tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            @if (GapSentence) {
+                                <p class="mjs-deal-schedule-gap" role="status" data-testid="deal-schedule-gap">
+                                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                    <span>{{ GapSentence }} The deal cannot be closed as won until they match.</span>
+                                </p>
+                            }
+                        } @else {
+                            <p class="mjs-deal-empty" data-testid="deal-schedule-none">No installments scheduled. The order is billed in full on one invoice.</p>
+                        }
+                    }
+                    <div class="mjs-deal-schedule-editor">
+                        <mjo-payment-schedule-editor
+                            [OrderHeaderID]="Record.OrderID"
+                            [RefreshKey]="RefreshKey"
+                            (Saved)="OnScheduleSaved()"
+                            (EditingChange)="OnEditingChange($event)">
+                        </mjo-payment-schedule-editor>
+                    </div>
+                }
+            } @else if (!Record.IsSaved) {
+                <p class="mjs-deal-empty">A payment schedule cannot be created until the deal is saved.</p>
             } @else {
-                <p class="mjs-deal-empty">Save the deal first. Payments are scheduled against it once it exists.</p>
+                <!-- Saved with no order: the legacy deal that closed before a save minted one. -->
+                <p class="mjs-deal-empty">This deal has no order, so a payment schedule cannot be created.</p>
             }
         </mj-collapsible-panel>
     `,
-    styles: [EMPTY_STATE_STYLES],
+    styles: [EMPTY_STATE_STYLES, `
+        .mjs-deal-schedule-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .mjs-deal-schedule { width: 100%; border-collapse: collapse; font-size: var(--mj-text-sm); }
+        .mjs-deal-schedule th, .mjs-deal-schedule td {
+            padding: var(--mj-space-2) var(--mj-space-3); text-align: left; border-bottom: 1px solid var(--mj-border-subtle);
+            white-space: nowrap;
+        }
+        .mjs-deal-schedule th { color: var(--mj-text-muted); font-weight: var(--mj-font-medium); }
+        .mjs-deal-schedule .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+        .mjs-deal-schedule__note td { color: var(--mj-text-muted); padding-top: 0; white-space: normal; }
+        .mjs-deal-schedule-gap {
+            display: flex; gap: var(--mj-space-2); align-items: baseline;
+            margin: var(--mj-space-3) 0 0; padding: var(--mj-space-2) var(--mj-space-3);
+            border-radius: var(--mj-radius-sm); border-left: 3px solid var(--mj-status-warning);
+            background: var(--mj-status-warning-bg); color: var(--mj-status-warning-text); font-size: var(--mj-text-sm);
+        }
+        .mjs-deal-schedule-editor { margin-top: var(--mj-space-3); }
+    `],
 })
-export class MJSDealSchedulePanel extends BaseFormPanel<DealEntity> {
-    public readonly Entity = MJS_ENTITIES.DealPaymentSchedule;
+export class MJSDealSchedulePanel extends BaseFormPanel<DealEntity> implements DoCheck {
+    private readonly cdr = inject(ChangeDetectorRef);
+    private requestId = 0;
+    private loadedKey: string | null = null;
+    private savedCount = 0;
 
-    /**
-     * Instalments by payment date, then by DisplayOrder within a date (bizapps-sales#314).
-     *
-     * The relationship params carry no sort, and with none the grid sends no ORDER BY, so rows came
-     * back in storage order. Undated rows ("on execution") sort first, and the CASE says so rather
-     * than relying on NULL placement: SQL Server puts NULL first ascending, PostgreSQL puts it last.
-     * DisplayOrder is only the tie-break; rows added through this grid skip the collection's
-     * sequencer and save it as 0. The deal workspace keeps entry order on purpose. A rep can still
-     * re-sort by clicking a column header.
-     */
-    public get ScheduleParams(): RunViewParams {
-        const params = this.FormComponent.BuildRelationshipViewParamsByEntityName(this.Entity, 'DealID');
-        // No relationship found, or one bound to a saved view that carries its own sort.
-        if (!params.EntityName) return params;
-        return { ...params, OrderBy: SCHEDULE_DATE_ORDER };
+    /** The order's schedule as orders last read it. Null before the first read and after a failed one. */
+    public Schedule: PaymentScheduleDraft | null = null;
+    /** Why the schedule could not be read, or null. */
+    public LoadError: string | null = null;
+    /** True while orders' editor is open: it lists every installment itself, so the table is hidden. */
+    public Editing = false;
+    /** True from the first time the section is expanded. Nothing is read for a section nobody opened. */
+    public Opened = false;
+
+    /** The installments as the read-only table prints them. */
+    public get Rows(): DealOrderScheduleRow[] {
+        return this.Schedule ? DealOrderScheduleRows(this.Schedule, SCHEDULE_FORMAT) : [];
     }
 
-    public OnDataLoad(event: AfterDataLoadEventArgs): void {
-        this.FormComponent.SetSectionRowCount('payment-schedule', event.totalRowCount);
+    /** One sentence on installments that do not add up to the order, or null. */
+    public get GapSentence(): string | null {
+        return this.Schedule ? DealOrderScheduleGapSentence(this.Schedule, SCHEDULE_FORMAT) : null;
+    }
+
+    /**
+     * Changes whenever the deal is saved or the schedule is, so the table and the editor read again.
+     *
+     * A product added or changed on the deal saves the deal (`MJSDealLinesPanel.OnLineSaved`), which
+     * moves `__mj_UpdatedAt`; that is how a new order total reaches this panel.
+     */
+    public get RefreshKey(): string {
+        const record = this.Record;
+        const saved = record?.__mj_UpdatedAt instanceof Date ? record.__mj_UpdatedAt.getTime() : '';
+        return `${record?.OrderID ?? ''}|${saved}|${this.savedCount}`;
+    }
+
+    /** Read on first expand, and again whenever {@link RefreshKey} moves; never under an open editor. */
+    public ngDoCheck(): void {
+        if (!this.Record?.IsSaved || !this.Record.OrderID) return;
+        if (!this.Opened && !this.FormComponent?.IsSectionExpanded('payment-schedule')) return;
+        this.Opened = true;
+        if (this.Editing || this.RefreshKey === this.loadedKey) return;
+        this.loadedKey = this.RefreshKey;
+        void this.read(String(this.Record.OrderID));
+    }
+
+    public OnScheduleSaved(): void {
+        this.savedCount++;
+    }
+
+    public OnEditingChange(editing: boolean): void {
+        this.Editing = editing;
+        this.cdr.detectChanges();
+    }
+
+    /**
+     * Read the order's schedule with orders' loader. Guarded by a request counter so an earlier read
+     * still in flight cannot overwrite a newer one.
+     */
+    private async read(orderID: string): Promise<void> {
+        const requestId = ++this.requestId;
+        let schedule: PaymentScheduleDraft | null = null;
+        let error: string | null = null;
+        try {
+            schedule = await LoadPaymentScheduleDraft(orderID);
+        } catch (err) {
+            error = err instanceof Error ? err.message : String(err);
+        }
+        if (requestId !== this.requestId) return;
+        this.Schedule = schedule;
+        this.LoadError = error;
+        this.FormComponent.SetSectionRowCount('payment-schedule', schedule?.Rows.length ?? 0);
+        this.cdr.detectChanges();
     }
 }

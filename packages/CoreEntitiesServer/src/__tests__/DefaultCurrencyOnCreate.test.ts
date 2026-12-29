@@ -7,8 +7,8 @@ import { DealEntityServer } from '../DealEntityServer.js';
  * Nothing set `Deal.CurrencyID` — not the pipeline, not the company, not a column default — so the
  * Commercial section opened with the field blank on every deal anyone created (bc-aidp-next-golive#259
  * item 3). The tester asked for USD, "ideally configurable by company"; the per-company answer already
- * exists as `AccountingCompanyProfile.FunctionalCurrencyCode`, keyed on the same id the deal's
- * `CompanyID` was just stamped to.
+ * exists as `AccountingCompanyProfile.FunctionalCurrencyCode`, keyed on the deal's `CompanyID`, which
+ * the save has just checked against the pipeline's links.
  *
  * WHAT THESE TESTS ARE REALLY GUARDING is not the happy path — it is the promise that this default can
  * never cost anyone a deal. Accounting absent, no profile row, a failed read, a currency code naming no
@@ -129,8 +129,15 @@ describe('the currency a new deal is born with', () => {
         expect(d.Views).toEqual([]);
     });
 
-    it('does not fill a currency somebody cleared on a saved deal', async () => {
+    it('fills an empty currency on a saved open deal too (golive #486)', async () => {
         const d = deal({ IsSaved: true, functionalCurrencyCode: 'GBP' });
+        await d.defaultCurrencyOnCreate();
+        expect(d.CurrencyID).toBe(GBP_ID);
+    });
+
+    it('leaves a locked deal alone', async () => {
+        const d = deal({ IsSaved: true, functionalCurrencyCode: 'GBP' });
+        Object.defineProperty(d, '_lockedAtSave', { value: true });
         await d.defaultCurrencyOnCreate();
         expect(d.CurrencyID).toBeNull();
         expect(d.Views).toEqual([]);
@@ -165,7 +172,7 @@ describe('when the currency cannot be resolved, the deal is still created', () =
         expect(d.CurrencyID).toBeNull();
     });
 
-    it('leaves the field null when no selling company was stamped', async () => {
+    it('leaves the field null when the deal has no selling company', async () => {
         const d = deal({ CompanyID: null, functionalCurrencyCode: 'GBP' });
         await d.defaultCurrencyOnCreate();
         expect(d.CurrencyID).toBeNull();

@@ -31,7 +31,7 @@
       "lost is the authored Description and SampleValue, so they are preserved verbatim:",
       "",
       "  CompanyID (string)",
-      "    Selling company. Omit for every company. Deal.CompanyID is server-stamped from the pipeline, so it is always present and never needs a fallback.",
+      "    Selling company. Omit for every company. Deal.CompanyID is required on every deal, so it is always present and never needs a fallback.",
       "    e.g. C0A5E100-0001-4A01-9E11-5B7C3D2F8A01",
       "  PipelineID (string)",
       "    One pipeline. Omit for all pipelines.",
@@ -48,6 +48,28 @@
     "sync": {
       "lastModified": "2026-10-11T21:19:34.173Z",
       "checksum": "438f10f1349f9dfa8d237ed8a50d3b6c00631ae2cdaf9d324b8fcc83704fd768"
+    },
+    "relatedEntities": {
+      "MJ: Query Permissions": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Developer"
+          },
+          "primaryKey": {
+            "ID": "3A55F712-6E33-4754-A6A4-84E39EC81F02"
+          }
+        },
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Integration"
+          },
+          "primaryKey": {
+            "ID": "F4B320CC-EF96-4420-A453-266AA37B0A5D"
+          }
+        }
+      ]
     }
   }
 ]

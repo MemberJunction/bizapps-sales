@@ -1,53 +1,70 @@
--- ============================================================================
--- PostgreSQL counterpart of migrations/V202609020650__v6.1.x__Retire_SyncActivities_Clear_Dependents.sql
--- Written by hand from the T-SQL: same check, same message, same two deletes, scoped to the same
--- two IDs. See the T-SQL header for why the run history has to go before
--- V202609020700 retires the job and its action, and why the five run tables in the check stop the
--- upgrade instead of being cleared.
--- The T-SQL builds the list of blocking tables with FOR XML PATH; string_agg does the same here.
--- The list only decides whether to stop, as in the T-SQL, whose message does not include it.
--- ============================================================================
+-- @mj-pg-provenance: split-bake v1 source=V202609020650__v6.1.x__Retire_SyncActivities_Clear_Dependents.sql source-sha256=d5ee79cdbaa3cbaff7f6fe774358cc1aa1efb10ac8fb9806d255c984ebf10015 mode=baked
+-- =============================================================================
+-- PostgreSQL counterpart of V202609020650__v6.1.x__Retire_SyncActivities_Clear_Dependents.sql
+-- Clears FK dependents (ScheduledJobRun, ActionExecutionLog) blocking the
+-- Sales.SyncActivities tombstones in V202609020700__v6.1.x__Metadata_Sync.pg.sql.
+-- =============================================================================
 
-DO $$
+SET standard_conforming_strings = on;
+
+DO $mj$
 DECLARE
-  v_JobID    CONSTANT UUID := '5A1E5000-0000-4000-8000-000000000201';
-  v_ActionID CONSTANT UUID := '5A1E5000-0000-4000-8000-000000000101';
-  v_Blocked  TEXT;
+    v_job_id    UUID := '5A1E5000-0000-4000-8000-000000000201';
+    v_action_id UUID := '5A1E5000-0000-4000-8000-000000000101';
+    v_blocked   TEXT;
 BEGIN
-  SELECT string_agg(t, ', ') INTO v_Blocked FROM (
-      SELECT '__mj.AIAgentRun' AS t
-       WHERE EXISTS (SELECT 1 FROM ${mjSchema}."AIAgentRun" r
-                      JOIN ${mjSchema}."ScheduledJobRun" j ON j."ID" = r."ScheduledJobRunID"
-                     WHERE j."ScheduledJobID" = v_JobID)
-      UNION ALL
-      SELECT '__mj.CompanyIntegrationRun'
-       WHERE EXISTS (SELECT 1 FROM ${mjSchema}."CompanyIntegrationRun" r
-                      JOIN ${mjSchema}."ScheduledJobRun" j ON j."ID" = r."ScheduledJobRunID"
-                     WHERE j."ScheduledJobID" = v_JobID)
-      UNION ALL
-      SELECT '__mj.ProcessRun'
-       WHERE EXISTS (SELECT 1 FROM ${mjSchema}."ProcessRun" r
-                      JOIN ${mjSchema}."ScheduledJobRun" j ON j."ID" = r."ScheduledJobRunID"
-                     WHERE j."ScheduledJobID" = v_JobID)
-      UNION ALL
-      SELECT '__mj.UserRoutineRun'
-       WHERE EXISTS (SELECT 1 FROM ${mjSchema}."UserRoutineRun" r
-                      JOIN ${mjSchema}."ActionExecutionLog" l ON l."ID" = r."ActionExecutionLogID"
-                     WHERE l."ActionID" = v_ActionID)
-      UNION ALL
-      SELECT '__mj.ProcessRunDetail'
-       WHERE EXISTS (SELECT 1 FROM ${mjSchema}."ProcessRunDetail" r
-                      JOIN ${mjSchema}."ActionExecutionLog" l ON l."ID" = r."ActionExecutionLogID"
-                     WHERE l."ActionID" = v_ActionID)
-  ) x;
+    SELECT string_agg(t, ', ')
+      INTO v_blocked
+      FROM (
+          SELECT '__mj.AIAgentRun' AS t
+           WHERE EXISTS (
+               SELECT 1
+                 FROM ${mjSchema}."AIAgentRun" r
+                 JOIN ${mjSchema}."ScheduledJobRun" j ON j."ID" = r."ScheduledJobRunID"
+                WHERE j."ScheduledJobID" = v_job_id
+           )
+          UNION ALL
+          SELECT '__mj.CompanyIntegrationRun'
+           WHERE EXISTS (
+               SELECT 1
+                 FROM ${mjSchema}."CompanyIntegrationRun" r
+                 JOIN ${mjSchema}."ScheduledJobRun" j ON j."ID" = r."ScheduledJobRunID"
+                WHERE j."ScheduledJobID" = v_job_id
+           )
+          UNION ALL
+          SELECT '__mj.ProcessRun'
+           WHERE EXISTS (
+               SELECT 1
+                 FROM ${mjSchema}."ProcessRun" r
+                 JOIN ${mjSchema}."ScheduledJobRun" j ON j."ID" = r."ScheduledJobRunID"
+                WHERE j."ScheduledJobID" = v_job_id
+           )
+          UNION ALL
+          SELECT '__mj.UserRoutineRun'
+           WHERE EXISTS (
+               SELECT 1
+                 FROM ${mjSchema}."UserRoutineRun" r
+                 JOIN ${mjSchema}."ActionExecutionLog" l ON l."ID" = r."ActionExecutionLogID"
+                WHERE l."ActionID" = v_action_id
+           )
+          UNION ALL
+          SELECT '__mj.ProcessRunDetail'
+           WHERE EXISTS (
+               SELECT 1
+                 FROM ${mjSchema}."ProcessRunDetail" r
+                 JOIN ${mjSchema}."ActionExecutionLog" l ON l."ID" = r."ActionExecutionLogID"
+                WHERE l."ActionID" = v_action_id
+           )
+      ) x;
 
-  IF v_Blocked IS NOT NULL THEN
-    RAISE EXCEPTION 'Cannot retire Sales.SyncActivities: its run history is still referenced by other run records. Decide what should happen to those records, then re-run the upgrade.';
-  END IF;
+    IF v_blocked IS NOT NULL THEN
+        RAISE EXCEPTION 'Cannot retire Sales.SyncActivities: its run history is still referenced by other run records (%). Decide what should happen to those records, then re-run the upgrade.', v_blocked
+            USING ERRCODE = 'P0001';
+    END IF;
 
-  DELETE FROM ${mjSchema}."ScheduledJobRun"
-   WHERE "ScheduledJobID" = v_JobID;
+    DELETE FROM ${mjSchema}."ScheduledJobRun"
+     WHERE "ScheduledJobID" = v_job_id;
 
-  DELETE FROM ${mjSchema}."ActionExecutionLog"
-   WHERE "ActionID" = v_ActionID;
-END $$;
+    DELETE FROM ${mjSchema}."ActionExecutionLog"
+     WHERE "ActionID" = v_action_id;
+END $mj$;

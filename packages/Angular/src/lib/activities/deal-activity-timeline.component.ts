@@ -16,7 +16,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Metadata, RunView, type IMetadataProvider } from '@memberjunction/core';
+import { Metadata, RunQuery, RunView, type IMetadataProvider } from '@memberjunction/core';
 import { GraphQLActionClient, type GraphQLDataProvider } from '@memberjunction/graphql-dataprovider';
 /**
  * The codes come from the SHARED package, not a list retyped here. That is why `activity-vocabulary`
@@ -26,6 +26,18 @@ import { GraphQLActionClient, type GraphQLDataProvider } from '@memberjunction/g
 import type { ActivityTypeCode } from '@mj-biz-apps/sales-entities';
 /** For `<mj-loading>` — the house rule is that spinner and no other. */
 import { SharedGenericModule } from '@memberjunction/ng-shared-generic';
+import { MJComboboxComponent } from '@memberjunction/ng-ui-components';
+import { PARTY_LOOKUP_QUERIES, PartyLookupParamsFor, type PartyOption } from '@mj-biz-apps/common-ng';
+import { MJS_ENTITIES } from '../data/entity-names';
+import {
+    AddPartyChoice,
+    ChosenPartiesParam,
+    DealPartyChoices,
+    type BuyingTeamFields,
+    type DealPartyFields,
+    type PartyChoice,
+    type PartyKind,
+} from './deal-activity-parties';
 
 /** Common's entity names. Strings, because sales must not import contracts' or common's classes here. */
 const E_ACTIVITY = 'MJ_BizApps_Common: Activities';
@@ -54,7 +66,7 @@ const LOGGABLE_CODES: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 
 @Component({
     selector: 'mjs-deal-activity-timeline',
     standalone: true,
-    imports: [CommonModule, FormsModule, SharedGenericModule],
+    imports: [CommonModule, FormsModule, SharedGenericModule, MJComboboxComponent],
     template: `
         <section class="dat">
             <header class="dat__head">
@@ -97,6 +109,43 @@ const LOGGABLE_CODES: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 
                         <span>When</span>
                         <input type="datetime-local" [(ngModel)]="DraftWhen" name="when" />
                     </label>
+                    <!--
+                      WHO IT IS LINKED TO (#408). The deal itself is always linked and is not listed. When the
+                      list could not be read, nothing is sent and the server links the account and primary
+                      contact as it always has.
+                    -->
+                    <fieldset class="dat__field dat__field--wide dat__links">
+                        <legend>Linked to <span class="dat__hint">(the deal is always linked)</span></legend>
+                        @if (PartiesLoading) {
+                            <mj-loading></mj-loading>
+                        } @else if (!PartiesLoaded) {
+                            <p class="dat__hint">The deal's people could not be read, so its account and primary
+                                contact will be linked.</p>
+                        } @else {
+                            @for (party of Parties; track party.Kind + party.RecordID) {
+                                <label class="dat__check">
+                                    <input type="checkbox" [(ngModel)]="party.Checked"
+                                        [name]="'party-' + party.RecordID" />
+                                    <i class="fa-solid" [class.fa-building]="party.Kind === 'Organization'"
+                                        [class.fa-user]="party.Kind === 'Person'" aria-hidden="true"></i>
+                                    {{ party.Name }}
+                                    <span class="dat__hint">{{ party.Labels.join(', ') }}</span>
+                                </label>
+                            }
+                            <div class="dat__pickers">
+                                <mj-combobox #personPick class="dat__picker" TextField="Name" ValueField="ID"
+                                    [Data]="Options.Person" [ValuePrimitive]="true" [Filterable]="false"
+                                    Placeholder="Add person: type 2+ characters"
+                                    (FilterChange)="Search('Person', $event)"
+                                    (ValueChange)="AddParty('Person', $event, personPick)"></mj-combobox>
+                                <mj-combobox #orgPick class="dat__picker" TextField="Name" ValueField="ID"
+                                    [Data]="Options.Organization" [ValuePrimitive]="true" [Filterable]="false"
+                                    Placeholder="Add organization: type 2+ characters"
+                                    (FilterChange)="Search('Organization', $event)"
+                                    (ValueChange)="AddParty('Organization', $event, orgPick)"></mj-combobox>
+                            </div>
+                        }
+                    </fieldset>
                     @if (Error) {
                         <p class="dat__error">{{ Error }}</p>
                     }
@@ -119,7 +168,7 @@ const LOGGABLE_CODES: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 
                 <ol class="dat__list">
                     @for (row of Rows; track row.ID) {
                         <li class="dat__item">
-                            <div class="dat__when">{{ row.StartedAt | date: 'medium' }}</div>
+                            <div class="dat__when">{{ row.StartedAt | date: 'MM/dd/yyyy, h:mm a' }}</div>
                             <div class="dat__body">
                                 <div class="dat__row">
                                     <span class="dat__type">{{ row.TypeName }}</span>
@@ -130,11 +179,11 @@ const LOGGABLE_CODES: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 
                                     -->
                                     @if (row.SourceSystem) {
                                         <span class="dat__badge dat__badge--sync"
-                                              [title]="'Ingested automatically from ' + row.SourceSystem">
+                                              [title]="'Synced automatically from ' + row.SourceSystem">
                                             <i class="fa-solid fa-inbox" aria-hidden="true"></i> {{ row.SourceSystem }}
                                         </span>
                                     } @else {
-                                        <span class="dat__badge" title="Logged by a person">
+                                        <span class="dat__badge" title="Logged in Sales, not synced from another system">
                                             <i class="fa-solid fa-pen" aria-hidden="true"></i> logged
                                         </span>
                                     }
@@ -153,7 +202,7 @@ const LOGGABLE_CODES: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 
     styles: [
         `
             .dat { display: flex; flex-direction: column; gap: 12px; }
-            .dat__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+            .dat__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
             .dat__title {
                 display: flex; align-items: center; gap: 8px; margin: 0;
                 font-size: 0.9375rem; color: var(--mj-text-primary);
@@ -170,15 +219,22 @@ const LOGGABLE_CODES: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 
                 border: 1px solid var(--mj-border-default); border-radius: 4px;
                 padding: 12px; background: var(--mj-bg-surface-sunken);
             }
-            .dat__field { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; flex: 1 1 160px; }
+            .dat__field { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; flex: 1 1 160px; min-width: 0; }
             .dat__field--wide { flex: 1 1 100%; }
             .dat__field span { color: var(--mj-text-secondary); }
             .dat__field input, .dat__field select, .dat__field textarea {
                 border: 1px solid var(--mj-border-default); border-radius: 3px;
                 background: var(--mj-bg-surface); color: var(--mj-text-primary);
                 padding: 5px 7px; font: inherit; font-size: 0.8125rem;
+                width: 100%; max-width: 100%; min-width: 0;
             }
-            .dat__actions { display: flex; gap: 8px; flex: 1 1 100%; }
+            .dat__actions { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
+            .dat__links { border: 0; margin: 0; padding: 0; gap: 6px; }
+            .dat__links legend { padding: 0; margin-bottom: 4px; color: var(--mj-text-secondary); }
+            .dat__check { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8125rem; color: var(--mj-text-primary); }
+            .dat__hint { color: var(--mj-text-muted); font-size: 0.75rem; margin: 0; }
+            .dat__pickers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+            .dat__picker { flex: 1 1 220px; min-width: 0; max-width: 100%; }
             .dat__error { flex: 1 1 100%; margin: 0; color: var(--mj-status-error); font-size: 0.8125rem; }
             .dat__empty { margin: 0; color: var(--mj-text-muted); font-size: 0.8125rem; }
             .dat__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -195,8 +251,12 @@ const LOGGABLE_CODES: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 
             .dat__type { font-size: 0.75rem; color: var(--mj-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
             .dat__badge { font-size: 0.6875rem; color: var(--mj-text-muted); display: inline-flex; align-items: center; gap: 4px; }
             .dat__badge--sync { color: var(--mj-brand-primary); }
-            .dat__subject { font-size: 0.875rem; color: var(--mj-text-primary); }
-            .dat__notes { margin: 0; font-size: 0.8125rem; color: var(--mj-text-secondary); white-space: pre-wrap; }
+            .dat__subject { font-size: 0.875rem; color: var(--mj-text-primary); overflow-wrap: anywhere; }
+            .dat__notes { margin: 0; font-size: 0.8125rem; color: var(--mj-text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
+            @media (max-width: 600px) {
+                .dat__item { flex-direction: column; gap: 4px; }
+                .dat__when { min-width: 0; }
+            }
         `,
     ],
 })
@@ -238,6 +298,14 @@ export class DealActivityTimelineComponent {
     public DraftNotes = '';
     public DraftWhen = '';
 
+    /** The compose checklist (#408). Sent only when it loaded, so a failed read falls back to the server's choice. */
+    public Parties: PartyChoice[] = [];
+    public PartiesLoading = false;
+    public PartiesLoaded = false;
+    public Options: Record<PartyKind, PartyOption[]> = { Person: [], Organization: [] };
+    /** Drops a search answer that arrives after a newer one was asked. */
+    private searchSeq: Record<PartyKind, number> = { Person: 0, Organization: 0 };
+
     public StartAdd(): void {
         this.Adding = true;
         this.Error = null;
@@ -250,6 +318,87 @@ export class DealActivityTimelineComponent {
          */
         this.DraftWhen = localInputValue(new Date());
         this.cdr.detectChanges();
+        void this.loadParties();
+    }
+
+    /** The deal's account, contacts and buying team, read as the caller: one `RunViews` round trip. */
+    private async loadParties(): Promise<void> {
+        this.Parties = [];
+        this.PartiesLoaded = false;
+        this.PartiesLoading = true;
+        this.cdr.detectChanges();
+        try {
+            const id = escape(this.dealID ?? '');
+            const [deal, team] = await new RunView().RunViews([
+                {
+                    EntityName: E_DEAL,
+                    ExtraFilter: `ID = '${id}'`,
+                    Fields: ['AccountID', 'Account', 'PrimaryContactID', 'PrimaryContact', 'BillingContactID', 'BillingContact'],
+                    ResultType: 'simple',
+                },
+                {
+                    EntityName: MJS_ENTITIES.DealContactRole,
+                    ExtraFilter: `DealID = '${id}'`,
+                    Fields: ['SalesContactID', 'SalesContact', 'BuyingRoleType'],
+                    ResultType: 'simple',
+                },
+            ]);
+            if (!deal?.Success || !team?.Success) {
+                console.error('Deal activity: could not read the deal parties', deal?.ErrorMessage, team?.ErrorMessage);
+                return;
+            }
+            this.Parties = DealPartyChoices(
+                (deal.Results?.[0] as DealPartyFields | undefined) ?? null,
+                (team.Results ?? []) as BuyingTeamFields[],
+            );
+            this.PartiesLoaded = true;
+        } catch (err) {
+            console.error('Deal activity: could not read the deal parties', err);
+        } finally {
+            this.PartiesLoading = false;
+            this.cdr.detectChanges();
+        }
+    }
+
+    /**
+     * The search the deal form's own party fields run (common's lookup queries), so "Add person" finds
+     * the same people the Primary contact field does.
+     */
+    public async Search(kind: PartyKind, text: string): Promise<void> {
+        const seq = ++this.searchSeq[kind];
+        const params = PartyLookupParamsFor(kind, text);
+        if (!params) {
+            this.Options = { ...this.Options, [kind]: [] };
+            this.cdr.detectChanges();
+            return;
+        }
+        const parameters: Record<string, string> = { Term: params.Term };
+        if (params.Domain) parameters['Domain'] = params.Domain;
+        const result = await new RunQuery().RunQuery({ ...PARTY_LOOKUP_QUERIES[kind], Parameters: parameters });
+        if (seq !== this.searchSeq[kind]) return;
+        if (!result.Success) {
+            console.error(`Deal activity: ${kind} search failed`, result.ErrorMessage);
+        }
+        const rows = (result.Success ? result.Results : []) as PartyOption[];
+        this.Options = { ...this.Options, [kind]: rows };
+        this.cdr.detectChanges();
+    }
+
+    public AddParty(kind: PartyKind, value: unknown, picker: MJComboboxComponent): void {
+        const id = typeof value === 'string' ? value : null;
+        if (!id) return;
+        const name = this.Options[kind].find((o) => o.ID === id)?.Name ?? id;
+        this.Parties = AddPartyChoice(this.Parties, kind, id, name);
+        /**
+         * Cleared after the combobox finishes its own selection, so it is ready for the next one. Reset
+         * through `writeValue`, not an ngModel binding: a model that goes null -> ID -> null inside one
+         * change-detection pass never reaches the control, and the box was left showing the raw ID.
+         */
+        void Promise.resolve().then(() => {
+            picker.writeValue(null);
+            this.Options = { ...this.Options, [kind]: [] };
+            this.cdr.detectChanges();
+        });
     }
 
     /**
@@ -338,6 +487,9 @@ export class DealActivityTimelineComponent {
                     Value: (this.DraftWhen ? new Date(this.DraftWhen) : new Date()).toISOString(),
                     Type: 'Input',
                 },
+                ...(this.PartiesLoaded
+                    ? [{ Name: 'Parties', Value: ChosenPartiesParam(this.Parties), Type: 'Input' as const }]
+                    : []),
             ]);
 
             if (result?.Success !== true) {

@@ -17,6 +17,7 @@
 import { LogError, RunQuery, type UserInfo } from '@memberjunction/core';
 import { ToCalendarDay } from '@mj-biz-apps/common-entities';
 
+import { RetryTransientResult, type TransientRetryOptions } from '../transient-retry.js';
 import type {
     ForecastMeasureRow,
     ForecastPeriod,
@@ -78,37 +79,42 @@ export class QueryForecastSource implements IForecastSource {
         private readonly contextUser: UserInfo,
         /** Optional category, for when a query name is ambiguous. `CategoryPath` on `RunQueryParams`. */
         private readonly categoryPath: string | null = null,
+        /** Retry policy for transient SQL deadlocks and timeouts (#702). */
+        private readonly retryOptions?: TransientRetryOptions,
     ) {}
 
     public async Measure(period: ForecastPeriod): Promise<ForecastSourceBatch> {
         const issues: string[] = [];
         try {
-            const result = await new RunQuery().RunQuery(
-                {
-                    QueryName: this.Name,
-                    ...(this.categoryPath ? { CategoryPath: this.categoryPath } : {}),
-                    /**
-                     * The period is passed as PARAMETERS, so the query owns the measure definitions and
-                     * this owns the window. Dates as ISO date-only strings: the bounds are calendar DAYS,
-                     * and a full timestamp would invite a query to compare a date column against an instant.
-                     */
-                    Parameters: {
-                        PeriodStart: isoDate(period.PeriodStart),
-                        PeriodEnd: isoDate(period.PeriodEnd),
-                    },
+            const params = {
+                QueryName: this.Name,
+                ...(this.categoryPath ? { CategoryPath: this.categoryPath } : {}),
+                /**
+                 * The period is passed as PARAMETERS, so the query owns the measure definitions and
+                 * this owns the window. Dates as ISO date-only strings: the bounds are calendar DAYS,
+                 * and a full timestamp would invite a query to compare a date column against an instant.
+                 */
+                Parameters: {
+                    PeriodStart: isoDate(period.PeriodStart),
+                    PeriodEnd: isoDate(period.PeriodEnd),
                 },
-                this.contextUser,
+            };
+            const result = await RetryTransientResult(
+                () => new RunQuery().RunQuery(params, this.contextUser),
+                (r) => (r?.Success ? null : (r?.ErrorMessage ?? 'unknown error')),
+                this.retryOptions,
             );
 
             if (!result?.Success) {
-                return {
-                    Rows: [],
-                    Issues: [
-                        `The forecast query '${this.Name}' did not run. Either it does not exist in `
-                            + `MJ: Queries yet, or it failed. Nothing was snapshotted, deliberately — a row of `
-                            + `nulls would be indistinguishable from a measured zero.`,
-                    ],
-                };
+                const detail = result?.ErrorMessage?.trim();
+                const message = detail
+                    ? `The forecast query '${this.Name}' failed: ${detail}. Nothing was snapshotted, `
+                        + `deliberately — a row of nulls would be indistinguishable from a measured zero.`
+                    : `The forecast query '${this.Name}' did not run. Either it does not exist in `
+                        + `MJ: Queries yet, or it failed. Nothing was snapshotted, deliberately — a row of `
+                        + `nulls would be indistinguishable from a measured zero.`;
+                LogError(`QueryForecastSource.Measure failed for '${this.Name}': ${detail ?? 'no error message returned'}`);
+                return { Rows: [], Issues: [message] };
             }
 
             const rows: ForecastMeasureRow[] = [];

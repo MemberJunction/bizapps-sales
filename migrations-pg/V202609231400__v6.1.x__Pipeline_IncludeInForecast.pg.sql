@@ -1,65 +1,51 @@
+-- @mj-pg-provenance: split-bake v1 source=V202609231400__v6.1.x__Pipeline_IncludeInForecast.sql source-sha256=c7d925f9f65b67943984bf57b0bba03b46abf47eea31fa5f68f7b66e3ea42091 mode=baked
 -- ============================================================================
--- PostgreSQL counterpart of migrations/V202609231400__v6.1.x__Pipeline_IncludeInForecast.sql
--- The column and its description are written by hand from the T-SQL. The CodeGen metadata DML
--- (field resequence, the EntityField row, the Deal.CurrencyID soft-FK update) is converted from
--- the T-SQL (MJ 6.1.5 converter). The CodeGen section is native PostgreSQL CodeGen (MJ 6.1.5) for
--- Pipelines, not translated T-SQL; it also stands in for the T-SQL's sp_refreshview.
+-- MemberJunction PostgreSQL Migration — V202609231400__v6.1.x__Pipeline_IncludeInForecast.sql
+-- Split-and-regenerate with INLINE NATIVE CodeGen baking: hand-written DDL transpiled
+-- (AST dialect), metadata DML inline, and CodeGen objects (views/sprocs/triggers/grants)
+-- baked natively from `mj codegen`. Applies standalone via `mj migrate` — no deploy codegen.
 -- ============================================================================
 
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE SCHEMA IF NOT EXISTS __mj_bizappssales;
 SET search_path TO __mj_bizappssales, public;
 SET standard_conforming_strings = on;
 
--- =============================================================================
--- Pipeline.IncludeInForecast — whether a pipeline's OPEN deals count toward the
--- current book: open and weighted pipeline, the forecast buckets, and the
--- dashboard's open-deal figures.
--- =============================================================================
--- WHY A FLAG AND NOT IsActive. A pipeline that holds historical deals — a container
--- for records converted from another system, say — still has to be visible: its deals
--- are real, people open them, and the board must be able to show it. IsActive already
--- means "offered and shown", and overloading it to also mean "not forecast" would force
--- a choice between hiding real records and double-counting them. The two questions get
--- two columns.
--- WHAT IT DOES NOT TOUCH. Closed history. A won deal in an excluded pipeline is still a
--- booking and still counts toward win rate, bookings, cycle time, stage conversion and
--- the Closed/Won figures. Only OPEN deals are left out, because only an open deal can be
--- counted twice in the current book.
--- DEFAULT 1, so every existing pipeline keeps today's behaviour until someone says
--- otherwise. The flag is data, per this app's rule that behaviour lives in flags rather
--- than in names: no query may recognise a pipeline by its name or code.
--- =============================================================================
 ALTER TABLE __mj_bizappssales."Pipeline"
-  ADD COLUMN "IncludeInForecast" BOOLEAN NOT NULL DEFAULT TRUE;
+ADD COLUMN "IncludeInForecast" BOOLEAN NOT NULL DEFAULT TRUE /* ============================================================================= */ /* Pipeline.IncludeInForecast — whether a pipeline's OPEN deals count toward the */ /* current book: open and weighted pipeline, the forecast buckets, and the */ /* dashboard's open-deal figures. */ /* ============================================================================= */ /* WHY A FLAG AND NOT IsActive. A pipeline that holds historical deals — a container */ /* for records converted from another system, say — still has to be visible: its deals */ /* are real, people open them, and the board must be able to show it. IsActive already */ /* means "offered and shown", and overloading it to also mean "not forecast" would force */ /* a choice between hiding real records and double-counting them. The two questions get */ /* two columns. */ /* WHAT IT DOES NOT TOUCH. Closed history. A won deal in an excluded pipeline is still a */ /* booking and still counts toward win rate, bookings, cycle time, stage conversion and */ /* the Closed/Won figures. Only OPEN deals are left out, because only an open deal can be */ /* counted twice in the current book. */ /* DEFAULT 1, so every existing pipeline keeps today's behaviour until someone says */ /* otherwise. The flag is data, per this app's rule that behaviour lives in flags rather */ /* than in names: no query may recognise a pipeline by its name or code. */ /* ============================================================================= */;
 
 COMMENT ON COLUMN __mj_bizappssales."Pipeline"."IncludeInForecast" IS 'Whether open deals in this pipeline count toward open and weighted pipeline, the forecast buckets and the dashboard''s open-deal figures. Set to 0 for a pipeline that only holds historical deals. Closed deals count toward bookings, win rate and other history regardless.';
 
--- The T-SQL runs sp_refreshview here so vwPipelines' `p.*` picks up the column. PostgreSQL has
--- no sp_refreshview; the CodeGen section regenerates vwPipelines against the table instead.
-
--- SQL text to insert 2 new entity field(s)
-UPDATE ${mjSchema}."EntityField" SET "Sequence" = "Sequence" + 100000
+/* ============================================================================= */
+/* CODEGEN OUTPUT — GENERATED CODE BELOW THIS LINE. DO NOT EDIT BY HAND. */
+/* ============================================================================= */
+/* SQL text to update existing entities from schema */
+/* SQL text to insert 2 new entity field(s) */
+UPDATE "__mj"."EntityField" SET "Sequence" = "Sequence" + 100000
 WHERE
   "EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2'
   AND "Sequence" < 100000
   AND NOT EXISTS(
     SELECT
       1
-    FROM ${mjSchema}."EntityField"
+    FROM "__mj"."EntityField"
     WHERE
       "EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2' AND "Sequence" >= 100000
   );
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM ${mjSchema}."EntityField" WHERE "ID" = 'a7dbe8b8-5ce6-4d97-aa83-3d60853f864d' OR ("EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2' AND "Name" = 'IncludeInForecast')) THEN
-    INSERT INTO ${mjSchema}."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('a7dbe8b8-5ce6-4d97-aa83-3d60853f864d', 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2' /* Entity: MJ_BizApps_Sales: Pipelines */, 15, 'IncludeInForecast', 'Include In Forecast', 'Whether open deals in this pipeline count toward open and weighted pipeline, the forecast buckets and the dashboard''s open-deal figures. Set to 0 for a pipeline that only holds historical deals. Closed deals count toward bookings, win rate and other history regardless.', 'bit', 1, 1, 0, FALSE, '(1)', FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
+  IF NOT EXISTS (SELECT 1 FROM "__mj"."EntityField" WHERE "ID" = 'a7dbe8b8-5ce6-4d97-aa83-3d60853f864d' OR ("EntityID" = 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2' AND "Name" = 'IncludeInForecast')) THEN
+    INSERT INTO "__mj"."EntityField" ("ID", "EntityID", "Sequence", "Name", "DisplayName", "Description", "Type", "Length", "Precision", "Scale", "AllowsNull", "DefaultValue", "AutoIncrement", "AllowUpdateAPI", "IsVirtual", "IsComputed", "RelatedEntityID", "RelatedEntityFieldName", "IsNameField", "IncludeInUserSearchAPI", "IncludeRelatedEntityNameFieldInBaseView", "DefaultInView", "IsPrimaryKey", "IsUnique", "RelatedEntityDisplayType", "__mj_CreatedAt", "__mj_UpdatedAt") VALUES ('a7dbe8b8-5ce6-4d97-aa83-3d60853f864d', 'F363D8C9-FBDE-4DF5-99C6-D1543D3BD3B2' /* Entity: MJ_BizApps_Sales: Pipelines */, 15, 'IncludeInForecast', 'Include In Forecast', 'Whether open deals in this pipeline count toward open and weighted pipeline, the forecast buckets and the dashboard''s open-deal figures. Set to 0 for a pipeline that only holds historical deals. Closed deals count toward bookings, win rate and other history regardless.', 'bit', 1, 1, 0, FALSE, '(1)', FALSE, TRUE, FALSE, FALSE, NULL, NULL, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, 'Search', NOW(), NOW());
   END IF;
 END $$;
 
--- Set soft FK for __mj_BizAppsSales.Deal.CurrencyID → Currency.ID
-UPDATE ${mjSchema}."EntityField" SET "__mj_UpdatedAt" = NOW(), "RelatedEntityID" = 'D3329BE1-541B-4918-B1CB-3D7A0454EBA7', "RelatedEntityFieldName" = 'ID', "IsSoftForeignKey" = TRUE
+/* SQL text to update existing entity fields from schema */
+/* Set soft FK for __mj_bizappssales.Deal.CurrencyID → Currency.ID */
+UPDATE "__mj"."EntityField" SET "__mj_UpdatedAt" = NOW(), "RelatedEntityID" = 'D3329BE1-541B-4918-B1CB-3D7A0454EBA7', "RelatedEntityFieldName" = 'ID', "IsSoftForeignKey" = TRUE
 WHERE
   "EntityID" = '79148DE5-7F99-44AC-ACD4-5EE7BA93D354' AND "Name" = 'CurrencyID';
+/* SQL text to set default column width where needed */ /* SQL text to sync schema info from database schemas */;
 
 -- ===================== CodeGen (native PG, baked) =====================
 
@@ -99,7 +85,7 @@ SELECT
 FROM
     "__mj_bizappssales"."Pipeline" AS p
 INNER JOIN
-    ${mjSchema}."Company" AS MJCompany_CompanyID
+    "__mj"."Company" AS MJCompany_CompanyID
   ON
     "p"."CompanyID" = MJCompany_CompanyID."ID"
 LEFT OUTER JOIN
@@ -129,9 +115,43 @@ EXCEPTION WHEN invalid_table_definition THEN
     view_name   TEXT,
     relkind     CHAR(1),
     definition  TEXT,
-    grants_sql  TEXT
+    grants_sql  TEXT,
+    depth       INT
   ) ON COMMIT DROP;
   DELETE FROM _vw_regen_deps;
+
+  -- Every view that DROP ... CASCADE removes: direct dependents AND theirs, transitively.
+  -- Capturing only direct dependents restored vwTestRuns after a vwTestSuiteRuns regen but
+  -- not vwConversations / vwConversationDetails, which select from vwTestRuns — they and their
+  -- CRUD functions stayed permanently missing. depth is the LONGEST path from the target, so
+  -- replaying in depth order always recreates a view after every view it reads.
+  CREATE TEMP TABLE IF NOT EXISTS _vw_regen_dep_oids (
+    view_oid OID,
+    depth    INT
+  ) ON COMMIT DROP;
+  DELETE FROM _vw_regen_dep_oids;
+  INSERT INTO _vw_regen_dep_oids (view_oid, depth)
+  WITH RECURSIVE deps(view_oid, depth) AS (
+      SELECT DISTINCT dc.oid, 1
+      FROM pg_depend d
+      JOIN pg_rewrite r ON r.oid = d.objid AND d.classid = 'pg_rewrite'::regclass
+      JOIN pg_class dc ON dc.oid = r.ev_class AND dc.relkind IN ('v', 'm')
+      JOIN pg_class tc ON tc.oid = d.refobjid
+      JOIN pg_namespace tn ON tn.oid = tc.relnamespace
+      WHERE tn.nspname = '__mj_bizappssales'
+        AND tc.relname = 'vwPipelines'
+        AND tc.relkind IN ('v', 'm')
+        AND dc.oid <> tc.oid
+    UNION
+      SELECT dc.oid, deps.depth + 1
+      FROM deps
+      JOIN pg_depend d ON d.refobjid = deps.view_oid
+      JOIN pg_rewrite r ON r.oid = d.objid AND d.classid = 'pg_rewrite'::regclass
+      JOIN pg_class dc ON dc.oid = r.ev_class AND dc.relkind IN ('v', 'm')
+      WHERE dc.oid <> deps.view_oid
+        AND deps.depth < 50
+  )
+  SELECT view_oid, MAX(depth) FROM deps GROUP BY view_oid;
 
   -- Capture dependent FUNCTIONS too. CASCADE drops every function with
   -- RETURNS SETOF <view> (the codegen-emitted spCreate/spUpdate/spDelete
@@ -171,8 +191,8 @@ EXCEPTION WHEN invalid_table_definition THEN
   --   - PUBLIC is grantee oid 0; pg_get_userbyid(0) returns 'unknown
   --     (OID=0)' so handle the PUBLIC case explicitly and use it as the
   --     literal 'PUBLIC' rather than quote_ident on the synthetic name.
-  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql)
-  SELECT DISTINCT
+  INSERT INTO _vw_regen_deps (schema_name, view_name, relkind, definition, grants_sql, depth)
+  SELECT
       dn.nspname,
       dc.relname,
       dc.relkind,
@@ -186,17 +206,11 @@ EXCEPTION WHEN invalid_table_definition THEN
            SELECT (aclexplode(dc.relacl)).grantee AS grantee_oid,
                   (aclexplode(dc.relacl)).privilege_type AS privilege
        ) g
-       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'))
-  FROM pg_depend d
-  JOIN pg_rewrite r ON r.oid = d.objid AND d.classid = 'pg_rewrite'::regclass
-  JOIN pg_class dc ON dc.oid = r.ev_class AND dc.relkind IN ('v', 'm')
-  JOIN pg_namespace dn ON dn.oid = dc.relnamespace
-  JOIN pg_class tc ON tc.oid = d.refobjid
-  JOIN pg_namespace tn ON tn.oid = tc.relnamespace
-  WHERE tn.nspname = '__mj_bizappssales'
-    AND tc.relname = 'vwPipelines'
-    AND tc.relkind IN ('v', 'm')
-    AND dc.oid <> tc.oid;
+       WHERE g.privilege IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER')),
+      o.depth
+  FROM _vw_regen_dep_oids o
+  JOIN pg_class dc ON dc.oid = o.view_oid
+  JOIN pg_namespace dn ON dn.oid = dc.relnamespace;
 
   -- Capture dependent functions. Two paths matter on PG:
   --   1. Functions whose RETURN type references the view (RETURNS SETOF
@@ -208,37 +222,31 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- statement that we replay verbatim. We DO include RETURNS-only
   -- references because that's the dominant codegen pattern (sp* CRUD
   -- functions all RETURNS SETOF the matching vwX).
+  -- The set is the target view plus every view captured above, because CASCADE drops the
+  -- functions of each of them, not only the target's.
   INSERT INTO _vw_regen_fn_deps (schema_name, fn_name, fn_oid, definition)
   SELECT DISTINCT
       pn.nspname,
       pp.proname,
       pp.oid,
       pg_get_functiondef(pp.oid)
-  FROM pg_depend d
-  JOIN pg_proc pp ON pp.oid = d.objid AND d.classid = 'pg_proc'::regclass
+  FROM pg_proc pp
   JOIN pg_namespace pn ON pn.oid = pp.pronamespace
-  JOIN pg_class tc ON tc.oid = d.refobjid
-  JOIN pg_namespace tn ON tn.oid = tc.relnamespace
-  WHERE tn.nspname = '__mj_bizappssales'
-    AND tc.relname = 'vwPipelines'
-    AND tc.relkind IN ('v', 'm')
-  UNION
-  SELECT DISTINCT
-      pn.nspname,
-      pp.proname,
-      pp.oid,
-      pg_get_functiondef(pp.oid)
-  FROM pg_depend d
-  JOIN pg_type pt ON pt.oid = d.refobjid AND d.refclassid = 'pg_type'::regclass
-  JOIN pg_proc pp ON pp.prorettype = pt.oid OR pt.typrelid = pp.oid
-  JOIN pg_namespace pn ON pn.oid = pp.pronamespace
-  WHERE EXISTS (
-      SELECT 1 FROM pg_class tc
-      JOIN pg_namespace tn ON tn.oid = tc.relnamespace
-      WHERE tc.reltype = pt.oid
-        AND tn.nspname = '__mj_bizappssales'
-        AND tc.relname = 'vwPipelines'
-        AND tc.relkind IN ('v', 'm')
+  WHERE pp.prokind IN ('f', 'p')
+    AND EXISTS (
+      SELECT 1
+      FROM pg_class c
+      WHERE (c.oid IN (SELECT view_oid FROM _vw_regen_dep_oids)
+             OR c.oid = (SELECT tc.oid FROM pg_class tc
+                         JOIN pg_namespace tn ON tn.oid = tc.relnamespace
+                         WHERE tn.nspname = '__mj_bizappssales'
+                           AND tc.relname = 'vwPipelines'
+                           AND tc.relkind IN ('v', 'm')))
+        AND (pp.prorettype = c.reltype
+             OR EXISTS (SELECT 1 FROM pg_depend d
+                        WHERE d.classid = 'pg_proc'::regclass
+                          AND d.objid = pp.oid
+                          AND d.refobjid = c.oid))
   );
 
   DROP VIEW IF EXISTS "__mj_bizappssales"."vwPipelines" CASCADE;
@@ -252,7 +260,7 @@ EXCEPTION WHEN invalid_table_definition THEN
   -- present in target environment), the just-recreated VIEW would also
   -- get rolled back and stay missing — the exact failure mode this
   -- wrapper exists to prevent.
-  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql FROM _vw_regen_deps LOOP
+  FOR rec IN SELECT schema_name, view_name, relkind, definition, grants_sql FROM _vw_regen_deps ORDER BY depth, view_name LOOP
     BEGIN
       IF rec.relkind = 'm' THEN
         EXECUTE 'CREATE MATERIALIZED VIEW ' || quote_ident(rec.schema_name) || '.' || quote_ident(rec.view_name) || ' AS ' || rec.definition;
@@ -286,6 +294,7 @@ EXCEPTION WHEN invalid_table_definition THEN
   END LOOP;
 
   DROP TABLE _vw_regen_deps;
+  DROP TABLE _vw_regen_dep_oids;
   DROP TABLE _vw_regen_fn_deps;
 END $vw_regen$;
 GRANT SELECT ON "__mj_bizappssales"."vwPipelines" TO "cdp_UI";
@@ -314,6 +323,7 @@ END
 $do$;
 
 CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreatePipeline"(
+    p_includeinforecast BOOLEAN DEFAULT NULL,
     p_id UUID DEFAULT NULL,
     p_companyid UUID DEFAULT NULL,
     p_name varchar(200) DEFAULT NULL,
@@ -329,8 +339,7 @@ CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spCreatePipeline"(
     p_closewonpolicy TEXT DEFAULT NULL,
     p_isdefault BOOLEAN DEFAULT NULL,
     p_displayrank int DEFAULT NULL,
-    p_isactive BOOLEAN DEFAULT NULL,
-    p_includeinforecast BOOLEAN DEFAULT NULL
+    p_isactive BOOLEAN DEFAULT NULL
 ) RETURNS SETOF "__mj_bizappssales"."vwPipelines" AS $$
 DECLARE
     v_new_id UUID;
@@ -339,7 +348,8 @@ BEGIN
     INSERT INTO "__mj_bizappssales"."Pipeline"
         (
             "ID",
-            "CompanyID",
+            "IncludeInForecast",
+                "CompanyID",
                 "Name",
                 "Code",
                 "Description",
@@ -349,13 +359,13 @@ BEGIN
                 "CloseWonPolicy",
                 "IsDefault",
                 "DisplayRank",
-                "IsActive",
-                "IncludeInForecast"
+                "IsActive"
         )
     VALUES
         (
             v_new_id,
-            p_companyid,
+            COALESCE(p_includeinforecast, TRUE),
+                p_companyid,
                 p_name,
                 p_code,
                 CASE WHEN p_description_clear = true THEN NULL ELSE COALESCE(p_description, NULL) END,
@@ -365,8 +375,7 @@ BEGIN
                 CASE WHEN p_closewonpolicy_clear = true THEN NULL ELSE COALESCE(p_closewonpolicy, NULL) END,
                 COALESCE(p_isdefault, FALSE),
                 COALESCE(p_displayrank, 0),
-                COALESCE(p_isactive, TRUE),
-                COALESCE(p_includeinforecast, TRUE)
+                COALESCE(p_isactive, TRUE)
         )
     ;
 
@@ -401,7 +410,8 @@ END
 $do$;
 
 CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdatePipeline"(
-    p_id UUID,
+    p_includeinforecast BOOLEAN DEFAULT NULL,
+    p_id UUID DEFAULT NULL,
     p_companyid UUID DEFAULT NULL,
     p_name varchar(200) DEFAULT NULL,
     p_code varchar(40) DEFAULT NULL,
@@ -416,14 +426,14 @@ CREATE OR REPLACE FUNCTION "__mj_bizappssales"."spUpdatePipeline"(
     p_closewonpolicy TEXT DEFAULT NULL,
     p_isdefault BOOLEAN DEFAULT NULL,
     p_displayrank int DEFAULT NULL,
-    p_isactive BOOLEAN DEFAULT NULL,
-    p_includeinforecast BOOLEAN DEFAULT NULL
+    p_isactive BOOLEAN DEFAULT NULL
 ) RETURNS SETOF "__mj_bizappssales"."vwPipelines" AS $$
 DECLARE
     v_updated_count INTEGER;
 BEGIN
     UPDATE "__mj_bizappssales"."Pipeline"
     SET
+        "IncludeInForecast" = COALESCE(p_includeinforecast, "IncludeInForecast"),
         "CompanyID" = COALESCE(p_companyid, "CompanyID"),
         "Name" = COALESCE(p_name, "Name"),
         "Code" = COALESCE(p_code, "Code"),
@@ -434,8 +444,7 @@ BEGIN
         "CloseWonPolicy" = CASE WHEN p_closewonpolicy_clear = true THEN NULL ELSE COALESCE(p_closewonpolicy, "CloseWonPolicy") END,
         "IsDefault" = COALESCE(p_isdefault, "IsDefault"),
         "DisplayRank" = COALESCE(p_displayrank, "DisplayRank"),
-        "IsActive" = COALESCE(p_isactive, "IsActive"),
-        "IncludeInForecast" = COALESCE(p_includeinforecast, "IncludeInForecast")
+        "IsActive" = COALESCE(p_isactive, "IsActive")
     WHERE
         "ID" = p_id;
 

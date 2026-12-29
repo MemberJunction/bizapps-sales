@@ -17,12 +17,11 @@
  *
  * ── AND WHAT IT DEPENDS ON ──────────────────────────────────────────────────────────────────────────
  *
- * As of this writing orders OVERWRITES the column at confirm:
- * `OrderEntityServer.materializeSubscriptions` ends with "the line's stored service period reflects the
- * TERM, not what a user typed" and assigns `line.ServicePeriodStart = term.StartDate`, where the term
- * start comes from `SubscriptionBehavior.ComputeStartDate`. The companion orders issue changes that hook
- * to honour an explicitly-set value. Until it lands, everything in this module works and survives save
- * and reload, and the confirmed term still starts on the order date.
+ * Orders reads the column at confirm as the term start the line asks for. A stated date is used as
+ * given. With none, the term starts on the order date, or later where the product's subscription type
+ * defers the start or anchors it to a calendar date. A line that renews an existing subscription
+ * starts the day after that subscription's coverage ends, whatever the line states. After confirm,
+ * orders writes the settled term back to the line, so a confirmed line always carries a start.
  *
  * @module @mj-biz-apps/sales-entities
  */
@@ -36,9 +35,10 @@ export type DateLike = Date | string | null | undefined;
  *
  * ── THE PREDICATE IS ORDERS', NOT OURS ──
  *
- * `OrderEntityServer.subscriptionLines` selects the lines that will receive subscriptions with
- * `ID IN (...) AND SubscriptionTypeID IS NOT NULL` against this same column. Matching it exactly means
- * a line offering a term start is exactly a line that will receive a term at confirm. Any other test —
+ * `OrderEntityServer.subscriptionLines` gives a line a subscription when its product names a
+ * subscription type or inherits its product type's default. A `ProductLookup` carries that resolved
+ * value (`WithInheritedSubscriptionType`, golive #339), so a line offering a term start is exactly a
+ * line that will receive a term at confirm. Any other test —
  * a product-type string, a name convention — could drift from that and offer a term start on a line
  * which never gets one, which reads as a broken promise rather than a field that does nothing.
  *
