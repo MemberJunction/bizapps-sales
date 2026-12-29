@@ -19,8 +19,10 @@
 -- deal closed without one. ActualCloseDate is stamped on the business day (bc-aidp-next-golive#168);
 -- a CAST of ClosedAt took the UTC day, the NEXT day for a close in the Central evening, so the
 -- fallback would have been a different kind of day from the column it stands in for. DaysSinceClose
--- counts to the business day from fnBusinessToday(), the same "today" the orders views use, so a deal
--- closed late in the evening does not age a day early.
+-- counts to the business day, fnBusinessDayOf(SYSDATETIMEOFFSET()), the same "today" the orders views
+-- use, so a deal closed late in the evening does not age a day early. Never FROM fnBusinessToday():
+-- MJ 6.3 refuses a saved query that reads a table function to every user but Owner and System
+-- (bizapps-sales#690). fnBusinessDayOf reads its zone from fnBusinessToday, so the two name the same day.
 --
 -- MinDaysSinceClose is the grace period before a won deal counts as an exception. It is optional
 -- until finance sets the threshold; omitted, every won deal with an unconfirmed order is listed.
@@ -69,7 +71,7 @@ SELECT
     o.Status                                AS OrderStatus,
     o.TotalGross                            AS OrderTotalGross
 FROM won w
-CROSS JOIN [__mj_BizAppsCommon].[fnBusinessToday]() AS bt
+CROSS JOIN (SELECT [__mj_BizAppsCommon].[fnBusinessDayOf](SYSDATETIMEOFFSET()) AS Today) AS bt
 LEFT JOIN [__mj_BizAppsOrders].vwOrderHeaders o
        ON o.ID = w.OrderID
 WHERE (o.ID IS NULL OR o.Status <> N'Confirmed')

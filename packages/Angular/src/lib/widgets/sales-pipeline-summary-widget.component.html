@@ -1,0 +1,86 @@
+<div class="mjs-widget">
+    <mj-surface class="mjs-kpi-strip" Level="base" Padding="sm" Radius="surface" aria-label="Deal pipeline summary metrics">
+        <div class="mjs-kpi-grid">
+            <mj-stat-tile
+                Label="Open Pipeline"
+                [Value]="Summary.OpenPipelineLabel"
+                IconName="briefcase"
+                IconTone="info"
+                Size="sm"
+                Level="elevated"
+                Elevation="sm"
+                [Interactive]="true"
+                [BadgeText]="Summary.OpenCount + ' open'"
+                BadgeTone="info"
+                BadgeVariant="subtle"
+                (AfterActivate)="OnOpenSalesDeals()" />
+            <mj-stat-tile
+                Label="Weighted Pipeline"
+                [Value]="Summary.WeightedPipelineLabel"
+                IconName="activity"
+                IconTone="neutral"
+                Size="sm"
+                Level="elevated"
+                Elevation="sm"
+                [BadgeText]="Summary.DealCount + ' total'"
+                BadgeTone="neutral"
+                BadgeVariant="outline" />
+            <mj-stat-tile
+                Label="Commit"
+                [Value]="Summary.CommitLabel"
+                IconName="target"
+                IconTone="warning"
+                Size="sm"
+                Level="elevated"
+                Elevation="sm"
+                [BadgeText]="Summary.CommitCount + ' deals'"
+                BadgeTone="warning"
+                BadgeVariant="subtle" />
+            <mj-stat-tile
+                Label="Won"
+                [Value]="Summary.WonLabel"
+                IconName="check"
+                IconTone="success"
+                Size="sm"
+                Level="elevated"
+                Elevation="sm"
+                [BadgeText]="Summary.WonCount + ' won'"
+                BadgeTone="success"
+                BadgeVariant="subtle" />
+        </div>
+    </mj-surface>
+
+    @if (ErrorMessage) {
+        <mj-card class="mjs-state-card" Level="sunken" Padding="sm" Gap="none" Tone="error">
+            <mj-row Density="sm">
+                <span mjRowLeading aria-hidden="true">
+                    <mj-icon Name="alert-triangle" Size="sm" Tone="error" [Decorative]="true" />
+                </span>
+                <span mjRowContent>{{ ErrorMessage }}</span>
+            </mj-row>
+        </mj-card>
+    } @else if (Summary.MixedCurrencies) {
+        <mj-card class="mjs-state-card" Level="sunken" Padding="sm" Gap="none" Tone="warning">
+            <mj-row Density="sm" [Interactive]="true" (AfterSelect)="OnOpenSalesDeals()">
+                <span mjRowLeading aria-hidden="true">
+                    <mj-icon Name="info" Size="sm" Tone="warning" [Decorative]="true" />
+                </span>
+                <span mjRowContent>Multiple currencies in scope — open Sales to filter by currency or company.</span>
+            </mj-row>
+        </mj-card>
+    } @else {
+        <mj-card class="mjs-attention-strip" Level="base" Padding="xs" Gap="xs">
+            <div class="mjs-badge-row" aria-label="Open book attention counts">
+                <mj-badge [Tone]="Summary.PastCloseCount > 0 ? 'error' : 'neutral'" Variant="subtle" Size="xs" Pill>
+                    {{ Summary.PastCloseCount }} past close
+                </mj-badge>
+                <mj-badge [Tone]="Summary.NoOwnerCount > 0 ? 'warning' : 'neutral'" Variant="subtle" Size="xs" Pill>
+                    {{ Summary.NoOwnerCount }} no owner
+                </mj-badge>
+                <mj-badge [Tone]="Summary.NoCloseDateCount > 0 ? 'warning' : 'neutral'" Variant="subtle" Size="xs" Pill>
+                    {{ Summary.NoCloseDateCount }} no close date
+                </mj-badge>
+            </div>
+        </mj-card>
+    }
+</div>

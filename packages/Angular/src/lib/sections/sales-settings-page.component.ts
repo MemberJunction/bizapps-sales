@@ -27,8 +27,8 @@ import { SalesSettings } from '../data/sales-settings';
                 <div class="setting__text">
                     <label class="setting__name" for="sales-hide-pipelines">Hide pipelines</label>
                     <p class="setting__help">
-                        Every deal runs on its company's default pipeline. The Pipeline field on the deal form, the
-                        Pipeline filter and the Pipeline column are hidden; choosing a deal's company chooses its pipeline.
+                        Each deal uses its company's default pipeline. Sales hides the Pipeline field, filter and
+                        column, and the Board's pipeline tabs.
                     </p>
                 </div>
                 <mj-switch
@@ -58,6 +58,10 @@ import { SalesSettings } from '../data/sales-settings';
                 background: var(--mj-bg-surface);
                 max-width: 720px;
             }
+            .setting__text {
+                flex: 1 1 200px;
+                min-width: 0;
+            }
             .setting__name {
                 font-weight: 600;
                 color: var(--mj-text-primary);
@@ -72,6 +76,12 @@ import { SalesSettings } from '../data/sales-settings';
             }
             .setting__msg--error {
                 color: var(--mj-status-error-text);
+            }
+            @media (max-width: 600px) {
+                .setting {
+                    flex-wrap: wrap;
+                    gap: var(--mj-space-3, 12px);
+                }
             }
         `,
     ],
