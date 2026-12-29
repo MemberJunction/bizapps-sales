@@ -9,9 +9,10 @@ const REPO_ROOT = resolve(import.meta.dirname, '..', '..', '..', '..');
 const POLICIES_PATH = join(REPO_ROOT, 'metadata', 'entity-access-policies', '.sales-entity-access-policies.json');
 const RLS_FILTERS_PATH = join(REPO_ROOT, 'metadata', 'row-level-security-filters', '.sales-rls-filters.json');
 const ENTITY_PERMS_PATH = join(REPO_ROOT, 'metadata', 'entity-permissions', '.entity-permissions.json');
+const ACCOUNT_DOC_PERMS_PATH = join(REPO_ROOT, 'metadata', 'entity-permissions', '.account-documents.json');
 const SYNC_CONFIG_PATH = join(REPO_ROOT, 'metadata', '.mj-sync.json');
-const SQL_MIGRATION_PATH = join(REPO_ROOT, 'migrations', 'V202612081000__v6.36.x__RecordAccess_Sales_Policies_And_Backfill.sql');
-const PG_MIGRATION_PATH = join(REPO_ROOT, 'migrations-pg', 'V202612081000__v6.36.x__RecordAccess_Sales_Policies_And_Backfill.pg.sql');
+const SQL_MIGRATION_PATH = join(REPO_ROOT, 'migrations', 'V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.sql');
+const PG_MIGRATION_PATH = join(REPO_ROOT, 'migrations-pg', 'V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.pg.sql');
 
 const VALID_UUID_REGEX = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
 const VALID_POLICY_KINDS = new Set(['Owner', 'Company', 'Organization', 'TeamJoin', 'ParentInherit', 'CustomProjector']);
@@ -206,7 +207,7 @@ describe('BizApps Sales — Record Access Slice 6A', () => {
         const filters = JSON.parse(readFileSync(RLS_FILTERS_PATH, 'utf8')) as RlsFilterRecord[];
         const perms = JSON.parse(readFileSync(ENTITY_PERMS_PATH, 'utf8')) as EntityPermissionRecord[];
 
-        expect(filters).toHaveLength(8);
+        expect(filters).toHaveLength(9);
         for (const r of filters) {
             expect(VALID_UUID_REGEX.test(r.primaryKey.ID)).toBe(true);
             expect(r.fields.FilterText).toContain('[__mj].[RecordAccessGrant]');
@@ -238,6 +239,29 @@ describe('BizApps Sales — Record Access Slice 6A', () => {
         expect(salesUserDealPerm?.fields.ReadRLSFilterID).toBe(
             '@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Deals',
         );
+
+        const docPerms = JSON.parse(readFileSync(ACCOUNT_DOC_PERMS_PATH, 'utf8')) as EntityPermissionRecord[];
+        const docAdmin = docPerms.find(
+            (p) =>
+                p.fields.EntityID === '@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Account Documents' &&
+                p.fields.RoleID === '@lookup:MJ: Roles.Name=Sales Admin',
+        );
+        expect(docAdmin?.fields.ReadRLSFilterID).toBeUndefined();
+        for (const role of ['Sales User', 'UI']) {
+            const docPerm = docPerms.find(
+                (p) =>
+                    p.fields.EntityID === '@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Account Documents' &&
+                    p.fields.RoleID === `@lookup:MJ: Roles.Name=${role}`,
+            );
+            expect(docPerm?.fields.ReadRLSFilterID).toBe(
+                '@lookup:MJ: Row Level Security Filters.Name=Sales: Record Access - Sales Account Documents',
+            );
+        }
+        const uiDocPerms = docPerms.filter((p) => p.fields.RoleID === '@lookup:MJ: Roles.Name=UI');
+        expect(uiDocPerms).toHaveLength(2);
+        for (const uiPerm of uiDocPerms) {
+            expect(uiPerm.primaryKey.ID).toMatch(/^@lookup:MJ: Entity Permissions\.EntityID=.*&RoleID=@lookup:MJ: Roles\.Name=UI&Type=Allow\?create$/);
+        }
     });
 
     it('satisfies the Section 5.2 reporting-chain and deal-peer matrix', () => {
@@ -331,7 +355,7 @@ describe('BizApps Sales — Record Access Slice 6A', () => {
         const sqlSha = createHash('sha256').update(readFileSync(SQL_MIGRATION_PATH)).digest('hex');
         const firstLine = pg.split('\n', 1)[0];
         expect(firstLine).toBe(
-            `-- @mj-pg-provenance: split-bake v1 source=V202612081000__v6.36.x__RecordAccess_Sales_Policies_And_Backfill.sql source-sha256=${sqlSha} mode=baked`,
+            `-- @mj-pg-provenance: split-bake v1 source=V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.sql source-sha256=${sqlSha} mode=baked`,
         );
         expect(pg).toContain('__mj_bizappssales');
         expect(pg).not.toContain('"__mj_BizAppsSales"');

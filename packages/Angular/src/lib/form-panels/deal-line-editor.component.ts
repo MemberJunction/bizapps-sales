@@ -617,7 +617,7 @@ interface RemoteOperationRouter {
         }
         .mjs-le__row { display: flex; gap: var(--mj-space-4); flex-wrap: wrap; }
         .mjs-le__row > .mjs-le__field { flex: 1 1 180px; }
-        .mjs-le__field { display: flex; flex-direction: column; gap: 4px; }
+        .mjs-le__field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
         .mjs-le__notice {
             margin: 0 var(--mj-space-5) var(--mj-space-3); padding: var(--mj-space-3);
             border: 1px solid var(--mj-border-default); border-radius: var(--mj-radius-md, 8px);
@@ -684,9 +684,9 @@ interface RemoteOperationRouter {
         .mjs-le__btn--danger {
             background: var(--mj-status-error); color: var(--mj-brand-on-primary); border-color: transparent;
         }
-        .mjs-le__confirm { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+        .mjs-le__confirm { margin-left: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .mjs-le__labelled { display: inline-flex; align-items: center; }
-        .mjs-le__label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .mjs-le__label-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
         .mjs-le__company-only {
             display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
             font-size: var(--mj-text-xs); color: var(--mj-text-secondary); cursor: pointer; user-select: none;
@@ -709,7 +709,11 @@ interface RemoteOperationRouter {
             border-color: var(--mj-brand-primary); color: var(--mj-brand-primary);
         }
         @media (max-width: 480px) {
-            .mjs-le__row { flex-direction: column; }
+            .mjs-le__head, .mjs-le__foot { padding: var(--mj-space-3) var(--mj-space-4); }
+            .mjs-le__body { padding: var(--mj-space-4); gap: var(--mj-space-3); }
+            .mjs-le__row { flex-direction: column; gap: var(--mj-space-3); }
+            .mjs-le__row > .mjs-le__field { flex: 0 0 auto; width: 100%; }
+            .mjs-le__confirm { margin-left: 0; width: 100%; }
         }
     `],
 })

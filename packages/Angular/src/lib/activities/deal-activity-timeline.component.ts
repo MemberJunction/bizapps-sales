@@ -202,7 +202,7 @@ const LOGGABLE_CODES: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 
     styles: [
         `
             .dat { display: flex; flex-direction: column; gap: 12px; }
-            .dat__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+            .dat__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
             .dat__title {
                 display: flex; align-items: center; gap: 8px; margin: 0;
                 font-size: 0.9375rem; color: var(--mj-text-primary);
@@ -219,21 +219,22 @@ const LOGGABLE_CODES: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 
                 border: 1px solid var(--mj-border-default); border-radius: 4px;
                 padding: 12px; background: var(--mj-bg-surface-sunken);
             }
-            .dat__field { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; flex: 1 1 160px; }
+            .dat__field { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; flex: 1 1 160px; min-width: 0; }
             .dat__field--wide { flex: 1 1 100%; }
             .dat__field span { color: var(--mj-text-secondary); }
             .dat__field input, .dat__field select, .dat__field textarea {
                 border: 1px solid var(--mj-border-default); border-radius: 3px;
                 background: var(--mj-bg-surface); color: var(--mj-text-primary);
                 padding: 5px 7px; font: inherit; font-size: 0.8125rem;
+                width: 100%; max-width: 100%; min-width: 0;
             }
-            .dat__actions { display: flex; gap: 8px; flex: 1 1 100%; }
+            .dat__actions { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
             .dat__links { border: 0; margin: 0; padding: 0; gap: 6px; }
             .dat__links legend { padding: 0; margin-bottom: 4px; color: var(--mj-text-secondary); }
-            .dat__check { display: flex; align-items: center; gap: 6px; font-size: 0.8125rem; color: var(--mj-text-primary); }
+            .dat__check { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8125rem; color: var(--mj-text-primary); }
             .dat__hint { color: var(--mj-text-muted); font-size: 0.75rem; margin: 0; }
             .dat__pickers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-            .dat__picker { flex: 1 1 220px; }
+            .dat__picker { flex: 1 1 220px; min-width: 0; max-width: 100%; }
             .dat__error { flex: 1 1 100%; margin: 0; color: var(--mj-status-error); font-size: 0.8125rem; }
             .dat__empty { margin: 0; color: var(--mj-text-muted); font-size: 0.8125rem; }
             .dat__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -250,8 +251,12 @@ const LOGGABLE_CODES: readonly ActivityTypeCode[] = ['Call', 'Meeting', 'Note', 
             .dat__type { font-size: 0.75rem; color: var(--mj-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
             .dat__badge { font-size: 0.6875rem; color: var(--mj-text-muted); display: inline-flex; align-items: center; gap: 4px; }
             .dat__badge--sync { color: var(--mj-brand-primary); }
-            .dat__subject { font-size: 0.875rem; color: var(--mj-text-primary); }
-            .dat__notes { margin: 0; font-size: 0.8125rem; color: var(--mj-text-secondary); white-space: pre-wrap; }
+            .dat__subject { font-size: 0.875rem; color: var(--mj-text-primary); overflow-wrap: anywhere; }
+            .dat__notes { margin: 0; font-size: 0.8125rem; color: var(--mj-text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
+            @media (max-width: 600px) {
+                .dat__item { flex-direction: column; gap: 4px; }
+                .dat__when { min-width: 0; }
+            }
         `,
     ],
 })

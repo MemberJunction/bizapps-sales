@@ -245,7 +245,7 @@ export class SalesCloseDealOperation extends BaseRemotableOperation<SalesCloseDe
     public readonly ExecutionMode = 'Sync' as const;
     public readonly RequiredScope = "sales:write";
     public readonly RequiresSystemUser = false;
-    public readonly ContractFingerprint = "ro_fp_57e3ba4c40f3ec25";
+    public readonly ContractFingerprint = "ro_fp_95f25447a0913aee";
 }
 
 // ============================================================
@@ -279,6 +279,6 @@ export class SalesReopenDealOperation extends BaseRemotableOperation<SalesReopen
     public readonly ExecutionMode = 'Sync' as const;
     public readonly RequiredScope = "sales:write";
     public readonly RequiresSystemUser = false;
-    public readonly ContractFingerprint = "ro_fp_5187c9ed4c4f62a9";
+    public readonly ContractFingerprint = "ro_fp_d1df76f2083176ba";
 }
 

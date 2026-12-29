@@ -62,7 +62,6 @@ describe('InspectCriteriaWhere', () => {
 describe('InspectCriteriaWhere with a period and filters', () => {
     const today = '2026-08-15';
     const Q3 = { Key: 'quarter' as const, Label: 'This quarter', Start: '2026-07-01', End: '2026-09-30' };
-    const TABLES_WITH_LINES = { ...TABLES, OrderLine: { SchemaName: 'o', BaseView: 'vwOrderLines' } };
 
     it('bounds an open slice on the expected close date', () => {
         expect(InspectCriteriaWhere('pipe', TABLES, today, { Window: Q3 }))
@@ -84,17 +83,19 @@ describe('InspectCriteriaWhere with a period and filters', () => {
     });
 
     it('narrows every slice by the filter bar, and a named pipeline replaces the forecast rule', () => {
-        const where = InspectCriteriaWhere('commit', TABLES_WITH_LINES, today, {
+        const where = InspectCriteriaWhere('commit', TABLES, today, {
             Filters: { CompanyIDs: ['C1', 'C2'], OwnerEmployeeIDs: ['E1'], PipelineIDs: ['P1'], ProductCompanyIDs: ['PC1'], StageIDs: [] },
+            ProductDealIDs: ['D1'],
         });
         expect(where).toContain("CompanyID IN ('C1', 'C2')");
         expect(where).toContain("OwnerEmployeeID IN ('E1')");
         expect(where).toContain("PipelineID IN ('P1')");
-        expect(where).toContain("OrderID IN (SELECT OrderHeaderID FROM [o].[vwOrderLines] WHERE CompanyID IN ('PC1'))");
+        expect(where).toContain("ID IN ('D1')");
+        expect(where).not.toContain('OrderLine');
         expect(where).not.toContain('IncludeInForecast');
     });
 
-    it('matches nothing for a product company when the order-line table is unknown, rather than ignoring it', () => {
+    it('matches nothing for a product company whose deals are not resolved, rather than ignoring it', () => {
         expect(InspectCriteriaWhere('pipe', TABLES, today, { Filters: { CompanyIDs: [], OwnerEmployeeIDs: [], PipelineIDs: [], ProductCompanyIDs: ['PC1'], StageIDs: [] } }))
             .toContain('1 = 0');
     });

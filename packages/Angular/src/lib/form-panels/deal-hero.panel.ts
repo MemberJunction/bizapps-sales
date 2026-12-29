@@ -354,6 +354,7 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
         .mjs-deal-hero__name {
             margin: 0; font-size: var(--mj-text-lg, 18px); font-weight: 800;
             letter-spacing: -.02em; line-height: 1.25; color: var(--mj-text-primary);
+            overflow-wrap: anywhere;
         }
         .mjs-deal-hero__aka { margin-top: 2px; font-size: var(--mj-text-xs); color: var(--mj-text-muted); }
         .mjs-deal-hero__badges {
@@ -432,7 +433,7 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md);
         }
-        .mjs-deal-hero__next-val { font-weight: 700; font-size: 15px; }
+        .mjs-deal-hero__next-val { font-weight: 700; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
         .mjs-deal-hero__next-when { color: var(--mj-text-muted); font-size: var(--mj-text-sm); }
         .mjs-deal-hero__edit {
             display: flex; flex-direction: column; gap: var(--mj-space-3);
@@ -473,6 +474,11 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
         @media (max-width: 1024px) {
             .mjs-deal-hero__identity { align-items: flex-start; flex-wrap: wrap; }
             .mjs-deal-hero__summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 600px) {
+            .mjs-deal-hero { padding: 14px 16px; gap: var(--mj-space-3); }
+            .mjs-deal-hero__avatar { width: 44px; height: 44px; font-size: 1.05rem; }
+            .mjs-deal-hero__name { font-size: 1rem; }
         }
     `],
 })

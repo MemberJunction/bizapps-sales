@@ -368,7 +368,7 @@ const MUTATIONS = [
     // leaves the typed figure alone. SD22's own mutant used to be M-AM2, whose mechanism no longer
     // exists; this is what carries the claim now.
     { id: 'M-AM3', file: DES, expect: ['SD22', 'SD23'],
-      from: '        if (total === null || !Number.isFinite(total)) {',
+      from: '        if (total === null) {',
       to: '        if (false) {',
       note: '"nothing priced" becomes a computed amount of nothing -- the SD23 defect' },
 
@@ -964,8 +964,8 @@ const MUTATIONS = [
       to: '            if (false && !(await this.pipelineHasAnother(before.PipelineID, outcome))) {',
       note: 'a pipeline can lose its last active closing stage through a stage save (#345)' },
     { id: 'M-CD40', file: DLV, expect: ['CD40'],
-      from: '        const lock = await this.statusLock(owner.DealStatusTypeID, context.ContextUser);\n        if (lock === \'Open\') return null;',
-      to: '        const lock = await this.statusLock(owner.DealStatusTypeID, context.ContextUser);\n        if (lock === \'Open\' || true) return null;',
+      from: '        const lock = await this.statusLock(views, owner.DealStatusTypeID, context.ContextUser);\n        if (lock === \'Open\') return null;',
+      to: '        const lock = await this.statusLock(views, owner.DealStatusTypeID, context.ContextUser);\n        if (lock === \'Open\' || true) return null;',
       note: 'the order-line veto always permits the edit, so a closed deal\'s order lines can be changed and deleted (#393)' },
     { id: 'M-CD44', file: DES, expect: ['CD44'],
       from: '        const stampRefusal = this.closeStampEditRefusal();\n        if (stampRefusal) {',
