@@ -371,6 +371,31 @@
         }
     </mj-collapsible-panel>
 
+    <!-- Sales Account Documents Section -->
+    <mj-collapsible-panel
+        SectionKey="mJBizAppsSalesSalesAccountDocuments"
+        SectionName="Sales Account Documents"
+        Icon="fa-solid fa-table"
+        Variant="related-entity"
+        [Form]="this"
+        [FormContext]="formContext"
+        [BadgeCount]="GetSectionRowCount('mJBizAppsSalesSalesAccountDocuments')"
+        [DefaultExpanded]="false">
+        @if (record.IsSaved) {
+        <div>
+            <mj-explorer-entity-data-grid
+                [Params]="BuildRelationshipViewParamsByEntityName('MJ_BizApps_Sales: Sales Account Documents','SalesAccountID')"
+                [NewRecordValues]="NewRecordValues('MJ_BizApps_Sales: Sales Account Documents','SalesAccountID')"
+                [AllowLoad]="IsSectionExpanded('mJBizAppsSalesSalesAccountDocuments')"
+                [ShowToolbar]="true"
+                (Navigate)="OnFormNavigate($event)"
+                (AfterDataLoad)="SetSectionRowCount('mJBizAppsSalesSalesAccountDocuments', $event.totalRowCount)"
+                >
+            </mj-explorer-entity-data-grid>
+        </div>
+        }
+    </mj-collapsible-panel>
+
     <mj-form-panel-slot Entity="{{record.EntityInfo.Name}}" Slot="after-related" [Record]="record" [FormComponent]="this" [FormContext]="formContext"></mj-form-panel-slot>
 </mj-record-form-container>
         

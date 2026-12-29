@@ -17,8 +17,137 @@ import { MaxLength } from 'class-validator';
 import * as mj_core_schema_server_object_types from '@memberjunction/server'
 
 
-import { mjBizAppsSalesAccountTypeEntity, mjBizAppsSalesBuyingRoleTypeEntity, mjBizAppsSalesDealContactRoleEntity, mjBizAppsSalesDealDigestAudienceTypeEntity, mjBizAppsSalesDealDigestRecipientEntity, mjBizAppsSalesDealPaymentScheduleEntity, mjBizAppsSalesDealRoleEntity, mjBizAppsSalesDealSequenceEntity, mjBizAppsSalesDealStageEventEntity, mjBizAppsSalesDealStatusTypeEntity, mjBizAppsSalesDealTeamMemberEntity, mjBizAppsSalesDealTypeEntity, mjBizAppsSalesDealEntity, mjBizAppsSalesForecastCategoryTypeEntity, mjBizAppsSalesForecastSnapshotEntity, mjBizAppsSalesLeadSourceTypeEntity, mjBizAppsSalesLifecycleStageTypeEntity, mjBizAppsSalesLossReasonEntity, mjBizAppsSalesPipelineCompanyEntity, mjBizAppsSalesPipelineStageEntity, mjBizAppsSalesPipelineEntity, mjBizAppsSalesSalesAccountEntity, mjBizAppsSalesSalesContactEntity } from '@mj-biz-apps/sales-entities';
+import { mjBizAppsSalesAccountDocumentTypeEntity, mjBizAppsSalesAccountTypeEntity, mjBizAppsSalesBuyingRoleTypeEntity, mjBizAppsSalesDealContactRoleEntity, mjBizAppsSalesDealDigestAudienceTypeEntity, mjBizAppsSalesDealDigestRecipientEntity, mjBizAppsSalesDealPaymentScheduleEntity, mjBizAppsSalesDealRoleEntity, mjBizAppsSalesDealSequenceEntity, mjBizAppsSalesDealStageEventEntity, mjBizAppsSalesDealStatusTypeEntity, mjBizAppsSalesDealTeamMemberEntity, mjBizAppsSalesDealTypeEntity, mjBizAppsSalesDealEntity, mjBizAppsSalesForecastCategoryTypeEntity, mjBizAppsSalesForecastSnapshotEntity, mjBizAppsSalesLeadSourceTypeEntity, mjBizAppsSalesLifecycleStageTypeEntity, mjBizAppsSalesLossReasonEntity, mjBizAppsSalesPipelineCompanyEntity, mjBizAppsSalesPipelineStageEntity, mjBizAppsSalesPipelineEntity, mjBizAppsSalesSalesAccountDocumentEntity, mjBizAppsSalesSalesAccountEntity, mjBizAppsSalesSalesContactEntity } from '@mj-biz-apps/sales-entities';
     
+
+//****************************************************************************
+// ENTITY CLASS for MJ_BizApps_Sales: Account Document Types
+//****************************************************************************
+@ObjectType({ description: "Lookup taxonomy for living account-level documents (Account Plan, Account Dossier, Strawman). Managed via metadata rather than hardcoded enum checks." })
+export class mjBizAppsSalesAccountDocumentType_ {
+    @Field({description: "Unique identifier for the account document type."}) 
+    @MaxLength(36)
+    ID: string;
+        
+    @Field({nullable: true, description: "Short lookup code for the account document type (e.g., ACCOUNT_PLAN, ACCOUNT_DOSSIER, STRAWMAN). Code never branches on this column; callers select types by configured AccountDocumentTypeID or display metadata."}) 
+    @MaxLength(40)
+    Code?: string;
+        
+    @Field({nullable: true, description: "Human-readable display name for the account document type."}) 
+    @MaxLength(100)
+    Name?: string;
+        
+    @Field({nullable: true, description: "Optional description explaining the purpose and lifecycle of this account document type."}) 
+    Description?: string;
+        
+    @Field(() => Int, {nullable: true, description: "Sort order for rendering account document types in selectors and lists."}) 
+    DisplayRank?: number;
+        
+    @Field(() => Boolean, {nullable: true, description: "Whether this account document type is active and selectable for new documents."}) 
+    IsActive?: boolean;
+        
+    @Field() 
+    _mj__CreatedAt: Date;
+        
+    @Field() 
+    _mj__UpdatedAt: Date;
+        
+    @Field(() => [String], { nullable: true, description: `Field-level security: when non-null, the fields on this entity the calling user may read. Any other field arriving as null was withheld by the server rather than genuinely empty. Null for callers with no field restrictions.` })
+    ReadableFields___?: string[];
+        
+}
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Account Document Types
+//****************************************************************************
+@InputType()
+export class CreatemjBizAppsSalesAccountDocumentTypeInput {
+    @Field({ nullable: true })
+    ID?: string;
+
+    @Field({ nullable: true })
+    Code?: string;
+
+    @Field({ nullable: true })
+    Name?: string;
+
+    @Field({ nullable: true })
+    Description: string | null;
+
+    @Field(() => Int, { nullable: true })
+    DisplayRank?: number;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Account Document Types
+//****************************************************************************
+@InputType()
+export class UpdatemjBizAppsSalesAccountDocumentTypeInput {
+    @Field()
+    ID: string;
+
+    @Field({ nullable: true })
+    Code?: string;
+
+    @Field({ nullable: true })
+    Name?: string;
+
+    @Field({ nullable: true })
+    Description?: string | null;
+
+    @Field(() => Int, { nullable: true })
+    DisplayRank?: number;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field(() => [KeyValuePairInput], { nullable: true })
+    OldValues___?: KeyValuePairInput[];
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+//****************************************************************************
+// RESOLVER for MJ_BizApps_Sales: Account Document Types
+//****************************************************************************
+@Resolver(mjBizAppsSalesAccountDocumentType_)
+export class mjBizAppsSalesAccountDocumentTypeResolver extends ResolverBase {
+    @Mutation(() => mjBizAppsSalesAccountDocumentType_)
+    async CreatemjBizAppsSalesAccountDocumentType(
+        @Arg('input', () => CreatemjBizAppsSalesAccountDocumentTypeInput) input: CreatemjBizAppsSalesAccountDocumentTypeInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.CreateRecord('MJ_BizApps_Sales: Account Document Types', input, provider, userPayload, pubSub)
+    }
+        
+    @Mutation(() => mjBizAppsSalesAccountDocumentType_)
+    async UpdatemjBizAppsSalesAccountDocumentType(
+        @Arg('input', () => UpdatemjBizAppsSalesAccountDocumentTypeInput) input: UpdatemjBizAppsSalesAccountDocumentTypeInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.UpdateRecord('MJ_BizApps_Sales: Account Document Types', input, provider, userPayload, pubSub);
+    }
+    
+    @Mutation(() => mjBizAppsSalesAccountDocumentType_)
+    async DeletemjBizAppsSalesAccountDocumentType(@Arg('ID', () => String) ID: string, @Arg('options___', () => DeleteOptionsInput) options: DeleteOptionsInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
+        const provider = GetReadWriteProvider(providers);
+        const key = new CompositeKey([{FieldName: 'ID', Value: ID}]);
+        return this.DeleteRecord('MJ_BizApps_Sales: Account Document Types', key, options, provider, userPayload, pubSub);
+    }
+    
+}
 
 //****************************************************************************
 // ENTITY CLASS for MJ_BizApps_Sales: Account Types
@@ -3897,6 +4026,158 @@ export class mjBizAppsSalesPipelineResolver extends ResolverBase {
 }
 
 //****************************************************************************
+// ENTITY CLASS for MJ_BizApps_Sales: Sales Account Documents
+//****************************************************************************
+@ObjectType({ description: "Links a SalesAccount to an MJ Docs (MJ: Artifacts) document classified by AccountDocumentType. At most one active row per (SalesAccountID, AccountDocumentTypeID)." })
+export class mjBizAppsSalesSalesAccountDocument_ {
+    @Field({description: "Unique identifier for the sales account document link."}) 
+    @MaxLength(36)
+    ID: string;
+        
+    @Field({nullable: true, description: "Foreign key referencing the SalesAccount this document belongs to. Record access inherits from this parent account."}) 
+    @MaxLength(36)
+    SalesAccountID?: string;
+        
+    @Field({nullable: true, description: "Foreign key referencing AccountDocumentType classifying this document."}) 
+    @MaxLength(36)
+    AccountDocumentTypeID?: string;
+        
+    @Field({nullable: true, description: "Foreign key referencing the backing MJ Docs (MJ: Artifacts) record."}) 
+    @MaxLength(36)
+    ArtifactID?: string;
+        
+    @Field({nullable: true, description: "Display title of the account document."}) 
+    @MaxLength(255)
+    Title?: string;
+        
+    @Field(() => Boolean, {nullable: true, description: "True for the single active document per (SalesAccountID, AccountDocumentTypeID); set to false when superseded."}) 
+    IsActive?: boolean;
+        
+    @Field({nullable: true, description: "UTC timestamp when this document was last refreshed or researched."}) 
+    LastResearchedAt?: Date;
+        
+    @Field() 
+    _mj__CreatedAt: Date;
+        
+    @Field() 
+    _mj__UpdatedAt: Date;
+        
+    @Field({nullable: true}) 
+    @MaxLength(255)
+    SalesAccount?: string;
+        
+    @Field({nullable: true}) 
+    @MaxLength(100)
+    AccountDocumentType?: string;
+        
+    @Field({nullable: true}) 
+    @MaxLength(255)
+    Artifact?: string;
+        
+    @Field(() => [String], { nullable: true, description: `Field-level security: when non-null, the fields on this entity the calling user may read. Any other field arriving as null was withheld by the server rather than genuinely empty. Null for callers with no field restrictions.` })
+    ReadableFields___?: string[];
+        
+}
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Sales Account Documents
+//****************************************************************************
+@InputType()
+export class CreatemjBizAppsSalesSalesAccountDocumentInput {
+    @Field({ nullable: true })
+    ID?: string;
+
+    @Field({ nullable: true })
+    SalesAccountID?: string;
+
+    @Field({ nullable: true })
+    AccountDocumentTypeID?: string;
+
+    @Field({ nullable: true })
+    ArtifactID?: string;
+
+    @Field({ nullable: true })
+    Title?: string;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field({ nullable: true })
+    LastResearchedAt: Date | null;
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Sales Account Documents
+//****************************************************************************
+@InputType()
+export class UpdatemjBizAppsSalesSalesAccountDocumentInput {
+    @Field()
+    ID: string;
+
+    @Field({ nullable: true })
+    SalesAccountID?: string;
+
+    @Field({ nullable: true })
+    AccountDocumentTypeID?: string;
+
+    @Field({ nullable: true })
+    ArtifactID?: string;
+
+    @Field({ nullable: true })
+    Title?: string;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field({ nullable: true })
+    LastResearchedAt?: Date | null;
+
+    @Field(() => [KeyValuePairInput], { nullable: true })
+    OldValues___?: KeyValuePairInput[];
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+//****************************************************************************
+// RESOLVER for MJ_BizApps_Sales: Sales Account Documents
+//****************************************************************************
+@Resolver(mjBizAppsSalesSalesAccountDocument_)
+export class mjBizAppsSalesSalesAccountDocumentResolver extends ResolverBase {
+    @Mutation(() => mjBizAppsSalesSalesAccountDocument_)
+    async CreatemjBizAppsSalesSalesAccountDocument(
+        @Arg('input', () => CreatemjBizAppsSalesSalesAccountDocumentInput) input: CreatemjBizAppsSalesSalesAccountDocumentInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.CreateRecord('MJ_BizApps_Sales: Sales Account Documents', input, provider, userPayload, pubSub)
+    }
+        
+    @Mutation(() => mjBizAppsSalesSalesAccountDocument_)
+    async UpdatemjBizAppsSalesSalesAccountDocument(
+        @Arg('input', () => UpdatemjBizAppsSalesSalesAccountDocumentInput) input: UpdatemjBizAppsSalesSalesAccountDocumentInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.UpdateRecord('MJ_BizApps_Sales: Sales Account Documents', input, provider, userPayload, pubSub);
+    }
+    
+    @Mutation(() => mjBizAppsSalesSalesAccountDocument_)
+    async DeletemjBizAppsSalesSalesAccountDocument(@Arg('ID', () => String) ID: string, @Arg('options___', () => DeleteOptionsInput) options: DeleteOptionsInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
+        const provider = GetReadWriteProvider(providers);
+        const key = new CompositeKey([{FieldName: 'ID', Value: ID}]);
+        return this.DeleteRecord('MJ_BizApps_Sales: Sales Account Documents', key, options, provider, userPayload, pubSub);
+    }
+    
+}
+
+//****************************************************************************
 // ENTITY CLASS for MJ_BizApps_Sales: Sales Accounts
 //****************************************************************************
 @ObjectType({ description: "Sales details for an organization you sell to. The account and its organization are one record." })
@@ -4335,6 +4616,10 @@ export class mjBizAppsSalesSalesContact_ {
     @Field() 
     _mj__UpdatedAt: Date;
         
+    @Field({nullable: true, description: "Optional foreign key referencing the MJ Docs (MJ: Artifacts) individual person dossier for this SalesContact."}) 
+    @MaxLength(36)
+    DossierArtifactID?: string;
+        
     @Field({nullable: true}) 
     @MaxLength(100)
     FirstName?: string;
@@ -4424,6 +4709,10 @@ export class mjBizAppsSalesSalesContact_ {
     @MaxLength(200)
     LeadSourceType?: string;
         
+    @Field({nullable: true}) 
+    @MaxLength(255)
+    DossierArtifact?: string;
+        
     @Field({nullable: true, description: "The contact's display name, followed by their primary email in brackets when they have one. Derived in vwSalesContacts; this is what lookups to a Sales Contact show instead of a GUID."}) 
     @MaxLength(753)
     DisplayNameAndEmail?: string;
@@ -4464,6 +4753,9 @@ export class CreatemjBizAppsSalesSalesContactInput {
 
     @Field({ nullable: true })
     LastEngagedAt: Date | null;
+
+    @Field({ nullable: true })
+    DossierArtifactID: string | null;
 
     @Field({ nullable: true })
     FirstName?: string;
@@ -4552,6 +4844,9 @@ export class UpdatemjBizAppsSalesSalesContactInput {
 
     @Field({ nullable: true })
     LastEngagedAt?: Date | null;
+
+    @Field({ nullable: true })
+    DossierArtifactID?: string | null;
 
     @Field({ nullable: true })
     FirstName?: string;
