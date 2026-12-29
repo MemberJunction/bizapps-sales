@@ -309,5 +309,28 @@
       "IsActive": true,
       "Sequence": 20
     }
+  },
+  {
+    "primaryKey": {
+      "ID": "E6CA5011-9708-4224-9B5C-F0DBCD160962"
+    },
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Account Documents",
+      "Name": "Sales: Sales Account Documents Inherit Sales Account",
+      "Description": "Inherits record access on SalesAccountDocument rows from the parent SalesAccount via SalesAccountID.",
+      "PolicyKind": "ParentInherit",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Sales Accounts",
+      "TargetRecordField": "ID",
+      "ParentEntityField": "SalesAccountID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 10
+    }
   }
 ]

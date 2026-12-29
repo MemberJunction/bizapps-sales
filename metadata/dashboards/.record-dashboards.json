@@ -1,0 +1,142 @@
+[
+  {
+    "fields": {
+      "Name": "Deal Room 360 — Record Dashboard",
+      "Description": "Entity-bound record dashboard for MJ_BizApps_Sales: Deals combining side-by-side Stage Value & Velocity combo chart, Payment Milestones schedule bar chart, Buying Committee & Stakeholders grid, and chronological Stage Progression Timeline.",
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "CategoryID": null,
+      "Type": "Config",
+      "Scope": "Global",
+      "ApplicationID": null,
+      "DriverClass": null,
+      "EnvironmentID": "@lookup:MJ: Environments.Name=Default",
+      "ApprovalStatus": "Approved",
+      "UIConfigDetails": {
+        "BoundEntityName": "MJ_BizApps_Sales: Deals",
+        "layout": null,
+        "layoutMode": "card-grid",
+        "settings": {
+          "theme": "light",
+          "showHeaders": true,
+          "enablePopout": false,
+          "enableMaximize": true,
+          "enableDragDrop": true,
+          "enableResize": true
+        },
+        "Properties": [
+          {
+            "Name": "ID",
+            "Type": "uuid",
+            "Description": "Primary key of the bound Deal.",
+            "IsRequired": true
+          }
+        ],
+        "cardGrid": {
+          "columns": 12,
+          "gapPx": 16,
+          "containerWidth": "full",
+          "globalLayout": {
+            "placements": [
+              {
+                "placementId": "deal-360-stage-velocity",
+                "title": "Stage Value & Velocity",
+                "icon": "fa-solid fa-chart-line",
+                "widgetRef": {
+                  "partTypeName": "View"
+                },
+                "config": {
+                  "type": "View",
+                  "viewId": "5C890DBE-6097-42E2-969A-2A8FBC84F9F4",
+                  "entityName": "MJ_BizApps_Sales: Deal Stage Events",
+                  "inputMappings": [
+                    {
+                      "Input": "DealID",
+                      "Property": "ID"
+                    }
+                  ]
+                },
+                "colSpan": 6,
+                "rowSpan": 2,
+                "heightPx": 320,
+                "order": 1
+              },
+              {
+                "placementId": "deal-360-payment-milestones",
+                "title": "Payment Milestones",
+                "icon": "fa-solid fa-chart-column",
+                "widgetRef": {
+                  "partTypeName": "View"
+                },
+                "config": {
+                  "type": "View",
+                  "viewId": "C37A7A09-2F8D-46EE-A93F-D8041CD36F9A",
+                  "entityName": "MJ_BizApps_Sales: Deal Payment Schedules",
+                  "inputMappings": [
+                    {
+                      "Input": "DealID",
+                      "Property": "ID"
+                    }
+                  ]
+                },
+                "colSpan": 6,
+                "rowSpan": 2,
+                "heightPx": 320,
+                "order": 2
+              },
+              {
+                "placementId": "deal-360-buying-committee",
+                "title": "Buying Committee & Stakeholders",
+                "icon": "fa-solid fa-users",
+                "widgetRef": {
+                  "partTypeName": "View"
+                },
+                "config": {
+                  "type": "View",
+                  "viewId": "0B608DCE-9BC7-446E-A58D-49C486D7B31F",
+                  "entityName": "MJ_BizApps_Sales: Deal Contact Roles",
+                  "inputMappings": [
+                    {
+                      "Input": "DealID",
+                      "Property": "ID"
+                    }
+                  ]
+                },
+                "colSpan": 6,
+                "rowSpan": 2,
+                "heightPx": 300,
+                "order": 3
+              },
+              {
+                "placementId": "deal-360-stage-timeline",
+                "title": "Stage Progression Timeline",
+                "icon": "fa-solid fa-timeline",
+                "widgetRef": {
+                  "partTypeName": "View"
+                },
+                "config": {
+                  "type": "View",
+                  "viewId": "2CA90E0D-5363-4497-9BFA-08A9672DA73D",
+                  "entityName": "MJ_BizApps_Sales: Deal Stage Events",
+                  "inputMappings": [
+                    {
+                      "Input": "DealID",
+                      "Property": "ID"
+                    }
+                  ]
+                },
+                "colSpan": 6,
+                "rowSpan": 2,
+                "heightPx": 300,
+                "order": 4
+              }
+            ]
+          },
+          "roleLayouts": []
+        }
+      }
+    },
+    "primaryKey": {
+      "ID": "8EF21485-1BBB-49DD-BF67-21DC00B7C5F5"
+    }
+  }
+]

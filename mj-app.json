@@ -13,7 +13,7 @@
   },
   "repository": "https://github.com/MemberJunction/bizapps-sales",
   "line": "6.3",
-  "mjVersionRange": ">=6.3.0-edge.4 <6.4.0",
+  "mjVersionRange": ">=6.3.0-edge.7 <6.4.0",
   "dependencies": {
     "mj-bizapps-common": {
       "version": ">=7.0.0 <8.0.0",
