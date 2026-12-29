@@ -27,6 +27,7 @@ import { LoadLogActivityAction } from './custom/log-activity.action.js';
 import { LoadDetectWonDealsWithUnconfirmedOrdersAction } from './custom/won-deal-order-detector.action.js';
 import { LoadRelinkWonDealOrdersToContractsAction } from './custom/contract-order-relink.action.js';
 import { LoadLinkDefaultPipelineToCompaniesAction } from './custom/link-default-pipeline.action.js';
+import { LoadOffboardingHoldingsActions } from './custom/offboarding-holdings.action.js';
 import { LoadLapsedCloseDateDigestAgent } from './custom/lapsed-close-date-digest.agent.js';
 import { LoadBindMessageToOpenDealAction } from './custom/bind-message-to-open-deal.action.js';
 
@@ -105,6 +106,7 @@ export function LoadBizAppsSalesServer(): void {
     LoadDetectWonDealsWithUnconfirmedOrdersAction();
     LoadRelinkWonDealOrdersToContractsAction();
     LoadLinkDefaultPipelineToCompaniesAction();
+    LoadOffboardingHoldingsActions();
     LoadLapsedCloseDateDigestAgent();
     LoadBindMessageToOpenDealAction();
 
@@ -129,6 +131,11 @@ export {
     LinkDefaultPipelineToCompaniesAction,
     LoadLinkDefaultPipelineToCompaniesAction,
 } from './custom/link-default-pipeline.action.js';
+export {
+    ListOffboardingHoldingsAction,
+    ReassignOffboardingHoldingsAction,
+    LoadOffboardingHoldingsActions,
+} from './custom/offboarding-holdings.action.js';
 export {
     BindMessageToOpenDealAction,
     LoadBindMessageToOpenDealAction,
