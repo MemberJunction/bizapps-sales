@@ -88,11 +88,40 @@ export interface SalesCloseDealInput {
     Notes?: string | null;
 
     /**
+     * Optional actual close date as a calendar day (`YYYY-MM-DD`). Defaults to the company's current
+     * business day when omitted. Future dates are refused; prior-month dates succeed with a warning.
+     */
+    ActualCloseDate?: string | null;
+
+    /**
      * Validate and report what WOULD happen without writing anything. Nothing is committed, no lock
      * is applied, and the routing plan comes back in the output — so a UI can show the consequences
      * of a close before asking for confirmation.
      */
     PreviewOnly?: boolean;
+}
+
+/**
+ * Input for `Sales.CorrectCloseDate` — post-close correction of `ActualCloseDate` (and optional
+ * `ExecutionDate`) on an already-closed deal without reopening it (golive#515, #571).
+ */
+export interface SalesCorrectCloseDateInput {
+    DealID: string;
+    /** New actual close date as a calendar day (`YYYY-MM-DD`). Required; must not be in the future. */
+    ActualCloseDate: string;
+    /** Optional updated execution date (`YYYY-MM-DD`), or null to clear. Omit to leave unchanged. */
+    ExecutionDate?: string | null;
+    /** Required human reason recorded on the append-only DealStageEvent audit row. */
+    Reason: string;
+}
+
+/** Output of `Sales.CorrectCloseDate` (golive#515, #571). */
+export interface SalesCorrectCloseDateOutput {
+    Success: boolean;
+    /** Issues explaining why the correction was refused, or non-blocking warnings (e.g., confirmed order). */
+    Issues: SalesCloseIssue[];
+    /** The append-only DealStageEvent row that recorded the correction and reason. */
+    DealStageEventID: string | null;
 }
 
 /** What the caller asks for when undoing a close — §7.3. */
@@ -280,5 +309,22 @@ export class SalesReopenDealOperation extends BaseRemotableOperation<SalesReopen
     public readonly RequiredScope = "sales:write";
     public readonly RequiresSystemUser = false;
     public readonly ContractFingerprint = "ro_fp_5187c9ed4c4f62a9";
+}
+
+// ============================================================
+// Sales.CorrectCloseDate — Correct Close Date
+// ============================================================
+/**
+ * Correct Close Date
+ * Corrects ActualCloseDate (and optionally ExecutionDate) on an already-closed deal for authorized users, recording the required reason on an append-only DealStageEvent in the same transaction.
+ * GenerationType=Manual — the server body is supplied by a hand-authored subclass registered
+ * under 'Sales.CorrectCloseDate'. This generated base provides the typed contract only (client-safe).
+ */
+export class SalesCorrectCloseDateOperation extends BaseRemotableOperation<SalesCorrectCloseDateInput, SalesCorrectCloseDateOutput> {
+    public readonly OperationKey = "Sales.CorrectCloseDate";
+    public readonly ExecutionMode = 'Sync' as const;
+    public readonly RequiredScope = "sales:write";
+    public readonly RequiresSystemUser = false;
+    public readonly ContractFingerprint = "ro_fp_correct_close_date_v1";
 }
 

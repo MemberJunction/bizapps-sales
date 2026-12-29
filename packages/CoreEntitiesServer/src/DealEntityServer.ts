@@ -915,7 +915,13 @@ export class DealEntityServer extends DealEntity {
             return this.runStatusTransition(transition);
         }
         if (closeDateCorrection && !closeDateCorrection.Refusal) {
-            await this.recordCloseDateCorrection(closeDateCorrection);
+            try {
+                await this.recordCloseDateCorrection(closeDateCorrection);
+            } catch (err) {
+                const msg = err instanceof Error ? err.message : String(err);
+                LogError(`DealEntityServer: close date correction audit failed on deal ${this.ID}: ${msg}`);
+                return this.refuseSave(`Close date audit event could not be recorded: ${msg}`);
+            }
         }
         return true;
     }
@@ -2999,8 +3005,29 @@ export class DealEntityServer extends DealEntity {
     }
 
     /**
+     * Optional reason carried by {@link BeginCloseDateCorrection} (`Sales.CorrectCloseDate`) so the
+     * append-only `DealStageEvent` records why the booking date was corrected (golive#515, #571).
+     */
+    private _closeDateCorrectionReason: string | null = null;
+
+    /**
+     * Runs `body` with the close-date correction reason attached for the duration of the save,
+     * always clearing it in `finally` (same guarantee as {@link BeginReopen}).
+     */
+    public async BeginCloseDateCorrection<T>(reason: string, body: () => Promise<T>): Promise<T> {
+        this._closeDateCorrectionReason = reason;
+        try {
+            return await body();
+        } finally {
+            this._closeDateCorrectionReason = null;
+        }
+    }
+
+    /**
      * Records an append-only stage event auditing a post-close `ActualCloseDate` correction, and
      * moves the linked Draft/Quoted order's `OrderDate` on a won deal (golive#515, #570).
+     * Throws when the audit event cannot be saved so the caller's transaction rolls back and no
+     * correction lands without an audit trail.
      */
     private async recordCloseDateCorrection(plan: {
         PriorDay: string | null;
@@ -3008,27 +3035,30 @@ export class DealEntityServer extends DealEntity {
         IsWon: boolean;
     }): Promise<void> {
         if (!plan.NewDay) return;
-        try {
-            const provider = this.ProviderToUse as unknown as IMetadataProvider;
-            const event = await provider.GetEntityObject<mjBizAppsSalesDealStageEventEntity>(
-                'MJ_BizApps_Sales: Deal Stage Events',
-                this.ContextCurrentUser,
+        const provider = this.ProviderToUse as unknown as IMetadataProvider;
+        const event = await provider.GetEntityObject<mjBizAppsSalesDealStageEventEntity>(
+            'MJ_BizApps_Sales: Deal Stage Events',
+            this.ContextCurrentUser,
+        );
+        event.NewRecord();
+        event.DealID = this.ID;
+        event.FromStageID = this.PipelineStageID;
+        event.ToStageID = this.PipelineStageID;
+        event.FromDealStatusTypeID = this.DealStatusTypeID;
+        event.ToDealStatusTypeID = this.DealStatusTypeID;
+        event.ChangedAt = new Date();
+        event.ChangedByUserID = this.ContextCurrentUser?.ID ?? null;
+        event.AmountAtTransition = this.Amount ?? null;
+        event.ProbabilityAtTransition = this.Probability ?? null;
+        const reason = this._closeDateCorrectionReason?.trim();
+        const summary = `Close date corrected from ${plan.PriorDay ?? '(blank)'} to ${plan.NewDay}.`;
+        event.Notes = reason ? `${summary} Reason: ${reason}` : summary;
+        if (!(await event.Save())) {
+            throw new Error(
+                `the stage event could not be written: ${event.LatestResult?.CompleteMessage ?? 'unknown error'}`,
             );
-            event.NewRecord();
-            event.DealID = this.ID;
-            event.FromStageID = this.PipelineStageID;
-            event.ToStageID = this.PipelineStageID;
-            event.FromDealStatusTypeID = this.DealStatusTypeID;
-            event.ToDealStatusTypeID = this.DealStatusTypeID;
-            event.ChangedAt = new Date();
-            event.ChangedByUserID = this.ContextCurrentUser?.ID ?? null;
-            event.AmountAtTransition = this.Amount ?? null;
-            event.ProbabilityAtTransition = this.Probability ?? null;
-            event.Notes = `Close date corrected from ${plan.PriorDay ?? '(blank)'} to ${plan.NewDay}.`;
-            await event.Save();
-        } catch (err) {
-            LogError(`DealEntityServer: could not append stage event for close date correction on deal ${this.ID}: ${err}`);
         }
+        this._lastStageEventID = event.ID;
 
         if (!plan.IsWon || !OrdersIsInstalled() || !this.OrderID || !this.ActualCloseDate) {
             return;

@@ -154,7 +154,7 @@ import { PipelineStageEntityServer } from './PipelineStageEntityServer.js';
 import { PipelineEntityServer } from './PipelineEntityServer.js';
 import { DealStageEventEntityServer } from './DealStageEventEntityServer.js';
 import { DealDigestRecipientEntityServer } from './DealDigestRecipientEntityServer.js';
-import { CloseDealOperation, ReopenDealOperation } from './CloseDealOperation.js';
+import { CloseDealOperation, CorrectCloseDateOperation, ReopenDealOperation } from './CloseDealOperation.js';
 import { RecordDiscountConcessionOperation } from './RecordDiscountConcessionOperation.js';
 import { DealLinkerExtension } from './activities/DealLinkerExtension.js';
 import { OwnedAccountsConsentSource } from './activities/OwnedAccountsConsentSource.js';
@@ -171,7 +171,7 @@ import { OwnedAccountsConsentSource } from './activities/OwnedAccountsConsentSou
 export function LoadSalesCoreEntitiesServer(): void {
     LoadActivitySyncEngine();
     // Reference each registered class so the imports cannot be elided.
-    const anchors: ReadonlyArray<abstract new (...args: never[]) => object> = [DealEntityServer, DealTeamMemberEntityServer, DealPaymentScheduleEntityServer, PipelineStageEntityServer, PipelineEntityServer, DealStageEventEntityServer, DealDigestRecipientEntityServer, CloseDealOperation, ReopenDealOperation, RecordDiscountConcessionOperation, DealLinkerExtension, OwnedAccountsConsentSource];
+    const anchors: ReadonlyArray<abstract new (...args: never[]) => object> = [DealEntityServer, DealTeamMemberEntityServer, DealPaymentScheduleEntityServer, PipelineStageEntityServer, PipelineEntityServer, DealStageEventEntityServer, DealDigestRecipientEntityServer, CloseDealOperation, CorrectCloseDateOperation, ReopenDealOperation, RecordDiscountConcessionOperation, DealLinkerExtension, OwnedAccountsConsentSource];
     if (anchors.length === 0) {
         throw new Error('LoadSalesCoreEntitiesServer: registration anchors were tree-shaken away.');
     }

@@ -58,6 +58,8 @@ import {
     type SalesCloseDealInputWithDate,
     type SalesCloseDealOutput,
     type SalesCloseIssue,
+    type SalesCorrectCloseDateInput,
+    type SalesCorrectCloseDateOutput,
     type SalesReopenDealInput,
     type SalesReopenDealOutput,
 } from '@mj-biz-apps/sales-entities';
@@ -4159,17 +4161,35 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
         this.InfoNotes = [];
         try {
             const newDay = this.CorrectionDate.trim();
-            this.Record.ActualCloseDate = FromCalendarDay(newDay);
             const execDay = this.CorrectionExecutionDate.trim();
             const currentExecDay = ToCalendarDay(this.Record.ExecutionDate) ?? '';
-            if (execDay !== currentExecDay) {
-                this.Record.ExecutionDate = execDay ? FromCalendarDay(execDay) : null;
-            }
-            if (!(await this.Record.Save())) {
-                const reason = this.Record.LatestResult?.CompleteMessage?.trim() || 'The close date could not be updated.';
-                this.Fail(reason);
+            const input: SalesCorrectCloseDateInput = {
+                DealID: String(this.Record.ID),
+                ActualCloseDate: newDay,
+                Reason: this.CorrectionReason.trim(),
+                ...(execDay !== currentExecDay ? { ExecutionDate: execDay || null } : {}),
+            };
+            const router = Metadata.Provider as unknown as DealCloseOperationRouter;
+            if (typeof router?.RouteOperation !== 'function') {
+                this.Fail('The close date service is not available.');
                 return;
             }
+            const envelope = await router.RouteOperation<SalesCorrectCloseDateInput, SalesCorrectCloseDateOutput>(
+                'Sales.CorrectCloseDate',
+                input,
+            );
+            const result = envelope?.Result;
+            if (!envelope?.Success || !result?.Success) {
+                const issues = result?.Issues ?? [];
+                this.Issues = issues.filter((i) => i.Severity !== 'info').map((i) => i.Message);
+                const fallback = envelope?.ErrorMessage || this.Issues[0] || 'The close date could not be updated.';
+                this.Fail(fallback);
+                return;
+            }
+            const warnings = (result.Issues ?? [])
+                .filter((i) => i.Severity === 'warning' || i.Severity === 'info')
+                .map((i) => i.Message);
+            this.InfoNotes = warnings;
             this.ChangeDatePanelOpen = false;
             this.CorrectionReason = '';
             this.MessageIsError = false;
@@ -4845,6 +4865,7 @@ export class MJSDealTeamGridPanel extends BaseFormPanel<DealEntity> implements D
         const dealID = this.Record?.IsSaved && this.Record.ID ? String(this.Record.ID) : null;
         if (!dealID) return;
         const staged = this.StagedMembers();
+        const failures: string[] = [];
         if (staged.length > 0) {
             this.StagedMembers.set([]);
             const md = new Metadata();
@@ -4858,14 +4879,21 @@ export class MJSDealTeamGridPanel extends BaseFormPanel<DealEntity> implements D
                     member.DealRoleID = s.DealRoleID;
                     member.AttributionPct = s.AttributionPct;
                     member.IsActive = true;
-                    await member.Save();
-                } catch {
-                    // Best-effort flush; the reload below reflects persisted state.
+                    if (!(await member.Save())) {
+                        const detail = member.LatestResult?.CompleteMessage?.trim() || 'could not be saved';
+                        failures.push(`${s.EmployeeName} (${s.RoleName}): ${detail}`);
+                    }
+                } catch (err) {
+                    const detail = err instanceof Error ? err.message : String(err);
+                    failures.push(`${s.EmployeeName} (${s.RoleName}): ${detail}`);
                 }
             }
         }
         this.loadedDealID = dealID;
         await this.loadMembers(dealID);
+        if (failures.length > 0) {
+            this.TeamError.set(`Some staged team members could not be added: ${failures.join('; ')}`);
+        }
     }
 
     /**

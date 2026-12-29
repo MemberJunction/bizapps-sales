@@ -47,7 +47,9 @@ import { BusinessTimeZoneEngine, FromCalendarDay, ToCalendarDay } from '@mj-biz-
 import {
     E_ACTIVITY,
     AlreadyWonRefusal,
+    CanCorrectDealCloseDate,
     SalesCloseDealOperation as SalesCloseDealOperationBase,
+    SalesCorrectCloseDateOperation as SalesCorrectCloseDateOperationBase,
     SalesEngineBase,
     SalesReopenDealOperation as SalesReopenDealOperationBase,
     StubDownstreamSeam,
@@ -62,6 +64,8 @@ import {
     type SalesCloseIssue,
     type SalesCloseRoutingResult,
     type SalesCloseWonPolicy,
+    type SalesCorrectCloseDateInput,
+    type SalesCorrectCloseDateOutput,
     type SalesReopenDealInput,
     type SalesReopenDealOutput,
 } from '@mj-biz-apps/sales-entities';
@@ -2284,5 +2288,101 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
         );
         const row = (r.Results ?? [])[0] as { ID: string; LocksDeal?: boolean } | undefined;
         return r.Success && row ? { ID: String(row.ID), LocksDeal: row.LocksDeal === true } : null;
+    }
+}
+
+/**
+ * `Sales.CorrectCloseDate` — audited, transactional post-close correction of `ActualCloseDate`
+ * (and optional `ExecutionDate`) without reopening the deal (golive#515, #571).
+ *
+ * Runs the deal update and the append-only `DealStageEvent` (carrying the required `Reason`) inside
+ * one transaction so a failed audit row rolls back the date change.
+ */
+@RegisterClass(BaseRemotableOperation, 'Sales.CorrectCloseDate')
+export class CorrectCloseDateOperation extends SalesCorrectCloseDateOperationBase {
+    protected async InternalExecute(
+        input: SalesCorrectCloseDateInput,
+        contextUser?: UserInfo,
+        provider?: IMetadataProvider,
+    ): Promise<SalesCorrectCloseDateOutput> {
+        const empty: SalesCorrectCloseDateOutput = {
+            Success: false,
+            Issues: [],
+            DealStageEventID: null,
+        };
+        const user = contextUser;
+        if (!user) {
+            return { ...empty, Issues: [issue('deal', 'A signed-in user is required to correct a close date.')] };
+        }
+        if (!provider) {
+            return { ...empty, Issues: [issue('deal', 'No metadata provider available.')] };
+        }
+        if (!input?.DealID || !GUID_SHAPE.test(input.DealID)) {
+            return { ...empty, Issues: [issue('deal', 'A valid DealID is required.')] };
+        }
+        const reason = input.Reason?.trim() ?? '';
+        if (!reason) {
+            return { ...empty, Issues: [issue('deal', 'A reason is required to correct a close date.')] };
+        }
+        if (!CanCorrectDealCloseDate(user)) {
+            return {
+                ...empty,
+                Issues: [issue('deal', 'Only a Sales Admin or Finance user can change Actual Close Date on a closed deal.')],
+            };
+        }
+
+        const deal = await provider.GetEntityObject<DealEntityServer>(DEAL_ENTITY, user);
+        if (!(await deal.Load(input.DealID))) {
+            return { ...empty, Issues: [issue('deal', `Deal ${input.DealID} was not found.`)] };
+        }
+
+        await BusinessTimeZoneEngine.Instance.Config(false, user, provider);
+        const today = BusinessTimeZoneEngine.Instance.Today(deal.CompanyID ?? undefined);
+        const check = ValidateCloseDate(input.ActualCloseDate, today, true);
+        if (!check.Valid || !check.NormalizedDay) {
+            return { ...empty, Issues: [issue('deal', check.Error ?? 'Close date is invalid.')] };
+        }
+
+        const db = provider as unknown as DatabaseProviderBase;
+        let transactionOpen = false;
+        try {
+            await db.BeginTransaction();
+            transactionOpen = true;
+
+            deal.ActualCloseDate = FromCalendarDay(check.NormalizedDay);
+            if (input.ExecutionDate !== undefined) {
+                const execTrimmed = input.ExecutionDate?.trim() ?? '';
+                deal.ExecutionDate = execTrimmed ? FromCalendarDay(execTrimmed) : null;
+            }
+
+            const saved = await deal.BeginCloseDateCorrection(reason, () => deal.Save());
+            if (!saved) {
+                throw new Error(deal.LatestResult?.CompleteMessage?.trim() || 'the deal could not be saved.');
+            }
+
+            await db.CommitTransaction();
+            transactionOpen = false;
+
+            const issues: SalesCloseIssue[] = [...orderStatusIssues(deal)];
+            if (check.PriorMonthWarning) {
+                issues.push(issue('deal', check.PriorMonthWarning, 'warning'));
+            }
+            return {
+                Success: true,
+                Issues: issues,
+                DealStageEventID: deal.LastStageEventID,
+            };
+        } catch (err) {
+            if (transactionOpen) {
+                try {
+                    await db.RollbackTransaction();
+                } catch (rollbackErr) {
+                    LogError(`Sales.CorrectCloseDate: rollback failed: ${rollbackErr}`);
+                }
+            }
+            const msg = err instanceof Error ? err.message : String(err);
+            LogError(`Sales.CorrectCloseDate failed: ${msg}`);
+            return { ...empty, Issues: [issue('deal', `The close date could not be updated: ${msg}`)] };
+        }
     }
 }

@@ -113,5 +113,34 @@
     "primaryKey": {
       "ID": "59D32E09-65A4-4DC7-B515-5A129F1C5A1D"
     }
+  },
+  {
+    "_comments": [
+      "Sales.CorrectCloseDate — privileged post-close correction of ActualCloseDate (and optional",
+      "ExecutionDate) on a locked deal without reopening it (golive#515, #571). Runs in one transaction",
+      "so the required Reason is always persisted on the append-only DealStageEvent audit row.",
+      "GenerationType=Manual: CodeGen emits the typed shell, CorrectCloseDateOperation supplies the body."
+    ],
+    "fields": {
+      "Name": "Correct Close Date",
+      "OperationKey": "Sales.CorrectCloseDate",
+      "CategoryID": "@lookup:MJ: Remote Operation Categories.Name=Deal Lifecycle",
+      "Description": "Corrects ActualCloseDate (and optionally ExecutionDate) on an already-closed deal for authorized users, recording the required reason on an append-only DealStageEvent in the same transaction.",
+      "InputTypeName": "SalesCorrectCloseDateInput",
+      "InputTypeDefinition": "@file:types/sales-correct-close-date.input.ts",
+      "InputTypeIsArray": false,
+      "OutputTypeName": "SalesCorrectCloseDateOutput",
+      "OutputTypeDefinition": "@file:types/sales-correct-close-date.output.ts",
+      "OutputTypeIsArray": false,
+      "ExecutionMode": "Sync",
+      "RequiredScope": "sales:write",
+      "RequiresSystemUser": false,
+      "GenerationType": "Manual",
+      "CodeApprovalStatus": "Approved",
+      "Status": "Active"
+    },
+    "primaryKey": {
+      "ID": "D4F8A162-0004-4E71-B0A8-3F17C5E2D802"
+    }
   }
 ]

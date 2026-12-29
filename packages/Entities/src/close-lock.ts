@@ -541,13 +541,10 @@ export async function LoadDealStatusOptions(
 }
 
 /**
- * Close-deal input extended with the optional `ActualCloseDate` calendar day (`YYYY-MM-DD`, golive#571, #515).
- * Defined alongside the generated `SalesCloseDealInput` until the next CodeGen pass emits it from
- * `metadata/remote-operations/types/sales-close-deal.input.ts`.
+ * Backwards-compatible alias for `SalesCloseDealInput` now that `ActualCloseDate` is emitted directly
+ * on `SalesCloseDealInput` in `generated/remote_operations.ts` (golive#571, #515).
  */
-export interface SalesCloseDealInputWithDate extends SalesCloseDealInput {
-    ActualCloseDate?: string | null;
-}
+export type SalesCloseDealInputWithDate = SalesCloseDealInput;
 
 /** Result of validating a chosen or corrected close date against the business day. */
 export interface CloseDateValidationResult {
