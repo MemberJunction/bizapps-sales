@@ -10,8 +10,8 @@
  * order, the value and the requester, and decides the concession, for a line saved through a deal.
  *
  * DC4 and DC5 raise the same line twice. Orders values the second concession at the line's whole
- * discount and sums every concession on the order that is not rejected, so the first one has to be
- * withdrawn or it is counted twice and the order cannot be confirmed.
+ * discount and sums every Pending and Approved concession on the order, so the first one has to be
+ * withdrawn or it is counted twice and the order cannot be confirmed. It stays on the line as Withdrawn.
  *
  * ── FIXTURE ─────────────────────────────────────────────────────────────────────────────────────
  *
@@ -26,16 +26,21 @@ import { Assert, AssertEqual, IntegrationCheckRegistry, type NamedCheck } from '
 import type { mjBizAppsOrdersOrderLineEntity } from '@mj-biz-apps/orders-entities';
 import { OrdersIsInstalled } from '@mj-biz-apps/sales-core-entities-server';
 import {
-    E_ORDERS_PRODUCT,
     ORDER_CONCESSION_ENTITY,
-    ProductFilterFor,
     SalesRecordDiscountConcessionOperation,
-    type DealEntity,
     type SalesRecordDiscountConcessionInput,
     type SalesRecordDiscountConcessionOutput,
 } from '@mj-biz-apps/sales-entities';
 
-import { E_DEAL, InRolledBackTransaction, ProviderOf, ResolveSalesFixture, businessToday, type SalesFixture } from '../fixture.js';
+import {
+    InRolledBackTransaction,
+    NewDeal,
+    ProviderOf,
+    ResolveSalesFixture,
+    SaveOk,
+    SellableProduct,
+    type SalesFixture,
+} from '../fixture.js';
 
 type Ctx = Parameters<NamedCheck['Fn']>[0];
 
@@ -73,9 +78,7 @@ async function isolateConcessionPolicy(ctx: Ctx): Promise<void> {
     );
 }
 
-async function saveOk(entity: BaseEntity, what: string): Promise<void> {
-    Assert(await entity.Save(), `${what} failed: ${entity.LatestResult?.CompleteMessage ?? 'unknown error'}`);
-}
+const saveOk = SaveOk;
 
 async function giveAuthority(ctx: Ctx, maxDiscountPct: number): Promise<void> {
     const authority = await ProviderOf(ctx).GetEntityObject<BaseEntity>(E_SALES_AUTHORITY, ctx.User);
@@ -148,34 +151,15 @@ async function addConcessionRule(ctx: Ctx, approvalRoleID: string): Promise<void
 
 /** A one-time product the picker offers this company, so the line is priced by orders' engine. */
 async function sellableProduct(ctx: Ctx, companyID: string): Promise<string> {
-    const r = await new RunView().RunView<{ ID: string }>(
-        {
-            EntityName: E_ORDERS_PRODUCT,
-            ExtraFilter: `CompanyID = '${companyID.replace(/'/g, "''")}' `
-                + `AND (${ProductFilterFor(await businessToday(ctx))}) AND SubscriptionTypeID IS NULL`,
-            OrderBy: 'Name ASC',
-            ResultType: 'simple',
-            Fields: ['ID'],
-        },
-        ctx.User,
-    );
-    Assert(r.Success, `reading the catalogue failed — ${r.ErrorMessage}`);
-    const id = r.Results?.[0]?.ID;
-    Assert(!!id, 'the catalogue offered no one-time product for this company. Seed one — see scripts/dev/seed-orders-catalog.sql.');
-    return id as string;
+    const p = await SellableProduct(ctx, companyID, 'SubscriptionTypeID IS NULL');
+    return p.ID;
 }
 
 /** A deal with one saved line carrying a 10% discount, returned as that line's ID. */
 async function discountedLine(ctx: Ctx, f: SalesFixture): Promise<string> {
-    const deal = await ProviderOf(ctx).GetEntityObject<DealEntity>(E_DEAL, ctx.User);
-    deal.NewRecord();
-    deal.Name = 'IT discount concession';
-    deal.PipelineID = f.PipelineID;
-    deal.PipelineStageID = f.StageID;
-    deal.DealTypeID = f.DealTypeID;
-    deal.DealStatusTypeID = f.OpenStatusID;
-    deal.AccountID = f.AccountID;
-    deal.CompanyID = f.CompanyID;
+    const deal = await NewDeal(ctx, f, (d) => {
+        d.Name = 'IT discount concession';
+    });
     await saveOk(deal, 'the first save of the deal');
 
     const line = await deal.OrderID_EnsureObject().Lines.Create();
@@ -198,19 +182,19 @@ async function raiseDiscount(ctx: Ctx, lineID: string, discountPct: number): Pro
     await saveOk(line, 'raising the line\'s discount');
 }
 
-/** The IDs of every concession recorded on the line. */
-async function concessionIDsOnLine(ctx: Ctx, lineID: string): Promise<string[]> {
-    const r = await new RunView().RunView<{ ID: string }>(
+/** Every concession recorded on the line, with when it was withdrawn (null while it stands). */
+async function concessionsOnLine(ctx: Ctx, lineID: string): Promise<Array<{ ID: string; WithdrawnAt: Date | null }>> {
+    const r = await new RunView().RunView<{ ID: string; WithdrawnAt: Date | null }>(
         {
             EntityName: ORDER_CONCESSION_ENTITY,
             ExtraFilter: `OrderLineID = '${lineID}'`,
             ResultType: 'simple',
-            Fields: ['ID'],
+            Fields: ['ID', 'WithdrawnAt'],
         },
         ctx.User,
     );
     Assert(r.Success, `reading the line's concessions failed: ${r.ErrorMessage ?? ''}`);
-    return (r.Results ?? []).map((row) => row.ID);
+    return r.Results ?? [];
 }
 
 /** Records a concession for the line, raises its discount, records again; returns both outcomes. */
@@ -226,10 +210,17 @@ async function recordRaiseRecord(
     return { first, second };
 }
 
-function assertOnlyTheSecondRemains(ids: string[], first: SalesRecordDiscountConcessionOutput, second: SalesRecordDiscountConcessionOutput): void {
-    Assert(!ids.some((id) => sameID(id, first.ConcessionID)), 'the concession for the earlier discount must be withdrawn');
-    AssertEqual(ids.length, 1, `the line must carry exactly one concession; it carries ${ids.length}`);
-    Assert(sameID(ids[0], second.ConcessionID), 'the remaining concession must be the one for the raised discount');
+/** The earlier concession stays on the line, withdrawn (golive #403); only the second one still stands. */
+function assertOnlyTheSecondStands(
+    rows: Array<{ ID: string; WithdrawnAt: Date | null }>,
+    first: SalesRecordDiscountConcessionOutput,
+    second: SalesRecordDiscountConcessionOutput,
+): void {
+    const earlier = rows.find((row) => sameID(row.ID, first.ConcessionID));
+    Assert(earlier != null && earlier.WithdrawnAt != null, 'the concession for the earlier discount must be kept, withdrawn');
+    const standing = rows.filter((row) => row.WithdrawnAt == null);
+    AssertEqual(standing.length, 1, `the line must carry exactly one standing concession; it carries ${standing.length}`);
+    Assert(sameID(standing[0].ID, second.ConcessionID), 'the standing concession must be the one for the raised discount');
 }
 
 async function record(ctx: Ctx, input: SalesRecordDiscountConcessionInput): Promise<SalesRecordDiscountConcessionOutput> {
@@ -339,7 +330,7 @@ export const DiscountConcessionChecks: NamedCheck[] = [
                 const { first, second } = await recordRaiseRecord(ctx, lineID);
                 AssertEqual(first.AwaitingApproval, false, 'setup: the first concession must be approved on the rep\'s authority');
                 AssertEqual(second.AwaitingApproval, false, 'the raised discount is still inside the rep\'s authority');
-                assertOnlyTheSecondRemains(await concessionIDsOnLine(ctx, lineID), first, second);
+                assertOnlyTheSecondStands(await concessionsOnLine(ctx, lineID), first, second);
             }),
     },
     {
@@ -357,7 +348,7 @@ export const DiscountConcessionChecks: NamedCheck[] = [
                 const { first, second } = await recordRaiseRecord(ctx, lineID);
                 AssertEqual(first.AwaitingApproval, true, 'setup: the first concession must wait for the approving role');
                 AssertEqual(second.AwaitingApproval, true, 'the raised discount is still outside the rep\'s authority');
-                assertOnlyTheSecondRemains(await concessionIDsOnLine(ctx, lineID), first, second);
+                assertOnlyTheSecondStands(await concessionsOnLine(ctx, lineID), first, second);
             }),
     },
 ];

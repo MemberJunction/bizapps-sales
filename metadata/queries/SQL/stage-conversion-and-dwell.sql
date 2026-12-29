@@ -50,7 +50,9 @@ SELECT
     SUM(ISNULL(e.AmountAtTransition, 0))        AS AmountMoved,
     AVG(CAST(e.ProbabilityAtTransition AS FLOAT)) AS AvgProbabilityLeaving
 FROM [__mj_BizAppsSales].DealStageEvent e
-INNER JOIN [__mj_BizAppsSales].Deal d
+-- The Deals VIEW, never the Deal table: MJ refuses a non-Owner saved query that reads an RLS-protected
+-- base table, and the view is where the database applies each caller's record access (Slice 6A).
+INNER JOIN [__mj_BizAppsSales].vwDeals d
         ON d.ID = e.DealID
 INNER JOIN [__mj_BizAppsSales].Pipeline p
         ON p.ID = d.PipelineID

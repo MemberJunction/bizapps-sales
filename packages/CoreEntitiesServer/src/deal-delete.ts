@@ -19,8 +19,9 @@
  * every host already sees.
  *
  * WHY THE DEAL'S OWN CHILD ROWS GO BY SQL. `DealStageEvent` refuses a delete through its entity on
- * purpose, and the team-member and payment-schedule entities re-stamp or re-sync the deal after each
- * row they remove, which would re-save the deal this delete is removing. These four tables belong to the
+ * purpose, and the team-member entity re-stamps the deal after each row it removes, which would re-save
+ * the deal this delete is removing. `DealPaymentSchedule` is the deal's own schedule table, unused since
+ * the schedule became the order's (bc-aidp-next-golive#507); rows written before that still go with the deal. These four tables belong to the
  * deal and nothing else, the caller has already passed the deal's own delete check, and the whole delete
  * runs in one transaction, so removing them directly is the narrow path. The order is deleted through
  * orders' own entity, which owns its rules.
@@ -107,7 +108,7 @@ export function DealDeleteRefusal(facts: DealDeleteFacts, dealName: string): str
         return `${deal} was not deleted: deleting a deal needs the Sales User or Sales Admin role.`;
     }
     if (facts.Scope === 'own' && !ownsDeal(facts)) {
-        return `${deal} was not deleted: the Sales User role can delete only deals you own. Ask a Sales Admin to delete it.`;
+        return `${deal} was not deleted: the Sales User role can delete only deals you own. Please request this from a Sales Admin.`;
     }
     if (facts.ClosedNow) {
         return `${deal} was not deleted: it is closed. A closed deal cannot be deleted.`;

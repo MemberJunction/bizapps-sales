@@ -37,6 +37,8 @@
 -- Summary`, so the Win rate tile describes the same deals as the tiles beside it. The single-value
 -- CompanyID and PipelineID still work. A list that is "All" is left out rather than sent empty, since
 -- `sqlIn` renders an empty list as `(NULL)`, which matches nothing.
+-- Stage (bc-aidp-next-golive#488) is two lists: StageIDs matches Deal.PipelineStageID, and
+-- UnstagedPipelineIDs matches a deal with no stage in one of those pipelines. A deal matches either.
 --
 -- Product company matches a deal when at least one line of its order belongs to a selected company
 -- (OrderLine.CompanyID). The deal counts once at its full amount; a deal with no lines cannot match.
@@ -50,6 +52,7 @@ SELECT
     d.Pipeline                                   AS PipelineName,
     d.DealTypeID,
     d.DealType                                   AS DealTypeName,
+    ISNULL(cur.Code, N'USD')                     AS CurrencyCode,
     COUNT(*)                                     AS ClosedCount,
     SUM(CASE WHEN st.IsWon  = 1 THEN 1 ELSE 0 END) AS WonCount,
     SUM(CASE WHEN st.IsLost = 1 THEN 1 ELSE 0 END) AS LostCount,
@@ -63,6 +66,8 @@ FROM [__mj_BizAppsSales].vwDeals d
 INNER JOIN [__mj_BizAppsSales].DealStatusType st
         ON st.ID = d.DealStatusTypeID
        AND st.IsClosed = 1
+LEFT OUTER JOIN [__mj_BizAppsAccounting].Currency cur
+        ON cur.ID = d.CurrencyID
 WHERE 1 = 1
   {% if CompanyID %}
   AND d.CompanyID = {{ CompanyID | sqlString }}
@@ -79,6 +84,16 @@ WHERE 1 = 1
   {% if OwnerEmployeeIDs %}
   AND d.OwnerEmployeeID IN {{ OwnerEmployeeIDs | sqlIn }}
   {% endif %}
+  {% if StageIDs or UnstagedPipelineIDs %}
+  AND (1 = 0
+       {% if StageIDs %}
+       OR d.PipelineStageID IN {{ StageIDs | sqlIn }}
+       {% endif %}
+       {% if UnstagedPipelineIDs %}
+       OR (d.PipelineStageID IS NULL AND d.PipelineID IN {{ UnstagedPipelineIDs | sqlIn }})
+       {% endif %}
+      )
+  {% endif %}
   {% if ProductCompanyIDs %}
   AND EXISTS (SELECT 1 FROM [__mj_BizAppsOrders].OrderLine ol
               WHERE ol.OrderHeaderID = d.OrderID
@@ -91,6 +106,7 @@ WHERE 1 = 1
   AND d.ActualCloseDate <= {{ PeriodEnd | sqlString }}
   {% endif %}
 GROUP BY
-    d.CompanyID, d.Company, d.PipelineID, d.Pipeline, d.DealTypeID, d.DealType
+    d.CompanyID, d.Company, d.PipelineID, d.Pipeline, d.DealTypeID, d.DealType,
+    ISNULL(cur.Code, N'USD')
 ORDER BY
-    d.Company, d.Pipeline, d.DealType;
+    d.Company, d.Pipeline, d.DealType, CurrencyCode;
