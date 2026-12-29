@@ -35,7 +35,8 @@ import { Metadata, RunView } from '@memberjunction/core';
 import { EscapeSQLString } from '@memberjunction/global';
 import { SharedGenericModule } from '@memberjunction/ng-shared-generic';
 import { ResolveLinePriceStanding } from '@mj-biz-apps/orders-entities';
-import { MJOConsequenceChipComponent, MJODatePipe } from '@mj-biz-apps/orders-ng';
+import { MJOConsequenceChipComponent } from '@mj-biz-apps/orders-ng';
+import { MJSDayPipe } from './deal-day';
 import {
     DiscountFractionToPercent,
     E_ORDERS_PRODUCT,
@@ -141,7 +142,7 @@ export interface DealLineCardProduct {
     ProductTypeID: string | null;
 }
 
-/** `yyyy-MM-dd` from whatever a date field arrived as, for `mjoDate`. */
+/** `yyyy-MM-dd` from whatever a date field arrived as, for `mjsDay`. */
 function DayOf(value: Date | string | null | undefined): string | null {
     if (!value) return null;
     if (value instanceof Date) return value.toISOString().slice(0, 10);
@@ -152,7 +153,7 @@ function DayOf(value: Date | string | null | undefined): string | null {
 @Component({
     selector: 'mjs-deal-line-cards',
     standalone: true,
-    imports: [CommonModule, SharedGenericModule, MJOConsequenceChipComponent, MJODatePipe, MJSFieldHelpComponent],
+    imports: [CommonModule, SharedGenericModule, MJOConsequenceChipComponent, MJSDayPipe, MJSFieldHelpComponent],
     template: `
         <div class="mjs-lc" data-testid="deal-lines">
             @if (Loading && Lines.length === 0) {
@@ -237,7 +238,7 @@ function DayOf(value: Date | string | null | undefined): string | null {
                         @if (ShowsTermStart(line)) {
                             <div class="mjs-lc-term">
                                 <span class="mjs-lc-term__label">Term start<mjs-field-help [Text]="Help.TermStart" Label="Term start"></mjs-field-help></span>
-                                <span class="mjs-lc-term__value">{{ (TermStartDay(line) | mjoDate) || 'With the order date' }}</span>
+                                <span class="mjs-lc-term__value">{{ (TermStartDay(line) | mjsDay) || 'With the order date' }}</span>
                                 <span class="mjs-lc-term__hint">
                                     @if (HasOwnTermStart(line)) {
                                         Stated on this line, so a later change to the order date leaves it alone.
@@ -344,6 +345,17 @@ function DayOf(value: Date | string | null | undefined): string | null {
             background: transparent; color: var(--mj-text-secondary); font: inherit; font-size: var(--mj-text-sm);
         }
         .mjs-lc-add:hover { border-color: var(--mj-brand-primary); color: var(--mj-text-primary); background: var(--mj-bg-surface-hover); }
+
+        @media (max-width: 640px) {
+            .mjs-lc { padding: var(--mj-space-3); }
+            .mjs-lc-card__top { flex-wrap: wrap; gap: var(--mj-space-2) var(--mj-space-3); }
+            .mjs-lc-card__id { flex: 1 1 calc(100% - 40px); order: 0; }
+            .mjs-lc-iconbtn { order: 1; }
+            .mjs-lc-card__qtycol { order: 2; align-items: flex-start; }
+            .mjs-lc-card__price { order: 3; flex: 1 1 0; min-width: 0; align-items: flex-start; }
+            .mjs-lc-card__tot { order: 4; flex: 0 1 auto; min-width: 0; margin-left: auto; }
+            .mjs-lc-source { white-space: normal; overflow-wrap: anywhere; }
+        }
     `],
 })
 export class MJSDealLineCardsComponent implements OnChanges {

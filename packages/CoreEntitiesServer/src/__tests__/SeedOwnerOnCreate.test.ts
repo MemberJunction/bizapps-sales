@@ -20,11 +20,17 @@ import { DealEntityServer } from '../DealEntityServer.js';
 const ACCOUNT = 'aaaaaaaa-0000-4000-8000-000000000001';
 const ACCOUNT_OWNER = 'bbbbbbbb-0000-4000-8000-000000000002';
 const CREATOR = 'cccccccc-0000-4000-8000-000000000003';
+const RENEWS_CONTRACT = 'dddddddd-0000-4000-8000-000000000004';
+const ORIGINAL_DEAL_OWNER = 'eeeeeeee-0000-4000-8000-000000000005';
 
 type Opts = {
     IsSaved?: boolean;
     RosterDrives?: boolean;
     AccountID?: string | null;
+    RenewsContractID?: string | null;
+    /** What the original deal row returns. `undefined` means no matching deal. */
+    originalDealOwner?: string | null;
+    originalDealReadSucceeds?: boolean;
     /** What the account row returns. `undefined` means the READ FAILED. */
     accountOwner?: string | null;
     creatorEmployee?: string | null;
@@ -43,6 +49,7 @@ function deal(opts: Opts) {
 
     Object.defineProperty(instance, 'IsSaved', { value: opts.IsSaved ?? false, writable: true });
     Object.defineProperty(instance, 'AccountID', { value: opts.AccountID ?? null, writable: true });
+    Object.defineProperty(instance, 'RenewsContractID', { value: opts.RenewsContractID ?? null, writable: true });
     Object.defineProperty(instance, 'RosterDrivesThisSave', { get: () => opts.RosterDrives ?? false });
     Object.defineProperty(instance, 'ContextCurrentUser', {
         value: { EmployeeID: opts.creatorEmployee === undefined ? CREATOR : opts.creatorEmployee },
@@ -52,6 +59,15 @@ function deal(opts: Opts) {
         value: {
             RunView: async (params: { EntityName: string }) => {
                 views.push(params.EntityName);
+                if (params.EntityName === 'MJ_BizApps_Sales: Deals') {
+                    if (opts.originalDealReadSucceeds === false) {
+                        return { Success: false, ErrorMessage: 'deal read failed', Results: [] };
+                    }
+                    return {
+                        Success: true,
+                        Results: opts.originalDealOwner === undefined ? [] : [{ OwnerEmployeeID: opts.originalDealOwner }],
+                    };
+                }
                 if (opts.readSucceeds === false) {
                     return { Success: false, ErrorMessage: 'boom', Results: [] };
                 }
@@ -105,6 +121,58 @@ describe('the owner a new deal is born with', () => {
     it('falls back to the account owner when the creator has no Employee', async () => {
         const d = deal({ AccountID: ACCOUNT, accountOwner: ACCOUNT_OWNER, creatorEmployee: null });
         await d.seedOwnerOnCreate();
+        expect(d.SetOwnerCalls).toEqual([ACCOUNT_OWNER]);
+    });
+});
+
+describe('renewal deals (#598)', () => {
+    it('prefers the original deal owner over the creator and the account owner', async () => {
+        const d = deal({
+            RenewsContractID: RENEWS_CONTRACT,
+            originalDealOwner: ORIGINAL_DEAL_OWNER,
+            AccountID: ACCOUNT,
+            accountOwner: ACCOUNT_OWNER,
+            creatorEmployee: CREATOR,
+        });
+        await d.seedOwnerOnCreate();
+        expect(d.SetOwnerCalls).toEqual([ORIGINAL_DEAL_OWNER]);
+        expect(d.Views).toEqual(['MJ_BizApps_Sales: Deals']);
+    });
+
+    it('falls back to the creator when the original deal cannot be found or has no owner', async () => {
+        const d = deal({
+            RenewsContractID: RENEWS_CONTRACT,
+            originalDealOwner: undefined,
+            AccountID: ACCOUNT,
+            accountOwner: ACCOUNT_OWNER,
+            creatorEmployee: CREATOR,
+        });
+        await d.seedOwnerOnCreate();
+        expect(d.SetOwnerCalls).toEqual([CREATOR]);
+    });
+
+    it('falls back to the account owner when no original deal owner exists and the creator has no Employee', async () => {
+        const d = deal({
+            RenewsContractID: RENEWS_CONTRACT,
+            originalDealReadSucceeds: false,
+            AccountID: ACCOUNT,
+            accountOwner: ACCOUNT_OWNER,
+            creatorEmployee: null,
+        });
+        await d.seedOwnerOnCreate();
+        expect(d.SetOwnerCalls).toEqual([ACCOUNT_OWNER]);
+    });
+
+    it('skips the original-deal lookup when RenewsContractID is not a valid GUID', async () => {
+        const d = deal({
+            RenewsContractID: "bad' OR 1=1--",
+            originalDealOwner: ORIGINAL_DEAL_OWNER,
+            AccountID: ACCOUNT,
+            accountOwner: ACCOUNT_OWNER,
+            creatorEmployee: null,
+        });
+        await d.seedOwnerOnCreate();
+        expect(d.Views).toEqual(['MJ_BizApps_Sales: Sales Accounts']);
         expect(d.SetOwnerCalls).toEqual([ACCOUNT_OWNER]);
     });
 });

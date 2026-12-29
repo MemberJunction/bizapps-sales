@@ -77,6 +77,67 @@ describe('which control draws a money field', () => {
     });
 });
 
+describe('the money box a field is typed into (golive#507)', () => {
+    /** A panel in edit mode whose record remembers what was set. */
+    function editing(values: Record<string, number | null>, deniedRead: string[] = []) {
+        const sets: Array<[string, number | null]> = [];
+        const p = panel({ editMode: true, record: { values, deniedRead } });
+        Object.assign(p.Record, { Set: (name: string, value: number | null) => { sets.push([name, value]); values[name] = value; } });
+        Object.defineProperty(p, 'OnFieldValueChange', { value: async () => undefined, configurable: true });
+        const typed = (text: string) => {
+            const target = { value: text };
+            return { target, event: { target } as unknown as Event };
+        };
+        return { p, sets, typed };
+    }
+
+    it('takes an editable money field, and leaves a locked or non-money one alone', () => {
+        expect(panel({ editMode: true }).EditsOwnMoney(MRR)).toBe(true);
+        expect(panel().EditsOwnMoney(MRR)).toBe(false);
+        expect(panel({ editMode: true, locked: true }).EditsOwnMoney(MRR)).toBe(false);
+        expect(panel({ editMode: true }).EditsOwnMoney(TERM)).toBe(false);
+    });
+
+    it('gives no box for a field the viewer may not read, and leaves it to the read side, which hides it', () => {
+        const p = panel({ editMode: true, record: { values: { MRR: 12500 }, deniedRead: ['MRR'] } });
+        expect(p.EditsOwnMoney(MRR)).toBe(false);
+        expect(p.DrawsOwnMoney(MRR)).toBe(true);
+        expect(p.ShowsMoney(MRR)).toBe(false);
+    });
+
+    it('stores nothing typed into a field the viewer may not read', async () => {
+        const { p, sets, typed } = editing({ MRR: 12500 }, ['MRR']);
+        await p.OnMoneyChange(MRR, typed('$1.00').event);
+        expect(sets).toEqual([]);
+    });
+
+    it('stores an amount typed with a dollar sign and commas', async () => {
+        const { p, sets, typed } = editing({ MRR: null });
+        await p.OnMoneyChange(MRR, typed('$12,500.00').event);
+        expect(sets).toEqual([['MRR', 12500]]);
+    });
+
+    it('clears the field when the box is emptied', async () => {
+        const { p, sets, typed } = editing({ MRR: 900 });
+        await p.OnMoneyChange(MRR, typed('  ').event);
+        expect(sets).toEqual([['MRR', null]]);
+    });
+
+    it('puts the stored amount back when what was typed is not an amount, and stores nothing', async () => {
+        const { p, sets, typed } = editing({ MRR: 900 });
+        const box = typed('abc');
+        await p.OnMoneyChange(MRR, box.event);
+        expect(sets).toEqual([]);
+        expect(box.target.value).toBe('$900.00');
+    });
+
+    it('does not mark the record changed when the same amount is typed again', async () => {
+        const { p, sets, typed } = editing({ MRR: 900 });
+        await p.OnMoneyChange(MRR, typed('$900.00').event);
+        expect(sets).toEqual([]);
+    });
+});
+
 describe('what a self-drawn money field shows', () => {
     it('formats as currency, with cents', () => {
         const p = panel({ record: { values: { MRR: 12500 } } });
@@ -145,5 +206,52 @@ describe('the fields the Commercial section treats as money', () => {
     it('gives Currency a record link now that it resolves to one', () => {
         const p = panel();
         expect(p.Fields.find((f) => f.name === 'CurrencyID')?.link).toBe('Record');
+    });
+});
+
+describe('Amount, MRR and ARR on a deal with products (golive #485)', () => {
+    function withPricing(computed: boolean | null, editMode = true, persisted: boolean | null = computed) {
+        const p = panel({ editMode });
+        const record = (p as unknown as { Record: Record<string, unknown> }).Record;
+        Object.defineProperty(p, 'Record', {
+            value: {
+                ...record,
+                AmountIsComputed: computed,
+                GetFieldByName: (name: string) => (name === 'AmountIsComputed' ? { OldValue: persisted } : undefined),
+            },
+            configurable: true,
+        });
+        return p;
+    }
+
+    it('renders all three read-only once the order prices the deal', () => {
+        const p = withPricing(true);
+        for (const name of ['Amount', 'MRR', 'ARR']) {
+            expect(p.FieldEditable(name), name).toBe(false);
+        }
+        expect(p.DrawsOwnMoney(MRR)).toBe(true);
+    });
+
+    it('leaves them editable on a deal without products', () => {
+        const p = withPricing(false);
+        for (const name of ['Amount', 'MRR', 'ARR']) {
+            expect(p.FieldEditable(name), name).toBe(true);
+        }
+    });
+
+    it('reads the persisted AmountIsComputed rather than the in-memory flag', () => {
+        const unsavedTrue = withPricing(true, true, false);
+        for (const name of ['Amount', 'MRR', 'ARR']) {
+            expect(unsavedTrue.FieldEditable(name), `${name} (OldValue=false)`).toBe(true);
+        }
+
+        const unsavedFalse = withPricing(false, true, true);
+        for (const name of ['Amount', 'MRR', 'ARR']) {
+            expect(unsavedFalse.FieldEditable(name), `${name} (OldValue=true)`).toBe(false);
+        }
+    });
+
+    it('does not touch other Commercial fields', () => {
+        expect(withPricing(true).FieldEditable('TermMonths')).toBe(true);
     });
 });

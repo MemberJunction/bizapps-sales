@@ -28,6 +28,7 @@ import { LoadDetectWonDealsWithUnconfirmedOrdersAction } from './custom/won-deal
 import { LoadRelinkWonDealOrdersToContractsAction } from './custom/contract-order-relink.action.js';
 import { LoadLinkDefaultPipelineToCompaniesAction } from './custom/link-default-pipeline.action.js';
 import { LoadLapsedCloseDateDigestAgent } from './custom/lapsed-close-date-digest.agent.js';
+import { LoadBindMessageToOpenDealAction } from './custom/bind-message-to-open-deal.action.js';
 
 // Import generated GraphQL resolvers
 import './generated/generated.js';
@@ -105,6 +106,7 @@ export function LoadBizAppsSalesServer(): void {
     LoadRelinkWonDealOrdersToContractsAction();
     LoadLinkDefaultPipelineToCompaniesAction();
     LoadLapsedCloseDateDigestAgent();
+    LoadBindMessageToOpenDealAction();
 
     // Referenced so the manifest import is not elided; MJ reads it during registration.
     void CLASS_REGISTRATIONS;
@@ -127,3 +129,7 @@ export {
     LinkDefaultPipelineToCompaniesAction,
     LoadLinkDefaultPipelineToCompaniesAction,
 } from './custom/link-default-pipeline.action.js';
+export {
+    BindMessageToOpenDealAction,
+    LoadBindMessageToOpenDealAction,
+} from './custom/bind-message-to-open-deal.action.js';

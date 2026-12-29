@@ -155,7 +155,7 @@ describe('the filter bar carries over between the Dashboard and the Board (bc-ai
         expect(section.Window.End, 'the default period has an end').not.toBeNull();
         expect(service.LoadRoster).toHaveBeenLastCalledWith(
             section.Window.Start,
-            { CompanyIDs: ['company-2'], ProductCompanyIDs: [], OwnerEmployeeIDs: [], PipelineIDs: ['pipeline-2'] },
+            { CompanyIDs: ['company-2'], ProductCompanyIDs: [], OwnerEmployeeIDs: [], PipelineIDs: ['pipeline-2'], StageIDs: [] },
             section.Window.End,
         );
     });
@@ -201,20 +201,39 @@ describe('the Board tabs (bc-aidp-next-golive#351)', () => {
         expect(BoardPipelines(PIPELINES, ['company-a'], ['p-b1']).map((p) => p.ID)).toEqual(['p-b1']);
     });
 
-    function boardWith(selected: string | null, companyIDs: string[], pipelineIDs: string[], pipelines = PIPELINES) {
+    function boardWith(selected: string | null, companyIDs: string[], pipelineIDs: string[], pipelines = PIPELINES, stageIDs: string[] = []) {
         const b = Object.create(DealBoardComponent.prototype) as DealBoardComponent;
         Object.assign(b, {
             Pipelines: pipelines,
-            Stages: [{ ID: 's1', PipelineID: 'p-a2' }, { ID: 's2', PipelineID: 'p-b1' }],
+            Stages: [
+                { ID: 's1', PipelineID: 'p-a2', DisplayOrder: 1 },
+                { ID: 's3', PipelineID: 'p-a2', DisplayOrder: 2 },
+                { ID: 's2', PipelineID: 'p-b1', DisplayOrder: 1 },
+            ],
+            DealStatusTypes: [],
             Deals: [],
             CompanyIDs: companyIDs,
             PipelineIDs: pipelineIDs,
+            StageIDs: stageIDs,
             SelectedPipelineID: selected,
         });
         return b;
     }
 
-    it('shows the chosen tab while the pipeline filter allows it, else the first tab with stages', () => {
+    describe('with stages picked (bc-aidp-next-golive#488)', () => {
+        it('shows only the pipelines with a picked stage, No stage included, and only the picked columns', () => {
+            const board = boardWith(null, [], [], PIPELINES, ['s3']);
+            expect(board.TabPipelines.map((p) => p.ID)).toEqual(['p-a2']);
+            expect(board.Columns.map((c) => c.StageID)).toEqual(['s3']);
+            expect(boardWith(null, [], [], PIPELINES, ['unstaged:p-b1']).TabPipelines.map((p) => p.ID)).toEqual(['p-b1']);
+        });
+
+        it('shows every column with no stage picked', () => {
+            expect(boardWith('p-a2', [], []).Columns.map((c) => c.StageID)).toEqual(['s1', 's3']);
+        });
+    });
+
+    it('shows the chosen tab while the filters allow it, else the first tab with stages', () => {
         expect(boardWith('p-b1', [], []).ActivePipelineID).toBe('p-b1');
         expect(boardWith('p-b1', ['company-a'], []).ActivePipelineID, 'company pick does not hide another pipeline').toBe('p-b1');
         expect(boardWith('p-b1', [], ['p-a2']).ActivePipelineID, 'ruled out by the pipeline filter').toBe('p-a2');
@@ -234,6 +253,7 @@ describe('the Board tabs (bc-aidp-next-golive#351)', () => {
             }],
             CompanyIDs: ['harbor-house'],
             PipelineIDs: [],
+            StageIDs: [],
             SelectedPipelineID: null,
         });
         expect(b.TabPipelines.map((p) => p.ID)).toEqual(['p-fab']);
@@ -324,6 +344,33 @@ describe('the Sales section\'s Pipeline filter, over a pipeline shared by two co
             OwnerEmployeeIDs: [],
             PipelineIDs: [],
         });
+    });
+
+    it('drops picked stages whose pipeline the Pipeline filter rules out, while keeping them on Company changes (golive #484)', () => {
+        const S = (ID: string, PipelineID: string) => ({
+            ID, Name: ID, PipelineID, DisplayOrder: 1, Probability: null, ForecastCategoryTypeID: null, DealStatusTypeID: null, RottingDays: null,
+        });
+        const stages = [S('s-a1', 'p-a1'), S('s-shared', 'p-shared'), S('s-b1', 'p-b1')];
+        const make = (stageIDs: string[]): MJSSalesSectionComponent => {
+            const section = sectionWith([]);
+            Object.assign(section, {
+                Stages: stages,
+                Filters: { ...NO_FILTERS, StageIDs: stageIDs },
+                emitUrlState: vi.fn(),
+                reloadFigures: vi.fn(),
+                reloadAllDeals: vi.fn(),
+            });
+            return section;
+        };
+
+        // Selecting a Company does not narrow pipelines (a deal on another pipeline can match via DealCompany or order lines).
+        const byCompany = make(['s-a1', 's-shared', 's-b1', 'unstaged:p-a1', 'unstaged:p-b1']);
+        byCompany.ToggleFilter('CompanyIDs', 'company-b');
+        expect(byCompany.Filters.StageIDs).toEqual(['s-a1', 's-shared', 's-b1', 'unstaged:p-a1', 'unstaged:p-b1']);
+
+        const byPipeline = make(['s-a1', 's-shared', 's-b1', 'unstaged:p-a1', 'unstaged:p-b1']);
+        byPipeline.ToggleFilter('PipelineIDs', 'p-b1');
+        expect(byPipeline.Filters.StageIDs).toEqual(['s-b1', 'unstaged:p-b1']);
     });
 });
 

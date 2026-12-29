@@ -20,8 +20,8 @@
  *                        is what names the order's status, so CO3 proves the order follows a stage that
  *                        names one and ignores a stage that does not, and CO5 proves a REFUSED status
  *                        never blocks the stage change (S-US5/S-US7/S-US8)
- *   close-won-schedule   The deal's payment schedule reaches its order at Close Won, and a won deal's later
- *                        edits follow it; an invoiced instalment refuses the edit (golive #290)
+ *   close-won-schedule   The deal's payment schedule is its order's: Close Won refuses one that does not add
+ *                        up to the order, and nothing is copied from the deal's own table (golive #507)
  *   close-won-contract   ONE tripwire (CT0), not a route. CT1-CT4 were retired on 2026-08-20: they named
  *                        ContractTerm and ContractLine, deleted in contracts' clean-sheet rebuild, and a
  *                        Contract.Status column that no longer exists -- while being SKIPPED on every

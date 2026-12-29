@@ -1,5 +1,71 @@
 # @mj-biz-apps/sales-actions
 
+## 7.1.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@7.1.0
+
+## 7.0.0
+
+### Major Changes
+
+- 16b8c08: Release BizApps Sales `v7.0.0` for MemberJunction `6.3` (`>=6.3.0-edge.4 <6.4.0`), aligning with upstream BizApps `7.0.0` (`common`, `tasks`, `accounting`, `orders`, and `contracts`), direct-from-`next` release-line configuration, and consolidated MJ 6.3 / PostgreSQL parity migrations and metadata sync.
+
+### Patch Changes
+
+- Updated dependencies [1cbf5a3]
+- Updated dependencies [a905198]
+- Updated dependencies [670d8ec]
+- Updated dependencies [16b8c08]
+- Updated dependencies [58670e0]
+- Updated dependencies [2487fec]
+- Updated dependencies [497d45b]
+- Updated dependencies [c3ced4d]
+- Updated dependencies [5919dcf]
+  - @mj-biz-apps/sales-core-entities-server@7.0.0
+
+## 6.35.0
+
+### Patch Changes
+
+- Updated dependencies [4152e32]
+  - @mj-biz-apps/sales-core-entities-server@6.35.0
+
+## 6.34.3
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.3
+
+## 6.34.2
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.2
+
+## 6.34.1
+
+### Patch Changes
+
+- Updated dependencies [6116bc5]
+- Updated dependencies [da7a6b0]
+  - @mj-biz-apps/sales-core-entities-server@6.34.1
+
+## 6.34.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-core-entities-server@6.34.0
+
+## 6.33.0
+
+### Patch Changes
+
+- Updated dependencies [bd7548c]
+- Updated dependencies [92683d6]
+  - @mj-biz-apps/sales-core-entities-server@6.33.0
+
 ## 6.32.0
 
 ### Patch Changes

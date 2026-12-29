@@ -112,31 +112,38 @@ export interface LineConcessionRow {
 }
 
 /**
- * ORDERS' REJECTED STATE. `Status` is orders' fixed three-value column (its CHECK constraint and its
- * generated union type), not vocabulary sales owns in a type table, so rule 2's type-table flags do not
- * exist for it. Typed against orders' union, so a rename there fails this build instead of matching
- * nothing. Pending is read from the missing decider, as the server operation reads it.
+ * ORDERS' TERMINAL NON-APPROVAL STATES. `Status` is orders' fixed four-value column (`Pending`,
+ * `Approved`, `Rejected`, `Withdrawn` — its CHECK constraint and its generated union type), not
+ * vocabulary sales owns in a type table, so rule 2's type-table flags do not exist for it. Typed
+ * against orders' union, so a rename there fails this build instead of matching nothing. Pending is
+ * read from the missing decider on a non-withdrawn row, as the server operation reads it.
  */
 const CONCESSION_REJECTED: mjBizAppsOrdersOrderConcessionEntity['Status'] = 'Rejected';
+const CONCESSION_WITHDRAWN: mjBizAppsOrdersOrderConcessionEntity['Status'] = 'Withdrawn';
 
 /** Whether an approver turned the concession down. */
 export function ConcessionWasRejected(row: Pick<LineConcessionRow, 'Status'>): boolean {
     return row.Status === CONCESSION_REJECTED;
 }
 
-/** Whether the concession still waits for a decision. */
-export function ConcessionIsPending(row: Pick<LineConcessionRow, 'DecidedByUserID'>): boolean {
-    return !row.DecidedByUserID;
+/** Whether the concession was superseded and withdrawn (golive #403). */
+export function ConcessionWasWithdrawn(row: Partial<Pick<LineConcessionRow, 'Status'>>): boolean {
+    return row.Status === CONCESSION_WITHDRAWN;
+}
+
+/** Whether the concession still waits for a decision. A withdrawn concession is no longer waiting. */
+export function ConcessionIsPending(row: Pick<LineConcessionRow, 'DecidedByUserID'> & Partial<Pick<LineConcessionRow, 'Status'>>): boolean {
+    return !row.DecidedByUserID && !ConcessionWasWithdrawn(row);
 }
 
 /**
  * The largest value orders stored on the line's Pending or Approved concessions; 0 when there is none.
- * A Rejected one covers nothing. This is the dollar baseline a raised discount is measured against.
+ * Rejected and Withdrawn ones cover nothing. This is the dollar baseline a raised discount is measured against.
  */
 export function LargestStandingConcessionValue(rows: readonly LineConcessionRow[]): number {
     let largest = 0;
     for (const row of rows) {
-        if (ConcessionWasRejected(row)) continue;
+        if (ConcessionWasRejected(row) || ConcessionWasWithdrawn(row)) continue;
         const value = Number(row.ComputedValue ?? 0);
         if (value > largest) largest = value;
     }
@@ -161,13 +168,14 @@ export type LineConcessionState =
 /**
  * The state of a line's concession, from the rows orders stored for it.
  *
+ * Withdrawn concessions are excluded by `LineConcessionLookupParams` (`WithdrawnAt IS NULL`) and also
+ * ignored here defensively (recording a new concession marks earlier standing ones Withdrawn, golive #403).
  * A Pending one wins when its covered value meets or exceeds orders' current priced discount: it is the
- * newest request (recording a new one withdraws a Pending earlier one). Otherwise the latest decision
- * decides, so a raise an approver rejected shows as Rejected even when an earlier, smaller one was
- * approved. When a raised discount's new concession was refused by orders (leaving no new row) and an
- * earlier Approved or Pending concession covers less than orders' current priced discount (`DiscountValue`),
- * the line reports `'NotCovered'` (#510). A recording orders refused with no earlier row leaves no row,
- * so it reads as Not recorded.
+ * newest request. Otherwise the latest decision decides, so a raise an approver rejected shows as
+ * Rejected even when an earlier, smaller one was approved. When a raised discount's new concession was
+ * refused by orders (leaving no new row) and an earlier Approved or Pending concession covers less than
+ * orders' current priced discount (`DiscountValue`), the line reports `'NotCovered'` (#510). A recording
+ * orders refused with no earlier row leaves no row, so it reads as Not recorded.
  */
 export function ResolveLineConcessionState(input: {
     DiscountPct: number | null | undefined;
@@ -177,13 +185,14 @@ export function ResolveLineConcessionState(input: {
     DiscountValue?: number | null;
 }): LineConcessionState {
     if (!(Number(input.DiscountPct ?? 0) > FRACTION_TOLERANCE)) return 'NotNeeded';
-    const covered = LargestStandingConcessionValue(input.Rows);
+    const activeRows = input.Rows.filter((row) => !ConcessionWasWithdrawn(row));
+    const covered = LargestStandingConcessionValue(activeRows);
     const shortOfCurrentDiscount =
         input.DiscountValue !== null && input.DiscountValue !== undefined && input.DiscountValue > covered;
-    if (input.Rows.some(ConcessionIsPending)) {
+    if (activeRows.some(ConcessionIsPending)) {
         return shortOfCurrentDiscount ? 'NotCovered' : 'Pending';
     }
-    const latest = [...input.Rows].sort((a, b) => createdAt(b) - createdAt(a))[0];
+    const latest = [...activeRows].sort((a, b) => createdAt(b) - createdAt(a))[0];
     if (latest) {
         if (ConcessionWasRejected(latest)) return 'Rejected';
         return shortOfCurrentDiscount ? 'NotCovered' : 'Approved';
@@ -196,13 +205,14 @@ function createdAt(row: LineConcessionRow): number {
     return new Date(row.__mj_CreatedAt).getTime();
 }
 
-/** Builds the `RunViewParams` for reading line-price concessions on an order so callers can batch with `RunViews`. */
+/** Builds the `RunViewParams` for reading active (non-withdrawn) line-price concessions on an order so callers can batch with `RunViews`. */
 export function LineConcessionLookupParams(orderHeaderID: string): RunViewParams {
     return {
         EntityName: ORDER_CONCESSION_ENTITY,
         ExtraFilter:
             `OrderHeaderID = '${EscapeSQLString(orderHeaderID)}' ` +
-            `AND DeliveryForm IN ('Price', 'Scope') AND SubscriptionTermID IS NULL`,
+            `AND DeliveryForm IN ('Price', 'Scope') AND SubscriptionTermID IS NULL ` +
+            `AND WithdrawnAt IS NULL`,
         Fields: ['ID', 'OrderLineID', 'Status', 'ComputedValue', 'DecidedByUserID', '__mj_CreatedAt'],
         ResultType: 'simple',
     };
