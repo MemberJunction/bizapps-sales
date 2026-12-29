@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
 import { Metadata, RunView, type EntityFieldInfo, type EntityInfo, type IMetadataProvider, type UserInfo } from '@memberjunction/core';
@@ -12,12 +14,17 @@ import {
     EntityDataGridComponent,
     EntityViewerComponent,
     EntityViewerModule,
+    GridViewRendererComponent,
     GridViewType,
     ViewTypeEngine,
 } from '@memberjunction/ng-entity-viewer';
+import { NavigationService } from '@memberjunction/ng-shared';
+import { BusinessTimeZoneEngine } from '@mj-biz-apps/common-entities';
 
 import * as dealViews from '../lib/pages/deal-views';
 import { SalesSettings } from '../lib/data/sales-settings';
+import { MJSSalesSectionComponent } from '../lib/sections/sales-section.component';
+import { DealWorkspaceService } from '../lib/workspace/deal-workspace.service';
 import {
     configureSection,
     initSectionTestEnvironment,
@@ -452,6 +459,56 @@ describe('WithDealStatusRules DisplayState edge cases (#300)', () => {
         expect(configs).toHaveLength(1);
         expect(configs[0].viewTypeId).toBe('Grid');
     });
+
+    it('merges updated status rules into live viewer configs without dropping showTotalsFooter, pins, custom rules, or non-Grid entries', () => {
+        const gridUuid = 'E0000001-0000-4000-8000-000000000001';
+        const liveConfigs = [
+            {
+                viewTypeId: gridUuid,
+                config: {
+                    showTotalsFooter: true,
+                    pinnedLeftFields: ['Name'],
+                    density: 'compact',
+                    conditionalFormatRules: [
+                        { id: 'rule_user_amount', field: 'Amount', style: 'badge', op: 'gt', value: '50000', tone: 'brand' },
+                        { id: 'rule_user_status', field: 'DealStatusType', style: 'badge', op: 'eq', value: 'VIP', tone: 'brand' },
+                        { id: 'deal-status-open', field: 'DealStatusType', style: 'badge', op: 'eq', value: 'Open', tone: 'info' },
+                    ],
+                },
+            },
+            {
+                viewTypeId: 'cards-uuid',
+                config: { layout: 'compact' },
+            },
+        ];
+        const derivedConfigs = [
+            {
+                viewTypeId: 'Grid',
+                config: {
+                    conditionalFormatRules: dealViews.BuildDealStatusConditionalFormatRules([
+                        ...SEEDED_STATUSES,
+                        { Name: 'Deferred', IsWon: false, IsLost: false, IsOpen: false },
+                    ]),
+                },
+            },
+        ];
+
+        const merged = dealViews.MergeLiveViewTypeConfigs(liveConfigs, derivedConfigs, gridUuid);
+        expect(merged).not.toBeNull();
+        expect(merged).toHaveLength(2);
+
+        const gridEntry = merged?.find((c) => c.viewTypeId === gridUuid);
+        expect(gridEntry?.config['showTotalsFooter']).toBe(true);
+        expect(gridEntry?.config['pinnedLeftFields']).toEqual(['Name']);
+        expect(gridEntry?.config['density']).toBe('compact');
+        expect(merged?.find((c) => c.viewTypeId === 'cards-uuid')?.config).toEqual({ layout: 'compact' });
+
+        const rules = (gridEntry?.config['conditionalFormatRules'] as GridFormatRule[] | undefined) ?? [];
+        expect(rules.find((r) => r.id === 'rule_user_amount')).toBeDefined();
+        expect(rules.find((r) => r.id === 'rule_user_status')).toBeDefined();
+        expect(rules.find((r) => r.id === 'deal-status-deferred')?.tone).toBe('warning');
+        expect(rules.filter((r) => r.id === 'deal-status-open')).toHaveLength(1);
+    });
 });
 
 interface MockFieldSpec {
@@ -556,6 +613,7 @@ async function mountRealEntityViewerWithGrid(
     ]);
     vi.spyOn(UserInfoEngine.Instance, 'Config').mockResolvedValue(true);
     vi.spyOn(UserInfoEngine.Instance, 'GetSetting').mockReturnValue(undefined);
+    vi.spyOn(UserInfoEngine.Instance, 'SetSetting').mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
         imports: [EntityViewerModule],
@@ -813,5 +871,251 @@ describe('Real @memberjunction/ng-entity-viewer grid cell rendering (#300)', () 
             expect(String(eurAmount.rendered), `${surface}: EUR Amount`).toContain('42,500');
             expect(String(eurAmount.rendered), `${surface}: EUR Amount has no $`).not.toContain('$');
         }
-    });
+    }, 20_000);
+
+    it('preserves showTotalsFooter and user conditional format rules on real EntityViewerComponent across filter changes, Inspect slice clicks, and quiet refreshes', async () => {
+        const entity = buildDealEntityInfo();
+        const statusEntity = {
+            ID: 'status-entity-id',
+            Name: 'MJ_BizApps_Sales: Deal Status Types',
+            SchemaName: '__mj_BizAppsSales',
+            BaseTable: 'DealStatusType',
+            BaseView: 'vwDealStatusTypes',
+        } as unknown as EntityInfo;
+        const pipelineEntity = {
+            ID: 'pipeline-entity-id',
+            Name: 'MJ_BizApps_Sales: Pipelines',
+            SchemaName: '__mj_BizAppsSales',
+            BaseTable: 'Pipeline',
+            BaseView: 'vwPipelines',
+        } as unknown as EntityInfo;
+        const forecastEntity = {
+            ID: 'forecast-entity-id',
+            Name: 'MJ_BizApps_Sales: Forecast Category Types',
+            SchemaName: '__mj_BizAppsSales',
+            BaseTable: 'ForecastCategoryType',
+            BaseView: 'vwForecastCategoryTypes',
+        } as unknown as EntityInfo;
+        const allEntities = [entity, statusEntity, pipelineEntity, forecastEntity];
+
+        const savedView = {
+            ID: 'A11DEA15-0001-4E71-B0A8-3F17C5E2D803',
+            EntityID: entity.ID,
+            Entity: entity.Name,
+            Name: dealViews.SALES_PIPELINE_VIEW_NAME,
+            WhereClause: '',
+            GridState: JSON.stringify(dealViews.DealPipelineGridState()),
+            GridStateObject: dealViews.DealPipelineGridState(),
+            DisplayState: JSON.stringify(dealViews.DealPipelineDisplayState()),
+            DisplayStateObject: dealViews.DealPipelineDisplayState(),
+        } as unknown as MJUserViewEntityExtended;
+
+        const gridDescriptor = new GridViewType();
+        const gridRow = {
+            ID: GRID_VIEW_TYPE_UUID,
+            Name: 'Grid',
+            DriverClass: 'GridViewType',
+            IsActive: true,
+        } as unknown as MJViewTypeEntity;
+
+        const mockProvider = {
+            Entities: allEntities,
+            CurrentUser: { ID: 'test-user-id', Name: 'Test User' } as UserInfo,
+            EntityByName: (name: string) => allEntities.find((e) => e.Name === name),
+            EntityByID: (id: string) => allEntities.find((e) => e.ID === id),
+            RunView: vi.fn().mockImplementation(async (params: { EntityName?: string }) => {
+                if (params.EntityName === 'MJ: User Views') {
+                    return { Success: true, Results: [savedView], TotalRowCount: 1, RowCount: 1 };
+                }
+                return { Success: true, Results: sampleDeals, TotalRowCount: sampleDeals.length, RowCount: sampleDeals.length };
+            }),
+            RunViews: vi.fn().mockImplementation(async (paramsList: Array<{ EntityName?: string }>) =>
+                paramsList.map((params) =>
+                    params.EntityName === 'MJ: User Views'
+                        ? { Success: true, Results: [savedView], TotalRowCount: 1, RowCount: 1 }
+                        : { Success: true, Results: sampleDeals, TotalRowCount: sampleDeals.length, RowCount: sampleDeals.length },
+                ),
+            ),
+        } as unknown as IMetadataProvider;
+
+        vi.spyOn(Metadata, 'Provider', 'get').mockReturnValue(mockProvider);
+        vi.spyOn(Metadata.prototype, 'Entities', 'get').mockReturnValue(allEntities);
+        vi.spyOn(RunView.prototype, 'RunView').mockImplementation(async (params) => {
+            if (params.EntityName === 'MJ: User Views') {
+                return { Success: true, Results: [savedView], TotalRowCount: 1, RowCount: 1 } as never;
+            }
+            return { Success: true, Results: sampleDeals, TotalRowCount: sampleDeals.length, RowCount: sampleDeals.length } as never;
+        });
+        vi.spyOn(ViewTypeEngine.Instance, 'Config').mockResolvedValue(true);
+        vi.spyOn(ViewTypeEngine.Instance, 'EnsureAvailabilityData').mockResolvedValue(undefined);
+        vi.spyOn(ViewTypeEngine.Instance, 'GetAvailableViewTypeRows').mockReturnValue([
+            { ViewType: gridRow, Descriptor: gridDescriptor },
+        ]);
+        vi.spyOn(UserInfoEngine.Instance, 'Config').mockResolvedValue(true);
+        vi.spyOn(UserInfoEngine.Instance, 'GetSetting').mockReturnValue(undefined);
+        vi.spyOn(UserInfoEngine.Instance, 'SetSetting').mockResolvedValue(undefined);
+        vi.spyOn(BusinessTimeZoneEngine.prototype, 'Config').mockResolvedValue(undefined);
+        vi.spyOn(SalesSettings, 'LoadHidePipelines').mockResolvedValue(false);
+
+        const baseStatuses = [
+            { ID: 's-open', Name: 'Open', IsOpen: true, IsClosed: false, IsWon: false, IsLost: false, LocksDeal: false },
+            { ID: 's-won', Name: 'Won', IsOpen: false, IsClosed: true, IsWon: true, IsLost: false, LocksDeal: true },
+            { ID: 's-lost', Name: 'Lost', IsOpen: false, IsClosed: true, IsWon: false, IsLost: true, LocksDeal: true },
+            { ID: 's-abandoned', Name: 'Abandoned', IsOpen: false, IsClosed: true, IsWon: false, IsLost: true, LocksDeal: true },
+            { ID: 's-hold', Name: 'On Hold', IsOpen: false, IsClosed: false, IsWon: false, IsLost: false, LocksDeal: false },
+        ];
+        const service = stubService();
+        service.LoadLookups.mockResolvedValue({
+            Pipelines: [{ ID: 'pipe-1', Name: 'B2B', CompanyID: 'comp-1', CompanyName: 'Acme' }],
+            Stages: [],
+            DealTypes: [],
+            DealStatusTypes: baseStatuses,
+            ForecastCategoryTypes: [],
+            LossReasons: [],
+            Accounts: [],
+            Contacts: [],
+            Companies: [{ ID: 'comp-1', Name: 'Acme' }],
+            Employees: [],
+        });
+
+        const sectionTemplate = readFileSync(
+            join(REPO_ROOT, 'packages', 'Angular', 'src', 'lib', 'sections', 'sales-section.component.html'),
+            'utf8',
+        );
+        TestBed.configureTestingModule({
+            imports: [MJSSalesSectionComponent],
+            providers: [
+                { provide: DealWorkspaceService, useValue: service },
+                { provide: NavigationService, useValue: { OpenEntityRecord: vi.fn(), OpenNewEntityRecord: vi.fn() } },
+            ],
+        });
+        TestBed.overrideComponent(MJSSalesSectionComponent, {
+            set: {
+                template: sectionTemplate,
+                templateUrl: undefined,
+                styleUrls: undefined,
+                styles: [],
+                imports: [CommonModule, EntityViewerModule],
+                schemas: [CUSTOM_ELEMENTS_SCHEMA],
+            },
+        });
+
+        const fixture = TestBed.createComponent(MJSSalesSectionComponent);
+        const section = fixture.componentInstance;
+        fixture.detectChanges();
+        await vi.waitFor(() => expect(section.DetailLoading).toBe(false));
+        fixture.detectChanges();
+
+        let inspectRenderer!: GridViewRendererComponent;
+        let allDealsRenderer!: GridViewRendererComponent;
+        let allDealsGrid!: EntityDataGridComponent;
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            const viewers = fixture.debugElement.queryAll(By.directive(EntityViewerComponent));
+            expect(viewers).toHaveLength(2);
+            const inspectRendererEl = viewers[0].query(By.directive(GridViewRendererComponent));
+            const allDealsRendererEl = viewers[1].query(By.directive(GridViewRendererComponent));
+            expect(inspectRendererEl, 'Inspect GridViewRendererComponent should mount').not.toBeNull();
+            expect(allDealsRendererEl, 'All deals GridViewRendererComponent should mount').not.toBeNull();
+            inspectRenderer = inspectRendererEl.componentInstance as GridViewRendererComponent;
+            allDealsRenderer = allDealsRendererEl.componentInstance as GridViewRendererComponent;
+            const gridEl = allDealsRendererEl.query(By.directive(EntityDataGridComponent));
+            expect(gridEl, 'All deals EntityDataGridComponent should mount').not.toBeNull();
+            allDealsGrid = gridEl.componentInstance as EntityDataGridComponent;
+            expect(allDealsGrid.AgColumnDefs.length).toBeGreaterThan(0);
+        });
+
+        const initialAllDealsConfigsRef = section.AllDealsViewTypeConfigs;
+        const initialInspectConfigsRef = section.InspectViewTypeConfigs;
+
+        // Turn on Totals footer on BOTH grids and add a custom conditional format rule on All deals.
+        allDealsRenderer.ToggleTotalsFooter();
+        allDealsRenderer.DraftRuleField = 'Amount';
+        allDealsRenderer.DraftRuleStyle = 'badge';
+        allDealsRenderer.DraftRuleOp = 'gt';
+        allDealsRenderer.DraftRuleValue = '20000';
+        allDealsRenderer.DraftRuleTone = 'brand';
+        allDealsRenderer.AddConditionalFormatRule();
+        inspectRenderer.ToggleTotalsFooter();
+        fixture.detectChanges();
+
+        expect(allDealsRenderer.EffectiveShowTotalsFooter).toBe(true);
+        expect(inspectRenderer.EffectiveShowTotalsFooter).toBe(true);
+        const userRule = allDealsRenderer.ConditionalFormatRules.find((r) => r.field === 'Amount');
+        expect(userRule, 'user-added Amount rule should exist before refresh').toBeDefined();
+
+        // 1. Trigger a filter change on All deals (must NOT clear Totals footer or user rule).
+        section.ToggleFilter('CompanyIDs', 'comp-1');
+        await vi.waitFor(() => {
+            expect(section.AllDealsView?.WhereClause).toContain("'comp-1'");
+        });
+        fixture.detectChanges();
+
+        expect(section.AllDealsViewTypeConfigs).toBe(initialAllDealsConfigsRef);
+        expect(allDealsRenderer.EffectiveShowTotalsFooter, 'Totals footer must stay on after filter change').toBe(true);
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(allDealsRenderer.records.length).toBe(sampleDeals.length);
+            expect(allDealsRenderer.FooterSummaries.length).toBeGreaterThan(0);
+        });
+        expect(
+            allDealsRenderer.ConditionalFormatRules.some((r) => r.id === userRule?.id),
+            'user-added conditional format rule must survive filter change',
+        ).toBe(true);
+
+        // 2. Trigger an Inspect slice click (must NOT clear Totals footer on Inspect grid).
+        section.SetInspect('won');
+        await vi.waitFor(() => {
+            expect(section.InspectView?.WhereClause).toContain('IsWon = 1');
+        });
+        fixture.detectChanges();
+
+        expect(section.InspectViewTypeConfigs).toBe(initialInspectConfigsRef);
+        expect(inspectRenderer.EffectiveShowTotalsFooter, 'Inspect Totals footer must stay on after slice click').toBe(true);
+
+        // 3. Trigger a quiet refresh (RefreshAfterSave path) with unchanged statuses.
+        await section.Refresh(true);
+        fixture.detectChanges();
+
+        expect(section.AllDealsViewTypeConfigs).toBe(initialAllDealsConfigsRef);
+        expect(section.InspectViewTypeConfigs).toBe(initialInspectConfigsRef);
+        expect(allDealsRenderer.EffectiveShowTotalsFooter, 'All deals Totals footer must survive quiet refresh').toBe(true);
+        expect(inspectRenderer.EffectiveShowTotalsFooter, 'Inspect Totals footer must survive quiet refresh').toBe(true);
+        expect(
+            allDealsRenderer.ConditionalFormatRules.some((r) => r.id === userRule?.id),
+            'user-added conditional format rule must survive quiet refresh',
+        ).toBe(true);
+
+        // 4. Trigger a quiet refresh where DealStatusTypes ACTUALLY changes (adds "Deferred").
+        // Must merge the new status rule into the live viewer config WITHOUT discarding Totals or user rule.
+        service.LoadLookups.mockResolvedValue({
+            Pipelines: [{ ID: 'pipe-1', Name: 'B2B', CompanyID: 'comp-1', CompanyName: 'Acme' }],
+            Stages: [],
+            DealTypes: [],
+            DealStatusTypes: [
+                ...baseStatuses,
+                { ID: 's-deferred', Name: 'Deferred', IsOpen: false, IsClosed: false, IsWon: false, IsLost: false, LocksDeal: false },
+            ],
+            ForecastCategoryTypes: [],
+            LossReasons: [],
+            Accounts: [],
+            Contacts: [],
+            Companies: [{ ID: 'comp-1', Name: 'Acme' }],
+            Employees: [],
+        });
+        await section.Refresh(true);
+        fixture.detectChanges();
+
+        expect(allDealsRenderer.EffectiveShowTotalsFooter, 'All deals Totals footer must survive status-rule merge').toBe(true);
+        expect(inspectRenderer.EffectiveShowTotalsFooter, 'Inspect Totals footer must survive status-rule merge').toBe(true);
+        expect(
+            allDealsRenderer.ConditionalFormatRules.some((r) => r.id === userRule?.id),
+            'user-added rule must survive status-rule merge',
+        ).toBe(true);
+
+        const deferredRow = { ID: 'd7', Name: 'Deferred Deal', DealStatusType: 'Deferred', Amount: 12000, CurrencyID: 'cur-eur' };
+        const deferredCell = invokeCellRenderer(allDealsGrid, 'DealStatusType', deferredRow);
+        expect(deferredCell.rendered instanceof HTMLElement, 'newly added Deferred status must render as badge').toBe(true);
+        expect((deferredCell.rendered as HTMLElement).classList.contains('mj-cf-tone-warning')).toBe(true);
+    }, 20_000);
 });

@@ -255,6 +255,7 @@
                   <ng-container *ngTemplateOutlet="partFailed; context: { heading: 'The deal list could not be loaded.', reason: ViewError, retry: 'all' }"></ng-container>
                 } @else if (DealEntityInfo) {
                   <mj-entity-viewer
+                    #inspectViewer
                     [Entity]="DealEntityInfo"
                     [ViewEntity]="InspectView"
                     [ViewTypeConfigs]="InspectViewTypeConfigs"
@@ -304,6 +305,7 @@
           } @else if (DealEntityInfo) {
             <div class="mjs-viewer-host mjs-viewer-host--page">
               <mj-entity-viewer
+                #allDealsViewer
                 [Entity]="DealEntityInfo"
                 [ViewEntity]="AllDealsView"
                 [ViewTypeConfigs]="AllDealsViewTypeConfigs"

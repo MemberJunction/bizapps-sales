@@ -28,6 +28,7 @@ import { NO_FILTERS, SplitStageIDs, type DashboardFilters } from './dashboard-fi
 export const SALES_PIPELINE_VIEW_NAME = 'Sales: Pipeline';
 
 const DEAL_STATUS_FIELD = 'DealStatusType';
+const DEAL_STATUS_RULE_ID_PREFIX = 'deal-status-';
 const GRID_VIEW_TYPE_KEY = 'Grid';
 
 /** Status flags that drive how a deal's status cell is coloured — never the status's name. */
@@ -110,7 +111,7 @@ function normalizeStatusRows(rows: readonly DealStatusStyleRow[]): DealStatusSty
 
 function statusRuleId(label: string, index: number, used: Set<string>): string {
     const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || String(index);
-    const base = `deal-status-${slug}`;
+    const base = `${DEAL_STATUS_RULE_ID_PREFIX}${slug}`;
     let id = base;
     let suffix = 2;
     while (used.has(id)) {
@@ -364,10 +365,13 @@ function findGridConfigIndex(
         return id === 'grid' || id === 'gridviewtype' || id === '@lookup:mj: view types.name=grid';
     });
     if (byAlias >= 0) return byAlias;
-    return configs.findIndex((c) => Array.isArray(c.config?.['conditionalFormatRules']));
+    const byRules = configs.findIndex((c) => Array.isArray(c.config?.['conditionalFormatRules']));
+    if (byRules >= 0) return byRules;
+    return configs.findIndex((c) => 'showTotalsFooter' in (c.config ?? {}) || 'gridState' in (c.config ?? {}));
 }
 
 interface GridConditionalRuleEntry {
+    id?: string;
     field?: string;
 }
 
@@ -379,8 +383,19 @@ function isDealStatusRule(rule: GridConditionalRuleEntry | null | undefined): bo
     return typeof rule?.field === 'string' && rule.field.trim().toLowerCase() === DEAL_STATUS_FIELD.toLowerCase();
 }
 
+function isManagedDealStatusRule(rule: GridConditionalRuleEntry | null | undefined): boolean {
+    if (!isDealStatusRule(rule)) {
+        return false;
+    }
+    return typeof rule?.id === 'string' && rule.id.startsWith(DEAL_STATUS_RULE_ID_PREFIX);
+}
+
 function cloneViewTypeConfigs(
-    raw: MJUserViewEntity_IDisplayState['viewTypeConfigs'] | Record<string, MJUserViewEntity_IViewTypeConfigEntry['config']> | null | undefined,
+    raw:
+        | readonly MJUserViewEntity_IViewTypeConfigEntry[]
+        | Record<string, MJUserViewEntity_IViewTypeConfigEntry['config']>
+        | null
+        | undefined,
 ): MJUserViewEntity_IViewTypeConfigEntry[] {
     if (Array.isArray(raw)) {
         return raw.map((entry) => ({ viewTypeId: entry.viewTypeId, config: { ...entry.config } }));
@@ -411,6 +426,84 @@ export function ViewTypeConfigsOf(
     const display = parseDisplayState(view);
     const entries = cloneViewTypeConfigs(display?.viewTypeConfigs);
     return entries.length > 0 ? entries : null;
+}
+
+/** Stable serialization key for comparing derived `[ViewTypeConfigs]` across refreshes. */
+export function ViewTypeConfigsKey(
+    configs: readonly MJUserViewEntity_IViewTypeConfigEntry[] | null | undefined,
+): string {
+    return JSON.stringify(configs ?? null);
+}
+
+function extractGridStatusRules(
+    configs: readonly MJUserViewEntity_IViewTypeConfigEntry[],
+    gridViewTypeId?: string | null,
+): GridConditionalRuleEntry[] {
+    const idx = findGridConfigIndex(configs, gridViewTypeId);
+    if (idx < 0) {
+        return [];
+    }
+    const payload = configs[idx].config as GridViewTypeConfigPayload;
+    const rules = Array.isArray(payload.conditionalFormatRules) ? payload.conditionalFormatRules : [];
+    return rules.filter((rule) => isDealStatusRule(rule));
+}
+
+function appendMissingNonGridEntries(
+    merged: MJUserViewEntity_IViewTypeConfigEntry[],
+    derived: readonly MJUserViewEntity_IViewTypeConfigEntry[],
+    derivedGridIdx: number,
+): void {
+    for (let i = 0; i < derived.length; i++) {
+        if (i === derivedGridIdx) continue;
+        const entry = derived[i];
+        const key = entry.viewTypeId.trim().toLowerCase();
+        if (!merged.some((m) => m.viewTypeId.trim().toLowerCase() === key)) {
+            merged.push({ viewTypeId: entry.viewTypeId, config: { ...entry.config } });
+        }
+    }
+}
+
+/**
+ * Merges updated flag-derived `DealStatusType` badge rules from `derived` into a mounted viewer's
+ * `live` configs, preserving in-session user settings (`showTotalsFooter`, custom conditional format
+ * rules, column pins, density, etc.) while refreshing the managed `deal-status-*` rules.
+ */
+export function MergeLiveViewTypeConfigs(
+    live: readonly MJUserViewEntity_IViewTypeConfigEntry[] | null | undefined,
+    derived: readonly MJUserViewEntity_IViewTypeConfigEntry[] | null | undefined,
+    gridViewTypeId?: string | null,
+): MJUserViewEntity_IViewTypeConfigEntry[] | null {
+    if (!derived?.length) {
+        return null;
+    }
+    if (!live?.length) {
+        return cloneViewTypeConfigs(derived);
+    }
+    const merged = cloneViewTypeConfigs(live);
+    const derivedGridIdx = findGridConfigIndex(derived, gridViewTypeId);
+    const derivedGridId = derivedGridIdx >= 0 ? derived[derivedGridIdx].viewTypeId : null;
+    const statusRules = extractGridStatusRules(derived, gridViewTypeId);
+
+    let liveGridIdx = findGridConfigIndex(merged, gridViewTypeId ?? derivedGridId);
+    if (liveGridIdx < 0 && derivedGridId) {
+        liveGridIdx = findGridConfigIndex(merged, derivedGridId);
+    }
+    if (liveGridIdx >= 0) {
+        const payload = merged[liveGridIdx].config as GridViewTypeConfigPayload;
+        const currentRules = Array.isArray(payload.conditionalFormatRules) ? payload.conditionalFormatRules : [];
+        const keptRules = currentRules.filter((rule) => !isManagedDealStatusRule(rule));
+        merged[liveGridIdx] = {
+            viewTypeId: merged[liveGridIdx].viewTypeId,
+            config: { ...merged[liveGridIdx].config, conditionalFormatRules: [...keptRules, ...statusRules] },
+        };
+    } else if (derivedGridIdx >= 0) {
+        merged.push({
+            viewTypeId: gridViewTypeId?.trim() || derived[derivedGridIdx].viewTypeId,
+            config: { ...derived[derivedGridIdx].config },
+        });
+    }
+    appendMissingNonGridEntries(merged, derived, derivedGridIdx);
+    return merged;
 }
 
 function applyStatusRulesToDisplayState(
