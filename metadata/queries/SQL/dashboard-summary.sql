@@ -55,6 +55,8 @@
 -- Each narrows every column. The single-value CompanyID and PipelineID parameters still work for
 -- callers that pass one. A list that is "All" is left out by the caller rather than sent empty:
 -- `sqlIn` renders an empty list as `(NULL)`, which matches nothing.
+-- Stage (bc-aidp-next-golive#488) is two lists: StageIDs matches Deal.PipelineStageID, and
+-- UnstagedPipelineIDs matches a deal with no stage in one of those pipelines. A deal matches either.
 --
 -- Product company reads the companies stamped on the deal's order lines (OrderLine.CompanyID, set by
 -- orders from the product). A deal matches when at least one line belongs to a selected company, and
@@ -91,6 +93,7 @@ WITH scoped AS (
         d.Probability,
         d.ExpectedCloseDate,
         d.OwnerEmployeeID,
+        ISNULL(cur.Code, N'USD')                AS CurrencyCode,
         st.ID                                   AS StatusID,
         ISNULL(st.IsOpen, 0)                    AS IsOpen,
         ISNULL(st.IsWon, 0)                     AS IsWon,
@@ -128,7 +131,9 @@ WITH scoped AS (
                             AND ol.CompanyID IN {{ ProductCompanyIDs | sqlIn }})
               {% endif %}
              THEN 1 ELSE 0 END                  AS InProductScope
-    FROM [__mj_BizAppsSales].Deal d
+    -- The Deals VIEW, never the Deal table: MJ refuses a non-Owner saved query that reads an RLS-protected
+    -- base table, and the view is where the database applies each caller's record access (Slice 6A).
+    FROM [__mj_BizAppsSales].vwDeals d
     /**
      * LEFT JOIN, NOT INNER -- `Deal.DealStatusTypeID` is NULLABLE.
      *
@@ -142,6 +147,8 @@ WITH scoped AS (
             ON p.ID = d.PipelineID
     LEFT OUTER JOIN [__mj_BizAppsSales].ForecastCategoryType fc
             ON fc.ID = d.ForecastCategoryTypeID
+    LEFT OUTER JOIN [__mj_BizAppsAccounting].Currency cur
+            ON cur.ID = d.CurrencyID
     WHERE 1 = 1
       {% if CompanyID %}
       AND d.CompanyID = {{ CompanyID | sqlString }}
@@ -158,11 +165,22 @@ WITH scoped AS (
       {% if PipelineIDs %}
       AND d.PipelineID IN {{ PipelineIDs | sqlIn }}
       {% endif %}
+      {% if StageIDs or UnstagedPipelineIDs %}
+      AND (1 = 0
+           {% if StageIDs %}
+           OR d.PipelineStageID IN {{ StageIDs | sqlIn }}
+           {% endif %}
+           {% if UnstagedPipelineIDs %}
+           OR (d.PipelineStageID IS NULL AND d.PipelineID IN {{ UnstagedPipelineIDs | sqlIn }})
+           {% endif %}
+          )
+      {% endif %}
       {% if not PipelineID and not PipelineIDs %}
       AND (ISNULL(st.IsOpen, 0) = 0 OR p.IncludeInForecast = 1)
       {% endif %}
 )
 SELECT
+    s.CurrencyCode,
     -- TILE: Open pipeline. Open pipeline deals expected to close in the period. A SUM of stored
     -- answers, not pricing arithmetic.
     SUM(CASE WHEN s.OpenInPeriod = 1 AND s.IncludeInPipeline = 1 THEN ISNULL(s.Amount, 0) ELSE 0 END)
@@ -217,7 +235,12 @@ SELECT
     (SELECT COUNT(*) FROM scoped x WHERE x.HasLines = 0)                          AS NoLinesDealCount
 FROM scoped s
 -- One row: the business day. "Past its expected close" is a "today" question, so it compares
--- against the business day from fnBusinessToday() rather than the UTC day, which rolls over in the
--- evening for a business west of Greenwich (bc-aidp-next-golive#168).
-CROSS JOIN [__mj_BizAppsCommon].[fnBusinessToday]() AS bt
-WHERE s.InProductScope = 1;
+-- against the business day rather than the UTC day, which rolls over in the evening for a business
+-- west of Greenwich (bc-aidp-next-golive#168). The scalar fnBusinessDayOf(now), never FROM
+-- fnBusinessToday(): MJ 6.3 refuses a saved query that reads a table function to every user but
+-- Owner and System, and the dashboard then showed "figures unavailable" (bizapps-sales#690).
+-- fnBusinessDayOf reads its zone from fnBusinessToday, so the two name the same day.
+CROSS JOIN (SELECT [__mj_BizAppsCommon].[fnBusinessDayOf](SYSDATETIMEOFFSET()) AS Today) AS bt
+WHERE s.InProductScope = 1
+GROUP BY s.CurrencyCode
+ORDER BY s.CurrencyCode;

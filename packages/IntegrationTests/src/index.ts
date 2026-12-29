@@ -20,8 +20,8 @@
  *                        is what names the order's status, so CO3 proves the order follows a stage that
  *                        names one and ignores a stage that does not, and CO5 proves a REFUSED status
  *                        never blocks the stage change (S-US5/S-US7/S-US8)
- *   close-won-schedule   The deal's payment schedule reaches its order at Close Won, and a won deal's later
- *                        edits follow it; an invoiced instalment refuses the edit (golive #290)
+ *   close-won-schedule   The deal's payment schedule is its order's: Close Won refuses one that does not add
+ *                        up to the order, and nothing is copied from the deal's own table (golive #507)
  *   close-won-contract   ONE tripwire (CT0), not a route. CT1-CT4 were retired on 2026-08-20: they named
  *                        ContractTerm and ContractLine, deleted in contracts' clean-sheet rebuild, and a
  *                        Contract.Status column that no longer exists -- while being SKIPPED on every
@@ -106,6 +106,7 @@ import './checks/party-lookup.checks.js';
 import './checks/discount-concession.checks.js';
 import './checks/sales-isa.checks.js';
 import './checks/deal-delete.checks.js';
+import './checks/deal-proposal-artifact.checks.js';
 
 export { SaveDealChecks } from './checks/save-deal.checks.js';
 export { CloseDealChecks } from './checks/close-deal.checks.js';
@@ -115,6 +116,7 @@ export { PipelineLinkChecks } from './checks/pipeline-link.checks.js';
 export { PartyLookupChecks } from './checks/party-lookup.checks.js';
 export { DiscountConcessionChecks } from './checks/discount-concession.checks.js';
 export { DealDeleteChecks } from './checks/deal-delete.checks.js';
+export { DealProposalArtifactChecks } from './checks/deal-proposal-artifact.checks.js';
 export { CloseWonOrderChecks } from './checks/close-won-order.checks.js';
 export { CloseWonScheduleChecks } from './checks/close-won-schedule.checks.js';
 export { CloseWonContractChecks } from './checks/close-won-contract.checks.js';

@@ -1,6 +1,7 @@
 import '@angular/compiler';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RunQuery, type RunQueryParams, type RunQueryResult } from '@memberjunction/core';
+import { QueryEngine } from '@memberjunction/core-entities';
 
 import { DealWonInPeriodWhere } from '../lib/pages/deal-views';
 import { DealWorkspaceService } from '../lib/workspace/deal-workspace.service';
@@ -10,6 +11,13 @@ import { DealWorkspaceService } from '../lib/workspace/deal-workspace.service';
  */
 
 afterEach(() => vi.restoreAllMocks());
+
+// LoadRoster asks MJ's QueryEngine whether the caller may run the roster (PR 691); here it lists no
+// queries, so the server's answer (the RunQuery mock) decides.
+beforeEach(() => {
+    vi.spyOn(QueryEngine.Instance, 'Config').mockResolvedValue(undefined);
+    vi.spyOn(QueryEngine.Instance, 'Queries', 'get').mockReturnValue([]);
+});
 
 /** Records what `RunQuery` was asked, and answers with `result`. */
 function recordRunQuery(result: Partial<RunQueryResult>): RunQueryParams[] {
@@ -35,11 +43,11 @@ describe('LoadRoster', () => {
 
     it("passes ClosedUntil, the Board's period end, with the filter lists (bc-aidp-next-golive#351)", async () => {
         const calls = recordRunQuery({ Success: true, Results: [] });
-        const filters = { CompanyIDs: ['C1'], ProductCompanyIDs: [], OwnerEmployeeIDs: [], PipelineIDs: [] };
+        const filters = { CompanyIDs: ['C1'], ProductCompanyIDs: [], OwnerEmployeeIDs: [], PipelineIDs: [], StageIDs: [] };
 
         await new DealWorkspaceService().LoadRoster('2026-04-01', filters, '2026-06-30');
 
-        expect(calls[0].Parameters).toEqual({ ClosedSince: '2026-04-01', ClosedUntil: '2026-06-30', CompanyIDs: ['C1'] });
+        expect(calls[0].Parameters).toEqual({ ClosedSince: '2026-04-01', ClosedUntil: '2026-06-30', CompanyID: 'C1', CompanyIDs: ['C1'] });
     });
 
     it('throws with the reason when the query fails, rather than returning an empty roster', async () => {

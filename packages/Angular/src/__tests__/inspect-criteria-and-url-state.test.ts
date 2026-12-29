@@ -62,7 +62,6 @@ describe('InspectCriteriaWhere', () => {
 describe('InspectCriteriaWhere with a period and filters', () => {
     const today = '2026-08-15';
     const Q3 = { Key: 'quarter' as const, Label: 'This quarter', Start: '2026-07-01', End: '2026-09-30' };
-    const TABLES_WITH_LINES = { ...TABLES, OrderLine: { SchemaName: 'o', BaseView: 'vwOrderLines' } };
 
     it('bounds an open slice on the expected close date', () => {
         expect(InspectCriteriaWhere('pipe', TABLES, today, { Window: Q3 }))
@@ -84,18 +83,20 @@ describe('InspectCriteriaWhere with a period and filters', () => {
     });
 
     it('narrows every slice by the filter bar, and a named pipeline replaces the forecast rule', () => {
-        const where = InspectCriteriaWhere('commit', TABLES_WITH_LINES, today, {
-            Filters: { CompanyIDs: ['C1', 'C2'], OwnerEmployeeIDs: ['E1'], PipelineIDs: ['P1'], ProductCompanyIDs: ['PC1'] },
+        const where = InspectCriteriaWhere('commit', TABLES, today, {
+            Filters: { CompanyIDs: ['C1', 'C2'], OwnerEmployeeIDs: ['E1'], PipelineIDs: ['P1'], ProductCompanyIDs: ['PC1'], StageIDs: [] },
+            ProductDealIDs: ['D1'],
         });
         expect(where).toContain("CompanyID IN ('C1', 'C2')");
         expect(where).toContain("OwnerEmployeeID IN ('E1')");
         expect(where).toContain("PipelineID IN ('P1')");
-        expect(where).toContain("OrderID IN (SELECT OrderHeaderID FROM [o].[vwOrderLines] WHERE CompanyID IN ('PC1'))");
+        expect(where).toContain("ID IN ('D1')");
+        expect(where).not.toContain('OrderLine');
         expect(where).not.toContain('IncludeInForecast');
     });
 
-    it('matches nothing for a product company when the order-line table is unknown, rather than ignoring it', () => {
-        expect(InspectCriteriaWhere('pipe', TABLES, today, { Filters: { CompanyIDs: [], OwnerEmployeeIDs: [], PipelineIDs: [], ProductCompanyIDs: ['PC1'] } }))
+    it('matches nothing for a product company whose deals are not resolved, rather than ignoring it', () => {
+        expect(InspectCriteriaWhere('pipe', TABLES, today, { Filters: { CompanyIDs: [], OwnerEmployeeIDs: [], PipelineIDs: [], ProductCompanyIDs: ['PC1'], StageIDs: [] } }))
             .toContain('1 = 0');
     });
 
@@ -107,7 +108,7 @@ describe('InspectCriteriaWhere with a period and filters', () => {
     });
 
     it('escapes a quote in an ID', () => {
-        expect(InspectCriteriaWhere('pipe', TABLES, today, { Filters: { CompanyIDs: ["x'y"], OwnerEmployeeIDs: [], PipelineIDs: [], ProductCompanyIDs: [] } }))
+        expect(InspectCriteriaWhere('pipe', TABLES, today, { Filters: { CompanyIDs: ["x'y"], OwnerEmployeeIDs: [], PipelineIDs: [], ProductCompanyIDs: [], StageIDs: [] } }))
             .toContain("CompanyID IN ('x''y')");
     });
 });
@@ -126,6 +127,13 @@ describe('grid columns (bizapps-sales#371)', () => {
 
     it('shows probability as a percent', () => {
         expect(columns.find((c) => c.Name === 'Probability')?.format).toMatchObject({ type: 'percent', decimals: 0 });
+    });
+
+    it('drops hardcoded USD on Amount and shows the deal currency column (#300)', () => {
+        const amount = columns.find((c) => c.Name === 'Amount');
+        expect(amount?.format).toEqual({ type: 'number', decimals: 0, align: 'right' });
+        expect(amount?.format).not.toHaveProperty('currencyCode');
+        expect(columns.find((c) => c.Name === 'CurrencyID')).toMatchObject({ DisplayName: 'Currency', orderIndex: 7 });
     });
 
     it('labels the forecast and the close day as two columns', () => {
@@ -163,7 +171,7 @@ describe('the section URL state (bizapps-sales#371)', () => {
 
     it('writes every key, null for a default, so a default leaves the URL', () => {
         expect(SalesUrlParams({ ...DEFAULT_SALES_URL_STATE, Period: 'alltime' })).toEqual({
-            page: null, period: 'alltime', from: null, to: null, companies: null, productCompanies: null, owners: null, pipelines: null,
+            page: null, period: 'alltime', from: null, to: null, companies: null, productCompanies: null, owners: null, pipelines: null, stages: null,
             inspect: null, inspectArg: null, company: null, pipeline: null,
         });
     });

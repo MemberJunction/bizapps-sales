@@ -39,9 +39,10 @@ const LINK_STYLES = `
 .mjs-contacts-link__label { display: flex; flex-direction: column; gap: var(--mj-space-1); color: var(--mj-text-secondary);
     font-size: var(--mj-text-sm); }
 .mjs-contacts-link__label select { padding: var(--mj-space-2); border: 1px solid var(--mj-border-default);
-    border-radius: var(--mj-radius-sm); background: var(--mj-bg-surface-card); color: var(--mj-text-primary); }
+    border-radius: var(--mj-radius-sm); background: var(--mj-bg-surface-card); color: var(--mj-text-primary);
+    width: 100%; max-width: 100%; }
 .mjs-contacts-link__error { margin: 0; color: var(--mj-status-error-text); }
-.mjs-contacts-link__buttons { display: flex; gap: var(--mj-space-2); }
+.mjs-contacts-link__buttons { display: flex; flex-wrap: wrap; gap: var(--mj-space-2); }
 `;
 
 /** The Sales Contacts lookup the Deal form's contact pickers use (`metadata/queries/.party-lookup-contacts.json`). */

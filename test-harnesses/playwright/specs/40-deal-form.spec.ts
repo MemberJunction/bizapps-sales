@@ -310,10 +310,6 @@ test.describe('deal form — Phase 1 definition of done', () => {
             );
 
             await OpenSection(page, 'lines');
-        // OpenSection resolves the panel; it does NOT move MJ's chrome rail, and lineRows
-        // filters on :visible, so a hidden lines section reads as zero rows. A reopen resets
-        // the rail -- which is why 78 passes without this, since AddLines leaves it on lines.
-        await RevealInForm(page, lineRows(page).first());
             // OpenSection resolves the panel; it does NOT move MJ's chrome rail, and lineRows
             // filters on :visible, so a hidden lines section reads as zero rows. A reopen resets
             // the rail -- which is why 78 passes without this, since AddLines leaves it on lines.
@@ -322,6 +318,30 @@ test.describe('deal form — Phase 1 definition of done', () => {
                 timeout: 30_000,
             });
             await shot(page, '40-06-readback-record');
+        });
+
+        await test.step("the payment schedule panel shows the order's schedule and offers orders' editor (golive #507)", async () => {
+            await ReopenRecord(page, DEAL_NAME);
+            await OpenSection(page, 'payment-schedule');
+
+            // A new deal's order has no installments: the panel says how it is billed, not an empty grid.
+            const none = page.locator('[data-testid="deal-schedule-none"]').first();
+            await RevealInForm(page, none);
+            await expect(none, 'an order with no installments must say it is billed in full').toContainText(/No installments/i, {
+                timeout: 30_000,
+            });
+
+            // The editor is orders' own, mounted on the deal's order. Its markup belongs to orders, so it
+            // is found by role and name rather than by a class this repo does not own.
+            const edit = page.locator('mjs-deal-schedule-panel').getByRole('button', { name: /Edit schedule/i }).first();
+            await expect(edit, "orders' schedule editor must be offered on an open deal").toBeVisible({ timeout: 30_000 });
+            await edit.click();
+            await expect(
+                page.locator('mjs-deal-schedule-panel').getByText(/Edit payment schedule/i).first(),
+                'the editor must open on the deal form',
+            ).toBeVisible({ timeout: 20_000 });
+            await shot(page, '40-07-schedule-editor');
+            await page.locator('mjs-deal-schedule-panel').getByRole('button', { name: /Cancel/i }).first().click();
         });
 
         // ── 5. The keystone ─────────────────────────────────────────────────
