@@ -6,23 +6,28 @@ import type { PipelineLookup, StageLookup } from '../lib/workspace/deal-workspac
 import type { DealRosterRow } from '../lib/workspace/deal-workspace.service';
 
 /**
- * The Board showed one pipeline at a time, so seeing every company's deals meant clicking through each
- * tab. The All tab lays every allowed pipeline out at once, one lane per pipeline, since each pipeline
- * has its own stages.
+ * The All tab showed one lane per pipeline, so selecting every company still gave a board per company.
+ * It now shows one board: each company's pipeline is a copy of the default, so stages with the same code
+ * share a column, and a move lands on the stage of the card's own pipeline.
  */
 
 const P = (ID: string, CompanyID: string, DisplayRank: number): PipelineLookup => ({
     ID, Name: ID, Code: ID, CompanyID, CompanyName: CompanyID, IsDefault: false, DisplayRank,
 });
-const S = (ID: string, PipelineID: string, DisplayOrder: number): StageLookup => ({
-    ID, Name: ID, PipelineID, DisplayOrder, Probability: null, ForecastCategoryTypeID: null, DealStatusTypeID: null, RottingDays: null,
+const S = (ID: string, PipelineID: string, DisplayOrder: number, Code: string | null): StageLookup => ({
+    ID, Name: ID, Code, PipelineID, DisplayOrder, Probability: null, ForecastCategoryTypeID: null, DealStatusTypeID: null, RottingDays: null,
 });
 const D = (ID: string, PipelineID: string, PipelineStageID: string | null): DealRosterRow =>
     ({ ID, Name: ID, PipelineID, PipelineStageID, Amount: 0, CurrencyCode: 'USD', IsOpen: true, AmountIsComputed: false }) as DealRosterRow;
 
 const PIPELINES = [P('p-a', 'company-a', 1), P('p-b', 'company-b', 2), P('p-c', 'company-c', 3)];
-const STAGES = [S('a1', 'p-a', 1), S('a2', 'p-a', 2), S('b1', 'p-b', 1), S('c1', 'p-c', 1)];
-const DEALS = [D('d1', 'p-a', 'a2'), D('d2', 'p-b', 'b1'), D('d3', 'p-b', null)];
+// p-a and p-b are copies: same codes (one in another case). p-c has a stage of its own and one with no code.
+const STAGES = [
+    S('a1', 'p-a', 1, 'QUALIFY'), S('a2', 'p-a', 2, 'PROPOSE'),
+    S('b1', 'p-b', 1, 'qualify'), S('b2', 'p-b', 2, 'PROPOSE'),
+    S('c1', 'p-c', 1, 'QUALIFY'), S('c3', 'p-c', 3, null),
+];
+const DEALS = [D('d1', 'p-a', 'a2'), D('d2', 'p-b', 'b1'), D('d3', 'p-b', null), D('d4', 'p-c', 'c3')];
 
 function boardWith(selected: string | null, companyIDs: string[] = [], stageIDs: string[] = []): DealBoardComponent {
     const b = Object.create(DealBoardComponent.prototype) as DealBoardComponent;
@@ -36,24 +41,26 @@ function boardWith(selected: string | null, companyIDs: string[] = [], stageIDs:
         StageIDs: stageIDs,
         HidePipelines: false,
         SelectedPipelineID: selected,
+        PendingMove: new Map(),
         columnIDCache: new Map(),
     });
     return b;
 }
 
 describe('the Board All tab', () => {
-    it('shows one lane per pipeline that holds a deal, each with its own stages', () => {
+    it('shows one board, with stages that share a code in one column', () => {
         const lanes = boardWith(ALL_PIPELINES).Lanes;
-        expect(lanes.map((l) => l.PipelineID)).toEqual(['p-a', 'p-b']);
-        const a = lanes.find((l) => l.PipelineID === 'p-a');
-        expect(a?.Columns.map((c) => c.StageID)).toEqual(['a1', 'a2']);
-        expect(a?.Columns.find((c) => c.StageID === 'a2')?.Cards.map((d) => d.ID)).toEqual(['d1']);
-        const b = lanes.find((l) => l.PipelineID === 'p-b');
-        expect(b?.Unstaged.map((d) => d.ID)).toEqual(['d3']);
+        expect(lanes).toHaveLength(1);
+        const [board] = lanes;
+        expect(board.Columns.map((c) => c.StageIDs)).toEqual([['a1', 'b1', 'c1'], ['a2', 'b2'], ['c3']]);
+        expect(board.Columns.map((c) => c.Cards.map((d) => d.ID))).toEqual([['d2'], ['d1'], ['d4']]);
+        expect(board.Unstaged.map((d) => d.ID)).toEqual(['d3']);
     });
 
     it('shows a single pipeline when a pipeline tab is chosen', () => {
-        expect(boardWith('p-c').Lanes.map((l) => l.PipelineID)).toEqual(['p-c']);
+        const [lane] = boardWith('p-c').Lanes;
+        expect(lane.PipelineID).toBe('p-c');
+        expect(lane.Columns.map((c) => c.StageIDs)).toEqual([['c1'], ['c3']]);
     });
 
     it('falls back to one pipeline when the filters leave only one', () => {
@@ -62,21 +69,24 @@ describe('the Board All tab', () => {
         expect(b.Lanes.map((l) => l.PipelineID)).toEqual(['p-b']);
     });
 
-    it("keeps each lane's drop targets to its own pipeline", () => {
+    it("moves a card to the column's stage on its own pipeline", () => {
         const b = boardWith(ALL_PIPELINES);
-        const [a, bLane] = b.Lanes;
-        expect(b.ColumnIDsFor(a.PipelineID, a.Columns)).toEqual(['col-a1', 'col-a2']);
-        expect(b.ColumnIDsFor(bLane.PipelineID, bLane.Columns)).toEqual(['col-b1']);
-        // Same IDs, same array: CDK re-wires its drop lists when the reference changes.
-        expect(b.ColumnIDsFor(a.PipelineID, b.Lanes[0].Columns)).toBe(b.ColumnIDsFor(a.PipelineID, a.Columns));
+        const [qualify, propose, own] = b.Lanes[0].Columns;
+        const d2 = DEALS[1];
+        expect(b.StageFor(propose, d2)).toBe('b2');
+        expect(b.StageFor(qualify, DEALS[0])).toBe('a1');
+        // p-b has no stage in p-c's own column, so it is not offered.
+        expect(b.StageFor(own, d2)).toBeNull();
+        expect(b.MoveTargets(b.Lanes[0].Columns, d2).map((c) => c.StageID)).toEqual(['a2']);
     });
 
-    it('shows every lane when pipelines are hidden, whatever tab was chosen before', () => {
+    it('shows one board when pipelines are hidden, whatever tab was chosen before', () => {
         for (const selected of [null, 'p-c']) {
             const b = boardWith(selected);
             Object.assign(b, { HidePipelines: true });
             expect(b.ShowingAll).toBe(true);
-            expect(b.Lanes.map((l) => l.PipelineID)).toEqual(['p-a', 'p-b']);
+            expect(b.Lanes.map((l) => l.PipelineID)).toEqual([ALL_PIPELINES]);
+            expect(b.Lanes[0].Columns.map((c) => c.StageIDs)).toEqual([['a1', 'b1', 'c1'], ['a2', 'b2'], ['c3']]);
         }
     });
 
@@ -87,31 +97,11 @@ describe('the Board All tab', () => {
         expect(b.Lanes.map((l) => l.PipelineID)).toEqual(['p-c']);
     });
 
-    it("adds the pipeline's name to a heading only where two lanes share a company", () => {
-        const b = boardWith(null);
-        Object.assign(b, {
-            HidePipelines: true,
-            Pipelines: [P('p-a', 'company-a', 1), P('p-a2', 'company-a', 2), P('p-b', 'company-b', 3)],
-            Stages: [...STAGES, S('x1', 'p-a2', 1)],
-            Deals: [...DEALS, D('d4', 'p-a2', 'x1')],
-        });
-        expect(b.Lanes.map((l) => l.Label)).toEqual(['company-a · p-a', 'company-a · p-a2', 'company-b']);
-
-        // The second pipeline holds no deal, so its lane is not drawn and nothing is shared.
-        Object.assign(b, { Deals: DEALS });
-        expect(b.Lanes.map((l) => l.Label)).toEqual(['company-a', 'company-b']);
-    });
-
-    it('leaves headings alone while pipelines are shown', () => {
-        expect(boardWith(ALL_PIPELINES).Lanes.map((l) => l.Label)).toEqual(['p-a (company-a)', 'p-b (company-b)']);
-    });
-
-    it('narrows lanes and columns to the picked stages', () => {
+    it('narrows columns to the picked stages', () => {
         const both = boardWith(ALL_PIPELINES, [], ['a2', 'b1']);
         expect(both.ShowingAll).toBe(true);
         expect(both.Lanes.map((l) => [l.PipelineID, l.Columns.map((c) => c.StageID)])).toEqual([
-            ['p-a', ['a2']],
-            ['p-b', ['b1']],
+            [ALL_PIPELINES, ['b1', 'a2']],
         ]);
 
         const single = boardWith(ALL_PIPELINES, [], ['a2']);
