@@ -220,6 +220,8 @@ export interface InspectScope {
     Arg?: string | null;
     /** The deals the Product company filter keeps, from `LoadProductCompanyDealIDs`. Read only while that filter is set. */
     ProductDealIDs?: readonly string[] | null;
+    /** The deals the Company filter keeps (golive #484), from `LoadCompanyDealIDs`. Read only while that filter is set. */
+    CompanyDealIDs?: readonly string[] | null;
 }
 
 /** The Inspect slices {@link InspectCriteriaWhere} expresses as criteria. `idle` is a list of IDs. */
@@ -230,22 +232,37 @@ export type CriteriaInspectKey = Exclude<InspectKey, 'idle'>;
  * same criteria the Inspect lists apply, with no period. Empty when no list is set, so the grid lists
  * every deal.
  */
-export function DealFiltersWhere(filters: DashboardFilters, productDealIDs: readonly string[] | null): string {
-    return filterParts(filters, productDealIDs).join(' AND ');
+export function DealFiltersWhere(
+    filters: DashboardFilters,
+    productDealIDs: readonly string[] | null,
+    companyDealIDs?: readonly string[] | null,
+): string {
+    return filterParts(filters, productDealIDs, companyDealIDs).join(' AND ');
 }
 
 /**
  * The filter bar's lists as criteria on the Deals view, the same rule each dashboard query applies.
  *
- * Product company keeps a deal when one line of its order belongs to a selected company. That rule is
- * NOT written here as a subquery over Order Lines (bizapps-sales#690): MJ 6.3 refuses an ExtraFilter
- * subquery over an entity that is row-filtered for the caller, and Order Lines is, for every Sales
- * User. `productDealIDs` are the deals `Sales: Deal Roster` keeps for the same companies, so the list
- * and the figures share one definition, and the Deals view still applies the caller's own access.
+ * Company (golive #484) and Product company keep a deal when its selling company, a DealCompany row,
+ * or an order line belongs to a selected company. That rule is NOT written here as a subquery over
+ * Order Lines or Deal Companies (bizapps-sales#690): MJ 6.3 refuses an ExtraFilter subquery over an
+ * entity that is row-filtered for the caller. `companyDealIDs` / `productDealIDs` are the deals
+ * `Sales: Deal Roster` keeps for the same companies, so the list and the figures share one definition,
+ * and the Deals view still applies the caller's own access.
  */
-function filterParts(filters: DashboardFilters, productDealIDs: readonly string[] | null | undefined): string[] {
+function filterParts(
+    filters: DashboardFilters,
+    productDealIDs: readonly string[] | null | undefined,
+    companyDealIDs?: readonly string[] | null,
+): string[] {
     const parts: string[] = [];
-    if (filters.CompanyIDs.length) parts.push(`CompanyID IN ${sqlList(filters.CompanyIDs)}`);
+    if (filters.CompanyIDs.length) {
+        if (companyDealIDs !== undefined) {
+            parts.push(companyDealIDs ? DealInListWhere(companyDealIDs) : '1 = 0');
+        } else {
+            parts.push(`CompanyID IN ${sqlList(filters.CompanyIDs)}`);
+        }
+    }
     if (filters.OwnerEmployeeIDs.length) parts.push(`OwnerEmployeeID IN ${sqlList(filters.OwnerEmployeeIDs)}`);
     if (filters.PipelineIDs.length) parts.push(`PipelineID IN ${sqlList(filters.PipelineIDs)}`);
     const stage = stageFilterPart(filters.StageIDs);
@@ -303,14 +320,14 @@ export function InspectCriteriaWhere(
     const bounded = PERIOD_BOUND_KEYS.includes(key) ? scope.Window : undefined;
     const status = (flag: string): string => `DealStatusTypeID IN (SELECT ID FROM ${tableRef(tables.Status)} WHERE ${flag} = 1)`;
     if (key === 'won' || key === 'closed') {
-        return [status(key === 'won' ? 'IsWon' : 'IsClosed'), ...windowParts('ActualCloseDate', bounded), ...filterParts(filters, scope.ProductDealIDs)].join(' AND ');
+        return [status(key === 'won' ? 'IsWon' : 'IsClosed'), ...windowParts('ActualCloseDate', bounded), ...filterParts(filters, scope.ProductDealIDs, scope.CompanyDealIDs)].join(' AND ');
     }
     const open = [
         status('IsOpen'),
         // Naming pipelines in the filter includes them, as the summary query's PipelineIDs does.
         ...(filters.PipelineIDs.length ? [] : [`PipelineID IN (SELECT ID FROM ${tableRef(tables.Pipeline)} WHERE IncludeInForecast = 1)`]),
     ];
-    return [...open, ...sliceParts(key, tables, today, scope.Arg ?? null), ...windowParts('ExpectedCloseDate', bounded), ...filterParts(filters, scope.ProductDealIDs)]
+    return [...open, ...sliceParts(key, tables, today, scope.Arg ?? null), ...windowParts('ExpectedCloseDate', bounded), ...filterParts(filters, scope.ProductDealIDs, scope.CompanyDealIDs)]
         .join(' AND ');
 }
 

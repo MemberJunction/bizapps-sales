@@ -17,7 +17,7 @@ import { MaxLength } from 'class-validator';
 import * as mj_core_schema_server_object_types from '@memberjunction/server'
 
 
-import { mjBizAppsSalesAccountDocumentTypeEntity, mjBizAppsSalesAccountTypeEntity, mjBizAppsSalesBuyingRoleTypeEntity, mjBizAppsSalesDealContactRoleEntity, mjBizAppsSalesDealDigestAudienceTypeEntity, mjBizAppsSalesDealDigestRecipientEntity, mjBizAppsSalesDealPaymentScheduleEntity, mjBizAppsSalesDealRoleEntity, mjBizAppsSalesDealSequenceEntity, mjBizAppsSalesDealStageEventEntity, mjBizAppsSalesDealStatusTypeEntity, mjBizAppsSalesDealTeamMemberEntity, mjBizAppsSalesDealTypeEntity, mjBizAppsSalesDealEntity, mjBizAppsSalesForecastCategoryTypeEntity, mjBizAppsSalesForecastSnapshotEntity, mjBizAppsSalesLeadSourceTypeEntity, mjBizAppsSalesLifecycleStageTypeEntity, mjBizAppsSalesLossReasonEntity, mjBizAppsSalesPipelineCompanyEntity, mjBizAppsSalesPipelineStageEntity, mjBizAppsSalesPipelineEntity, mjBizAppsSalesSalesAccountDocumentEntity, mjBizAppsSalesSalesAccountEntity, mjBizAppsSalesSalesContactEntity } from '@mj-biz-apps/sales-entities';
+import { mjBizAppsSalesAccountDocumentTypeEntity, mjBizAppsSalesAccountTypeEntity, mjBizAppsSalesBuyingRoleTypeEntity, mjBizAppsSalesDealCompanyEntity, mjBizAppsSalesDealContactRoleEntity, mjBizAppsSalesDealDigestAudienceTypeEntity, mjBizAppsSalesDealDigestRecipientEntity, mjBizAppsSalesDealPaymentScheduleEntity, mjBizAppsSalesDealRoleEntity, mjBizAppsSalesDealSequenceEntity, mjBizAppsSalesDealStageEventEntity, mjBizAppsSalesDealStatusTypeEntity, mjBizAppsSalesDealTeamMemberEntity, mjBizAppsSalesDealTypeEntity, mjBizAppsSalesDealEntity, mjBizAppsSalesForecastCategoryTypeEntity, mjBizAppsSalesForecastSnapshotEntity, mjBizAppsSalesLeadSourceTypeEntity, mjBizAppsSalesLifecycleStageTypeEntity, mjBizAppsSalesLossReasonEntity, mjBizAppsSalesPipelineCompanyEntity, mjBizAppsSalesPipelineStageEntity, mjBizAppsSalesPipelineEntity, mjBizAppsSalesSalesAccountDocumentEntity, mjBizAppsSalesSalesAccountEntity, mjBizAppsSalesSalesContactEntity } from '@mj-biz-apps/sales-entities';
     
 
 //****************************************************************************
@@ -457,6 +457,116 @@ export class mjBizAppsSalesBuyingRoleTypeResolver extends ResolverBase {
         const provider = GetReadWriteProvider(providers);
         const key = new CompositeKey([{FieldName: 'ID', Value: ID}]);
         return this.DeleteRecord('MJ_BizApps_Sales: Buying Role Types', key, options, provider, userPayload, pubSub);
+    }
+    
+}
+
+//****************************************************************************
+// ENTITY CLASS for MJ_BizApps_Sales: Deal Companies
+//****************************************************************************
+@ObjectType({ description: "A company involved in a deal. A deal can involve several companies; the deal's own company (the billing company) is always one of them, and so is the company of every product on the deal." })
+export class mjBizAppsSalesDealCompany_ {
+    @Field() 
+    @MaxLength(36)
+    ID: string;
+        
+    @Field({nullable: true, description: "The deal."}) 
+    @MaxLength(36)
+    DealID?: string;
+        
+    @Field({nullable: true, description: "A company the deal involves. The product picker offers this company's products, and the deal matches a filter on this company."}) 
+    @MaxLength(36)
+    CompanyID?: string;
+        
+    @Field() 
+    _mj__CreatedAt: Date;
+        
+    @Field() 
+    _mj__UpdatedAt: Date;
+        
+    @Field({nullable: true}) 
+    @MaxLength(500)
+    Deal?: string;
+        
+    @Field({nullable: true}) 
+    @MaxLength(50)
+    Company?: string;
+        
+    @Field(() => [String], { nullable: true, description: `Field-level security: when non-null, the fields on this entity the calling user may read. Any other field arriving as null was withheld by the server rather than genuinely empty. Null for callers with no field restrictions.` })
+    ReadableFields___?: string[];
+        
+}
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Deal Companies
+//****************************************************************************
+@InputType()
+export class CreatemjBizAppsSalesDealCompanyInput {
+    @Field({ nullable: true })
+    ID?: string;
+
+    @Field({ nullable: true })
+    DealID?: string;
+
+    @Field({ nullable: true })
+    CompanyID?: string;
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Deal Companies
+//****************************************************************************
+@InputType()
+export class UpdatemjBizAppsSalesDealCompanyInput {
+    @Field()
+    ID: string;
+
+    @Field({ nullable: true })
+    DealID?: string;
+
+    @Field({ nullable: true })
+    CompanyID?: string;
+
+    @Field(() => [KeyValuePairInput], { nullable: true })
+    OldValues___?: KeyValuePairInput[];
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+//****************************************************************************
+// RESOLVER for MJ_BizApps_Sales: Deal Companies
+//****************************************************************************
+@Resolver(mjBizAppsSalesDealCompany_)
+export class mjBizAppsSalesDealCompanyResolver extends ResolverBase {
+    @Mutation(() => mjBizAppsSalesDealCompany_)
+    async CreatemjBizAppsSalesDealCompany(
+        @Arg('input', () => CreatemjBizAppsSalesDealCompanyInput) input: CreatemjBizAppsSalesDealCompanyInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.CreateRecord('MJ_BizApps_Sales: Deal Companies', input, provider, userPayload, pubSub)
+    }
+        
+    @Mutation(() => mjBizAppsSalesDealCompany_)
+    async UpdatemjBizAppsSalesDealCompany(
+        @Arg('input', () => UpdatemjBizAppsSalesDealCompanyInput) input: UpdatemjBizAppsSalesDealCompanyInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.UpdateRecord('MJ_BizApps_Sales: Deal Companies', input, provider, userPayload, pubSub);
+    }
+    
+    @Mutation(() => mjBizAppsSalesDealCompany_)
+    async DeletemjBizAppsSalesDealCompany(@Arg('ID', () => String) ID: string, @Arg('options___', () => DeleteOptionsInput) options: DeleteOptionsInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
+        const provider = GetReadWriteProvider(providers);
+        const key = new CompositeKey([{FieldName: 'ID', Value: ID}]);
+        return this.DeleteRecord('MJ_BizApps_Sales: Deal Companies', key, options, provider, userPayload, pubSub);
     }
     
 }

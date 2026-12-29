@@ -81,6 +81,7 @@ import {
 
 import { SALES_SCHEMA, getNextDealNumber } from './SequenceService.js';
 import { FindUnansweredSubscriptionLines } from './subscription-choice.js';
+import { AddMissingDealCompanies } from './deal-companies-sync.js';
 import { OrdersIsInstalled } from './orders-availability.js';
 import { CheckTeamGraphRoleRules } from './team-role-rules.js';
 import { VetoReader } from './veto-reader.js';
@@ -860,14 +861,26 @@ export class DealEntityServer extends DealEntity {
         // `stampOwnerFromTeam()` derives the stamp from it rather than being told the answer.
         await this.seedOwnerOnCreate();
 
+        /**
+         * THE COMPANY LIST HOLDS THE BILLING COMPANY AND EVERY LINE'S COMPANY (golive #484). Checked
+         * when a save could change either: a create, a new company, an edited company list, or the
+         * order's lines (the same trigger as the amount cache, which the line editor's deal save sets).
+         * Not on a locked deal, whose company and lines cannot move.
+         */
+        const companyLinks = !this._lockedAtSave && (
+            !this.IsSaved
+            || this.GetFieldByName('CompanyID')?.Dirty === true
+            || this.Companies?.Dirty === true
+            || amountMayHaveMoved);
+
         const saved = this.IsSaved || this.DealNumber
             ? await this.saveWithinScope(options, {
                   stageOrder, orderBillTo, stageMove, stageDefaults, amountMayHaveMoved, assignNumber: false,
-                  needsStatusDefault,
+                  needsStatusDefault, companyLinks,
               })
             : await this.saveWithinScope(options, {
                   stageOrder, orderBillTo, stageMove, stageDefaults, amountMayHaveMoved, assignNumber: true,
-                  needsStatusDefault,
+                  needsStatusDefault, companyLinks,
               });
 
         // The declaration is cleared by the `finally` in `Save()` above, which covers this exit and the
@@ -1172,6 +1185,8 @@ export class DealEntityServer extends DealEntity {
             amountMayHaveMoved: boolean;
             assignNumber: boolean;
             needsStatusDefault: boolean;
+            /** Whether the deal's company list must be checked for its billing and line companies. */
+            companyLinks: boolean;
         },
     ): Promise<boolean> {
         if (
@@ -1183,7 +1198,8 @@ export class DealEntityServer extends DealEntity {
             !work.amountMayHaveMoved &&
             // Without this term a create that supplied its own DealNumber and touched no stage would take
             // the fast path and land NULL again -- the exact gap this closes, through the one door left open.
-            !work.needsStatusDefault
+            !work.needsStatusDefault &&
+            !work.companyLinks
         ) {
             this._committed = await super.Save(options);
             return this._committed;
@@ -1259,6 +1275,15 @@ export class DealEntityServer extends DealEntity {
 
             if (work.stageMove) {
                 await this.appendStageEvent(work.stageMove);
+            }
+
+            // AFTER the save, which wrote the deal, its company list and its order's lines.
+            if (work.companyLinks) {
+                await AddMissingDealCompanies(
+                    { DealID: this.ID, CompanyID: this.CompanyID, OrderID: this.OrderID },
+                    this.ProviderToUse as unknown as IMetadataProvider,
+                    this.ContextCurrentUser,
+                );
             }
 
             // LAST, because it reads a total the trigger only produced a moment ago. See the method.
@@ -1342,6 +1367,7 @@ export class DealEntityServer extends DealEntity {
             this,
             ...(this.Team?.Items ?? []),
             ...(this.PaymentSchedule?.Items ?? []),
+            ...(this.Companies?.Items ?? []),
             ...(order ? [order, ...(order.Lines?.Items ?? [])] : []),
         ];
         return rows

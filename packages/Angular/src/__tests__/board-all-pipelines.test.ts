@@ -24,7 +24,12 @@ const PIPELINES = [P('p-a', 'company-a', 1), P('p-b', 'company-b', 2), P('p-c', 
 const STAGES = [S('a1', 'p-a', 1), S('a2', 'p-a', 2), S('b1', 'p-b', 1), S('c1', 'p-c', 1)];
 const DEALS = [D('d1', 'p-a', 'a2'), D('d2', 'p-b', 'b1'), D('d3', 'p-b', null)];
 
-function boardWith(selected: string | null, companyIDs: string[] = [], stageIDs: string[] = []): DealBoardComponent {
+function boardWith(
+    selected: string | null,
+    companyIDs: string[] = [],
+    stageIDs: string[] = [],
+    pipelineIDs: string[] = [],
+): DealBoardComponent {
     const b = Object.create(DealBoardComponent.prototype) as DealBoardComponent;
     Object.assign(b, {
         Pipelines: PIPELINES,
@@ -32,7 +37,7 @@ function boardWith(selected: string | null, companyIDs: string[] = [], stageIDs:
         DealStatusTypes: [],
         Deals: DEALS,
         CompanyIDs: companyIDs,
-        PipelineIDs: [],
+        PipelineIDs: pipelineIDs,
         StageIDs: stageIDs,
         HidePipelines: false,
         SelectedPipelineID: selected,
@@ -56,8 +61,8 @@ describe('the Board All tab', () => {
         expect(boardWith('p-c').Lanes.map((l) => l.PipelineID)).toEqual(['p-c']);
     });
 
-    it('falls back to one pipeline when the filters leave only one', () => {
-        const b = boardWith(ALL_PIPELINES, ['company-b']);
+    it('falls back to one pipeline when the pipeline filter leaves only one', () => {
+        const b = boardWith(ALL_PIPELINES, [], [], ['p-b']);
         expect(b.ShowingAll).toBe(false);
         expect(b.Lanes.map((l) => l.PipelineID)).toEqual(['p-b']);
     });
@@ -80,8 +85,8 @@ describe('the Board All tab', () => {
         }
     });
 
-    it('shows the one pipeline when pipelines are hidden and the filters leave only one', () => {
-        const b = boardWith(null, ['company-c']);
+    it('shows the one pipeline when pipelines are hidden and the pipeline filter leaves only one', () => {
+        const b = boardWith(null, [], [], ['p-c']);
         Object.assign(b, { HidePipelines: true });
         expect(b.ShowingAll).toBe(false);
         expect(b.Lanes.map((l) => l.PipelineID)).toEqual(['p-c']);

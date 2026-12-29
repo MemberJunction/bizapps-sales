@@ -54,6 +54,7 @@ function deal(opts: {
         _revertedStatusTarget: null,
         _resultHistory: [],
         ContextCurrentUser: { ID: 'u1' },
+        GetFieldByName: () => undefined,
         Set: () => undefined,
         planStatusTransition: async () => opts.statusWrite ?? null,
         closeStampEditRefusal: () => null,
