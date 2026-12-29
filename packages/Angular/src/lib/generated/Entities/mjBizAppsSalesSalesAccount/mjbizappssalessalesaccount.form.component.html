@@ -14,7 +14,7 @@
     <mj-collapsible-panel
         SectionKey="accountOwnership"
         SectionName="Account Ownership"
-        Icon="fa fa-user"
+        Icon="fa-solid fa-user"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -41,7 +41,7 @@
     <mj-collapsible-panel
         SectionKey="accountClassification"
         SectionName="Account Classification"
-        Icon="fa fa-tags"
+        Icon="fa-solid fa-tags"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -78,7 +78,7 @@
     <mj-collapsible-panel
         SectionKey="accountMetrics"
         SectionName="Account Metrics"
-        Icon="fa fa-chart-line"
+        Icon="fa-solid fa-chart-line"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -144,7 +144,7 @@
     <mj-collapsible-panel
         SectionKey="defaultContacts"
         SectionName="Default Contacts"
-        Icon="fa fa-address-card"
+        Icon="fa-solid fa-address-card"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -168,11 +168,30 @@
 
     </mj-collapsible-panel>
 
+    <!-- Details Section -->
+    <mj-collapsible-panel
+        SectionKey="details"
+        SectionName="Details"
+        Icon="fa-solid fa-align-left"
+        [Form]="this"
+        [FormContext]="formContext">
+        <mj-form-field 
+            [Record]="record"
+            [ShowLabel]="false"
+            FieldName="LinkedCompanyID"
+            Type="textbox"
+            [EditMode]="EditMode"
+            [FormContext]="formContext"
+            LinkType="Record"
+        ></mj-form-field>
+
+    </mj-collapsible-panel>
+
     <!-- Organizations Details Section -->
     <mj-collapsible-panel
         SectionKey="organizationsDetails"
         SectionName="Organizations Details"
-        Icon="fa fa-building"
+        Icon="fa-solid fa-building"
         Variant="inherited"
         InheritedFromEntity="MJ_BizApps_Common: Organizations"
         [Form]="this"
@@ -299,7 +318,7 @@
     <mj-collapsible-panel
         SectionKey="systemMetadata"
         SectionName="System Metadata"
-        Icon="fa fa-cog"
+        Icon="fa-solid fa-gear"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -331,7 +350,7 @@
     <mj-collapsible-panel
         SectionKey="mJBizAppsSalesDeals"
         SectionName="Deals"
-        Icon="fa fa-table"
+        Icon="fa-solid fa-table"
         Variant="related-entity"
         [Form]="this"
         [FormContext]="formContext"
