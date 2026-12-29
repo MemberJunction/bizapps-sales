@@ -12,6 +12,12 @@
  * won-deals exception list fell back to the same UTC day of `ClosedAt` when `ActualCloseDate` was null.
  * Both now use `[__mj_BizAppsCommon].[fnBusinessDayOf]()`.
  *
+ * "Today" is `fnBusinessDayOf(SYSDATETIMEOFFSET())` in a one-row derived table, never
+ * `FROM fnBusinessToday()`: MJ 6.3 refuses a saved query that reads a table function to every user
+ * but Owner and System, and the roster, the dashboard summary and the won-deals list came back empty
+ * (bizapps-sales#690). `saved-queries-pass-relation-gate.test.ts` runs MJ's own gate over every query;
+ * this file pins the business-day shape.
+ *
  * STATIC, because these run as MJ Queries against a live database that unit tests do not have.
  * Comments are stripped first: both files now explain the old predicate in prose, and a test that a
  * comment could satisfy would pass through a revert of the code beneath it.
@@ -24,16 +30,31 @@ const sqlOf = (name: string): string =>
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/--.*$/gm, '');
 
-const BUSINESS_TODAY = /CROSS JOIN \[__mj_BizAppsCommon\]\.\[fnBusinessToday\]\(\) AS bt/;
+/** Today's business day as one row: the scalar function in a derived table, never a table function. */
+const BUSINESS_TODAY =
+    /CROSS JOIN \(SELECT \[__mj_BizAppsCommon\]\.\[fnBusinessDayOf\]\(SYSDATETIMEOFFSET\(\)\) AS Today\) AS bt/;
 
-describe('"past expected close" is judged on the business day', () => {
-    for (const file of ['dashboard-summary.sql', 'deal-roster.sql']) {
-        it(`${file} compares ExpectedCloseDate to fnBusinessToday(), not the UTC day`, () => {
+/**
+ * Every clock read other than the one inside BUSINESS_TODAY. A bare SYSDATETIMEOFFSET() or
+ * SYSUTCDATETIME() compared to a date column is the UTC-day bug of bc-aidp-next-golive#168 again.
+ */
+const clockReadsOutsideBusinessToday = (sql: string): string[] =>
+    sql.replace(BUSINESS_TODAY, '').match(/SYSDATETIMEOFFSET|SYSUTCDATETIME|GETUTCDATE|GETDATE|SYSDATETIME|CURRENT_TIMESTAMP/gi) ?? [];
+
+describe('"today" is the business day, read without a table function', () => {
+    const cases: { file: string; use: RegExp }[] = [
+        // The summary compares its scoped rows (`s.`), the roster the deal view (`d.`).
+        { file: 'dashboard-summary.sql', use: /s\.ExpectedCloseDate < bt\.Today/ },
+        { file: 'deal-roster.sql', use: /d\.ExpectedCloseDate < bt\.Today/ },
+        { file: 'won-deals-order-not-confirmed.sql', use: /DATEDIFF\(DAY, w\.CloseDate, bt\.Today\)/ },
+    ];
+    for (const { file, use } of cases) {
+        it(`${file} takes today from fnBusinessDayOf(SYSDATETIMEOFFSET()), not fnBusinessToday() or the UTC day`, () => {
             const sql = sqlOf(file);
             expect(sql).toMatch(BUSINESS_TODAY);
-            // The summary compares its scoped rows (`s.`), the roster the deal view (`d.`).
-            expect(sql).toMatch(/[ds]\.ExpectedCloseDate < bt\.Today/);
-            expect(sql).not.toMatch(/SYSUTCDATETIME|GETUTCDATE|GETDATE|SYSDATETIME/i);
+            expect(sql).toMatch(use);
+            expect(sql).not.toMatch(/fnBusinessToday/i);
+            expect(clockReadsOutsideBusinessToday(sql)).toEqual([]);
         });
     }
 });

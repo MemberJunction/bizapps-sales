@@ -61,7 +61,7 @@ import { DealWorkspaceService, DEFAULT_DISPLAY_CURRENCY, type DealRosterRow } fr
 import { BusinessToday, DayLabel, UtcDatePart } from '../pages/dashboard-dates';
 import type { DealStatusLookup, PipelineLookup, StageLookup } from '../workspace/deal-workspace.types';
 import { DistinctPipelines, OrderPipelinesByCompany, PipelineCompanyNames, PipelineLabel, type CompanyPipeline } from '../data/company-pipelines';
-import { HasID } from '../pages/dashboard-filters';
+import { HasID, StagePipelineOf } from '../pages/dashboard-filters';
 
 /**
  * A `DATE` column's day, as a value the `date` pipe can format with `'UTC'` (bc-aidp-next-golive#168).
@@ -224,8 +224,10 @@ export interface BoardColumn {
      * vocabulary rather than growing a second.
      */
     Unpriced: number;
-    /** True when NOTHING in the column was priced, so the footnote can say so rather than count to N. */
-    NonePriced: boolean;
+    /** Deals whose amount was typed on the deal: an amount is there, and it was not calculated from product lines. */
+    EnteredManually: number;
+    /** Deals with no amount at all. They add nothing to the total, which is a different caveat from a typed amount. */
+    NoAmount: number;
 }
 
 /**
@@ -301,6 +303,35 @@ export function BoardPipelines<T extends CompanyPipeline>(
     return DistinctPipelines(allowed);
 }
 
+/** What a column's amount caveat needs: how many amounts were typed in, how many are absent, out of how many. */
+export type StagePricingCounts = Pick<BoardColumn, 'EnteredManually' | 'NoAmount'> & { Cards: readonly unknown[] };
+
+/**
+ * The tooltip on a stage total that is not wholly calculated. Two different caveats, each said on
+ * its own: an amount someone typed on the deal, and a deal with no amount, which adds nothing to
+ * the total.
+ */
+export function StagePricingNote(column: StagePricingCounts): string {
+    if (column.Cards.length > 0 && column.EnteredManually === column.Cards.length) {
+        return 'All amounts were entered manually.';
+    }
+    const sentences: string[] = [];
+    if (column.EnteredManually === 1) sentences.push('1 deal has an amount entered manually.');
+    if (column.EnteredManually > 1) sentences.push(`${column.EnteredManually} deals have amounts entered manually.`);
+    if (column.NoAmount === 1) sentences.push('1 deal has no amount set.');
+    if (column.NoAmount > 1) sentences.push(`${column.NoAmount} deals have no amount set.`);
+    return sentences.join(' ');
+}
+
+/** The few words shown beside the total; the tooltip carries the sentences. */
+export function StagePricingLabel(column: StagePricingCounts): string {
+    if (column.Cards.length > 0 && column.EnteredManually === column.Cards.length) return 'all entered manually';
+    const parts: string[] = [];
+    if (column.EnteredManually > 0) parts.push(`${column.EnteredManually} entered manually`);
+    if (column.NoAmount > 0) parts.push(`${column.NoAmount} not set`);
+    return parts.join(', ');
+}
+
 @Component({
     selector: 'mjs-deal-board',
     standalone: true,
@@ -336,6 +367,12 @@ export class DealBoardComponent implements AfterViewChecked {
      */
     @Input() public CompanyIDs: readonly string[] = [];
     @Input() public PipelineIDs: readonly string[] = [];
+    /**
+     * The filter bar's Stage list (bc-aidp-next-golive#488). Empty is "All". While set, a pipeline with
+     * no picked stage has no tab, and a stage not picked has no column: its deals are filtered out, so
+     * the column could only ever be empty.
+     */
+    @Input() public StageIDs: readonly string[] = [];
 
     /**
      * The pipeline tab's choice; null until a rep picks one. Owned by the section and bound two-way,
@@ -346,8 +383,9 @@ export class DealBoardComponent implements AfterViewChecked {
     @Output() public readonly SelectedPipelineIDChange = new EventEmitter<string | null>();
 
     /**
-     * The `HidePipelines` setting, read by the section. The tabs stay one per pipeline, since a pipeline
-     * still decides the columns, but each is named by the companies it serves.
+     * The `HidePipelines` setting, read by the section. While on, the Board has no pipeline tabs and shows
+     * every pipeline the filter bar allows, one lane each, since a pipeline still decides the columns.
+     * Each lane is headed by the companies its pipeline serves.
      */
     @Input() public HidePipelines = false;
     /** Shown verbatim. A refused or failed move must say why rather than silently snapping back. */
@@ -356,7 +394,12 @@ export class DealBoardComponent implements AfterViewChecked {
 
     /** The tabs: the pipelines the filter bar allows, in picker order. See {@link BoardPipelines}. */
     public get TabPipelines(): PipelineLookup[] {
-        return BoardPipelines(this.Pipelines, this.CompanyIDs, this.PipelineIDs);
+        const tabs = BoardPipelines(this.Pipelines, this.CompanyIDs, this.PipelineIDs);
+        if (!this.StageIDs.length) {
+            return tabs;
+        }
+        const picked = this.StageIDs.map((id) => StagePipelineOf(id, this.Stages)).filter((p): p is string => !!p);
+        return tabs.filter((p) => HasID(picked, p.ID));
     }
 
     /**
@@ -380,26 +423,28 @@ export class DealBoardComponent implements AfterViewChecked {
     /** The All tab's value, for the template. */
     public readonly AllPipelines = ALL_PIPELINES;
 
-    /** True when the All tab is chosen and there is more than one pipeline to show on one board. */
+    /**
+     * True when every allowed pipeline is in view on one board and there is more than one to show:
+     * under the All tab, and always while pipelines are hidden, since there is then no tab to pick one
+     * with (bc-aidp-next-golive#498).
+     */
     public get ShowingAll(): boolean {
-        return this.SelectedPipelineID === ALL_PIPELINES && this.TabPipelines.length > 1;
-    }
-
-    /** The All tab's text: the board names pipelines by company when pipelines are hidden. */
-    public get AllLabel(): string {
-        return this.HidePipelines ? 'All companies' : 'All pipelines';
+        return (this.HidePipelines || this.SelectedPipelineID === ALL_PIPELINES) && this.TabPipelines.length > 1;
     }
 
     /**
-     * The board in view: the active pipeline, or under the All tab every allowed pipeline's deals on one
-     * set of columns (see {@link GroupStagesByCode}). Empty when there is no pipeline.
+     * The board in view: the active pipeline, or when {@link ShowingAll} every allowed pipeline's deals on
+     * one set of columns (see {@link GroupStagesByCode}). Empty when there is no pipeline.
      */
     public get Lanes(): BoardLane[] {
         if (this.ShowingAll) {
             const ids = this.TabPipelines.map((p) => p.ID);
+            const stages = this.StageIDs.length
+                ? this.Stages.filter((s) => HasID(this.StageIDs, s.ID))
+                : this.Stages;
             return [{
                 PipelineID: ALL_PIPELINES,
-                Columns: this.columnsOf(GroupStagesByCode(this.Stages, ids)),
+                Columns: this.columnsOf(GroupStagesByCode(stages, ids)),
                 Unstaged: this.Deals.filter((d) => !d.PipelineStageID && HasID(ids, d.PipelineID)),
             }];
         }
@@ -439,7 +484,8 @@ export class DealBoardComponent implements AfterViewChecked {
         if (!pipelineID) {
             return [];
         }
-        const groups = this.Stages.filter((s) => s.PipelineID === pipelineID)
+        const groups = this.Stages
+            .filter((s) => s.PipelineID === pipelineID && (!this.StageIDs.length || HasID(this.StageIDs, s.ID)))
             .slice()
             .sort((a, b) => a.DisplayOrder - b.DisplayOrder)
             .map<StageGroup>((stage) => ({ Stages: [stage] }));
@@ -514,7 +560,7 @@ export class DealBoardComponent implements AfterViewChecked {
                      * The one honest caveat: on this host every deal carries `AmountIsComputed = 0`, so
                      * this total is currently a sum of HAND-TYPED figures. That is a labelling problem
                      * rather than an arithmetic one, and it is already disclosed -- `Unpriced`,
-                     * `NonePriced` and `PricingNote` exist for exactly that.
+                     * `EnteredManually`, `NoAmount` and `PricingNote` exist for exactly that.
                      */
                     Total: cards.reduce((sum, d) => sum + (d.Amount ?? 0), 0),   // money-grep-allow: a rollup of stored answers for display -- never stored, never sent. The same SUM runs in dashboard-summary.sql:41; moving it into a query is blocked on pipeline-summary.sql:36 being open-deals-only. See the note above.
                     Currency: SingleCurrencyOf(cards),
@@ -525,7 +571,8 @@ export class DealBoardComponent implements AfterViewChecked {
                      * would otherwise trust. Never a comparison on any status or stage name.
                      */
                     Unpriced: cards.filter((d) => !d.AmountIsComputed).length,
-                    NonePriced: cards.length > 0 && cards.every((d) => !d.AmountIsComputed),
+                    EnteredManually: cards.filter((d) => !d.AmountIsComputed && d.Amount != null).length,
+                    NoAmount: cards.filter((d) => !d.AmountIsComputed && d.Amount == null).length,
                 };
             });
     }
@@ -811,11 +858,12 @@ export class DealBoardComponent implements AfterViewChecked {
      * a ternary inside a binding is unreadable in both places at once.
      */
     public PricingNote(column: BoardColumn): string {
-        return column.NonePriced
-            ? 'No deal in this stage has an amount priced by Orders. Every amount in this total was '
-                + 'entered by hand.'
-            : `${column.Unpriced} of ${column.Cards.length} deals in this stage have no amount priced by `
-                + 'Orders, so part of this total was entered by hand or is missing.';
+        return StagePricingNote(column);
+    }
+
+    /** The short visible form of the same caveat, beside the column total. */
+    public PricingLabel(column: BoardColumn): string {
+        return StagePricingLabel(column);
     }
 
     public TrackColumn = (_: number, column: BoardColumn): string => column.StageID;

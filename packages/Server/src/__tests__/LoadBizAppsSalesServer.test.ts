@@ -11,8 +11,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loadAgent = vi.fn();
+const loadSalesEngineBase = vi.fn();
+const loadBindOpenDealAction = vi.fn();
 vi.mock('../custom/lapsed-close-date-digest.agent.js', () => ({ LoadLapsedCloseDateDigestAgent: loadAgent }));
-vi.mock('@mj-biz-apps/sales-entities', () => ({ LoadSalesDealEntities: vi.fn() }));
+vi.mock('../custom/bind-message-to-open-deal.action.js', () => ({
+    BaseInboxMessageAction: class {},
+    BindMessageToOpenDealAction: class {},
+    LoadBindMessageToOpenDealAction: loadBindOpenDealAction,
+}));
+vi.mock('@mj-biz-apps/sales-entities', () => ({ LoadSalesDealEntities: vi.fn(), LoadSalesEngineBase: loadSalesEngineBase }));
 vi.mock('@mj-biz-apps/sales-actions', () => ({}));
 vi.mock('@mj-biz-apps/sales-core-entities-server', () => ({
     LoadDealLockOrderLineVeto: vi.fn(), LoadDealNotWonConfirmVeto: vi.fn(), LoadDealOrderLink: vi.fn(),
@@ -29,10 +36,16 @@ vi.mock('../generated/class-registrations-manifest.js', () => ({ CLASS_REGISTRAT
 const { LoadBizAppsSalesServer } = await import('../index.js');
 
 describe('LoadBizAppsSalesServer', () => {
-    beforeEach(() => loadAgent.mockClear());
+    beforeEach(() => {
+        loadAgent.mockClear();
+        loadSalesEngineBase.mockClear();
+        loadBindOpenDealAction.mockClear();
+    });
 
-    it('calls the lapsed close date digest agent anchor', () => {
+    it('calls the lapsed close date digest agent, SalesEngineBase, and Inbox message action anchors', () => {
         LoadBizAppsSalesServer();
         expect(loadAgent).toHaveBeenCalledTimes(1);
+        expect(loadSalesEngineBase).toHaveBeenCalledTimes(1);
+        expect(loadBindOpenDealAction).toHaveBeenCalledTimes(1);
     });
 });

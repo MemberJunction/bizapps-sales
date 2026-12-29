@@ -29,7 +29,7 @@ const STAGES = [
 ];
 const DEALS = [D('d1', 'p-a', 'a2'), D('d2', 'p-b', 'b1'), D('d3', 'p-b', null), D('d4', 'p-c', 'c3')];
 
-function boardWith(selected: string | null, companyIDs: string[] = []): DealBoardComponent {
+function boardWith(selected: string | null, companyIDs: string[] = [], stageIDs: string[] = []): DealBoardComponent {
     const b = Object.create(DealBoardComponent.prototype) as DealBoardComponent;
     Object.assign(b, {
         Pipelines: PIPELINES,
@@ -38,6 +38,7 @@ function boardWith(selected: string | null, companyIDs: string[] = []): DealBoar
         Deals: DEALS,
         CompanyIDs: companyIDs,
         PipelineIDs: [],
+        StageIDs: stageIDs,
         HidePipelines: false,
         SelectedPipelineID: selected,
         PendingMove: new Map(),
@@ -79,10 +80,34 @@ describe('the Board All tab', () => {
         expect(b.MoveTargets(b.Lanes[0].Columns, d2).map((c) => c.StageID)).toEqual(['a2']);
     });
 
-    it('names the tab by company when pipelines are hidden', () => {
-        const b = boardWith(ALL_PIPELINES);
-        expect(b.AllLabel).toBe('All pipelines');
+    it('shows one board when pipelines are hidden, whatever tab was chosen before', () => {
+        for (const selected of [null, 'p-c']) {
+            const b = boardWith(selected);
+            Object.assign(b, { HidePipelines: true });
+            expect(b.ShowingAll).toBe(true);
+            expect(b.Lanes.map((l) => l.PipelineID)).toEqual([ALL_PIPELINES]);
+            expect(b.Lanes[0].Columns.map((c) => c.StageIDs)).toEqual([['a1', 'b1', 'c1'], ['a2', 'b2'], ['c3']]);
+        }
+    });
+
+    it('shows the one pipeline when pipelines are hidden and the filters leave only one', () => {
+        const b = boardWith(null, ['company-c']);
         Object.assign(b, { HidePipelines: true });
-        expect(b.AllLabel).toBe('All companies');
+        expect(b.ShowingAll).toBe(false);
+        expect(b.Lanes.map((l) => l.PipelineID)).toEqual(['p-c']);
+    });
+
+    it('narrows columns to the picked stages', () => {
+        const both = boardWith(ALL_PIPELINES, [], ['a2', 'b1']);
+        expect(both.ShowingAll).toBe(true);
+        expect(both.Lanes.map((l) => [l.PipelineID, l.Columns.map((c) => c.StageID)])).toEqual([
+            [ALL_PIPELINES, ['b1', 'a2']],
+        ]);
+
+        const single = boardWith(ALL_PIPELINES, [], ['a2']);
+        expect(single.ShowingAll).toBe(false);
+        expect(single.Lanes.map((l) => [l.PipelineID, l.Columns.map((c) => c.StageID)])).toEqual([
+            ['p-a', ['a2']],
+        ]);
     });
 });
