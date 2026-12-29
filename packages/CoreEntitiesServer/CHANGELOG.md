@@ -1,5 +1,128 @@
 # @mj-biz-apps/sales-core-entities-server
 
+## 7.1.0
+
+### Patch Changes
+
+- Updated dependencies [3b7aa72]
+- Updated dependencies [16e576f]
+  - @mj-biz-apps/sales-entities@7.1.0
+
+## 7.0.0
+
+### Major Changes
+
+- 16b8c08: Release BizApps Sales `v7.0.0` for MemberJunction `6.3` (`>=6.3.0-edge.4 <6.4.0`), aligning with upstream BizApps `7.0.0` (`common`, `tasks`, `accounting`, `orders`, and `contracts`), direct-from-`next` release-line configuration, and consolidated MJ 6.3 / PostgreSQL parity migrations and metadata sync.
+
+### Minor Changes
+
+- 1cbf5a3: Add the `Sales Pipeline & Deals` Chief of Staff skill under `metadata/chief-of-staff-skills/`, granted to `Chief of Staff` so installing BizApps Sales automatically enables it for all personal Chief of Staff instances, with unit tests verifying metadata auto-install integrity and two-user RLS isolation.
+- 58670e0: Add nullable `Deal.ProposalArtifactID` FK to MJ Docs (`MJ: Artifacts`) with filtered index `IX_Deal_ProposalArtifactID`, deterministic split-bake v1 PostgreSQL parity migration, entity/GraphQL/form CodeGen regeneration, `DealArtifactPermissionDelegate` for delegated artifact authorization, dual-DBMS seeded integration verification, and the optional `@memberjunction/ng-artifacts` `DealProposalPreviewComponent` / `MJSDealProposalPanel` UI preview with OpenApp v3 readiness and unit/Playwright verification.
+- 2487fec: Bind core MemberJunction `Get Records` and `Get Record` actions to the `Sales Pipeline & Deals` Chief of Staff skill so live executive pipeline and forecast queries execute cleanly via `RunView` with full row-level security, and add the More Cheese (ICF) showcase seed, live integration suite, marketing documentation, and HiDPI screenshot refresh skill.
+- 497d45b: Implement Record Access Slice 6A for BizApps Sales: declare `MJ: Entity Access Policies` on Deals, Deal Team Members, Deal Payment Schedules, Deal Contact Roles, Deal Stage Events, Sales Accounts, Sales Contacts, and Forecast Snapshots; emit dual-DB (SQL Server + PostgreSQL) projection triggers, atomic backfill-before-flip (`RecordAccessModel = 'RecordGrant'`), and `Native / Native` RLS filters satisfying the Section 5.2 reporting-chain and deal-peer matrix; retire `DealArtifactPermissionDelegate`.
+- 5919dcf: Raising a deal line's discount now withdraws the line's earlier concession instead of deleting it (golive #403). The earlier Pending or Approved Price/Scope concession is set to Withdrawn, so orders keeps it as a record and counts it toward nothing, and an Account Director, who may record concessions but not delete them, can raise a discount. If orders refuses the withdrawal, the new concession is not recorded and the refusal is returned, instead of being logged while both concessions stayed counted.
+
+  Sales depends on Orders releases containing the `Withdrawn` concession status (introduced in Orders 5.50.0 / Accounting 0.24.0; in v7.0.0 Sales targets Orders `>=7.0.0 <8.0.0` and Accounting `>=7.0.0 <8.0.0`).
+
+### Patch Changes
+
+- a905198: A deal's empty commercial terms now fill on save (golive #486). On every save of an open deal, including the save that follows adding products, an empty Term (Months) takes the pipeline's Close Won Policy `TermMonths`, an empty Start Date takes the Expected Close Date, and an empty Currency takes the selling company's currency, which before applied only when the deal was created. A value already on the deal is never replaced, a closed deal is never touched, and Execution Date stays blank. At a won close, the deal's own term now beats the pipeline's when the contract is created or renewed; before, the pipeline's term replaced the one on the deal.
+- 670d8ec: A deal's MRR and ARR now come from its order, beside Amount (golive #485). Each deal save that refreshes Amount from the order's total also copies the order's recurring monthly and annual totals onto MRR and ARR. Those totals arrive with the orders release that adds `OrderHeader.RecurringMonthlyTotal` and `RecurringAnnualTotal`; on a host running an older orders release, MRR and ARR stay as typed. Once a deal's amount comes from its order, Amount, MRR and ARR are read-only on the deal form and a save that types one is refused; a deal without products keeps all three typed.
+- c3ced4d: Add `SalesEngineBase` (`@RegisterForStartup()`, `BaseEngine` / `BaseSingleton`) in `@mj-biz-apps/sales-entities` to cache all 13 bounded non-RLS sales reference and taxonomy tables (`Pipelines`, `Pipeline Stages`, `Pipeline Companies`, `Deal Status Types`, `Deal Types`, `Forecast Category Types`, `Loss Reasons`, `Deal Roles`, `Account Types`, `Buying Role Types`, `Lead Source Types`, `Lifecycle Stage Types`, `Deal Digest Audience Types`) with active `ProviderToUse` override, `CanRead` gating, user-switch eviction, `InvalidateCache()`, and O(1) lookup helpers. Wire `SalesEngineBase` across forms, panels, workspace lookups, entity servers, remote operations, and digest runs, and collapse multi-query `RunView` waterfalls into single `RunViews` batches in `MJSDealHeroPanel`, `MJSDealLineCardsComponent`, `ActivityWriterService`, `LogActivityAction`, `SendDealScheduleToOrder`, and `LoadLapsedDeals`. Document the Canonical 5-Rule BizApps Performance & Caching Standard in `CLAUDE.md` and `AGENTS.md`.
+- Updated dependencies [670d8ec]
+- Updated dependencies [3d1863c]
+- Updated dependencies [cde4c0d]
+- Updated dependencies [c30d83e]
+- Updated dependencies [567dd67]
+- Updated dependencies [16b8c08]
+- Updated dependencies [58670e0]
+- Updated dependencies [497d45b]
+- Updated dependencies [c3ced4d]
+- Updated dependencies [5919dcf]
+  - @mj-biz-apps/sales-entities@7.0.0
+
+## 6.35.0
+
+### Minor Changes
+
+- 4152e32: A deal's payment schedule is its order's schedule (bc-aidp-next-golive#507).
+
+  - **Deal form.** The Payment schedule section shows the order's installments (number, due date, amount, status, invoice) and edits them in the orders app's payment schedule editor, where an installment can also be tied to specific lines and given its own invoice text. The grid over the deal's own schedule table is gone. When the installments do not add up to the order, the section says by how much and that the deal cannot be closed as won until they match.
+  - **No more copy.** The deal's schedule rows are no longer sent to the order at Close Won, on a save of a won deal, or when a single row is saved. `SendDealScheduleToOrder`, `ToOrderRow`, `ReadOutcome`, `KeptOnDealNote`, `WonDealOrderID` and `StatusIsWon` are removed from `@mj-biz-apps/sales-core-entities-server`. The `Deal Payment Schedules` table and entity stay, unused, so existing rows remain readable.
+  - **Close Won** refuses a deal whose order has installments that do not add up to the order, or an installment that is incomplete or whose lines do not add up to it. An order with no installments closes as before.
+  - **Dates and money on the deal record** follow the order form: dates read MM/DD/YYYY (header, Overview, next step, line cards, line editor, proposal, activity timeline), and Amount, MRR, ARR and a line's dollar discount are typed into boxes that show and accept `$12,500.00`. Discount refusals print dollar amounts.
+  - **Line note.** A line's Description is labelled Internal note, as on the order form, and its help says it is not printed on the invoice.
+  - Requires bizapps-orders 5.56.0 or later (`mj-app.json` and the `@mj-biz-apps/orders-*` peer ranges).
+  - The Chief of Staff skill template points at the order's schedule rows.
+
+### Patch Changes
+
+- Updated dependencies [4152e32]
+- Updated dependencies [b88f687]
+  - @mj-biz-apps/sales-entities@6.35.0
+
+## 6.34.3
+
+### Patch Changes
+
+- @mj-biz-apps/sales-entities@6.34.3
+
+## 6.34.2
+
+### Patch Changes
+
+- @mj-biz-apps/sales-entities@6.34.2
+
+## 6.34.1
+
+### Patch Changes
+
+- 6116bc5: A pipeline's Close Won Policy check now refuses keys named after built-in object properties (`constructor`, `toString`, `hasOwnProperty`, `__proto__`) with the normal "has a setting the close does not use" message. Before, `{"constructor": null}` saved as valid and `{"constructor": 1}` failed with "must be a undefined" (#474).
+- da7a6b0: A deal now takes its order's total when it closes or reopens, even when its amount was typed before the order had lines (#643). Before, a deal whose lines were edited from the order form kept the typed figure through the close, and the close lock then froze it. A locked deal's amount still does not change on a permitted edit (#351).
+  - @mj-biz-apps/sales-entities@6.34.1
+
+## 6.34.0
+
+### Patch Changes
+
+- Updated dependencies [7846ada]
+  - @mj-biz-apps/sales-entities@6.34.0
+
+## 6.33.0
+
+### Minor Changes
+
+- bd7548c: Adds the `Sales.OwnedAccounts` consent source for Activity Sync. A connection whose `Settings.Consent.Sources` names it captures email and meetings with a salesperson's own accounts without a tag: the source returns the website domain of each active account the mailbox owner's employee owns, and the email domain of each active contact employed at one of those accounts, so an account with no website still counts. Free-mail contact domains are left out. A user with no linked employee, or an employee who owns nothing, gets an empty list with the reason and tag capture continues; a failed read throws, so the run fails closed. More than 5,000 accounts or 20,000 account-and-domain pairs is reported. Needs the `@mj-biz-apps/common-activity-sync` release that adds `BaseActivityConsentSource`.
+- 92683d6: A weekly Lapsed Close Date Digest emails each audience the open deals whose expected close date has passed or was never set. Who receives it, and how each email reads, is data: Company Leader, CEO, CFO and CTO audiences carry their own rules (portfolio-wide or per company, a minimum number of days lapsed, whether deals with no close date are listed, whether to send when nothing is lapsed), and recipients are chosen per audience and company. Adds the Deal Digest Audience Types and Deal Digest Recipients entities.
+
+  Emails are sent as the company's default Mailbox identity, display name included, falling back to the `DigestFromAddress` setting. The job's `StartingPayload` fails closed: an absent field takes its default, but a field that is present and unreadable — `{"dryRun": "true"}`, say — ends the run `Failed` without sending, rather than being ignored and mailing the real roster.
+
+### Patch Changes
+
+- Updated dependencies [af98090]
+- Updated dependencies [92683d6]
+- Updated dependencies [ec48344]
+  - @mj-biz-apps/sales-entities@6.33.0
+
+## 6.32.0
+
+### Minor Changes
+
+- b582eea: Post-go-live sales consolidation:
+  - Enforce single-holder (`AllowsMultiplePerDeal = 0`) and employee-only owner (`IsOwnerRole = 1`) rules on `DealTeamMember` saves, and clear `Deal.OwnerEmployeeID` when the owner row is deactivated.
+  - Record deal close and reopen transitions in the activity timeline, verify `DealID` existence in `ActivityWriterService.LogActivity`, and refusal-check `PeriodEnd < PeriodStart` in `RunSalesForecastSnapshotAction`.
+  - Show `WeightedAmount` on open deals and hide it on closed deals, differentiate close-stamp refusal hints (`ActualCloseDate` vs `ClosedAt`/`ClosedByUserID`), preserve the current inactive closing status in the status dropdown, and lock non-carve-out fields across all form panels when a deal is closed.
+  - Align dashboard, win-rate, bookings, forecast, involvement, and unconfirmed-won-order queries on `CalendarDayIn` (`BusinessTimeZone()`) and `DealStatusType` flags, format pipeline view `Amount` as currency, and compare board idle days by calendar day.
+  - Auto-number `DealPaymentSchedule.DisplayOrder` on insert, guard `MJSDealSchedulePanel.readRows` against out-of-order replies, and flag discounted line cards as `Discount not covered` when an earlier approval covers less than orders' current priced discount.
+
+### Patch Changes
+
+- 50d2b85: Messages that send a person to a Sales admin now ask politely ("Please ask a Sales admin to…", "Please request this from a Sales Admin."), matching the permission wording in the other apps (bc-aidp-next-golive#493).
+- Updated dependencies [2565036]
+- Updated dependencies [483cb76]
+- Updated dependencies [b582eea]
+  - @mj-biz-apps/sales-entities@6.32.0
+
 ## 6.31.1
 
 ### Patch Changes

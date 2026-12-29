@@ -18,6 +18,7 @@ export class mjBizAppsSalesSalesContactFormComponent extends BaseFormComponent {
         this.initSections([
             { sectionKey: 'salesEngagement', sectionName: 'Sales & Engagement', isExpanded: true },
             { sectionKey: 'communicationPreferences', sectionName: 'Communication Preferences', isExpanded: true },
+            { sectionKey: 'details', sectionName: 'Details', isExpanded: true },
             { sectionKey: 'peopleDetails', sectionName: 'People Details', isExpanded: true },
             { sectionKey: 'systemMetadata', sectionName: 'System Metadata', isExpanded: false },
             { sectionKey: 'mJBizAppsSalesDealsBillingContactID', sectionName: 'Deals (Billing Contact)', isExpanded: false },
