@@ -47,19 +47,25 @@ import { BusinessTimeZoneEngine, FromCalendarDay, ToCalendarDay } from '@mj-biz-
 import {
     E_ACTIVITY,
     AlreadyWonRefusal,
+    CanCorrectDealCloseDate,
     SalesCloseDealOperation as SalesCloseDealOperationBase,
+    SalesCorrectCloseDateOperation as SalesCorrectCloseDateOperationBase,
     SalesEngineBase,
     SalesReopenDealOperation as SalesReopenDealOperationBase,
     StubDownstreamSeam,
+    ValidateCloseDate,
     type ContractsCreateFromDealSeamInput,
     type ContractsRenewTermSeamInput,
     type ContractsSeamResult,
     type IDownstreamSeam,
     type SalesCloseDealInput,
+    type SalesCloseDealInputWithDate,
     type SalesCloseDealOutput,
     type SalesCloseIssue,
     type SalesCloseRoutingResult,
     type SalesCloseWonPolicy,
+    type SalesCorrectCloseDateInput,
+    type SalesCorrectCloseDateOutput,
     type SalesReopenDealInput,
     type SalesReopenDealOutput,
 } from '@mj-biz-apps/sales-entities';
@@ -137,6 +143,8 @@ interface CloseValidation {
     LossReasonName: string | null;
     /** A renewal deal's unanswered held-product lines, answered `ExtendExisting` inside the close. */
     RenewalNextTerm: UnansweredSubscriptionLine[];
+    /** Non-blocking warning when the chosen close date falls in a prior calendar month (golive#571). */
+    PriorMonthWarning: string | null;
 }
 
 /** Defaults applied when a pipeline's policy is silent on a key. */
@@ -569,11 +577,18 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                 };
             }
 
+            // Load the business timezone before validation so `ActualCloseDate` can be checked
+            // against the company's business day (golive#571, #515), outside the transaction.
+            await BusinessTimeZoneEngine.Instance.Config(false, user, provider);
+
             // ── 2. Validate what this particular close requires ───────────────────
             const validation = await this.validate(deal, input, target, provider, user);
             if (validation.Issues.length) {
                 return { ...empty, IsWon: target.IsWon, IsLost: target.IsLost, Issues: validation.Issues };
             }
+            const closeDateWarnings: SalesCloseIssue[] = validation.PriorMonthWarning
+                ? [{ Section: 'deal', Field: 'ActualCloseDate', Severity: 'warning', Message: validation.PriorMonthWarning }]
+                : [];
 
             // ── 3. Resolve the effective policy, and route ────────────────────────
             // A LOST deal routes nowhere: §7.2 step 2 writes the stage event, locks, and is done.
@@ -615,7 +630,7 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                 // previews before closing should not learn about it only after committing.
                 return {
                     Success: true,
-                    Issues: [...closing.Issues, ...routingIssues(routing, true)],
+                    Issues: [...closeDateWarnings, ...closing.Issues, ...routingIssues(routing, true)],
                     IsWon: target.IsWon,
                     IsLost: target.IsLost,
                     Locked: false,
@@ -624,14 +639,6 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                     WasPreview: true,
                 };
             }
-
-            /**
-             * The business zone is loaded BEFORE the transaction, because `stampClose` asks what day it
-             * is and is synchronous. One cached instance-configuration row; a second call is a no-op,
-             * and a missing or unreadable row falls back to UTC with one warning rather than throwing.
-             * Read outside the transaction so a configuration lookup never holds it open.
-             */
-            await BusinessTimeZoneEngine.Instance.Config(false, user, provider);
 
             // ── 4. Execute: one transaction, all-or-none ──────────────────────────
             await db.BeginTransaction();
@@ -690,6 +697,13 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                     `the deal could not be saved: ${deal.LatestResult?.CompleteMessage ?? 'unknown error'}`,
                 );
             }
+
+            // Winning a deal sets its order's date to the won date even when the closing stage does
+            // not confirm the order yet (golive#570, #515). When the stage DID confirm the order,
+            // `DealEntityServer.stampBookingDate` already stamped it before confirmation.
+            const orderDateIssues: SalesCloseIssue[] = target.IsWon
+                ? await this.syncWonOrderDate(deal)
+                : [];
 
             // The save appended the close's `DealStageEvent` — one row, whether or not the stage moved.
             // Read AFTER it for the same reason `OrderID` is: the row does not exist until then.
@@ -848,10 +862,12 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
                  * the close in sequence, which is the only ordering that means anything here.
                  */
                 Issues: [
+                    ...closeDateWarnings,
                     ...closing.Issues,
                     ...routeIssues,
                     ...taskIssues,
                     ...linkIssues,
+                    ...orderDateIssues,
                     ...orderStatusIssues(deal),
                     ...routingIssues(routing, false),
                 ],
@@ -918,6 +934,12 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             issues.push(issue('deal', 'Closing stage is not a valid ID.', 'ClosingStageID'));
         }
 
+        const today = BusinessTimeZoneEngine.Instance.Today(deal.CompanyID);
+        const closeDateCheck = ValidateCloseDate((input as SalesCloseDealInputWithDate).ActualCloseDate, today, false);
+        if (!closeDateCheck.Valid && closeDateCheck.Error) {
+            issues.push(issue('deal', closeDateCheck.Error, 'ActualCloseDate'));
+        }
+
         if (target.IsLost) {
             /**
              * THE CALLER'S REASON, NEVER THE ONE THE ROW HAPPENS TO CARRY (#400).
@@ -979,7 +1001,12 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             : { Issues: [], RenewalNextTerm: [] };
         issues.push(...choice.Issues);
 
-        return { Issues: issues, LossReasonName: lossReasonName, RenewalNextTerm: choice.RenewalNextTerm };
+        return {
+            Issues: issues,
+            LossReasonName: lossReasonName,
+            RenewalNextTerm: choice.RenewalNextTerm,
+            PriorMonthWarning: closeDateCheck.PriorMonthWarning,
+        };
     }
 
     /**
@@ -1484,7 +1511,57 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
          * round-trips as and the shape every reader of it (UTC parts) expects. The engine was loaded
          * before the transaction opened; unconfigured, it fails open to UTC — the old behaviour.
          */
-        deal.ActualCloseDate = FromCalendarDay(BusinessTimeZoneEngine.Instance.Today(deal.CompanyID));
+        const chosenCloseDay =
+            (input as SalesCloseDealInputWithDate).ActualCloseDate?.trim() ||
+            BusinessTimeZoneEngine.Instance.Today(deal.CompanyID);
+        deal.ActualCloseDate = FromCalendarDay(chosenCloseDay);
+    }
+
+    /**
+     * Moves a Draft or Quoted order's `OrderDate` to the won deal's `ActualCloseDate` (golive#570, #515).
+     *
+     * When the closing stage already confirmed the order, `DealEntityServer.stampBookingDate` wrote the
+     * date before booking and `IsBooked(order.Status)` is true, so this is a no-op. Voided orders are
+     * left alone too. A refusal from Orders is reported as a warning rather than rolling back the win.
+     */
+    private async syncWonOrderDate(deal: DealEntityServer): Promise<SalesCloseIssue[]> {
+        if (!deal.OrderID || !deal.ActualCloseDate) {
+            return [];
+        }
+        try {
+            if (!OrdersIsInstalled()) {
+                return [];
+            }
+            const order = deal.OrderID_Object ?? (await deal.OrderID_LoadObject());
+            if (!order) return [];
+            if (IsBooked(order.Status) || order.Status === 'Voided') { // vocabulary-grep-allow: orders' fixed lifecycle
+                return [];
+            }
+            const targetDay = ToCalendarDay(deal.ActualCloseDate);
+            const currentDay = ToCalendarDay(order.OrderDate);
+            if (!targetDay || currentDay === targetDay) {
+                return [];
+            }
+            order.OrderDate = deal.ActualCloseDate;
+            if (!(await order.Save())) {
+                const reason = order.LatestResult?.CompleteMessage?.trim() || 'Orders refused the update.';
+                return [{
+                    Section: 'deal',
+                    Field: null,
+                    Severity: 'warning',
+                    Message: `The deal was marked Won, but its order date could not be moved to ${targetDay}: ${reason}`,
+                }];
+            }
+            return [];
+        } catch (err) {
+            LogError(`Sales.CloseDeal: could not sync won order date for order ${deal.OrderID}: ${err}`);
+            return [{
+                Section: 'deal',
+                Field: null,
+                Severity: 'warning',
+                Message: `The deal was marked Won, but its order date could not be updated: ${err instanceof Error ? err.message : String(err)}`,
+            }];
+        }
     }
 
     /**
@@ -2211,5 +2288,101 @@ export class ReopenDealOperation extends SalesReopenDealOperationBase {
         );
         const row = (r.Results ?? [])[0] as { ID: string; LocksDeal?: boolean } | undefined;
         return r.Success && row ? { ID: String(row.ID), LocksDeal: row.LocksDeal === true } : null;
+    }
+}
+
+/**
+ * `Sales.CorrectCloseDate` — audited, transactional post-close correction of `ActualCloseDate`
+ * (and optional `ExecutionDate`) without reopening the deal (golive#515, #571).
+ *
+ * Runs the deal update and the append-only `DealStageEvent` (carrying the required `Reason`) inside
+ * one transaction so a failed audit row rolls back the date change.
+ */
+@RegisterClass(BaseRemotableOperation, 'Sales.CorrectCloseDate')
+export class CorrectCloseDateOperation extends SalesCorrectCloseDateOperationBase {
+    protected async InternalExecute(
+        input: SalesCorrectCloseDateInput,
+        contextUser?: UserInfo,
+        provider?: IMetadataProvider,
+    ): Promise<SalesCorrectCloseDateOutput> {
+        const empty: SalesCorrectCloseDateOutput = {
+            Success: false,
+            Issues: [],
+            DealStageEventID: null,
+        };
+        const user = contextUser;
+        if (!user) {
+            return { ...empty, Issues: [issue('deal', 'A signed-in user is required to correct a close date.')] };
+        }
+        if (!provider) {
+            return { ...empty, Issues: [issue('deal', 'No metadata provider available.')] };
+        }
+        if (!input?.DealID || !GUID_SHAPE.test(input.DealID)) {
+            return { ...empty, Issues: [issue('deal', 'A valid DealID is required.')] };
+        }
+        const reason = input.Reason?.trim() ?? '';
+        if (!reason) {
+            return { ...empty, Issues: [issue('deal', 'A reason is required to correct a close date.')] };
+        }
+        if (!CanCorrectDealCloseDate(user)) {
+            return {
+                ...empty,
+                Issues: [issue('deal', 'Only a Sales Admin or Finance user can change Actual Close Date on a closed deal.')],
+            };
+        }
+
+        const deal = await provider.GetEntityObject<DealEntityServer>(DEAL_ENTITY, user);
+        if (!(await deal.Load(input.DealID))) {
+            return { ...empty, Issues: [issue('deal', `Deal ${input.DealID} was not found.`)] };
+        }
+
+        await BusinessTimeZoneEngine.Instance.Config(false, user, provider);
+        const today = BusinessTimeZoneEngine.Instance.Today(deal.CompanyID ?? undefined);
+        const check = ValidateCloseDate(input.ActualCloseDate, today, true);
+        if (!check.Valid || !check.NormalizedDay) {
+            return { ...empty, Issues: [issue('deal', check.Error ?? 'Close date is invalid.')] };
+        }
+
+        const db = provider as unknown as DatabaseProviderBase;
+        let transactionOpen = false;
+        try {
+            await db.BeginTransaction();
+            transactionOpen = true;
+
+            deal.ActualCloseDate = FromCalendarDay(check.NormalizedDay);
+            if (input.ExecutionDate !== undefined) {
+                const execTrimmed = input.ExecutionDate?.trim() ?? '';
+                deal.ExecutionDate = execTrimmed ? FromCalendarDay(execTrimmed) : null;
+            }
+
+            const saved = await deal.BeginCloseDateCorrection(reason, () => deal.Save());
+            if (!saved) {
+                throw new Error(deal.LatestResult?.CompleteMessage?.trim() || 'the deal could not be saved.');
+            }
+
+            await db.CommitTransaction();
+            transactionOpen = false;
+
+            const issues: SalesCloseIssue[] = [...orderStatusIssues(deal)];
+            if (check.PriorMonthWarning) {
+                issues.push(issue('deal', check.PriorMonthWarning, 'warning'));
+            }
+            return {
+                Success: true,
+                Issues: issues,
+                DealStageEventID: deal.LastStageEventID,
+            };
+        } catch (err) {
+            if (transactionOpen) {
+                try {
+                    await db.RollbackTransaction();
+                } catch (rollbackErr) {
+                    LogError(`Sales.CorrectCloseDate: rollback failed: ${rollbackErr}`);
+                }
+            }
+            const msg = err instanceof Error ? err.message : String(err);
+            LogError(`Sales.CorrectCloseDate failed: ${msg}`);
+            return { ...empty, Issues: [issue('deal', `The close date could not be updated: ${msg}`)] };
+        }
     }
 }

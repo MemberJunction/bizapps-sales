@@ -247,7 +247,7 @@ const MUTATIONS = [
     // editable-set term and the lock becomes a WALL, refusing every dirty field including
     // Description, which is exactly what CD6 says it must not be.
     { id: 'M-CD6', file: DES, expect: ['CD6', 'CD14'],
-      from: '            && !editable.has(f.Name)\n            && !statusRepair(f.Name)\n            && !(f.Name === \'OwnerEmployeeID\' && this.RosterDrivesThisSave);',
+      from: '            && !editable.has(f.Name)\n            && !statusRepair(f.Name)\n            && !(allowActualCloseDate && f.Name === \'ActualCloseDate\')\n            && !(f.Name === \'OwnerEmployeeID\' && this.RosterDrivesThisSave);',
       to: '            && true;' },
     { id: 'M-CD7', file: SEAM, expect: ['CD7'],
       from: "    public async CreateContractFromDeal(input: ContractsCreateFromDealSeamInput): Promise<ContractsSeamResult> {\n        this.Attempts.push({ Target: 'Contract', Payload: input });\n        return {\n            Success: false,",
@@ -868,8 +868,8 @@ const MUTATIONS = [
     // Half one: the warning stops reaching Issues. Routing still carries the reason, the workspace still
     // renders it, and a programmatic caller is blind again -- which is exactly the state before the fix.
     { id: 'M-RI1', file: CDO, expect: ['CD23'],
-      from: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                    ...routingIssues(routing, false),\n                ],',
-      to: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                ],',
+      from: '                Issues: [\n                    ...closeDateWarnings,\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderDateIssues,\n                    ...orderStatusIssues(deal),\n                    ...routingIssues(routing, false),\n                ],',
+      to: '                Issues: [\n                    ...closeDateWarnings,\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderDateIssues,\n                    ...orderStatusIssues(deal),\n                ],',
       note: 'a refused downstream route is reported in Routing only, so a caller reading Success and Issues sees unqualified success' },
 
     // Half two: THE ONE THAT MATTERS. Somebody reads a warning-severity Issue as a defect and "fixes" it
@@ -968,8 +968,8 @@ const MUTATIONS = [
       to: '        const lock = await this.statusLock(views, owner.DealStatusTypeID, context.ContextUser);\n        if (lock === \'Open\' || true) return null;',
       note: 'the order-line veto always permits the edit, so a closed deal\'s order lines can be changed and deleted (#393)' },
     { id: 'M-CD44', file: DES, expect: ['CD44'],
-      from: '        const stampRefusal = this.closeStampEditRefusal();\n        if (stampRefusal) {',
-      to: '        const stampRefusal = this.closeStampEditRefusal();\n        if (false && stampRefusal) {',
+      from: '        const stampRefusal = this.closeStampEditRefusal(allowActualCloseDate);\n        if (stampRefusal) {',
+      to: '        const stampRefusal = this.closeStampEditRefusal(allowActualCloseDate);\n        if (false && stampRefusal) {',
       note: 'direct writes to ClosedAt, ClosedByUserID and ActualCloseDate bypass the close-stamp guard (#439, #461)' },
     { id: 'M-BD7', file: DSE, expect: ['BD7'],
       from: '        if (this.IsSaved) {\n            return this.refuse(\'update\');\n        }',

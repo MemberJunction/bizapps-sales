@@ -107,21 +107,17 @@ test.describe('#29 — products from another company are sellable on a deal', ()
         const target = foreign[0];
 
         await OpenSection(page, 'lines');
-        const add = ByTestId(page, 'lines-add');
-        // Lines live in their own form section and the rail may be showing a different one.
-        // OpenSection resolves the panel but does not move the rail; this does. Same call deal-flow's
-        // AddLines makes before the identical assertion, and a no-op when the button is already up.
-        await RevealInForm(page, add);
-        await expect(add, 'a saved, open deal must offer Add a product').toBeVisible({ timeout: 30_000 });
-        await add.click();
+        const editor = page.locator('mjo-order-lines-editor:visible').first();
+        await RevealInForm(page, editor);
+        await expect(editor, 'a saved, open deal must render the embedded order lines editor').toBeVisible({ timeout: 30_000 });
 
-        const editor = page.locator('[data-testid="line-editor"]:visible').first();
-        await expect(editor, 'Add a product must open the line editor').toBeVisible({ timeout: 20_000 });
+        // Uncheck "Only selling company products" when present so foreign products appear.
+        const sellingOnly = editor.locator('input[type="checkbox"]').first();
+        if (await sellingOnly.isVisible().catch(() => false) && await sellingOnly.isChecked().catch(() => false)) {
+            await sellingOnly.uncheck();
+        }
+
         // ── 1. the picker OFFERS it ──────────────────────────────────────────────────────────────
-        /**
-         * Typed, not read off the list: the box is a type-ahead showing a capped page, with the deal's
-         * company first (golive#360), so a foreign product need not be on the first page.
-         */
         const offered = await OfferedLineProducts(editor, target.Name);
         expect(
             offered,
@@ -129,45 +125,23 @@ test.describe('#29 — products from another company are sellable on a deal', ()
                 `Offered: ${offered.slice(0, 12).join(' | ')}`,
         ).toContain(target.Name);
 
-        // ── 2. choosing it leaves the line SAVEABLE, and says whose revenue it is ────────────────
+        // ── 2. choosing it leaves the line SAVEABLE ──────────────────────────────────────────────
         await ChooseLineProduct(editor, target.Name);
-        await expect(
-            editor.locator('[data-testid="line-product-foreign"]'),
-            "a product from another company must say so before the line is saved (golive#360)",
-        ).toBeVisible({ timeout: 10_000 });
 
-        /**
-         * Fill AND blur. The quantity binding commits on change, so a filled-but-unblurred input can
-         * leave the entity holding the old value while the DOM shows the new one.
-         */
-        const qty = editor.locator('[data-testid="line-quantity"]');
-        await expect(qty, 'the line editor must offer a quantity input').toBeVisible({ timeout: 10_000 });
-        await qty.fill('1');
-        await qty.blur();
-
-        /**
-         * The assertion the entity layer cannot make: the button a rep clicks is enabled once a foreign
-         * product is chosen.
-         */
-        const save = editor.locator('[data-testid="line-save"]');
+        const save = ByTestId(page, 'deal-lines-save');
         await expect(
             save,
-            'the line Save must be enabled after choosing a product — if it is not, the rep is stuck on a ' +
-                'line whose every reachable field is filled',
+            'Save products must be enabled after choosing a product',
         ).toBeEnabled({ timeout: 20_000 });
         await save.click();
 
-        /**
-         * A refused save keeps the editor open with its reason. The OnProductChange failure this spec
-         * guards reads "Company ID cannot be null" there, so that text is carried into the failure.
-         */
-        const closed = await expect(editor)
+        const closed = await expect(save)
             .toBeHidden({ timeout: 30_000 })
             .then(() => true)
             .catch(() => false);
         const onScreen = closed
             ? []
-            : await editor.locator('.mjs-le__error').allTextContents().catch(() => [] as string[]);
+            : await page.locator('[data-testid="deal-lines-save-error"]').allTextContents().catch(() => [] as string[]);
 
         // ── 3. the saved line books to the PRODUCT's company, not the deal's ─────────────────────
         const lines = await QueryAll<{ CompanyID: string; ProductID: string }>(

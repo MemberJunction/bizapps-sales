@@ -20,12 +20,13 @@ import { CompositeKey, Metadata, RunView, type EntityInfo, EntitySaveOptions, ty
 import { RegisterClassEx } from '@memberjunction/global';
 import { BusinessTimeZoneEngine, FromCalendarDay, ToCalendarDay } from '@mj-biz-apps/common-entities';
 import { PartyFieldComponent, type PartyKind } from '@mj-biz-apps/common-ng';
-import { LoadPaymentScheduleDraft, type PaymentScheduleDraft } from '@mj-biz-apps/orders-entities';
+import { IsBooked, LoadPaymentScheduleDraft, OrderHeaderEntity, type PaymentScheduleDraft } from '@mj-biz-apps/orders-entities';
 import {
     FormatDate,
     FormatMoney,
     FormatMoneyInput,
     MJOMoneyInputDirective,
+    MJOOrderLinesEditorComponent,
     MJOPaymentScheduleEditorComponent,
     ParseMoneyInput,
 } from '@mj-biz-apps/orders-ng';
@@ -42,17 +43,23 @@ import {
     type ViewRelatedRecordNavigation,
 } from '@memberjunction/ng-entity-viewer';
 import {
+    CanCorrectDealCloseDate,
     DealEntity,
     DealMoneyComesFromOrder,
+    DealTeamMemberEntity,
     IsDealCloseStamp,
     IsDealFieldEditableWhileLocked,
     IsDealOrderPricedField,
     LoadDealStatusOptions,
     SalesEngineBase,
+    ValidateCloseDate,
     type DealStatusOption,
     type SalesCloseDealInput,
+    type SalesCloseDealInputWithDate,
     type SalesCloseDealOutput,
     type SalesCloseIssue,
+    type SalesCorrectCloseDateInput,
+    type SalesCorrectCloseDateOutput,
     type SalesReopenDealInput,
     type SalesReopenDealOutput,
 } from '@mj-biz-apps/sales-entities';
@@ -445,6 +452,7 @@ interface CloseRequest {
     lossReasonID: string | null;
     lossNotes: string;
     notes: string;
+    actualCloseDate?: string | null;
 }
 
 /**
@@ -457,7 +465,7 @@ interface CloseRequest {
 async function RunClose(req: CloseRequest): Promise<ReopenOutcome> {
     try {
         const router = Metadata.Provider as unknown as DealCloseOperationRouter;
-        const envelope = await router.RouteOperation<SalesCloseDealInput, SalesCloseDealOutput>(
+        const envelope = await router.RouteOperation<SalesCloseDealInputWithDate, SalesCloseDealOutput>(
             'Sales.CloseDeal',
             {
                 DealID: req.dealID,
@@ -465,6 +473,7 @@ async function RunClose(req: CloseRequest): Promise<ReopenOutcome> {
                 LossReasonID: req.target.IsLost ? req.lossReasonID : null,
                 LossNotes: req.target.IsLost ? (req.lossNotes.trim() || null) : null,
                 Notes: req.notes.trim() || null,
+                ActualCloseDate: req.actualCloseDate?.trim() || null,
             },
         );
         if (!envelope.Success) {
@@ -2134,6 +2143,16 @@ export class MJSDealOverviewPanel extends BaseFormPanel<DealEntity> {
                                      deal properly." Picking it does not WRITE it -- the close has to
                                      run, and a Lost close needs a reason the dropdown cannot carry. -->
                                 <div class="mjs-reopen" data-testid="status-close-panel">
+                                    <label class="mjs-reopen__field">
+                                        <span>{{ CloseDateLabel }}</span>
+                                        <input type="date" data-testid="status-close-date"
+                                               [(ngModel)]="CloseDate" [max]="TodayBusinessDay" [disabled]="Busy" />
+                                    </label>
+                                    @if (CloseDatePriorMonthWarning; as warn) {
+                                        <div class="mjs-reopen__note" data-testid="status-close-date-warning">
+                                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ warn }}
+                                        </div>
+                                    }
                                     @if (PendingCloseStatus?.IsLost) {
                                         <label class="mjs-reopen__field">
                                             <span>Loss reason <em>(required)</em></span>
@@ -2685,6 +2704,7 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
         const picked = this.statuses().find((s) => s.ID.toLowerCase() === String(id).toLowerCase());
         if (picked?.LocksDeal) {
             this.PendingCloseStatusID = picked.ID;
+            this.CloseDate = this.TodayBusinessDay;
             this.LossReasonID = null;
             this.LossNotes = '';
             this.CloseNotes = '';
@@ -2697,14 +2717,29 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
         this.Record.DealStatusTypeID = id;
     }
 
-    /* -- Closing from the Status control (golive#205) ------------------------------------ */
+    /* -- Closing from the Status control (golive#205, #571, #515) ------------------------ */
 
     /** The closing status the user picked on an open deal, held until the close is confirmed. */
     public PendingCloseStatusID: string | null = null;
+    public CloseDate = '';
     public LossReasonID: string | null = null;
     public LossNotes = '';
     public CloseNotes = '';
     public readonly LossReasons = signal<LossReasonOption[]>([]);
+
+    public get TodayBusinessDay(): string {
+        return BusinessTimeZoneEngine.Instance.Today(this.Record?.CompanyID ?? undefined);
+    }
+
+    public get CloseDateLabel(): string {
+        if (this.PendingCloseStatus?.IsWon) return 'Won date';
+        if (this.PendingCloseStatus?.IsLost) return 'Lost date';
+        return 'Close date';
+    }
+
+    public get CloseDatePriorMonthWarning(): string | null {
+        return ValidateCloseDate(this.CloseDate, this.TodayBusinessDay, false).PriorMonthWarning;
+    }
 
     public get PendingCloseStatus(): DealStatusOption | null {
         const id = String(this.PendingCloseStatusID ?? '').toLowerCase();
@@ -2723,12 +2758,15 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
     /** The shared rule, so this surface and the Close panel cannot disagree about a complete close. */
     public get CanConfirmClose(): boolean {
         if (this.Busy) return false;
+        if (!ValidateCloseDate(this.CloseDate, this.TodayBusinessDay, false).Valid) return false;
         return CloseDetailComplete(this.PendingCloseStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
     }
 
     /** Why the close button is disabled, shown under it; null while it is enabled or busy (#371 item 6). */
     public get CloseBlockedReason(): string | null {
         if (this.Busy) return null;
+        const dateCheck = ValidateCloseDate(this.CloseDate, this.TodayBusinessDay, false);
+        if (!dateCheck.Valid && dateCheck.Error) return dateCheck.Error;
         return CloseDetailMissing(this.PendingCloseStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
     }
 
@@ -2741,6 +2779,7 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
 
     public CancelClose(): void {
         this.PendingCloseStatusID = null;
+        this.CloseDate = '';
         this.LossReasonID = null;
         this.LossNotes = '';
         this.CloseNotes = '';
@@ -2777,6 +2816,7 @@ export class MJSDealPipelinePanel extends MJSDealFieldPanel {
                 lossReasonID: this.LossReasonID,
                 lossNotes: this.LossNotes,
                 notes: this.CloseNotes,
+                actualCloseDate: this.CloseDate.trim() || null,
             });
             this.ActionFailed = !result.ok;
             this.ActionMessage = result.message;
@@ -3130,12 +3170,12 @@ export class MJSDealPartyPanel extends MJSDealFieldPanel {
     /**
      * Whether the owner field renders as the picker rather than as the read-only stamp.
      *
-     * SAVED DEALS ONLY: a new deal takes its creator as owner by default when it is first saved, and
-     * `SetOwner` loads the deal team before changing it. NOT GATED ON THE LOCK: reassigning a rep after
-     * close is record-keeping (golive#206), and the server allows it when the team drives the save.
+     * Available on BOTH new and saved deals (golive#416): `SetOwner` works on an unsaved deal by
+     * staging the owner team row in memory (bypassing the server's creator default), and on a closed
+     * deal reassigning a rep is record-keeping (golive#206).
      */
     public ShowsOwnerPicker(f: DealFieldSpec): boolean {
-        return f.name === 'OwnerEmployeeID' && this.EditMode && this.Record?.IsSaved === true;
+        return f.name === 'OwnerEmployeeID' && this.EditMode;
     }
 
     /** The owner field's label, read from metadata like every other label. */
@@ -3246,45 +3286,95 @@ export class MJSDealCommercialPanel extends MJSDealFieldPanel {
 @Component({
     selector: 'mjs-deal-lines-panel',
     standalone: true,
-    imports: [CommonModule, BaseFormsModule, MJSDealLineEditorComponent, MJSDealLineCardsComponent],
+    imports: [CommonModule, BaseFormsModule, MJOOrderLinesEditorComponent],
     template: `
         <mj-collapsible-panel SectionKey="lines" SectionName="What's being sold" Icon="fa-solid fa-boxes-stacked"
             Variant="related-entity" [Form]="FormComponent" [FormContext]="FormContext" [DefaultExpanded]="!Record.IsSaved"
             [BadgeCount]="FormComponent.GetSectionRowCount('lines')">
             @if (Record.IsSaved && Record.OrderID) {
-                <!-- ONE CARD PER LINE, laid out like the order form's line cards, in place of the
-                     Order Line grid. Add and the per-line edit open the restricted editor, never the
-                     generic Order Line form (golive#229); on a locked deal the cards render without
-                     either and the sentence below says why (golive#206 item 1). Hiding a control is
-                     not the lock: the server refuses the line save whichever path it arrives by. -->
+                <!-- EMBEDDED ORDERS LINES EDITOR (golive#331, #508). Replaces the deal-local line
+                     cards and modal editor with orders' own mjo-order-lines-editor so multi-discount
+                     adjustments, full service periods, custom term end, subscription actions and
+                     coverage-overlap acknowledgements all work natively on the deal. -->
                 @if (IsLocked) {
                     <p class="mjs-deal-empty">
                         <i class="fa-solid fa-lock" aria-hidden="true"></i>
                         {{ LineEditBlockedReason }}
                     </p>
                 }
-                <mjs-deal-line-cards
-                    [Deal]="Record"
-                    [Locked]="IsLocked"
-                    (Add)="AddLine()"
-                    (Edit)="EditLine($event)"
-                    (Loaded)="OnLinesLoaded($event)">
-                </mjs-deal-line-cards>
+                @if (OrderLoadError(); as loadErr) {
+                    <p class="mjs-deal-empty" role="alert" data-testid="deal-lines-load-error">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                        {{ loadErr }}
+                    </p>
+                } @else if (OrderLoading()) {
+                    <p class="mjs-deal-empty" data-testid="deal-lines-loading">
+                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                        Loading products…
+                    </p>
+                } @else if (Order(); as order) {
+                    <div class="mjs-deal-lines-editor-wrap">
+                        <mjo-order-lines-editor
+                            [Order]="order"
+                            [Provider]="FormComponent.ProviderToUse"
+                            [EditMode]="CanEditLines"
+                            (PricingChanged)="OnPricingChanged()"
+                            (Navigate)="FormComponent.OnFormNavigate($event)">
+                        </mjo-order-lines-editor>
+                        @if (CanEditLines && OrderHasUnsavedChanges) {
+                            <div class="mjs-deal-lines-bar" data-testid="deal-lines-save-bar">
+                                <span class="mjs-deal-lines-bar__note">Unsaved product changes</span>
+                                <div class="mjs-deal-lines-bar__actions">
+                                    <button type="button" class="mjs-deal-lines-bar__save"
+                                            data-testid="deal-lines-save"
+                                            [disabled]="SavingLines()"
+                                            (click)="SaveOrderLines()">
+                                        {{ SavingLines() ? 'Saving…' : 'Save products' }}
+                                    </button>
+                                    <button type="button" class="mjs-deal-lines-bar__discard"
+                                            data-testid="deal-lines-discard"
+                                            [disabled]="SavingLines()"
+                                            (click)="DiscardOrderLines()">
+                                        Discard
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        @if (SaveLinesError(); as saveErr) {
+                            <p class="mjs-deal-empty mjs-deal-empty--error" role="alert" data-testid="deal-lines-save-error">
+                                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                {{ saveErr }}
+                            </p>
+                        }
+                    </div>
+                }
             } @else if (!Record.IsSaved) {
-                <!-- THE CASE THE HINT EXISTS FOR (bc-aidp-next-golive#216). This branch used to be
-                     gated on Record.IsSaved, so it told a SAVED deal to save and showed a brand-new
-                     one nothing at all: neither branch matched, the panel rendered empty, and a tester
-                     reported no way to add products and no message saying why. -->
-                <p class="mjs-deal-empty">
-                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                    Save this deal to create its order, then add products here. A deal has no order —
-                    and so nowhere to put a product — until it has been saved once.
-                </p>
+                <!-- One-click save-and-add flow on a brand-new deal (golive#416, #216): saves the
+                     deal while staying in edit mode so its order is minted immediately and the
+                     products editor opens right in place. -->
+                <div class="mjs-deal-empty-action">
+                    <p class="mjs-deal-empty">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        Save this deal to create its order and start adding products right here.
+                    </p>
+                    <button type="button" class="mjs-deal-lines-bar__save"
+                            data-testid="deal-lines-save-and-add"
+                            [disabled]="SavingNewDeal()"
+                            (click)="SaveDealToAddProducts()">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        {{ SavingNewDeal() ? 'Saving deal…' : 'Save deal & add products' }}
+                    </button>
+                    @if (SaveNewDealError(); as newErr) {
+                        <p class="mjs-deal-empty mjs-deal-empty--error" role="alert" data-testid="deal-lines-new-error">
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                            {{ newErr }}
+                        </p>
+                    }
+                </div>
             } @else {
                 <!-- Saved, but no order to hang lines on. A deal mints its order on save, so this is the
                      legacy row that closed before that was true: DealEntityServer deliberately does not
-                     mint one for a deal whose whole point has passed. Telling that rep to save would be
-                     the same wrong answer as before, one case over. -->
+                     mint one for a deal whose whole point has passed. -->
                 <p class="mjs-deal-empty">This deal has no order, so there is nothing to add products to.</p>
             }
 
@@ -3294,29 +3384,38 @@ export class MJSDealCommercialPanel extends MJSDealFieldPanel {
                     {{ AmountRefreshError() }}
                 </p>
             }
-
-            @if (EditorOpen) {
-                <mjs-deal-line-editor
-                    [Deal]="Record"
-                    [LineID]="EditingLineID"
-                    (Saved)="OnLineSaved()"
-                    (Closed)="CloseEditor()">
-                </mjs-deal-line-editor>
-            }
         </mj-collapsible-panel>
     `,
     styles: [`
-        .mjs-deal-empty { margin: 0; padding: var(--mj-space-4) var(--mj-space-5); color: var(--mj-text-muted); display: flex; gap: 8px; align-items: baseline; }
+        .mjs-deal-empty { margin: 0; padding: var(--mj-space-4) var(--mj-space-5); color: var(--mj-text-muted); display: flex; gap: var(--mj-space-2); align-items: baseline; }
+        .mjs-deal-empty--error { color: var(--mj-status-error-text); }
+        .mjs-deal-empty-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--mj-space-2); padding-bottom: var(--mj-space-4); }
+        .mjs-deal-empty-action .mjs-deal-lines-bar__save { margin-left: var(--mj-space-5); }
+        .mjs-deal-lines-editor-wrap { padding: var(--mj-space-3) var(--mj-space-4); display: flex; flex-direction: column; gap: var(--mj-space-3); }
+        .mjs-deal-lines-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: var(--mj-space-3);
+            padding: var(--mj-space-2) var(--mj-space-3);
+            border: 1px solid var(--mj-border-default); border-radius: var(--mj-radius-md);
+            background: var(--mj-bg-surface-sunken);
+        }
+        .mjs-deal-lines-bar__note { font-size: var(--mj-text-sm); font-weight: var(--mj-font-medium); color: var(--mj-text-secondary); }
+        .mjs-deal-lines-bar__actions { display: flex; gap: var(--mj-space-2); }
+        .mjs-deal-lines-bar__save {
+            display: inline-flex; align-items: center; gap: var(--mj-space-2);
+            padding: var(--mj-space-2) var(--mj-space-3); border: 0; border-radius: var(--mj-radius-sm);
+            background: var(--mj-brand-primary); color: var(--mj-text-inverse);
+            font-size: var(--mj-text-sm); font-weight: var(--mj-font-semibold); cursor: pointer;
+        }
+        .mjs-deal-lines-bar__save:disabled { opacity: 0.6; cursor: not-allowed; }
+        .mjs-deal-lines-bar__discard {
+            padding: var(--mj-space-2) var(--mj-space-3); border: 1px solid var(--mj-border-default);
+            border-radius: var(--mj-radius-sm); background: var(--mj-bg-surface); color: var(--mj-text-primary);
+            font-size: var(--mj-text-sm); font-weight: var(--mj-font-medium); cursor: pointer;
+        }
+        .mjs-deal-lines-bar__discard:disabled { opacity: 0.6; cursor: not-allowed; }
     `],
 })
-export class MJSDealLinesPanel extends BaseFormPanel<DealEntity> {
-    /**
-     * Whether the deal's persisted status locks it.
-     *
-     * Read off the form component, which resolved it once per load through the shared
-     * `ResolveDealLockState` -- the same answer the field panels gate on. Resolving it again here would
-     * be a second answer to a question that already has one.
-     */
+export class MJSDealLinesPanel extends BaseFormPanel<DealEntity> implements DoCheck {
     /**
      * Why lines cannot be changed, for the panel and for anything that needs to say so.
      *
@@ -3333,102 +3432,176 @@ export class MJSDealLinesPanel extends BaseFormPanel<DealEntity> {
         return (this.FormComponent as unknown as Partial<DealFormLockState> | undefined)?.IsLocked === true;
     }
 
-    /** The line count, for the section badge, after each load of the cards. */
-    public OnLinesLoaded(count: number): void {
-        this.FormComponent.SetSectionRowCount('lines', count);
-    }
-
-    /* ── The restricted line editor (bc-aidp-next-golive#229) ─────────────────────────────────── */
-
-    /** Whether the editor dialog is mounted. */
-    public EditorOpen = false;
-    /** The line being edited; null means a new one. */
-    public EditingLineID: string | null = null;
-
-    /** The cards, so a saved line can make them re-read rather than leaving them stale. */
-    @ViewChild(MJSDealLineCardsComponent) private lineCards?: MJSDealLineCardsComponent;
-
-    public AddLine(): void {
-        this.EditingLineID = null;
-        this.EditorOpen = true;
-    }
+    /** The deal's embedded order loaded for `mjo-order-lines-editor`. */
+    public readonly Order = signal<OrderHeaderEntity | null>(null);
+    public readonly OrderLoading = signal<boolean>(false);
+    public readonly OrderLoadError = signal<string | null>(null);
+    public readonly SavingLines = signal<boolean>(false);
+    public readonly SaveLinesError = signal<string | null>(null);
+    public readonly SavingNewDeal = signal<boolean>(false);
+    public readonly SaveNewDealError = signal<string | null>(null);
 
     /**
-     * Opens the restricted editor for a line.
-     *
-     * A CLOSED DEAL DOES NOT OPEN IT (golive#206 item 1). The cards already offer no edit control on a
-     * locked deal; this guard keeps any other path in (a double-click) refused as well, and the panel
-     * says why where the Add control would be.
+     * Why the deal's amount did not follow the last product save, or null. A signal so the OnPush host
+     * repaints when it is set after the save returns.
      */
-    public EditLine(lineID: string): void {
-        if (this.IsLocked || !lineID) return;
-        this.EditingLineID = lineID;
-        this.EditorOpen = true;
+    public readonly AmountRefreshError = signal<string | null>(null);
+
+    private loadedOrderID: string | null = null;
+    private orderLoadRequestId = 0;
+    private recordSavedSubscription?: { unsubscribe(): void };
+
+    public get OrderIsBooked(): boolean {
+        const status = this.Order()?.Status;
+        return status ? IsBooked(status) : false;
     }
 
-    public CloseEditor(): void {
-        this.EditorOpen = false;
-        this.EditingLineID = null;
+    public get CanEditLines(): boolean {
+        return !this.IsLocked && !this.OrderIsBooked;
+    }
+
+    public get OrderHasUnsavedChanges(): boolean {
+        const order = this.Order();
+        if (!order) return false;
+        return Boolean(
+            order.Dirty ||
+            order.Lines?.Dirty ||
+            order.Adjustments?.Dirty,
+        );
+    }
+
+    public ngOnInit(): void {
+        this.recordSavedSubscription = this.FormComponent?.RecordSaved?.subscribe(() => {
+            this.AmountRefreshError.set(null);
+            this.SaveNewDealError.set(null);
+            this.ensureOrderLoaded();
+        });
+        this.ensureOrderLoaded();
+    }
+
+    public ngDoCheck(): void {
+        this.ensureOrderLoaded();
+    }
+
+    public ngOnDestroy(): void {
+        this.recordSavedSubscription?.unsubscribe();
+    }
+
+    private ensureOrderLoaded(): void {
+        const orderID = this.Record?.IsSaved && this.Record.OrderID ? String(this.Record.OrderID) : null;
+        if (!orderID) {
+            if (this.loadedOrderID !== null) {
+                this.loadedOrderID = null;
+                this.Order.set(null);
+            }
+            return;
+        }
+        if (orderID === this.loadedOrderID) return;
+        this.loadedOrderID = orderID;
+        void this.loadOrder(orderID);
+    }
+
+    private async loadOrder(orderID: string): Promise<void> {
+        const requestId = ++this.orderLoadRequestId;
+        this.OrderLoading.set(true);
+        this.OrderLoadError.set(null);
+        this.SaveLinesError.set(null);
+        try {
+            const md = new Metadata();
+            const order = await md.GetEntityObject<OrderHeaderEntity>('MJ_BizApps_Orders: Order Headers');
+            if (!(await order.Load(orderID))) {
+                if (requestId !== this.orderLoadRequestId) return;
+                this.Order.set(null);
+                this.OrderLoadError.set('The deal order could not be loaded.');
+                return;
+            }
+            if (!order.Lines.IsLoaded) {
+                await order.Lines.Load();
+            }
+            if (requestId !== this.orderLoadRequestId) return;
+            this.Order.set(order);
+            this.FormComponent?.SetSectionRowCount?.('lines', order.Lines.Items.length);
+        } catch (err) {
+            if (requestId !== this.orderLoadRequestId) return;
+            this.Order.set(null);
+            this.OrderLoadError.set(
+                `The deal order could not be loaded: ${err instanceof Error ? err.message : String(err)}`,
+            );
+        } finally {
+            if (requestId === this.orderLoadRequestId) {
+                this.OrderLoading.set(false);
+            }
+        }
+    }
+
+    public OnPricingChanged(): void {
+        const order = this.Order();
+        if (order) {
+            this.FormComponent?.SetSectionRowCount?.('lines', order.Lines.Items.length);
+        }
+    }
+
+    /** Saves changes made in `mjo-order-lines-editor` and refreshes the deal's cached amount. */
+    public async SaveOrderLines(): Promise<void> {
+        const order = this.Order();
+        if (!order || this.SavingLines()) return;
+        this.SavingLines.set(true);
+        this.SaveLinesError.set(null);
+        try {
+            const saved = await order.Save();
+            if (!saved) {
+                const reason = order.LatestResult?.CompleteMessage?.trim() || 'The product changes could not be saved.';
+                this.SaveLinesError.set(reason);
+                return;
+            }
+            this.FormComponent?.SetSectionRowCount?.('lines', order.Lines.Items.length);
+            await this.OnLineSaved();
+        } catch (err) {
+            this.SaveLinesError.set(
+                `The product changes could not be saved: ${err instanceof Error ? err.message : String(err)}`,
+            );
+        } finally {
+            this.SavingLines.set(false);
+        }
+    }
+
+    /** Reverts unsaved line edits by reloading the order from the server. */
+    public async DiscardOrderLines(): Promise<void> {
+        const orderID = this.Record?.OrderID ? String(this.Record.OrderID) : null;
+        if (!orderID || this.SavingLines()) return;
+        await this.loadOrder(orderID);
+    }
+
+    /** Saves a new deal in place (staying in edit mode) so its order is minted for adding products (golive#416). */
+    public async SaveDealToAddProducts(): Promise<void> {
+        if (this.SavingNewDeal() || !this.FormComponent) return;
+        this.SavingNewDeal.set(true);
+        this.SaveNewDealError.set(null);
+        try {
+            const ok = await this.FormComponent.SaveRecord(false);
+            if (!ok) {
+                this.SaveNewDealError.set('Fill in the required deal fields above before adding products.');
+                return;
+            }
+            this.ensureOrderLoaded();
+        } catch (err) {
+            this.SaveNewDealError.set(
+                `Could not save the deal: ${err instanceof Error ? err.message : String(err)}`,
+            );
+        } finally {
+            this.SavingNewDeal.set(false);
+        }
     }
 
     /**
-     * A saved line must change the CARDS, not just close the dialog.
+     * Refreshes the deal's cached `Amount`, `MRR` and `ARR` after the embedded order is saved.
      *
-     * Without the re-read the rep saves a product and the panel still shows the old set — which reads
-     * exactly like a save that silently did nothing, the failure mode the Explorer harness exists to
-     * catch.
-     */
-    /**
-     * A SAVED LINE MUST CHANGE THE DEAL, NOT JUST THE CARDS.
-     *
-     * The dialog saves the ORDER. `Deal.Amount` is a cached copy of that order's `TotalGross`, and it is
-     * only ever refreshed during a DEAL save — so adding a product left the deal reading no amount and
-     * no weighted amount, while its order carried a real total. Measured on a test deal: order 229,
-     * deal NULL.
-     *
-     * So the deal is saved here. A FULL save rather than a targeted amount write, deliberately: `Amount`
-     * has one author — `refreshAmountFromOrder`, inside the entity server, where the provenance stamps
-     * are set together — and a second writer reaching in from a panel is how a cached figure and its
-     * fingerprint start disagreeing.
-     *
-     * The bootstrap half of this lives in `DealEntityServer`: a deal that has never had a computed
-     * amount could not trigger the refresh at all, so saving here without that change would still have
-     * moved nothing.
-     *
-     * ── WHAT A FULL SAVE COMMITS, STATED PLAINLY ────────────────────────────────────────────────────
-     *
-     * Anything else the rep has typed and not yet saved goes with it. That is the right answer while
-     * composing — they are adding products to a deal they are building — and it is the honest cost of
-     * the figure appearing straight away rather than after some later unrelated save.
-     *
-     * A FAILED SAVE IS REPORTED HERE, beside the products, and does not undo the line: the order is
-     * already committed, so the product genuinely is on the deal. Nothing else reports it -- this path
-     * bypasses `SaveRecord`, so the form raises no save event -- and the amount catches up on the next
-     * successful deal save, which clears the message. A successful save tells the form, so its lock and
-     * stale-amount notices (and the hero's) re-check against the new amount (#271).
+     * Uses `IgnoreDirtyState` so `DealEntityServer.refreshAmountFromOrder` runs even when none of
+     * the deal's own header columns were modified.
      */
     public async OnLineSaved(): Promise<void> {
-        this.CloseEditor();
         this.AmountRefreshError.set(null);
-        void this.lineCards?.Refresh();
 
-        /**
-         * `IgnoreDirtyState`, AND IT IS THE WHOLE REASON THIS WORKS.
-         *
-         * The line changed the ORDER. The deal's own columns are untouched, so it is not dirty — and
-         * `BaseEntity.Save()` skips the provider entirely when nothing is dirty. `SaveRecord(false)`
-         * was therefore a silent no-op: the request never left the browser, the entity server never
-         * ran, and the amount guard it was meant to trigger never evaluated.
-         *
-         * Measured, which is the only reason this was found: deal `__mj_UpdatedAt` 00:32:43 against its
-         * order at 00:39:08 with three lines totalling 1057, and `Amount` still NULL. Three rounds of
-         * fixing the guard changed nothing because the save was being dropped before it got there.
-         *
-         * `Record.Save(options)` rather than `FormComponent.SaveRecord()`: the form's wrapper takes no
-         * `EntitySaveOptions` and so cannot ask for this. It is still a FULL deal save — the same entity
-         * server, the same lock checks, the same stamps — which is what refreshes `Amount` from the
-         * order and keeps that figure's single author.
-         */
         const record = this.Record;
         if (!record) return;
         const options = new EntitySaveOptions();
@@ -3441,22 +3614,6 @@ export class MJSDealLinesPanel extends BaseFormPanel<DealEntity> {
             return;
         }
         await (this.FormComponent as unknown as Partial<DealFormLockState> | undefined)?.RefreshDealState?.();
-    }
-
-    /**
-     * Why the deal's amount did not follow the last product save, or null. A signal so the OnPush host
-     * repaints when it is set after the save returns.
-     */
-    public readonly AmountRefreshError = signal<string | null>(null);
-
-    /** A deal save the form ran clears the message: that save refreshed the amount too. */
-    public ngOnInit(): void {
-        this.recordSavedSubscription = this.FormComponent?.RecordSaved?.subscribe(() => this.AmountRefreshError.set(null));
-    }
-    private recordSavedSubscription?: { unsubscribe(): void };
-
-    public ngOnDestroy(): void {
-        this.recordSavedSubscription?.unsubscribe();
     }
 }
 
@@ -3587,6 +3744,17 @@ export class MJSDealMotionPanel extends MJSDealFieldPanel {
                             </div>
                             </fieldset>
 
+                            <label class="mjs-close-action__field">
+                                <span>{{ CloseDateLabel }}</span>
+                                <input type="date" data-testid="close-date"
+                                       [(ngModel)]="CloseDate" [max]="TodayBusinessDay" [disabled]="Closing" />
+                            </label>
+                            @if (CloseDatePriorMonthWarning; as warn) {
+                                <div class="mjs-close-action__note" data-testid="close-date-warning">
+                                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ warn }}
+                                </div>
+                            }
+
                             @if (SelectedStatus?.IsLost) {
                                 <label class="mjs-close-action__field">
                                     <span>Loss reason <em>(required)</em></span>
@@ -3636,15 +3804,22 @@ export class MJSDealMotionPanel extends MJSDealFieldPanel {
                  hint now tells the user to reopen the deal — a promise the form could not keep. -->
             @if (CanReopen) {
                 <div class="mjs-close-action">
-                    @if (!ReopenPanelOpen) {
-                        <button type="button" class="mjs-close-action__start" data-testid="reopen-open" (click)="OpenReopenPanel()">
-                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reopen this deal
-                        </button>
+                    @if (!ReopenPanelOpen && !ChangeDatePanelOpen) {
+                        <div class="mjs-close-action__row">
+                            <button type="button" class="mjs-close-action__start" data-testid="reopen-open" (click)="OpenReopenPanel()">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reopen this deal
+                            </button>
+                            @if (CanCorrectCloseDate) {
+                                <button type="button" class="mjs-close-action__start" data-testid="change-close-date-open" (click)="OpenChangeDatePanel()">
+                                    <i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Change close date
+                                </button>
+                            }
+                        </div>
                         <small class="mjs-close-action__hint">
                             Records the reason in the stage history, clears the close date and returns the
                             deal to its previous stage. Not available once the order is confirmed.
                         </small>
-                    } @else {
+                    } @else if (ReopenPanelOpen) {
                         <div class="mjs-close-action__form" data-testid="reopen-panel">
                             <label class="mjs-close-action__field">
                                 <span>Reason <em>(optional)</em></span>
@@ -3658,6 +3833,39 @@ export class MJSDealMotionPanel extends MJSDealFieldPanel {
                                 <button type="button" class="mjs-close-action__cancel"
                                         [disabled]="Closing" (click)="CancelReopen()">Cancel</button>
                             </div>
+                        </div>
+                    } @else if (ChangeDatePanelOpen) {
+                        <div class="mjs-close-action__form" data-testid="change-close-date-panel">
+                            <label class="mjs-close-action__field">
+                                <span>New close date <em>(required)</em></span>
+                                <input type="date" data-testid="change-close-date-input"
+                                       [(ngModel)]="CorrectionDate" [max]="TodayBusinessDay" [disabled]="Closing" />
+                            </label>
+                            @if (CorrectionPriorMonthWarning; as warn) {
+                                <div class="mjs-close-action__note" data-testid="change-close-date-warning">
+                                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ warn }}
+                                </div>
+                            }
+                            <label class="mjs-close-action__field">
+                                <span>Execution date <em>(optional)</em></span>
+                                <input type="date" data-testid="change-execution-date-input"
+                                       [(ngModel)]="CorrectionExecutionDate" [disabled]="Closing" />
+                            </label>
+                            <label class="mjs-close-action__field">
+                                <span>Reason <em>(required)</em></span>
+                                <textarea data-testid="change-close-date-reason" rows="2" [(ngModel)]="CorrectionReason" [disabled]="Closing"></textarea>
+                            </label>
+                            <div class="mjs-close-action__row">
+                                <button type="button" class="mjs-close-action__confirm" data-testid="change-close-date-confirm"
+                                        [disabled]="!CanConfirmChangeDate" (click)="ConfirmChangeCloseDate()">
+                                    {{ Closing ? 'Saving…' : 'Save close date' }}
+                                </button>
+                                <button type="button" class="mjs-close-action__cancel"
+                                        [disabled]="Closing" (click)="CancelChangeDate()">Cancel</button>
+                            </div>
+                            @if (ChangeDateBlockedReason; as why) {
+                                <div class="mjs-close-action__note" data-testid="change-close-date-blocked">{{ why }}</div>
+                            }
                         </div>
                     }
                 </div>
@@ -3705,6 +3913,11 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
     public PanelOpen = false;
     public ReopenPanelOpen = false;
     public ReopenReason = '';
+    public ChangeDatePanelOpen = false;
+    public CloseDate = '';
+    public CorrectionDate = '';
+    public CorrectionExecutionDate = '';
+    public CorrectionReason = '';
     /**
      * One in-flight flag for BOTH operations, not two.
      *
@@ -3843,6 +4056,42 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
         }
     }
 
+    public get TodayBusinessDay(): string {
+        return BusinessTimeZoneEngine.Instance.Today(this.Record?.CompanyID ?? undefined);
+    }
+
+    public get CloseDateLabel(): string {
+        if (this.SelectedStatus?.IsWon) return 'Won date';
+        if (this.SelectedStatus?.IsLost) return 'Lost date';
+        return 'Close date';
+    }
+
+    public get CloseDatePriorMonthWarning(): string | null {
+        return ValidateCloseDate(this.CloseDate, this.TodayBusinessDay, false).PriorMonthWarning;
+    }
+
+    public get CanCorrectCloseDate(): boolean {
+        return CanCorrectDealCloseDate(Metadata.Provider?.CurrentUser);
+    }
+
+    public get CorrectionPriorMonthWarning(): string | null {
+        return ValidateCloseDate(this.CorrectionDate, this.TodayBusinessDay, true).PriorMonthWarning;
+    }
+
+    public get CanConfirmChangeDate(): boolean {
+        if (this.Closing) return false;
+        if (!ValidateCloseDate(this.CorrectionDate, this.TodayBusinessDay, true).Valid) return false;
+        return this.CorrectionReason.trim().length > 0;
+    }
+
+    public get ChangeDateBlockedReason(): string | null {
+        if (this.Closing) return null;
+        const check = ValidateCloseDate(this.CorrectionDate, this.TodayBusinessDay, true);
+        if (!check.Valid && check.Error) return check.Error;
+        if (this.CorrectionReason.trim().length === 0) return 'Enter a reason for changing the close date.';
+        return null;
+    }
+
     /**
      * What the operation will refuse anyway, refused here first.
      *
@@ -3851,18 +4100,22 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
      */
     public get CanConfirm(): boolean {
         if (this.Closing) return false;
+        if (!ValidateCloseDate(this.CloseDate, this.TodayBusinessDay, false).Valid) return false;
         return CloseDetailComplete(this.SelectedStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
     }
 
     /** Why "Close deal" is disabled, shown under it; null while it is enabled or closing (#371 item 6). */
     public get CloseBlockedReason(): string | null {
         if (this.Closing) return null;
+        const dateCheck = ValidateCloseDate(this.CloseDate, this.TodayBusinessDay, false);
+        if (!dateCheck.Valid && dateCheck.Error) return dateCheck.Error;
         return CloseDetailMissing(this.SelectedStatus, this.LossReasonID, this.LossNotes, this.LossReasons());
     }
 
     public OpenPanel(): void {
         this.PanelOpen = true;
         this.TargetStatusID = null;
+        this.CloseDate = this.TodayBusinessDay;
         this.LossReasonID = null;
         this.LossNotes = '';
         this.Notes = '';
@@ -3873,9 +4126,81 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
 
     public CancelClose(): void {
         this.PanelOpen = false;
+        this.CloseDate = '';
         this.Message = '';
         this.Issues = [];
         this.InfoNotes = [];
+    }
+
+    public OpenChangeDatePanel(): void {
+        this.ChangeDatePanelOpen = true;
+        this.ReopenPanelOpen = false;
+        this.CorrectionDate = ToCalendarDay(this.Record?.ActualCloseDate) ?? this.TodayBusinessDay;
+        this.CorrectionExecutionDate = ToCalendarDay(this.Record?.ExecutionDate) ?? '';
+        this.CorrectionReason = '';
+        this.Message = '';
+        this.MessageIsError = false;
+        this.Issues = [];
+        this.InfoNotes = [];
+    }
+
+    public CancelChangeDate(): void {
+        this.ChangeDatePanelOpen = false;
+        this.CorrectionReason = '';
+        this.Message = '';
+        this.MessageIsError = false;
+        this.Issues = [];
+        this.InfoNotes = [];
+    }
+
+    public async ConfirmChangeCloseDate(): Promise<void> {
+        if (!this.CanConfirmChangeDate || !this.Record) return;
+        this.Closing = true;
+        this.Message = '';
+        this.Issues = [];
+        this.InfoNotes = [];
+        try {
+            const newDay = this.CorrectionDate.trim();
+            const execDay = this.CorrectionExecutionDate.trim();
+            const currentExecDay = ToCalendarDay(this.Record.ExecutionDate) ?? '';
+            const input: SalesCorrectCloseDateInput = {
+                DealID: String(this.Record.ID),
+                ActualCloseDate: newDay,
+                Reason: this.CorrectionReason.trim(),
+                ...(execDay !== currentExecDay ? { ExecutionDate: execDay || null } : {}),
+            };
+            const router = Metadata.Provider as unknown as DealCloseOperationRouter;
+            if (typeof router?.RouteOperation !== 'function') {
+                this.Fail('The close date service is not available.');
+                return;
+            }
+            const envelope = await router.RouteOperation<SalesCorrectCloseDateInput, SalesCorrectCloseDateOutput>(
+                'Sales.CorrectCloseDate',
+                input,
+            );
+            const result = envelope?.Result;
+            if (!envelope?.Success || !result?.Success) {
+                const issues = result?.Issues ?? [];
+                this.Issues = issues.filter((i) => i.Severity !== 'info').map((i) => i.Message);
+                const fallback = envelope?.ErrorMessage || this.Issues[0] || 'The close date could not be updated.';
+                this.Fail(fallback);
+                return;
+            }
+            const warnings = (result.Issues ?? [])
+                .filter((i) => i.Severity === 'warning' || i.Severity === 'info')
+                .map((i) => i.Message);
+            this.InfoNotes = warnings;
+            this.ChangeDatePanelOpen = false;
+            this.CorrectionReason = '';
+            this.MessageIsError = false;
+            this.Message = `Close date updated to ${newDay}.`;
+            this.FormComponent.EndEditMode();
+            await this.refreshQuietly();
+        } catch (err) {
+            this.Fail(`The close date could not be updated: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+            this.Closing = false;
+        }
     }
 
     /**
@@ -3925,7 +4250,7 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
              * closed is `Output.Success`.
              */
             const router = Metadata.Provider as unknown as DealCloseOperationRouter;
-            const envelope = await router.RouteOperation<SalesCloseDealInput, SalesCloseDealOutput>(
+            const envelope = await router.RouteOperation<SalesCloseDealInputWithDate, SalesCloseDealOutput>(
                 'Sales.CloseDeal',
                 {
                     DealID: this.Record.ID,
@@ -3933,6 +4258,7 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
                     LossReasonID: target.IsLost ? this.LossReasonID : null,
                     LossNotes: target.IsLost ? (this.LossNotes.trim() || null) : null,
                     Notes: this.Notes.trim() || null,
+                    ActualCloseDate: this.CloseDate.trim() || null,
                 },
             );
             if (!envelope.Success) {
@@ -4085,6 +4411,37 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
 
 /* ── Related, renamed ─────────────────────────────────────────────────────── */
 
+/** One active deal role for the inline Internal team editor (golive#426). */
+interface DealRoleOption {
+    ID: string;
+    Name: string;
+    IsOwnerRole: boolean;
+    AllowsMultiplePerDeal: boolean;
+}
+
+/** One persisted DealTeamMember row displayed in the inline Internal team editor. */
+interface DealTeamMemberRow {
+    ID: string;
+    EmployeeID: string | null;
+    Employee: string | null;
+    PersonID: string | null;
+    Person: string | null;
+    DealRoleID: string;
+    DealRole: string | null;
+    AttributionPct: number | null;
+    IsActive: boolean;
+}
+
+/** A colleague staged on an unsaved deal before its first save (golive#416, #426). */
+interface StagedTeamMember {
+    Key: string;
+    EmployeeID: string;
+    EmployeeName: string;
+    DealRoleID: string;
+    RoleName: string;
+    AttributionPct: number | null;
+}
+
 @RegisterClassEx(BaseFormPanel, {
     key: 'sales:deal-related-internal-team',
     skipNullKeyWarning: true,
@@ -4096,58 +4453,451 @@ export class MJSDealClosePanel extends MJSDealFieldPanel {
 @Component({
     selector: 'mjs-deal-internal-team-panel',
     standalone: true,
-    imports: [CommonModule, BaseFormsModule],
+    imports: [CommonModule, FormsModule, BaseFormsModule],
     template: `
         <mj-collapsible-panel SectionKey="internal-team" SectionName="Internal team" Icon="fa-solid fa-users"
             Variant="related-entity" [Form]="FormComponent" [FormContext]="FormContext" [DefaultExpanded]="!Record.IsSaved"
             [BadgeCount]="FormComponent.GetSectionRowCount('internal-team')">
-            @if (Record.IsSaved) {
-                <mj-explorer-entity-data-grid
-                    [Params]="FormComponent.BuildRelationshipViewParamsByEntityName(Entity, 'DealID')"
-                    [NewRecordValues]="FormComponent.NewRecordValues(Entity, 'DealID')"
-                    [AllowLoad]="FormComponent.IsSectionExpanded('internal-team')"
-                    [ShowToolbar]="true"
-                    (Navigate)="FormComponent.OnFormNavigate($event)"
-                    (AfterDataLoad)="OnDataLoad($event)">
-                </mj-explorer-entity-data-grid>
-            } @else {
-                <p class="mjs-deal-empty">Save the deal first. Team members are recorded against it once it exists.</p>
-            }
+            <div class="mjs-team" data-testid="deal-internal-team-editor">
+                @if (TeamError(); as err) {
+                    <div class="mjs-team__error" role="alert" data-testid="deal-team-error">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ err }}
+                    </div>
+                }
+
+                @if (Record.IsSaved) {
+                    @if (TeamLoading()) {
+                        <p class="mjs-deal-empty">Loading team…</p>
+                    } @else if (Members().length === 0) {
+                        <p class="mjs-deal-empty" data-testid="deal-team-empty">No internal team members yet. Add a colleague below.</p>
+                    } @else {
+                        <table class="mjs-team__table" data-testid="deal-team-table">
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Role</th>
+                                    <th class="is-num">Attribution %</th>
+                                    <th class="is-act"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (m of Members(); track m.ID) {
+                                    <tr [attr.data-member-id]="m.ID">
+                                        <td>{{ m.Employee || m.Person || '—' }}</td>
+                                        <td>
+                                            <select class="mjs-team__select"
+                                                    [ngModel]="m.DealRoleID"
+                                                    [disabled]="TeamBusy()"
+                                                    (ngModelChange)="UpdateMemberRole(m, $event)">
+                                                @for (r of Roles(); track r.ID) {
+                                                    <option [ngValue]="r.ID">{{ r.Name }}</option>
+                                                }
+                                            </select>
+                                        </td>
+                                        <td class="is-num">
+                                            <input type="number" class="mjs-team__pct" min="0" max="100" step="1"
+                                                   [ngModel]="m.AttributionPct"
+                                                   [disabled]="TeamBusy()"
+                                                   (change)="UpdateMemberAttribution(m, $event)" />
+                                        </td>
+                                        <td class="is-act">
+                                            <button type="button" class="mjs-team__remove" title="Remove team member"
+                                                    data-testid="deal-team-remove"
+                                                    [disabled]="TeamBusy()"
+                                                    (click)="RemoveMember(m)">
+                                                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                } @else {
+                    <p class="mjs-team__hint" data-testid="deal-team-new-hint">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        The deal owner is added to the internal team automatically when this deal is saved.
+                        Stage any additional colleagues below and they will be added with it.
+                    </p>
+                    @if (StagedMembers().length > 0) {
+                        <table class="mjs-team__table" data-testid="deal-team-staged-table">
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Role</th>
+                                    <th class="is-num">Attribution %</th>
+                                    <th class="is-act"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (s of StagedMembers(); track s.Key) {
+                                    <tr>
+                                        <td>{{ s.EmployeeName }}</td>
+                                        <td>{{ s.RoleName }}</td>
+                                        <td class="is-num">{{ s.AttributionPct ?? '—' }}</td>
+                                        <td class="is-act">
+                                            <button type="button" class="mjs-team__remove" title="Remove staged member"
+                                                    (click)="RemoveStagedMember(s.Key)">
+                                                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                }
+
+                <div class="mjs-team__add" data-testid="deal-team-add-row">
+                    <select class="mjs-team__select" data-testid="deal-team-employee"
+                            [(ngModel)]="NewEmployeeID" [disabled]="TeamBusy()">
+                        <option [ngValue]="null">— choose colleague —</option>
+                        @for (e of Employees(); track e.ID) {
+                            <option [ngValue]="e.ID">{{ e.Name }}</option>
+                        }
+                    </select>
+                    <select class="mjs-team__select" data-testid="deal-team-role"
+                            [(ngModel)]="NewRoleID" [disabled]="TeamBusy()">
+                        <option [ngValue]="null">— choose role —</option>
+                        @for (r of Roles(); track r.ID) {
+                            <option [ngValue]="r.ID">{{ r.Name }}</option>
+                        }
+                    </select>
+                    <input type="number" class="mjs-team__pct" min="0" max="100" step="1" placeholder="%"
+                           data-testid="deal-team-pct"
+                           [(ngModel)]="NewAttributionPct" [disabled]="TeamBusy()" />
+                    <button type="button" class="mjs-team__add-btn" data-testid="deal-team-add"
+                            [disabled]="TeamBusy() || !NewEmployeeID || !NewRoleID"
+                            (click)="AddMember()">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Add
+                    </button>
+                </div>
+            </div>
         </mj-collapsible-panel>
     `,
-    styles: [EMPTY_STATE_STYLES],
+    styles: [EMPTY_STATE_STYLES, `
+        .mjs-team { padding: var(--mj-space-3) var(--mj-space-4); display: flex; flex-direction: column; gap: var(--mj-space-3); }
+        .mjs-team__hint { margin: 0; font-size: var(--mj-text-sm); color: var(--mj-text-muted); display: flex; gap: var(--mj-space-2); align-items: baseline; }
+        .mjs-team__error {
+            padding: var(--mj-space-2) var(--mj-space-3); border-radius: var(--mj-radius-sm);
+            background: var(--mj-status-error-bg); color: var(--mj-status-error-text);
+            font-size: var(--mj-text-sm); display: flex; gap: var(--mj-space-2); align-items: baseline;
+        }
+        .mjs-team__table { width: 100%; border-collapse: collapse; font-size: var(--mj-text-sm); }
+        .mjs-team__table th, .mjs-team__table td {
+            padding: var(--mj-space-2) var(--mj-space-2); text-align: left;
+            border-bottom: 1px solid var(--mj-border-subtle); vertical-align: middle;
+        }
+        .mjs-team__table th { color: var(--mj-text-muted); font-weight: var(--mj-font-medium); }
+        .mjs-team__table .is-num { text-align: right; width: 108px; }
+        .mjs-team__table .is-act { text-align: right; width: 40px; }
+        .mjs-team__select, .mjs-team__pct {
+            padding: var(--mj-space-1) var(--mj-space-2);
+            border: 1px solid var(--mj-border-default); border-radius: var(--mj-radius-sm);
+            background: var(--mj-bg-surface); color: var(--mj-text-primary);
+            font-size: var(--mj-text-sm); font-family: inherit;
+        }
+        .mjs-team__pct { width: 76px; text-align: right; }
+        .mjs-team__add { display: flex; flex-wrap: wrap; gap: var(--mj-space-2); align-items: center; }
+        .mjs-team__add-btn {
+            display: inline-flex; align-items: center; gap: var(--mj-space-1);
+            padding: var(--mj-space-1) var(--mj-space-3); border: 0; border-radius: var(--mj-radius-sm);
+            background: var(--mj-brand-primary); color: var(--mj-text-inverse);
+            font-size: var(--mj-text-sm); font-weight: var(--mj-font-semibold); cursor: pointer;
+        }
+        .mjs-team__add-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .mjs-team__remove {
+            padding: var(--mj-space-1) var(--mj-space-2); border: 0; background: transparent;
+            color: var(--mj-text-muted); cursor: pointer; border-radius: var(--mj-radius-sm);
+        }
+        .mjs-team__remove:hover:not(:disabled) { color: var(--mj-status-error-text); background: var(--mj-bg-surface-hover); }
+        .mjs-team__remove:disabled { opacity: 0.45; cursor: not-allowed; }
+    `],
 })
-export class MJSDealTeamGridPanel extends BaseFormPanel<DealEntity> {
+export class MJSDealTeamGridPanel extends BaseFormPanel<DealEntity> implements DoCheck {
     public readonly Entity = MJS_ENTITIES.DealTeamMember;
+    public readonly Members = signal<DealTeamMemberRow[]>([]);
+    public readonly StagedMembers = signal<StagedTeamMember[]>([]);
+    public readonly Roles = signal<DealRoleOption[]>([]);
+    public readonly Employees = signal<EmployeeOption[]>([]);
+    public readonly TeamLoading = signal<boolean>(false);
+    public readonly TeamBusy = signal<boolean>(false);
+    public readonly TeamError = signal<string | null>(null);
+
+    public NewEmployeeID: string | null = null;
+    public NewRoleID: string | null = null;
+    public NewAttributionPct: number | null = null;
+
+    private loadedDealID: string | null = null;
+    private lookupsLoaded = false;
+    private recordSavedSubscription?: { unsubscribe(): void };
+
+    public async ngOnInit(): Promise<void> {
+        this.recordSavedSubscription = this.FormComponent?.RecordSaved?.subscribe(() => {
+            void this.flushStagedAndReload();
+        });
+        await this.ensureLookups();
+        this.ensureMembersLoaded();
+    }
+
+    public ngDoCheck(): void {
+        this.ensureMembersLoaded();
+    }
+
+    public ngOnDestroy(): void {
+        this.recordSavedSubscription?.unsubscribe();
+    }
+
     public OnDataLoad(event: AfterDataLoadEventArgs): void {
         this.FormComponent.SetSectionRowCount('internal-team', event.totalRowCount);
         void this.refreshOwnerIfTheRosterMovedIt();
     }
 
+    private async ensureLookups(): Promise<void> {
+        if (this.lookupsLoaded) return;
+        this.lookupsLoaded = true;
+        const [employees, rolesResult] = await Promise.all([
+            LoadEmployees(),
+            new RunView().RunView<{ ID: string; Name: string; IsOwnerRole?: boolean; AllowsMultiplePerDeal?: boolean }>({
+                EntityName: 'MJ_BizApps_Sales: Deal Roles',
+                ExtraFilter: 'IsActive = 1',
+                OrderBy: 'DisplayRank ASC, Name ASC',
+                ResultType: 'simple',
+                Fields: ['ID', 'Name', 'IsOwnerRole', 'AllowsMultiplePerDeal'],
+            }),
+        ]);
+        if (employees) {
+            this.Employees.set(employees);
+        }
+        if (rolesResult?.Success) {
+            const mapped: DealRoleOption[] = (rolesResult.Results ?? []).map((r) => ({
+                ID: String(r.ID),
+                Name: String(r.Name),
+                IsOwnerRole: r.IsOwnerRole === true,
+                AllowsMultiplePerDeal: r.AllowsMultiplePerDeal !== false,
+            }));
+            this.Roles.set(mapped);
+            if (!this.NewRoleID && mapped.length > 0) {
+                const defaultRole = mapped.find((r) => !r.IsOwnerRole) ?? mapped[0];
+                this.NewRoleID = defaultRole.ID;
+            }
+        }
+    }
+
+    private ensureMembersLoaded(): void {
+        const dealID = this.Record?.IsSaved && this.Record.ID ? String(this.Record.ID) : null;
+        if (!dealID) {
+            this.loadedDealID = null;
+            return;
+        }
+        if (dealID === this.loadedDealID) return;
+        this.loadedDealID = dealID;
+        void this.loadMembers(dealID);
+    }
+
+    private async loadMembers(dealID: string): Promise<void> {
+        this.TeamLoading.set(true);
+        this.TeamError.set(null);
+        try {
+            const res = await new RunView().RunView<DealTeamMemberRow>({
+                EntityName: MJS_ENTITIES.DealTeamMember,
+                ExtraFilter: `DealID = '${dealID}'`,
+                OrderBy: '__mj_CreatedAt ASC',
+                ResultType: 'simple',
+                Fields: ['ID', 'EmployeeID', 'Employee', 'PersonID', 'Person', 'DealRoleID', 'DealRole', 'AttributionPct', 'IsActive'],
+            });
+            if (!res?.Success) {
+                this.TeamError.set(res?.ErrorMessage || 'Could not load the internal team.');
+                return;
+            }
+            const rows = res.Results ?? [];
+            this.Members.set(rows);
+            this.FormComponent?.SetSectionRowCount?.('internal-team', rows.length);
+            void this.refreshOwnerIfTheRosterMovedIt();
+        } catch (err) {
+            this.TeamError.set(`Could not load the internal team: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+            this.TeamLoading.set(false);
+        }
+    }
+
+    public async AddMember(): Promise<void> {
+        if (!this.NewEmployeeID || !this.NewRoleID || this.TeamBusy()) return;
+        this.TeamError.set(null);
+
+        if (!this.Record?.IsSaved) {
+            const emp = this.Employees().find((e) => e.ID.toLowerCase() === this.NewEmployeeID!.toLowerCase());
+            const role = this.Roles().find((r) => r.ID.toLowerCase() === this.NewRoleID!.toLowerCase());
+            const key = `${this.NewEmployeeID}|${this.NewRoleID}`;
+            if (this.StagedMembers().some((s) => s.Key === key)) {
+                this.TeamError.set('That colleague and role are already staged.');
+                return;
+            }
+            const next = [
+                ...this.StagedMembers(),
+                {
+                    Key: key,
+                    EmployeeID: this.NewEmployeeID,
+                    EmployeeName: emp?.Name ?? '(employee)',
+                    DealRoleID: this.NewRoleID,
+                    RoleName: role?.Name ?? '(role)',
+                    AttributionPct: this.NewAttributionPct,
+                },
+            ];
+            this.StagedMembers.set(next);
+            this.FormComponent?.SetSectionRowCount?.('internal-team', next.length);
+            this.NewEmployeeID = null;
+            this.NewAttributionPct = null;
+            return;
+        }
+
+        this.TeamBusy.set(true);
+        try {
+            const md = new Metadata();
+            const member = await md.GetEntityObject<DealTeamMemberEntity>(MJS_ENTITIES.DealTeamMember);
+            member.NewRecord();
+            member.DealID = this.Record.ID;
+            member.EmployeeID = this.NewEmployeeID;
+            member.PersonID = null;
+            member.DealRoleID = this.NewRoleID;
+            member.AttributionPct = this.NewAttributionPct ?? null;
+            member.IsActive = true;
+            if (!(await member.Save())) {
+                this.TeamError.set(member.LatestResult?.CompleteMessage?.trim() || 'Could not add team member.');
+                return;
+            }
+            this.NewEmployeeID = null;
+            this.NewAttributionPct = null;
+            await this.loadMembers(String(this.Record.ID));
+        } catch (err) {
+            this.TeamError.set(`Could not add team member: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+            this.TeamBusy.set(false);
+        }
+    }
+
+    public RemoveStagedMember(key: string): void {
+        const next = this.StagedMembers().filter((s) => s.Key !== key);
+        this.StagedMembers.set(next);
+        this.FormComponent?.SetSectionRowCount?.('internal-team', next.length);
+    }
+
+    public async UpdateMemberRole(row: DealTeamMemberRow, roleID: string): Promise<void> {
+        if (!roleID || roleID === row.DealRoleID || this.TeamBusy()) return;
+        this.TeamBusy.set(true);
+        this.TeamError.set(null);
+        try {
+            const md = new Metadata();
+            const member = await md.GetEntityObject<DealTeamMemberEntity>(MJS_ENTITIES.DealTeamMember);
+            if (!(await member.Load(row.ID))) {
+                this.TeamError.set('Could not load team member to update.');
+                return;
+            }
+            member.DealRoleID = roleID;
+            if (!(await member.Save())) {
+                this.TeamError.set(member.LatestResult?.CompleteMessage?.trim() || 'Could not update team member role.');
+                await this.loadMembers(String(this.Record.ID));
+                return;
+            }
+            await this.loadMembers(String(this.Record.ID));
+        } catch (err) {
+            this.TeamError.set(`Could not update role: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+            this.TeamBusy.set(false);
+        }
+    }
+
+    public async UpdateMemberAttribution(row: DealTeamMemberRow, event: Event): Promise<void> {
+        if (this.TeamBusy()) return;
+        const raw = (event.target as HTMLInputElement).value.trim();
+        const parsed = raw === '' ? null : Number(raw);
+        if (parsed !== null && (Number.isNaN(parsed) || parsed < 0 || parsed > 100)) {
+            this.TeamError.set('Attribution % must be between 0 and 100.');
+            return;
+        }
+        this.TeamBusy.set(true);
+        this.TeamError.set(null);
+        try {
+            const md = new Metadata();
+            const member = await md.GetEntityObject<DealTeamMemberEntity>(MJS_ENTITIES.DealTeamMember);
+            if (!(await member.Load(row.ID))) {
+                this.TeamError.set('Could not load team member to update.');
+                return;
+            }
+            member.AttributionPct = parsed;
+            if (!(await member.Save())) {
+                this.TeamError.set(member.LatestResult?.CompleteMessage?.trim() || 'Could not update attribution %.');
+                await this.loadMembers(String(this.Record.ID));
+                return;
+            }
+            await this.loadMembers(String(this.Record.ID));
+        } catch (err) {
+            this.TeamError.set(`Could not update attribution %: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+            this.TeamBusy.set(false);
+        }
+    }
+
+    public async RemoveMember(row: DealTeamMemberRow): Promise<void> {
+        if (this.TeamBusy()) return;
+        this.TeamBusy.set(true);
+        this.TeamError.set(null);
+        try {
+            const md = new Metadata();
+            const member = await md.GetEntityObject<DealTeamMemberEntity>(MJS_ENTITIES.DealTeamMember);
+            if (!(await member.Load(row.ID))) {
+                this.TeamError.set('Could not load team member to remove.');
+                return;
+            }
+            if (!(await member.Delete())) {
+                this.TeamError.set(member.LatestResult?.CompleteMessage?.trim() || 'Could not remove team member.');
+                return;
+            }
+            await this.loadMembers(String(this.Record.ID));
+        } catch (err) {
+            this.TeamError.set(`Could not remove team member: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+            this.TeamBusy.set(false);
+        }
+    }
+
+    private async flushStagedAndReload(): Promise<void> {
+        const dealID = this.Record?.IsSaved && this.Record.ID ? String(this.Record.ID) : null;
+        if (!dealID) return;
+        const staged = this.StagedMembers();
+        const failures: string[] = [];
+        if (staged.length > 0) {
+            this.StagedMembers.set([]);
+            const md = new Metadata();
+            for (const s of staged) {
+                try {
+                    const member = await md.GetEntityObject<DealTeamMemberEntity>(MJS_ENTITIES.DealTeamMember);
+                    member.NewRecord();
+                    member.DealID = dealID;
+                    member.EmployeeID = s.EmployeeID;
+                    member.PersonID = null;
+                    member.DealRoleID = s.DealRoleID;
+                    member.AttributionPct = s.AttributionPct;
+                    member.IsActive = true;
+                    if (!(await member.Save())) {
+                        const detail = member.LatestResult?.CompleteMessage?.trim() || 'could not be saved';
+                        failures.push(`${s.EmployeeName} (${s.RoleName}): ${detail}`);
+                    }
+                } catch (err) {
+                    const detail = err instanceof Error ? err.message : String(err);
+                    failures.push(`${s.EmployeeName} (${s.RoleName}): ${detail}`);
+                }
+            }
+        }
+        this.loadedDealID = dealID;
+        await this.loadMembers(dealID);
+        if (failures.length > 0) {
+            this.TeamError.set(`Some staged team members could not be added: ${failures.join('; ')}`);
+        }
+    }
+
     /**
-     * Bring the page's owner up to date after the grid changed the roster.
-     *
-     * Saving an Owner / AE row re-derives `Deal.OwnerEmployeeID` on the SERVER
-     * (`DealTeamMemberEntityServer`). The open page knew nothing about it, so the hero kept saying
-     * "No owner assigned." while the database disagreed — and before the save path was changed to
-     * override rather than refuse, the next edit to any field sent that stale value back and lost the
-     * user's work to a refusal. The override fixed the damage; this fixes the staleness.
-     *
-     * ── THREE GUARDS, AND EACH ONE EARNS ITS PLACE ──────────────────────────────────────────────
-     *
-     * NEVER OVER A DIRTY RECORD. `Load()` discards unsaved edits. A user who typed a Next Step and
-     * then touched the team grid must not lose it to a refresh they did not ask for — so a dirty
-     * record is left exactly alone, and the override on the server already makes its save safe.
-     *
-     * ONLY WHEN THE STORED VALUE ACTUALLY DIFFERS. This also makes it TERMINATE: `AfterDataLoad`
-     * fires on every grid load including the first, and a `Load()` that re-renders the panel can load
-     * the grid again. Reloading only on a real difference means the second pass matches and stops.
-     * One narrow field read is the price, and it is paid only while the section is open.
-     *
-     * READ, NOT ASSUMED. The owner is derived from the roster by rules this panel does not own
-     * (the Owner / AE role, oldest-row-wins, the single-holder refusal). Re-deriving it here would be
-     * a second implementation that agrees with the first until it does not; asking the database for
-     * the answer it already computed cannot drift.
+     * Bring the page's owner up to date after the inline team editor changed the roster.
      */
     private async refreshOwnerIfTheRosterMovedIt(): Promise<void> {
         const record = this.Record;

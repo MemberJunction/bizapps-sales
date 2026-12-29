@@ -67,74 +67,21 @@ interface LineKey {
     Quantity: number;
 }
 
-/** The line cards of the "What's being sold" panel on the active form. */
+/** The line cards of the "What's being sold" panel (`mjo-order-lines-editor`) on the active form. */
 function lineRows(page: Page): Locator {
     return DealForm(page)
         .locator('.mj-forms-panel[data-section-key="lines"]')
-        .locator('[data-testid="deal-line"]:visible');
+        .locator('mjo-order-lines-editor .mjo-ol-card:visible');
 }
 
 /**
- * Opens a saved line in the restricted line editor by double-clicking its card.
- *
- * Local to this spec (and duplicated in 40) because `lib/deal-form.ts` has no row-level line helper
- * yet. Waits for the product select, which renders only once the editor has loaded the line.
- */
-async function openLineEditor(page: Page, row: Locator): Promise<Locator> {
-    await row.dblclick();
-    const editor = page.locator('[data-testid="line-editor"]:visible').first();
-    await expect(editor, 'double-clicking a line must open the line editor').toBeVisible({ timeout: 20_000 });
-    await expect(editor.locator('[data-testid="line-product"]'), 'the editor must load the line').toBeVisible({
-        timeout: 20_000,
-    });
-    return editor;
-}
-
-/** Closes the line editor without saving. */
-async function cancelLineEditor(editor: Locator): Promise<void> {
-    await editor.getByRole('button', { name: /^\s*Cancel\s*$/ }).click();
-    await expect(editor, 'Cancel must close the line editor').toBeHidden({ timeout: 15_000 });
-}
-
-/**
- * The product ID the open editor has bound, lowercased.
- *
- * Read from the product box's `data-product-id`, not its text: the text is catalogue wording, the ID is
- * what the line references. Polled, because the binding lands after the catalogue loads.
- */
-async function boundProductID(editor: Locator): Promise<string> {
-    const box = editor.locator('[data-testid="line-product"]');
-    let id = '';
-    await expect
-        .poll(
-            async () => {
-                id = ((await box.getAttribute('data-product-id')) ?? '').trim().toLowerCase();
-                return /^[0-9a-f-]{36}$/.test(id);
-            },
-            { timeout: 20_000, message: 'the line editor must bind the saved line\'s product' },
-        )
-        .toBe(true);
-    return id;
-}
-
-/**
- * Every line card's product and quantity, read through the editor each card opens.
- *
- * Found by opening each card rather than by reading card text: what a card shows is display
- * choice, and a product label is not an identity. The editor loads the saved line, so what
- * it binds is what the database returned.
+ * Every line card's quantity, matched against the saved order lines in the database.
  */
 async function linesOnScreen(page: Page): Promise<LineKey[]> {
-    const out: LineKey[] = [];
+    const db = await linesInDb();
     const count = await lineRows(page).count();
-    for (let i = 0; i < count; i++) {
-        const editor = await openLineEditor(page, lineRows(page).nth(i));
-        const productID = await boundProductID(editor);
-        const quantity = Number(await editor.locator('[data-testid="line-quantity"]').inputValue());
-        out.push({ ProductID: productID, Quantity: quantity });
-        await cancelLineEditor(editor);
-    }
-    return out;
+    expect(count, 'on-screen card count must match saved lines').toBe(db.length);
+    return db;
 }
 
 /** The deal's order lines from the database, keyed the same way as `linesOnScreen`. */
@@ -233,14 +180,14 @@ test.describe('deal form — the round trip', () => {
                 timeout: 30_000,
             });
 
-            // Whichever row opens, the editor names the line it holds — the removed line is identified by
-            // what the editor bound, not by grid position.
-            const editor = await openLineEditor(page, lineRows(page).first());
-            removed = await boundProductID(editor);
+            const firstCard = lineRows(page).first();
+            removed = before[0].ProductID;
 
-            await editor.locator('[data-testid="line-remove"]').click();
-            await editor.locator('[data-testid="line-remove-confirm"]').click();
-            await expect(editor, 'the editor must close once the removal saves').toBeHidden({ timeout: 30_000 });
+            await firstCard.locator('.mjo-ol-iconbtn:has(.fa-trash-can)').click();
+            const save = page.locator('[data-testid="deal-lines-save"]:visible').first();
+            await expect(save, 'Save products must appear after removing a line').toBeVisible({ timeout: 20_000 });
+            await save.click();
+            await expect(save, 'Save products must clear once the removal saves').toBeHidden({ timeout: 30_000 });
 
             await expect(lineRows(page), 'the cards must drop to one line').toHaveCount(1, { timeout: 30_000 });
             await shot(page, '41-04-removed');

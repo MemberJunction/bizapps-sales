@@ -56,19 +56,19 @@ function linesPanelBlock(): string {
 }
 
 describe('the deal form never opens the generic Order Line form', () => {
-    it('lists lines as cards, not an Order Line grid whose New and double-click reach the generic form', () => {
-        // The grid's New and row double-click both routed to the generic form; the cards have neither.
+    it('embeds orders mjo-order-lines-editor, not an Order Line grid whose New and double-click reach the generic form', () => {
+        // The grid's New and row double-click both routed to the generic form; mjo-order-lines-editor replaces it (golive#331).
         expect(linesPanelBlock()).not.toMatch(/<mj-explorer-entity-data-grid/);
-        expect(linesPanelBlock()).toMatch(/<mjs-deal-line-cards/);
+        expect(linesPanelBlock()).toMatch(/<mjo-order-lines-editor/);
     });
 
-    it('routes Add and a line edit into the restricted editor', () => {
-        expect(linesPanelBlock()).toMatch(/\(Add\)="AddLine\(\)"/);
-        expect(linesPanelBlock()).toMatch(/\(Edit\)="EditLine\(\$event\)"/);
+    it('passes the embedded Order and EditMode gated on the deal lock', () => {
+        expect(linesPanelBlock()).toMatch(/\[Order\]="order"/);
+        expect(linesPanelBlock()).toMatch(/\[EditMode\]="CanEditLines"/);
     });
 
-    it('mounts the restricted editor, not a link to the entity form', () => {
-        expect(linesPanelBlock()).toMatch(/<mjs-deal-line-editor/);
+    it('provides an explicit Save products action when order lines have unsaved changes', () => {
+        expect(linesPanelBlock()).toMatch(/SaveOrderLines\(\)/);
     });
 });
 

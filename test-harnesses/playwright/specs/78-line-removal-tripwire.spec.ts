@@ -22,7 +22,7 @@
  * design; the editor's own error channel (`.mjs-le__error`) is asserted empty in its place.
  */
 import { expect, test } from '../lib/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { captureConsoleErrors, expectOnlyKnownErrors } from '../lib/explorer';
 import { QueryAll, QueryOne } from '../lib/db';
@@ -52,13 +52,13 @@ async function orderLines(id: string): Promise<LineRow[]> {
  * Which line that is, is NOT assumed from the row's position: the caller reads the editor's quantity
  * back and matches it to a database row.
  */
-async function openFirstLine(page: Page): Promise<void> {
+async function firstLineCard(page: Page): Promise<Locator> {
     await OpenSection(page, 'lines');
     const row = DealForm(page)
-        .locator('.mj-forms-panel[data-section-key="lines"] [data-testid="deal-line"]')
+        .locator('.mj-forms-panel[data-section-key="lines"] mjo-order-lines-editor .mjo-ol-card')
         .first();
     await expect(row, 'the panel must render the deal\'s line cards').toBeVisible({ timeout: 30_000 });
-    await row.dblclick();
+    return row;
 }
 
 test.describe('removing an order line through the Deal form', () => {
@@ -88,40 +88,37 @@ test.describe('removing an order line through the Deal form', () => {
         expect(added, 'two lines are needed, or a removal has nothing to be taken from').toBe(2);
         const before = await orderLines(orderID);
 
-        await openFirstLine(page);
-        const editor = page.locator('[data-testid="line-editor"]:visible').first();
-        await expect(editor, 'a row double-click must open the line editor').toBeVisible({ timeout: 20_000 });
+        const card = await firstLineCard(page);
 
         /**
          * ── FIND THE ROW, THEN ASSERT ABOUT IT ──────────────────────────────────────────────────────
          *
          * `AddLines` gives each line a different quantity (1, 2, ...), and products can repeat when the
          * catalogue is short, so the quantity is the handle that tells the two apart. The line being
-         * removed is the one whose quantity the editor shows; the survivor is the other.
+         * removed is the one whose quantity the card shows; the survivor is the other.
          */
-        const quantity = editor.locator('[data-testid="line-quantity"]');
-        await expect(quantity, 'the editor must show the line\'s quantity').toBeVisible({ timeout: 20_000 });
-        const shown = Number(await quantity.inputValue());
+        const qtyInput = card.locator('.mjo-ol-qty input').first();
+        const shown = (await qtyInput.isVisible().catch(() => false))
+            ? Number(await qtyInput.inputValue())
+            : Number((await card.locator('.mjo-ol-qty__value').first().textContent())?.trim() || '0');
         const removed = before.filter((l) => Number(l.Quantity) === shown);
         expect(removed.length, `exactly one line must carry quantity ${shown}: ${JSON.stringify(before)}`).toBe(1);
         const survivor = before.find((l) => l.ID !== removed[0].ID);
         expect(survivor, 'the other line must exist before the removal').toBeTruthy();
 
-        await editor.locator('[data-testid="line-remove"]').click();
-        await editor.locator('[data-testid="line-remove-confirm"]').click();
+        await card.locator('.mjo-ol-iconbtn:has(.fa-trash-can)').click();
+        const save = page.locator('[data-testid="deal-lines-save"]:visible').first();
+        await expect(save, 'Save products must appear after removing a line').toBeVisible({ timeout: 20_000 });
+        await save.click();
 
-        /**
-         * The editor closes on a saved removal and stays open, with its error, on a refused one — so a
-         * timeout here reports the editor's own text rather than a bare "still visible".
-         */
-        const closed = await expect(editor)
+        const saved = await expect(save)
             .toBeHidden({ timeout: 30_000 })
             .then(() => true)
             .catch(() => false);
-        if (!closed) {
-            const said = await editor.locator('.mjs-le__error').allInnerTexts().catch(() => []);
+        if (!saved) {
+            const said = await page.locator('[data-testid="deal-lines-save-error"]').allInnerTexts().catch(() => []);
             throw new Error(
-                `the removal did not save — the line editor is still open. It says: ${
+                `the removal did not save — Save products is still visible. It says: ${
                     said.map((t) => t.trim()).filter(Boolean).join(' | ') || '(no error text)'
                 }`,
             );

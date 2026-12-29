@@ -28,6 +28,7 @@
  */
 import { Metadata, RunView, type UserInfo } from '@memberjunction/core';
 import { UUIDsEqual } from '@memberjunction/global';
+import type { SalesCloseDealInput } from './generated/remote_operations.js';
 import { SalesEngineBase } from './sales-engine-base.js';
 
 /**
@@ -51,6 +52,8 @@ const EDITABLE_ON_ANY_LOCKED_DEAL: ReadonlySet<string> = new Set<string>([
     'BillingContactID',
     'LeadSourceTypeID',
     'CampaignID',
+    // Signed date is routinely known or corrected after a win without reopening (golive#515).
+    'ExecutionDate',
 ]);
 
 /**
@@ -536,3 +539,106 @@ export async function LoadDealStatusOptions(
         IsActive: r.IsActive !== false,
     }));
 }
+
+/**
+ * Backwards-compatible alias for `SalesCloseDealInput` now that `ActualCloseDate` is emitted directly
+ * on `SalesCloseDealInput` in `generated/remote_operations.ts` (golive#571, #515).
+ */
+export type SalesCloseDealInputWithDate = SalesCloseDealInput;
+
+/** Result of validating a chosen or corrected close date against the business day. */
+export interface CloseDateValidationResult {
+    Valid: boolean;
+    /** Calendar day (`YYYY-MM-DD`) to store, or null when invalid/omitted. */
+    NormalizedDay: string | null;
+    /** Blocking error when invalid or in the future. */
+    Error: string | null;
+    /** Non-blocking warning when the date falls in a prior calendar month. */
+    PriorMonthWarning: string | null;
+}
+
+const CALENDAR_DAY_SHAPE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function isRealCalendarDay(day: string): boolean {
+    const match = CALENDAR_DAY_SHAPE.exec(day);
+    if (!match) return false;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const dom = Number(match[3]);
+    const probe = new Date(Date.UTC(year, month - 1, dom));
+    return (
+        probe.getUTCFullYear() === year &&
+        probe.getUTCMonth() === month - 1 &&
+        probe.getUTCDate() === dom
+    );
+}
+
+/**
+ * Validates a close date (`YYYY-MM-DD`) against `todayDay` (company business day, `YYYY-MM-DD`).
+ *
+ * - Blank/null is valid when optional (`required = false`), meaning "default to today".
+ * - Future dates (`closeDay > todayDay`) are always refused (golive#571, #515).
+ * - Prior-month dates (`YYYY-MM < todayYYYY-MM`) are allowed with a non-blocking warning.
+ */
+export function ValidateCloseDate(
+    closeDay: string | null | undefined,
+    todayDay: string,
+    required = false,
+): CloseDateValidationResult {
+    const trimmed = closeDay?.trim() ?? '';
+    if (!trimmed) {
+        if (required) {
+            return { Valid: false, NormalizedDay: null, Error: 'Choose a close date.', PriorMonthWarning: null };
+        }
+        return { Valid: true, NormalizedDay: null, Error: null, PriorMonthWarning: null };
+    }
+    if (!isRealCalendarDay(trimmed)) {
+        return {
+            Valid: false,
+            NormalizedDay: null,
+            Error: 'Enter a valid close date (YYYY-MM-DD).',
+            PriorMonthWarning: null,
+        };
+    }
+    if (trimmed > todayDay) {
+        return {
+            Valid: false,
+            NormalizedDay: null,
+            Error: 'Close date cannot be in the future.',
+            PriorMonthWarning: null,
+        };
+    }
+    const priorMonthWarning =
+        trimmed.slice(0, 7) < todayDay.slice(0, 7)
+            ? `Close date ${trimmed} is in a prior month. Verify that bookings and reporting for that period are still open.`
+            : null;
+    return {
+        Valid: true,
+        NormalizedDay: trimmed,
+        Error: null,
+        PriorMonthWarning: priorMonthWarning,
+    };
+}
+
+/**
+ * Roles permitted to correct `ActualCloseDate` on an already-closed deal without reopening it
+ * (golive#515, #571). Shared between `DealEntityServer` and the Deal form so both enforce one rule.
+ */
+const CLOSE_DATE_CORRECTION_ROLES: ReadonlySet<string> = new Set<string>([
+    'sales admin',
+    'finance',
+    'finance admin',
+    'administrator',
+    'developer',
+]);
+
+/** Whether `user` may correct `ActualCloseDate` on an already-closed deal without reopening. */
+export function CanCorrectDealCloseDate(user: UserInfo | null | undefined): boolean {
+    if (!user) return false;
+    const roles = user.UserRoles ?? [];
+    return roles.some((ur) => {
+        const name = (ur.Role ?? '').trim().toLowerCase();
+        return CLOSE_DATE_CORRECTION_ROLES.has(name);
+    });
+}
+

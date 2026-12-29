@@ -61,6 +61,8 @@ LEFT OUTER JOIN [__mj_BizAppsSales].PipelineStage fs
 LEFT OUTER JOIN [__mj_BizAppsSales].PipelineStage ts
         ON ts.ID = e.ToStageID
 WHERE 1 = 1
+  -- Exclude audit-only events that did not change stages (for example post-close date corrections).
+  AND (e.FromStageID IS NULL OR e.ToStageID IS NULL OR e.FromStageID <> e.ToStageID)
   {% if CompanyID %}
   AND d.CompanyID = {{ CompanyID | sqlString }}
   {% endif %}

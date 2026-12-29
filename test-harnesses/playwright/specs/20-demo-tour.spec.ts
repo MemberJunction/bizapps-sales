@@ -129,34 +129,20 @@ test('demo tour: every screen the demo shows, with its seeded data', async ({ pa
     await OpenSection(page, 'lines');
 
     const panel = DealForm(page).locator('.mj-forms-panel[data-section-key="lines"]');
-    const lineRows = panel.locator('[data-testid="deal-line"]');
-    // OpenSection resolves the panel; it does NOT move MJ's chrome rail, and ReopenRecord above has
-    // just reset that rail to the form's lead section. The row locator filters on :visible, so the
-    // line cards are present and hidden and read as zero -- "the seeded deal must show its
-    // product lines" then blames the data for a rail position. Same cause as 40 and 41.
-    await RevealInForm(page, lineRows.first());
+    const editor = panel.locator('mjo-order-lines-editor').first();
+    const lineRows = editor.locator('.mjo-ol-card');
+    await RevealInForm(page, editor);
     await expect(lineRows, 'the seeded deal must show its product lines').not.toHaveCount(0, { timeout: 30_000 });
     await shot(page, 'demo-07-product-lines');
 
-    // A row double-click opens the restricted line editor (the grid's own navigation is off).
-    await lineRows.first().dblclick();
-    const editor = page.locator('[data-testid="line-editor"]:visible').first();
-    await expect(editor, 'double-clicking a line must open the line editor').toBeVisible({ timeout: 20_000 });
-
     /**
-     * Asserted rather than photographed: if a change made either figure editable, the tour would be
-     * showing a screen that contradicts rule 1 and nobody would notice from a screenshot.
+     * Asserted rather than photographed: unit price and line total render as read-only displays
+     * inside mjo-order-lines-editor (sales states intent, orders states price).
      */
-    const priced = editor.locator('.mjs-le__readonly');
-    await expect(
-      priced.locator('.mjs-le__ro-val'),
-      'unit price and line total must render as display values — sales states intent, orders states price',
-    ).toHaveCount(2, { timeout: 10_000 });
-    await expect(priced.locator('input, select, textarea'), 'and neither may be an input').toHaveCount(0);
+    const firstCard = lineRows.first();
+    await expect(firstCard.locator('.mjo-ol-card__amt'), 'unit price must render as a display value').toBeVisible({ timeout: 10_000 });
+    await expect(firstCard.locator('.mjo-ol-card__tot'), 'line total must render as a display value').toBeVisible({ timeout: 10_000 });
     await shot(page, 'demo-07b-line-editor');
-
-    await editor.locator('.mjs-le__x').click();
-    await expect(editor, 'the editor must close without saving').toBeHidden({ timeout: 10_000 });
   });
 
   // Immutable history with the amount stamped at each transition.

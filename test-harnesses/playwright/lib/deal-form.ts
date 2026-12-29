@@ -634,35 +634,32 @@ export async function FieldIsEditable(page: Page, fieldName: string): Promise<bo
 }
 
 /**
- * The product names the line editor's type-ahead lists for `query` (golive#360).
- *
- * The box shows at most a capped page of rows, so a caller looking for one product types its name
- * rather than reading the whole catalogue off the list.
+ * The product names `mjo-order-lines-editor`'s type-ahead lists for `query` (golive#331, #360).
  */
 export async function OfferedLineProducts(editor: Locator, query: string): Promise<string[]> {
-    const box = editor.locator('[data-testid="line-product"]');
-    await expect(box, 'the line editor must offer a product box').toBeVisible({ timeout: 20_000 });
+    const box = editor.locator('input[role="combobox"], input.mj-typeahead-input').first();
+    await expect(box, 'the embedded order lines editor must offer a product search box').toBeVisible({ timeout: 20_000 });
     await box.click();
     await box.fill(query);
-    const list = editor.locator('[data-testid="line-product-options"]');
+    const list = editor.locator('[role="listbox"], .mj-typeahead-list').first();
     await expect(list, 'typing in the product box must open its list').toBeVisible({ timeout: 10_000 });
-    const names = await list.locator('[data-testid="line-product-option"] .mjs-le__pick-name').allTextContents();
+    const names = await list.locator('.mjo-ol-pick .name').allTextContents();
     return names.map((n) => n.trim());
 }
 
 /**
- * Chooses `productName` in the line editor's type-ahead: types it, then clicks the row with exactly
- * that name. Fails, listing what was offered, when no row has it.
+ * Chooses `productName` in `mjo-order-lines-editor`'s type-ahead: types it, then clicks the row
+ * with that name. Fails, listing what was offered, when no row has it.
  */
 export async function ChooseLineProduct(editor: Locator, productName: string): Promise<void> {
     const offered = await OfferedLineProducts(editor, productName);
     expect(offered, `the product box must offer "${productName}" — it offered ${JSON.stringify(offered)}`)
         .toContain(productName);
     await editor
-        .locator('[data-testid="line-product-option"]')
-        .filter({ has: editor.page().locator('.mjs-le__pick-name', { hasText: productName }) })
+        .locator('.mjo-ol-pick')
+        .filter({ has: editor.page().locator('.name', { hasText: productName }) })
         .first()
         .dispatchEvent('mousedown');
-    await expect(editor.locator('[data-testid="line-product-options"]'), 'choosing a product must close the list')
+    await expect(editor.locator('[role="listbox"], .mj-typeahead-list').first(), 'choosing a product must close the list')
         .toBeHidden({ timeout: 10_000 });
 }

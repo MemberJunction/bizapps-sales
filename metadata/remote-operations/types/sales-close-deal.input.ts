@@ -76,6 +76,12 @@ export interface SalesCloseDealInput {
     Notes?: string | null;
 
     /**
+     * Calendar day (`YYYY-MM-DD`) the deal was won or lost (golive#571, #515).
+     * Defaults to today in the company's business timezone when omitted. Must be today or earlier.
+     */
+    ActualCloseDate?: string | null;
+
+    /**
      * Validate and report what WOULD happen without writing anything. Nothing is committed, no lock
      * is applied, and the routing plan comes back in the output — so a UI can show the consequences
      * of a close before asking for confirmation.

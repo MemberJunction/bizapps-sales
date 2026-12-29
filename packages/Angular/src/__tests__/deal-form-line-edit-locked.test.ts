@@ -51,32 +51,30 @@ function editor(over: { locked: boolean; productID?: string | null; hasOrder?: b
 }
 
 describe('the deal form declines to open the editor on a closed deal', () => {
-    it('does not open on a locked deal', () => {
-        const p = panel(true);
-        p.EditLine('line-1');
-        expect(p.EditorOpen).toBe(false);
-        expect(p.EditingLineID).toBeNull();
+    it('disables line editing on a locked deal', () => {
+        const p = new MJSDealLinesPanel();
+        Object.defineProperty(p, 'FormComponent', { value: { IsLocked: true }, configurable: true });
+        expect(p.CanEditLines).toBe(false);
     });
 
-    it('still opens on an open deal, which is the whole point of the control', () => {
-        const p = panel(false);
-        p.EditLine('line-1');
-        expect(p.EditorOpen).toBe(true);
-        expect(p.EditingLineID).toBe('line-1');
+    it('allows line editing on an open deal', () => {
+        const p = new MJSDealLinesPanel();
+        Object.defineProperty(p, 'FormComponent', { value: { IsLocked: false }, configurable: true });
+        expect(p.CanEditLines).toBe(true);
     });
 
     /**
-     * The cards must STAY rendered while locked — a closed deal still has to show what was sold. If
-     * they were moved inside a not-locked block the defect would look fixed while the panel went blank.
+     * The embedded order lines editor must STAY rendered while locked — a closed deal still has to
+     * show what was sold, in read-only mode (`[EditMode]="CanEditLines"`).
      */
-    it('renders the cards whether or not the deal is locked, and tells them which', () => {
+    it('renders the embedded order lines editor whether or not the deal is locked, and passes CanEditLines', () => {
         const t = TEMPLATE('deal-form.panels.ts');
         const gate = t.indexOf('@if (IsLocked) {');
-        const cards = t.indexOf('<mjs-deal-line-cards', gate);
+        const editorTag = t.indexOf('<mjo-order-lines-editor', gate);
         const gateEnd = t.indexOf('}', t.indexOf('{{ LineEditBlockedReason }}', gate));
         expect(gate).toBeGreaterThan(-1);
-        expect(cards, 'the cards must come after the locked notice, not inside it').toBeGreaterThan(gateEnd);
-        expect(t).toContain('[Locked]="IsLocked"');
+        expect(editorTag, 'the editor must come after the locked notice, not inside it').toBeGreaterThan(gateEnd);
+        expect(t).toContain('[EditMode]="CanEditLines"');
     });
 
     it('offers no edit or add control on the cards of a locked deal', () => {

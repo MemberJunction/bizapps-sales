@@ -34,8 +34,8 @@ importers:
   .:
     dependencies:
       '@mj-biz-apps/orders-entities':
-        specifier: ^7.0.0
-        version: 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
+        specifier: ^7.1.0
+        version: 7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
     devDependencies:
       '@changesets/cli':
         specifier: ^2.31.1
@@ -265,11 +265,11 @@ importers:
         specifier: '>=7.0.0 <8.0.0'
         version: 7.0.0(6be0ae3b12a711548dc3c375da149cf8)
       '@mj-biz-apps/orders-entities':
-        specifier: 7.0.0
-        version: 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
+        specifier: 7.1.0
+        version: 7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
       '@mj-biz-apps/orders-ng':
-        specifier: 7.0.0
-        version: 7.0.0(64d3e48667d8635f9b913120cea50674)
+        specifier: 7.1.0
+        version: 7.1.0(64d3e48667d8635f9b913120cea50674)
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -308,8 +308,8 @@ importers:
         specifier: '>=7.0.0 <8.0.0'
         version: 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)
       '@mj-biz-apps/orders-entities':
-        specifier: 7.0.0
-        version: 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
+        specifier: 7.1.0
+        version: 7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
       '@mj-biz-apps/tasks-core':
         specifier: 7.0.0
         version: 7.0.0(@memberjunction/core-entities@6.3.0-edge.7)(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
@@ -342,8 +342,8 @@ importers:
         specifier: '>=7.0.0 <8.0.0'
         version: 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)
       '@mj-biz-apps/orders-entities':
-        specifier: 7.0.0
-        version: 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
+        specifier: 7.1.0
+        version: 7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
       ts-node-dev:
         specifier: ^2.0.0
         version: 2.0.0(@types/node@22.20.8)(typescript@5.9.3)
@@ -366,8 +366,8 @@ importers:
         specifier: '>=7.0.0 <8.0.0'
         version: 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)
       '@mj-biz-apps/orders-entities':
-        specifier: ^7.0.0
-        version: 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
+        specifier: ^7.1.0
+        version: 7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
       '@mj-biz-apps/sales-core-entities-server':
         specifier: ^7.1.0
         version: link:../CoreEntitiesServer
@@ -395,7 +395,7 @@ importers:
         version: 7.0.0(122e9e310218eeae57d0d948380466ce)
       '@mj-biz-apps/contracts-core-entities-server':
         specifier: 7.0.0
-        version: 7.0.0(@memberjunction/core-entities@6.3.0-edge.7)(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@memberjunction/sqlserver-dataprovider@6.3.0-edge.7(@aws-sdk/credential-provider-node@3.972.102)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(@types/node@22.20.8)(axios@1.22.0)(chokidar@3.6.0)(encoding@0.1.14)(typescript@5.9.3)(ws@8.23.2)(zod@3.25.76))(@mj-biz-apps/orders-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)))
+        version: 7.0.0(@memberjunction/core-entities@6.3.0-edge.7)(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@memberjunction/sqlserver-dataprovider@6.3.0-edge.7(@aws-sdk/credential-provider-node@3.972.102)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(@types/node@22.20.8)(axios@1.22.0)(chokidar@3.6.0)(encoding@0.1.14)(typescript@5.9.3)(ws@8.23.2)(zod@3.25.76))(@mj-biz-apps/orders-entities@7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)))
       '@mj-biz-apps/contracts-entities':
         specifier: 7.0.0
         version: 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)
@@ -3425,15 +3425,15 @@ packages:
       '@mj-biz-apps/tasks-core': '>=7.0.0 <8.0.0'
       '@mj-biz-apps/tasks-entities': '>=7.0.0 <8.0.0'
 
-  '@mj-biz-apps/orders-entities@7.0.0':
-    resolution: {integrity: sha512-ditHOfm6hQvJlscjjgknH0Z05cta51pyhVdGz4n6hUKMzNoIglHtqRGEuvuGfNGJ1OVfG85GPOdFcMDClp6vWQ==}
+  '@mj-biz-apps/orders-entities@7.1.0':
+    resolution: {integrity: sha512-awDjO5bJ4PY9vlq3Lpai0r45/YkzkLqco8vU2FAiCu27aQ1IZCqBj+J4tbja2MauyU+WvIqB3AMB+YVHf/PfXA==}
     peerDependencies:
       '@memberjunction/core': '>=6.3.0-edge.7 <6.4.0'
       '@memberjunction/global': '>=6.3.0-edge.7 <6.4.0'
       '@mj-biz-apps/common-entities': '>=7.0.0 <8.0.0'
 
-  '@mj-biz-apps/orders-ng@7.0.0':
-    resolution: {integrity: sha512-GX7RJ/lgg4y/4kfArOMaAO0tHUCLJczQs38tf9QHP3HnvMMZq5PyEG3dpr66ZomsmxPqh5RUTPhKff/7INY8/w==}
+  '@mj-biz-apps/orders-ng@7.1.0':
+    resolution: {integrity: sha512-glBxzzhcHlxz3lpsqtBNX2qfcfMXdsvg8TS9L2YvBamgUFBhrupgT3HUfoj8CyO8IlNeOg4bpPpKKHDEQe70Ww==}
     peerDependencies:
       '@angular/animations': 21.1.3
       '@angular/cdk': '>=21.0.0 <22.0.0'
@@ -11508,7 +11508,7 @@ snapshots:
       - canvas
     optional: true
 
-  '@hyperframes/engine@0.8.134':
+  '@hyperframes/engine@0.8.134(@types/node@22.20.8)':
     dependencies:
       '@hono/node-server': 2.1.11(hono@4.13.26)
       '@hyperframes/core': 0.8.134(@types/node@22.20.8)
@@ -11518,6 +11518,7 @@ snapshots:
       puppeteer: 25.19.0
       puppeteer-core: 25.19.0
     transitivePeerDependencies:
+      - '@types/node'
       - bufferutil
       - canvas
       - proxy-agent
@@ -11554,7 +11555,7 @@ snapshots:
     dependencies:
       '@hono/node-server': 2.1.11(hono@4.13.26)
       '@hyperframes/core': 0.8.134(@types/node@22.20.8)
-      '@hyperframes/engine': 0.8.134
+      '@hyperframes/engine': 0.8.134(@types/node@22.20.8)
       '@hyperframes/lint': 0.8.134
       '@hyperframes/parsers': 0.8.134
       '@hyperframes/studio-server': 0.8.134(@types/node@22.20.8)
@@ -19114,7 +19115,7 @@ snapshots:
   '@memberjunction/video-studio-render-worker@6.3.0-edge.7(@types/node@22.20.8)':
     dependencies:
       '@hyperframes/core': 0.8.134(@types/node@22.20.8)
-      '@hyperframes/engine': 0.8.134
+      '@hyperframes/engine': 0.8.134(@types/node@22.20.8)
       '@hyperframes/lint': 0.8.134
       '@hyperframes/parsers': 0.8.134
       '@hyperframes/producer': 0.8.134(@types/node@22.20.8)
@@ -19624,14 +19625,14 @@ snapshots:
       - '@memberjunction/core-entities-server'
       - '@memberjunction/generic-database-provider'
 
-  '@mj-biz-apps/contracts-core-entities-server@7.0.0(@memberjunction/core-entities@6.3.0-edge.7)(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@memberjunction/sqlserver-dataprovider@6.3.0-edge.7(@aws-sdk/credential-provider-node@3.972.102)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(@types/node@22.20.8)(axios@1.22.0)(chokidar@3.6.0)(encoding@0.1.14)(typescript@5.9.3)(ws@8.23.2)(zod@3.25.76))(@mj-biz-apps/orders-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)))':
+  '@mj-biz-apps/contracts-core-entities-server@7.0.0(@memberjunction/core-entities@6.3.0-edge.7)(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@memberjunction/sqlserver-dataprovider@6.3.0-edge.7(@aws-sdk/credential-provider-node@3.972.102)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(@types/node@22.20.8)(axios@1.22.0)(chokidar@3.6.0)(encoding@0.1.14)(typescript@5.9.3)(ws@8.23.2)(zod@3.25.76))(@mj-biz-apps/orders-entities@7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)))':
     dependencies:
       '@memberjunction/core': 6.3.0-edge.7
       '@memberjunction/core-entities': 6.3.0-edge.7
       '@memberjunction/global': 6.3.0-edge.7
       '@memberjunction/sqlserver-dataprovider': 6.3.0-edge.7(@aws-sdk/credential-provider-node@3.972.102)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(@types/node@22.20.8)(axios@1.22.0)(chokidar@3.6.0)(encoding@0.1.14)(typescript@5.9.3)(ws@8.23.2)(zod@3.25.76)
       '@mj-biz-apps/contracts-entities': 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)
-      '@mj-biz-apps/orders-entities': 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
+      '@mj-biz-apps/orders-entities': 7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
 
   '@mj-biz-apps/contracts-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)':
     dependencies:
@@ -19668,11 +19669,11 @@ snapshots:
       '@mj-biz-apps/accounting-core-entities-server': 7.0.0(0d51142122b6d647f779d1b01fe829ca)
       '@mj-biz-apps/accounting-engine-base': 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
       '@mj-biz-apps/common-entities': 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)
-      '@mj-biz-apps/orders-entities': 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
+      '@mj-biz-apps/orders-entities': 7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
       '@mj-biz-apps/tasks-core': 7.0.0(@memberjunction/core-entities@6.3.0-edge.7)(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
       '@mj-biz-apps/tasks-entities': 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
 
-  '@mj-biz-apps/orders-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))':
+  '@mj-biz-apps/orders-entities@7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))':
     dependencies:
       '@memberjunction/core': 6.3.0-edge.7
       '@memberjunction/global': 6.3.0-edge.7
@@ -19680,7 +19681,7 @@ snapshots:
       rxjs: 7.8.2
       zod: 3.25.76
 
-  '@mj-biz-apps/orders-ng@7.0.0(64d3e48667d8635f9b913120cea50674)':
+  '@mj-biz-apps/orders-ng@7.1.0(64d3e48667d8635f9b913120cea50674)':
     dependencies:
       '@angular/animations': 21.1.3(@angular/core@21.1.3(@angular/compiler@21.1.3)(rxjs@7.8.2)(zone.js@0.16.4))
       '@angular/cdk': 21.2.14(@angular/common@21.1.3(@angular/core@21.1.3(@angular/compiler@21.1.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@21.1.3(@angular/compiler@21.1.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@21.1.3(@angular/animations@21.1.3(@angular/core@21.1.3(@angular/compiler@21.1.3)(rxjs@7.8.2)(zone.js@0.16.4)))(@angular/common@21.1.3(@angular/core@21.1.3(@angular/compiler@21.1.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@21.1.3(@angular/compiler@21.1.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
@@ -19710,7 +19711,7 @@ snapshots:
       '@mj-biz-apps/accounting-ng': 7.0.0(56d924cae48978dcdbdaf9e8d9ba8580)
       '@mj-biz-apps/common-entities': 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)
       '@mj-biz-apps/common-ng': 7.0.0(6be0ae3b12a711548dc3c375da149cf8)
-      '@mj-biz-apps/orders-entities': 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
+      '@mj-biz-apps/orders-entities': 7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
       '@mj-biz-apps/tasks-ng': 7.0.0(d1410c25903984c582de3052b4ca91dd)
       ag-grid-angular: 35.3.1(@angular/common@21.1.3(@angular/core@21.1.3(@angular/compiler@21.1.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@21.1.3(@angular/compiler@21.1.3)(rxjs@7.8.2)(zone.js@0.16.4))
       ag-grid-community: 35.3.1
@@ -19733,7 +19734,7 @@ snapshots:
       '@mj-biz-apps/common-server': 7.0.0(122e9e310218eeae57d0d948380466ce)
       '@mj-biz-apps/orders-actions': 7.0.0(@memberjunction/actions-base@6.3.0-edge.7)(@memberjunction/actions@6.3.0-edge.7)(@memberjunction/ai@6.3.0-edge.7)(@memberjunction/aiengine@6.3.0-edge.7(encoding@0.1.14)(typescript@5.9.3))(@memberjunction/core-entities-server@6.3.0-edge.7(@aws-sdk/credential-provider-node@3.972.102)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(@types/node@22.20.8)(axios@1.22.0)(chokidar@3.6.0)(encoding@0.1.14)(typescript@5.9.3)(ws@8.23.2))(@memberjunction/core-entities@6.3.0-edge.7)(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@memberjunction/templates@6.3.0-edge.7(@aws-sdk/credential-provider-node@3.972.102)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(@types/node@22.20.8)(axios@1.22.0)(chokidar@3.6.0)(encoding@0.1.14)(typescript@5.9.3)(ws@8.23.2)(zod@3.25.76))
       '@mj-biz-apps/orders-core-entities-server': 7.0.0(79b6e6a9b8981ea9c50d4f8c47a64d11)
-      '@mj-biz-apps/orders-entities': 7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
+      '@mj-biz-apps/orders-entities': 7.1.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7)(@mj-biz-apps/common-entities@7.0.0(@memberjunction/core@6.3.0-edge.7)(@memberjunction/global@6.3.0-edge.7))
       body-parser: 2.4.0
       class-validator: 0.14.4
     transitivePeerDependencies:
