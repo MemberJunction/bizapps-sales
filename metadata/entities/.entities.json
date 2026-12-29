@@ -453,6 +453,9 @@
   },
   {
     "fields": {
+      "DeleteType": "Soft",
+      "AllowDeleteAPI": true,
+      "AllowRecordMerge": true,
       "AllowUserSearchAPI": true,
       "AutoUpdateAllowUserSearchAPI": false
     },
@@ -498,6 +501,9 @@
   },
   {
     "fields": {
+      "DeleteType": "Soft",
+      "AllowDeleteAPI": true,
+      "AllowRecordMerge": true,
       "AllowUserSearchAPI": false,
       "AutoUpdateAllowUserSearchAPI": false
     },
