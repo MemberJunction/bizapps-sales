@@ -1,0 +1,53 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.mjs-widget {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mj-space-3);
+    padding: var(--mj-space-3);
+    background: var(--mj-bg-surface);
+    color: var(--mj-text-primary);
+    height: 100%;
+    overflow-y: auto;
+}
+
+.mjs-list {
+    min-height: 0;
+    flex: 0 0 auto;
+}
+
+.mjs-row-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+
+.mjs-row-title {
+    font-size: var(--mj-text-sm);
+    font-weight: var(--mj-font-medium);
+    color: var(--mj-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mjs-row-meta {
+    font-size: var(--mj-text-xs);
+    color: var(--mj-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mjs-row-trailing {
+    flex-shrink: 0;
+}
+
+.mjs-state-card {
+    color: var(--mj-text-secondary);
+    font-size: var(--mj-text-sm);
+}

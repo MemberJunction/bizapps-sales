@@ -58,6 +58,10 @@ import { SalesSettings } from '../data/sales-settings';
                 background: var(--mj-bg-surface);
                 max-width: 720px;
             }
+            .setting__text {
+                flex: 1 1 200px;
+                min-width: 0;
+            }
             .setting__name {
                 font-weight: 600;
                 color: var(--mj-text-primary);
@@ -72,6 +76,12 @@ import { SalesSettings } from '../data/sales-settings';
             }
             .setting__msg--error {
                 color: var(--mj-status-error-text);
+            }
+            @media (max-width: 600px) {
+                .setting {
+                    flex-wrap: wrap;
+                    gap: var(--mj-space-3, 12px);
+                }
             }
         `,
     ],

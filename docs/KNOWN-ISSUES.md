@@ -40,6 +40,7 @@ Statuses checked on 2026-10-11 against `next` here and in the sibling repos.
 | KI-28 | A fresh install registered 10 fewer orders fields than the views expose, so saves failed on a column-count mismatch | Resolved: orders folded the missing rows into migrations (bizapps-orders `2daf9b9`, `a389782`), and the drift query returned nothing on fresh hosts in October (#161). Metadata that CodeGen still adds on a first run: bizapps-orders#491 | bizapps-orders | bizapps-orders#491 |
 | KI-29 | A very large lapsed-deal list is cut off, and the digest reports failure instead of mailing it | By design, [below](#ki-29--a-lapsed-deal-list-past-the-row-cap-fails-the-run-instead-of-being-mailed) | sales | — |
 | KI-30 | MJ's `Send Single Message` action cannot send HTML, so the digest sends through the communication engine instead | Open upstream, [below](#ki-30--mjs-send-single-message-action-cannot-send-html) | MJ | MJ#6761 |
+| KI-31 | Saved queries ignore record access, so a query open to reps shows them deals their own grants do not cover; the Board's queries are scoped to Developer and Integration, 20 others are not (#692) | Open upstream, [below](#ki-31--saved-queries-ignore-record-access) | MJ | MJ#7528 |
 | — | Contracts' minimum bootstrap | Obsolete: written for contracts v1 (`ContractTerm`, `ContractLine`), which v2 removed; `scripts/seed-demo-data.sh` seeds the contract template. Its remote-operation rule is [below](#remote-operations-report-success-twice) | — | — |
 
 ---
@@ -146,6 +147,34 @@ action without setting an HTML parameter, and do not "simplify" `run.ts` by putt
 `Body` — `DigestRun.test.ts` fails on exactly that mutation, which is the regression this entry exists
 to prevent. The text part has the same protection from the other direction: assigning `BodyHtml` to
 `Body`, or making `htmlToText` stop stripping tags, each fails a test.
+
+### KI-31 — Saved queries ignore record access
+
+A saved query (`RunQuery`) gets no row filter in MJ 6.3: it is authorized by its QueryPermissions roles
+and the relation gate, not by `Sales: Record Access - Deals`. So for a Sales User, every Sales query
+(Deal Roster, Dashboard Summary, Forecast by Owner, Win Rate, the party lookups, …) returns every row,
+while a RunView of the same entity (All deals, a deal form) returns only the rows their grants cover.
+Measured on 2026-12-13 (bizapps-sales#690): a rep with grants on 3 deals saw all 5 open deals on the
+Board.
+
+- **What sales does about it.** A query that reads a filtered entity carries `MJ: Query Permissions`
+  for Developer and Integration only, the roles that read every filtered entity unfiltered, so MJ
+  refuses it for everyone else (`saved-queries-respect-record-access.test.ts` enforces this). Deal
+  Roster, Dashboard Summary and Won Deals With Unconfirmed Orders are scoped (PR 691), so Sales Users
+  and UI users get no Board, dashboard figures or Product company filter until a RunView path exists.
+  The 20 other queries still return every row to them: bizapps-sales#692.
+
+- **Why sales cannot filter in its own SQL.** The record-access filters join
+  `__mj.vwUserEffectivePrincipals`, which has no registered entity, so the relation gate refuses any
+  saved query that reads it.
+- **What closes it today, per host.** Put the entity under native row-level security
+  (`rlsEnforcement.entityOverrides: { 'MJ_BizApps_Sales: Deals': 'on' }`, then
+  `mj rls reconcile`). The database then filters the query's reads of `vwDeals`. A query that reads a
+  protected entity's base table is refused, which is why every Deals read in `metadata/queries/` goes
+  through `vwDeals`. Accounts, contacts, team members, stage events, forecast snapshots and order lines
+  are still read from their tables.
+- **The fix.** MJ#7528 §8 plans to enrol filtered entities into native row-level security
+  automatically and to make RunQuery fail closed.
 
 ## Standing rules
 

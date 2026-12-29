@@ -45,11 +45,10 @@
  * scan this file, which is how the list stayed wrong through the work that settled it.
  */
 export * from './DealEntityServer.js';
-export * from './DealArtifactPermissionDelegate.js';
 export * from './DealTeamMemberEntityServer.js';
 export * from './team-role-rules.js';
 export * from './DealPaymentScheduleEntityServer.js';
-export * from './deal-schedule-to-order.js';
+export * from './deal-order-schedule-check.js';
 export * from './deal-delete.js';
 export * from './PipelineStageEntityServer.js';
 export * from './PipelineEntityServer.js';
@@ -72,6 +71,7 @@ export * from './orders-availability.js';
 /** The REAL contracts handoff — selected automatically when contracts' entities are registered. */
 export * from './LiveContractsSeam.js';
 export * from './ContractOrderRelink.js';
+export * from './transient-retry.js';
 
 /**
  * The finance tasks a won deal raises (S-US2 #34, S-US3 #35).
@@ -145,10 +145,10 @@ export * from './finance-exceptions/WonDealOrderDetector.js';
  * the `Sales.LinkDefaultPipelineToCompanies` Action calls it.
  */
 export * from './pipelines/LinkDefaultPipeline.js';
+export * from './SalesArtifactPermissionDelegates.js';
 
 import { LoadActivitySyncEngine } from '@mj-biz-apps/common-activity-sync';
 import { DealEntityServer } from './DealEntityServer.js';
-import { DealArtifactPermissionDelegate } from './DealArtifactPermissionDelegate.js';
 import { DealTeamMemberEntityServer } from './DealTeamMemberEntityServer.js';
 import { DealPaymentScheduleEntityServer } from './DealPaymentScheduleEntityServer.js';
 import { PipelineStageEntityServer } from './PipelineStageEntityServer.js';
@@ -159,6 +159,11 @@ import { CloseDealOperation, ReopenDealOperation } from './CloseDealOperation.js
 import { RecordDiscountConcessionOperation } from './RecordDiscountConcessionOperation.js';
 import { DealLinkerExtension } from './activities/DealLinkerExtension.js';
 import { OwnedAccountsConsentSource } from './activities/OwnedAccountsConsentSource.js';
+import {
+    LoadSalesArtifactPermissionDelegates,
+    SalesAccountArtifactPermissionDelegate,
+    SalesContactArtifactPermissionDelegate,
+} from './SalesArtifactPermissionDelegates.js';
 
 /**
  * Anchor for the server-side entity subclasses, called from the sales-server bootstrap.
@@ -171,8 +176,9 @@ import { OwnedAccountsConsentSource } from './activities/OwnedAccountsConsentSou
  */
 export function LoadSalesCoreEntitiesServer(): void {
     LoadActivitySyncEngine();
+    LoadSalesArtifactPermissionDelegates();
     // Reference each registered class so the imports cannot be elided.
-    const anchors: ReadonlyArray<abstract new (...args: never[]) => object> = [DealEntityServer, DealArtifactPermissionDelegate, DealTeamMemberEntityServer, DealPaymentScheduleEntityServer, PipelineStageEntityServer, PipelineEntityServer, DealStageEventEntityServer, DealDigestRecipientEntityServer, CloseDealOperation, ReopenDealOperation, RecordDiscountConcessionOperation, DealLinkerExtension, OwnedAccountsConsentSource];
+    const anchors: ReadonlyArray<abstract new (...args: never[]) => object> = [DealEntityServer, DealTeamMemberEntityServer, DealPaymentScheduleEntityServer, PipelineStageEntityServer, PipelineEntityServer, DealStageEventEntityServer, DealDigestRecipientEntityServer, CloseDealOperation, ReopenDealOperation, RecordDiscountConcessionOperation, DealLinkerExtension, OwnedAccountsConsentSource, SalesAccountArtifactPermissionDelegate, SalesContactArtifactPermissionDelegate];
     if (anchors.length === 0) {
         throw new Error('LoadSalesCoreEntitiesServer: registration anchors were tree-shaken away.');
     }

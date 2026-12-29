@@ -7,13 +7,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const runView = vi.fn();
+const runViewProviders: unknown[] = [];
 const entityNames: string[] = [];
 vi.mock('@memberjunction/core', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@memberjunction/core')>();
     return {
         ...actual,
         Metadata: class { public get Entities() { return entityNames.map((Name) => ({ Name })); } },
-        RunView: class { public RunView = runView; },
+        RunView: class {
+            public constructor(provider?: unknown) {
+                runViewProviders.push(provider);
+            }
+            public RunView = runView;
+        },
     };
 });
 
@@ -40,17 +46,19 @@ function makeProvider(saveResult = true) {
 
 beforeEach(() => {
     runView.mockReset();
+    runViewProviders.length = 0;
     entityNames.length = 0;
     entityNames.push('MJ_BizApps_Contracts: Contracts', 'MJ_BizApps_Contracts: Contract Orders');
 });
 
 describe('LinkOrderToContract', () => {
-    it('creates the link when none exists', async () => {
+    it('creates the link when none exists and reads on the caller provider', async () => {
         runView.mockResolvedValue({ Success: true, Results: [] });
         const { provider, saved } = makeProvider();
         const result = await LinkOrderToContract(INPUT, provider, USER);
         expect(result.Success).toBe(true);
         expect(saved).toEqual([{ ContractID: INPUT.ContractID, OrderID: INPUT.OrderID }]);
+        expect(runViewProviders).toEqual([provider]);
     });
 
     it('leaves an existing link alone, so a reclosed deal does not trip the unique pair', async () => {
