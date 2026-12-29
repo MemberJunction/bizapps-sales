@@ -57,6 +57,7 @@ function deal(opts: {
         Set: () => undefined,
         planStatusTransition: async () => opts.statusWrite ?? null,
         closeStampEditRefusal: () => null,
+        orderPricedEditRefusal: () => null,
         checkCloseLock: async function (this: { _lockedAtSave: boolean }) {
             if (opts.locked) this._lockedAtSave = true;
             return null;
@@ -68,6 +69,7 @@ function deal(opts: {
         companyLinkedToPipelineRefusal: async () => null,
         stampOwnerFromTeam: async () => undefined,
         defaultCurrencyOnCreate: async () => undefined,
+        defaultEmptyTermAndStart: async () => undefined,
         defaultCreationDateOnCreate: () => undefined,
         isBornClosedWithoutOrder: async () => true,
         moveDraftOrderDateToToday: async () => undefined,

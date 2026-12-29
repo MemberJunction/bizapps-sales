@@ -208,3 +208,70 @@ describe('the fields the Commercial section treats as money', () => {
         expect(p.Fields.find((f) => f.name === 'CurrencyID')?.link).toBe('Record');
     });
 });
+
+describe('Amount, MRR and ARR on a deal with products (golive #485)', () => {
+    const RECURRING = ['TotalGross', 'RecurringMonthlyTotal', 'RecurringAnnualTotal'];
+
+    function withPricing(
+        computed: boolean | null,
+        editMode = true,
+        persisted: boolean | null = computed,
+        orderFields: string[] = RECURRING,
+    ) {
+        const p = panel({ editMode });
+        const formComponent = (p as unknown as { FormComponent: { ProviderToUse: Record<string, unknown> } }).FormComponent;
+        formComponent.ProviderToUse = {
+            ...formComponent.ProviderToUse,
+            Entities: [{ Name: 'MJ_BizApps_Orders: Order Headers', Fields: orderFields.map((Name) => ({ Name })) }],
+        };
+        const record = (p as unknown as { Record: Record<string, unknown> }).Record;
+        Object.defineProperty(p, 'Record', {
+            value: {
+                ...record,
+                AmountIsComputed: computed,
+                GetFieldByName: (name: string) => (name === 'AmountIsComputed' ? { OldValue: persisted } : undefined),
+            },
+            configurable: true,
+        });
+        return p;
+    }
+
+    it('renders all three read-only once the order prices the deal and orders supplies recurring totals', () => {
+        const p = withPricing(true);
+        for (const name of ['Amount', 'MRR', 'ARR']) {
+            expect(p.FieldEditable(name), name).toBe(false);
+        }
+        expect(p.DrawsOwnMoney(MRR)).toBe(true);
+    });
+
+    it('keeps MRR and ARR editable when the host orders release lacks recurring columns, while locking Amount', () => {
+        const p = withPricing(true, true, true, ['TotalGross']);
+        expect(p.FieldEditable('Amount')).toBe(false);
+        expect(p.FieldEditable('MRR')).toBe(true);
+        expect(p.FieldEditable('ARR')).toBe(true);
+        expect(p.DrawsOwnMoney(MRR)).toBe(false);
+    });
+
+    it('leaves them editable on a deal without products', () => {
+        const p = withPricing(false);
+        for (const name of ['Amount', 'MRR', 'ARR']) {
+            expect(p.FieldEditable(name), name).toBe(true);
+        }
+    });
+
+    it('reads the persisted AmountIsComputed rather than the in-memory flag', () => {
+        const unsavedTrue = withPricing(true, true, false);
+        for (const name of ['Amount', 'MRR', 'ARR']) {
+            expect(unsavedTrue.FieldEditable(name), `${name} (OldValue=false)`).toBe(true);
+        }
+
+        const unsavedFalse = withPricing(false, true, true);
+        for (const name of ['Amount', 'MRR', 'ARR']) {
+            expect(unsavedFalse.FieldEditable(name), `${name} (OldValue=true)`).toBe(false);
+        }
+    });
+
+    it('does not touch other Commercial fields', () => {
+        expect(withPricing(true).FieldEditable('TermMonths')).toBe(true);
+    });
+});
