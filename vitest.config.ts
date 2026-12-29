@@ -17,6 +17,11 @@ import { defineConfig } from 'vitest/config';
  * behaves identically across the family rather than becoming a per-repo dialect.
  */
 export default defineConfig({
+    oxc: {
+        decorator: {
+            legacy: true,
+        },
+    },
     test: {
         /**
          * BOTH SUFFIXES, because three files disagreed about what a unit test is and the gap was silent.
@@ -42,7 +47,8 @@ export default defineConfig({
                  * them through Vite's resolver so the real modules stay in the graph — nothing is
                  * stubbed away.
                  */
-                inline: [/@mj-biz-apps[\\/][^\\/]+-ng[\\/]/],
+                // `-ng` and `-ng-<name>` (orders-ng 5.56 imports `tasks-ng-widgets`).
+                inline: [/@mj-biz-apps[\\/][^\\/]+-ng(-[^\\/]+)?[\\/]/],
             },
         },
     },

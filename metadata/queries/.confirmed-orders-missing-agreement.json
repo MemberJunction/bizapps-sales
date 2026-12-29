@@ -14,6 +14,28 @@
     },
     "primaryKey": {
       "ID": "41FF0F8F-D263-407B-9164-2C5BDE21D8B7"
+    },
+    "relatedEntities": {
+      "MJ: Query Permissions": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Developer"
+          },
+          "primaryKey": {
+            "ID": "C1C2ED0C-1ECE-4174-AFBB-7E49DC0EB375"
+          }
+        },
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "RoleID": "@lookup:MJ: Roles.Name=Integration"
+          },
+          "primaryKey": {
+            "ID": "F40E2D44-358F-43A0-B6E1-C38229E0C50E"
+          }
+        }
+      ]
     }
   }
 ]

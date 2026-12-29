@@ -1,0 +1,66 @@
+[
+  {
+    "fields": {
+      "Name": "Sales Pipeline & Deals",
+      "Description": "Inspect deal pipeline health, account and contact context, forecast posture, stage movement, slipping deals, and log deal activities through BizApps Sales. Installed by the BizApps Sales app.",
+      "Instructions": "@file:templates/sales-chief-of-staff.skill.md",
+      "Status": "Active",
+      "ActivationMode": "Auto",
+      "Category": "Sales",
+      "IconClass": "fa-solid fa-chart-line",
+      "CreatedByUserID": "@lookup:MJ: Users.Name=System"
+    },
+    "relatedEntities": {
+      "MJ: AI Agent Skills": [
+        {
+          "fields": {
+            "AgentID": "@lookup:MJ: AI Agents.Name=Chief of Staff",
+            "SkillID": "@parent:ID",
+            "Status": "Active"
+          },
+          "primaryKey": {
+            "ID": "7E5ADEB7-E805-471D-A2C1-6BC2F58C5332"
+          }
+        }
+      ],
+      "MJ: AI Skill Actions": [
+        {
+          "fields": {
+            "SkillID": "@parent:ID",
+            "ActionID": "@lookup:MJ: Actions.Name=Log Activity",
+            "Role": "Tool",
+            "ExposeToModel": true
+          },
+          "primaryKey": {
+            "ID": "12ADA2D3-79A6-44F6-8B4C-3225C29ABB87"
+          }
+        },
+        {
+          "fields": {
+            "SkillID": "@parent:ID",
+            "ActionID": "@lookup:MJ: Actions.Name=Get Records",
+            "Role": "Tool",
+            "ExposeToModel": true
+          },
+          "primaryKey": {
+            "ID": "5A103E10-7D24-4B8F-91A2-4E6B8D3F0401"
+          }
+        },
+        {
+          "fields": {
+            "SkillID": "@parent:ID",
+            "ActionID": "@lookup:MJ: Actions.Name=Get Record",
+            "Role": "Tool",
+            "ExposeToModel": true
+          },
+          "primaryKey": {
+            "ID": "5A103E10-7D24-4B8F-91A2-4E6B8D3F0402"
+          }
+        }
+      ]
+    },
+    "primaryKey": {
+      "ID": "9CE21B0A-FD79-4D80-9F91-39975DA7E17C"
+    }
+  }
+]

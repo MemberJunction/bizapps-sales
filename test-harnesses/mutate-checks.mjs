@@ -94,7 +94,7 @@ const FSJ = 'packages/CoreEntitiesServer/src/forecast/ForecastSnapshotJob.ts';
 const QFS = 'packages/CoreEntitiesServer/src/forecast/QueryForecastSource.ts';
 const DLV = 'packages/CoreEntitiesServer/src/DealLockOrderLineVeto.ts';
 const DSE = 'packages/CoreEntitiesServer/src/DealStageEventEntityServer.ts';
-const DSO = 'packages/CoreEntitiesServer/src/deal-schedule-to-order.ts';
+const DSO = 'packages/CoreEntitiesServer/src/deal-order-schedule-check.ts';
 const RDC = 'packages/CoreEntitiesServer/src/RecordDiscountConcessionOperation.ts';
 const PSE = 'packages/CoreEntitiesServer/src/PipelineStageEntityServer.ts';
 const SUB = 'packages/CoreEntitiesServer/src/subscription-choice.ts';
@@ -340,8 +340,8 @@ const MUTATIONS = [
       to: '        const stageOrder: StageOrderPlan | null = null;\n        void this.planStageOrderStatus;',
       note: 'the provisioned order never consults the stage, so it takes Draft whatever the stage declares' },
     { id: 'M-OS2', file: DES, expect: ['CO3'],
-      from: '        const row = (result.Results ?? [])[0];\n        const target = row?.OrderStatusOnEntry;\n        if (!target) {',
-      to: "        const row = (result.Results ?? [])[0];\n        const target = row?.OrderStatusOnEntry ?? 'Draft';\n        if (false) {" },
+      from: '        const target = row?.OrderStatusOnEntry;\n        if (!target) {',
+      to: "        const target = row?.OrderStatusOnEntry ?? 'Draft';\n        if (false) {" },
     // The Deal.Amount cache (item 2).
     { id: 'M-AM1', file: DES, expect: ['SD21'],
       from: '            await this.refreshAmountFromOrder();',
@@ -368,7 +368,7 @@ const MUTATIONS = [
     // leaves the typed figure alone. SD22's own mutant used to be M-AM2, whose mechanism no longer
     // exists; this is what carries the claim now.
     { id: 'M-AM3', file: DES, expect: ['SD22', 'SD23'],
-      from: '        if (total === null || !Number.isFinite(total)) {',
+      from: '        if (total === null) {',
       to: '        if (false) {',
       note: '"nothing priced" becomes a computed amount of nothing -- the SD23 defect' },
 
@@ -548,8 +548,8 @@ const MUTATIONS = [
     // losing stage locks the deal, sets IsWon, and skips everything a close owes -- a board drag books
     // revenue. This is the mutation that reproduces the bug SD33 introduced and SD35 now forbids.
     { id: 'M-ST8', file: DES, expect: ['SD35'],
-      from: 'if (status.Success && flags && flags.LocksDeal !== true) {',
-      to: 'if (status.Success && flags) {',
+      from: 'if (statusReadOk && !statusLocks) {',
+      to: 'if (statusReadOk) {',
       note: 'a stage whose status locks closes the deal on an ordinary save, with no close event, no routing and no contract' },
 
     // ── THE THREE FIXES OF 2026-08-21 (post-merge) ───────────────────────────────────────────────
@@ -868,8 +868,8 @@ const MUTATIONS = [
     // Half one: the warning stops reaching Issues. Routing still carries the reason, the workspace still
     // renders it, and a programmatic caller is blind again -- which is exactly the state before the fix.
     { id: 'M-RI1', file: CDO, expect: ['CD23'],
-      from: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...scheduleNotes,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                    ...routingIssues(routing, false),\n                ],',
-      to: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...scheduleNotes,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                ],',
+      from: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                    ...routingIssues(routing, false),\n                ],',
+      to: '                Issues: [\n                    ...closing.Issues,\n                    ...routeIssues,\n                    ...taskIssues,\n                    ...linkIssues,\n                    ...orderStatusIssues(deal),\n                ],',
       note: 'a refused downstream route is reported in Routing only, so a caller reading Success and Issues sees unqualified success' },
 
     // Half two: THE ONE THAT MATTERS. Somebody reads a warning-severity Issue as a defect and "fixes" it
@@ -897,8 +897,8 @@ const MUTATIONS = [
     // wrote. `if (false && ...)` rather than deleting the read, so nothing becomes unused and the
     // mutation is a behaviour change rather than a compile change.
     { id: 'M-AC1', file: AWS, expect: ['AC8', 'AC13'],
-      from: '        if (existing) {\n            result.Success = true;\n            result.ActivityID = existing;',
-      to: '        if (false && existing) {\n            result.Success = true;\n            result.ActivityID = existing;',
+      from: '        if (preflight.ExistingActivityID) {\n            result.Success = true;\n            result.ActivityID = preflight.ExistingActivityID;',
+      to: '        if (false && preflight.ExistingActivityID) {\n            result.Success = true;\n            result.ActivityID = preflight.ExistingActivityID;',
       note: 'the dedupe read still happens and its answer is ignored, so a re-run writes everything twice' },
 
     // The party links go under COMMON's entities, because `SalesContact.ID` IS `Person.ID` (shared-PK
@@ -964,8 +964,8 @@ const MUTATIONS = [
       to: '            if (false && !(await this.pipelineHasAnother(before.PipelineID, outcome))) {',
       note: 'a pipeline can lose its last active closing stage through a stage save (#345)' },
     { id: 'M-CD40', file: DLV, expect: ['CD40'],
-      from: '        const lock = await this.statusLock(owner.DealStatusTypeID, context.ContextUser);\n        if (lock === \'Open\') return null;',
-      to: '        const lock = await this.statusLock(owner.DealStatusTypeID, context.ContextUser);\n        if (lock === \'Open\' || true) return null;',
+      from: '        const lock = await this.statusLock(views, owner.DealStatusTypeID, context.ContextUser);\n        if (lock === \'Open\') return null;',
+      to: '        const lock = await this.statusLock(views, owner.DealStatusTypeID, context.ContextUser);\n        if (lock === \'Open\' || true) return null;',
       note: 'the order-line veto always permits the edit, so a closed deal\'s order lines can be changed and deleted (#393)' },
     { id: 'M-CD44', file: DES, expect: ['CD44'],
       from: '        const stampRefusal = this.closeStampEditRefusal();\n        if (stampRefusal) {',
@@ -975,14 +975,14 @@ const MUTATIONS = [
       from: '        if (this.IsSaved) {\n            return this.refuse(\'update\');\n        }',
       to: '        if (false && this.IsSaved) {\n            return this.refuse(\'update\');\n        }',
       note: 'an appended DealStageEvent can be updated in place (#348)' },
-    { id: 'M-SCH1', file: DSO, expect: ['CS1', 'CS2', 'CS4', 'CS5'],
-      from: '    if (!orderID || !OrdersIsInstalled()) return { Kind: \'Skipped\' };',
-      to: '    if (true || !orderID || !OrdersIsInstalled()) return { Kind: \'Skipped\' };',
-      note: 'the deal schedule is never sent to the order at Close Won or on post-Won edits (#290)' },
+    { id: 'M-SCH1', file: CDO, expect: ['CS3'],
+      from: '            if (target.IsWon) await this.requireBillableSchedule(',
+      to: '            if (false && target.IsWon) await this.requireBillableSchedule(',
+      note: 'Close Won no longer checks the order\'s payment schedule, so a deal wins on installments that do not add up (#507)' },
     { id: 'M-SCH2', file: DSO, expect: ['CS3'],
-      from: 'const SOFT_REFUSALS = new Set([\'TIE_FAILED\', \'INVALID_ROW\']);',
-      to: 'const SOFT_REFUSALS = new Set<string>();',
-      note: 'an incomplete or untied deal schedule edit is treated as a hard refusal instead of staying on the deal (#290)' },
+      from: '    if (gap < 0) problems.push(',
+      to: '    if (false && gap < 0) problems.push(',
+      note: 'a schedule short of the order total is not reported, so Close Won lets it through (#507)' },
     { id: 'M-DC1', file: RDC, expect: ['DC1', 'DC2', 'DC3'],
       from: '        concession.OrderLineID = input.OrderLineID;\n        concession.DeliveryForm = \'Price\';',
       to: '        concession.OrderLineID = input.OrderLineID;\n        concession.DeliveryForm = \'Price\';\n        return refused(\'mutant refused\');',
@@ -1004,8 +1004,8 @@ const MUTATIONS = [
       to: '    if (false && existing.Results.length > 0) {\n        return { Success: true, ContractID: input.ContractID };\n    }',
       note: 're-closing a won deal inserts a duplicate ContractOrder link instead of reusing the existing one' },
     { id: 'M-AC25', file: AWS, expect: ['AC25'],
-      from: '        const parties = await this.dealParties(input.DealID, provider, contextUser);\n        if (!parties.Found) {',
-      to: '        const parties = await this.dealParties(input.DealID, provider, contextUser);\n        if (false && !parties.Found) {',
+      from: '        const parties = preflight.Parties;\n        if (!parties.Found) {',
+      to: '        const parties = preflight.Parties;\n        if (false && !parties.Found) {',
       note: 'LogActivity writes an activity for an unknown DealID instead of refusing (#381, #355)' }
 ];
 

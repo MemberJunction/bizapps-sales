@@ -10,24 +10,33 @@
  */
 import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, DoCheck, ElementRef, OnDestroy, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CompositeKey, Metadata, RunView } from '@memberjunction/core';
+import { CompositeKey, Metadata, RunView, type RunViewParams } from '@memberjunction/core';
 import { UserInfoEngine } from '@memberjunction/core-entities';
 import { EscapeSQLString, RegisterClassEx } from '@memberjunction/global';
 import { BaseFormPanel, BaseFormsModule, FormChromeCoordinator } from '@memberjunction/ng-base-forms';
 import { RelatedChipsComponent, type BizAppsRelatedLink } from '@mj-biz-apps/common-ng';
 import { BusinessTimeZoneEngine } from '@mj-biz-apps/common-entities';
 import {
+    DealAmountOrderTotalParams,
     DealEntity,
+    EvaluateDealAmountFreshness,
     IsDealFieldEditableWhileLocked,
-    ResolveDealAmountFreshness,
     ResolveDealLockState,
+    SalesEngineBase,
 } from '@mj-biz-apps/sales-entities';
 import { MJS_ENTITIES, MJS_FOREIGN_ENTITIES } from '../data/entity-names';
 import { DealRelatedLinks, DealRelatedLinksKey } from './deal-related-links';
+import {
+    ContractLookupParams,
+    ContractLookupResult,
+    NoExecutedAgreementWarning,
+    type OrderAgreementWarning,
+} from './executed-agreement-warning';
 import { DealCloseDay } from './deal-close-day';
 import { IsFieldReadable } from './field-readable';
 import { WeightedAmount } from './deal-weighted-amount';
 import { FormatDealMoney, RefreshDealCurrencyCodes } from './deal-money';
+import { DealDay, MJSDayPipe } from './deal-day';
 import { SalesSettings } from '../data/sales-settings';
 
 
@@ -93,7 +102,7 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
     selector: 'mjs-deal-hero-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, RelatedChipsComponent],
+    imports: [CommonModule, BaseFormsModule, RelatedChipsComponent, MJSDayPipe],
     template: `
         <div class="mjs-deal-hero" [class.mjs-deal-hero--collapsed]="Collapsed">
             <div class="mjs-deal-hero__identity">
@@ -127,6 +136,22 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
                             <span class="mjs-deal-hero__chip" data-tone="warning">
                                 <i class="fa-solid fa-lock"></i> Closed
                             </span>
+                        }
+                        <!-- A won deal whose contract has no file marked as its executed agreement
+                             (golive #490). The same rule the order header warns with; the button opens
+                             the contract, where the agreement is uploaded and marked. Warn only. -->
+                        @if (AgreementWarning; as warning) {
+                            <span class="mjs-deal-hero__chip" data-tone="warning" [title]="warning.Detail"
+                                  data-testid="deal-hero-no-agreement">
+                                <i class="fa-solid fa-file-circle-exclamation" aria-hidden="true"></i> {{ warning.Label }}
+                            </span>
+                            @if (AgreementContractID) {
+                                <button type="button" class="mjs-deal-hero__chip-action" [title]="warning.Detail"
+                                        data-testid="deal-hero-open-contract"
+                                        (click)="OpenAgreementContract($event)">
+                                    Open contract
+                                </button>
+                            }
                         }
                     </div>
                 </div>
@@ -270,7 +295,7 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
                         <span class="mjs-deal-hero__stat-label">Next step</span>
                         <span class="mjs-deal-hero__next-val">{{ Record.NextStep }}</span>
                         @if (Record.NextStepDate) {
-                            <span class="mjs-deal-hero__next-when">{{ Record.NextStepDate | date: 'd MMM y' : 'UTC' }}</span>
+                            <span class="mjs-deal-hero__next-when">{{ Record.NextStepDate | mjsDay }}</span>
                         }
                     </div>
                 }
@@ -290,7 +315,7 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
             background: var(--mj-bg-surface-card);
             border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-xl, 16px);
-            box-shadow: var(--mj-shadow-md, 0 4px 16px rgba(0, 0, 0, .08));
+            box-shadow: var(--mj-shadow-md);
             position: relative; overflow: hidden;
             container-type: inline-size; container-name: mjs-deal-hero;
             /* NEVER SHRINKS, AND SITS ABOVE SIBLING PANELS (#287, #397). MJ's slot host and this
@@ -303,13 +328,13 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
         }
         .mjs-deal-hero::before {
             content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3.5px;
-            background: linear-gradient(90deg, #38bdf8 0%, #6366f1 50%, #10b981 100%);
+            background: linear-gradient(90deg, var(--mj-status-info) 0%, var(--mj-brand-accent) 50%, var(--mj-status-success) 100%);
         }
         .mjs-deal-hero__identity { display: flex; align-items: center; gap: var(--mj-space-4); min-width: 0; }
         .mjs-deal-hero__avatar {
             flex: none; width: 60px; height: 60px; border-radius: var(--mj-radius-lg, 14px);
             position: relative; display: flex; align-items: center; justify-content: center;
-            background: linear-gradient(135deg, color-mix(in srgb, var(--mj-brand-primary) 30%, var(--mj-bg-surface)) 0%, color-mix(in srgb, var(--mj-brand-accent, #6366f1) 25%, var(--mj-bg-surface)) 100%);
+            background: linear-gradient(135deg, color-mix(in srgb, var(--mj-brand-primary) 30%, var(--mj-bg-surface)) 0%, color-mix(in srgb, var(--mj-brand-accent) 25%, var(--mj-bg-surface)) 100%);
             color: var(--mj-brand-primary); font-size: 1.35rem;
             box-shadow: 0 4px 14px color-mix(in srgb, var(--mj-brand-primary) 25%, transparent);
             border: 2px solid color-mix(in srgb, var(--mj-brand-primary) 35%, transparent);
@@ -317,10 +342,10 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
         .mjs-deal-hero__presence {
             position: absolute; bottom: -2px; right: -2px; width: 13px; height: 13px;
             border-radius: 50%; border: 2.5px solid var(--mj-bg-surface-card);
-            background: var(--mj-text-muted, #94a3b8);
+            background: var(--mj-text-muted);
         }
-        .mjs-deal-hero__presence[data-tone='success'] { background: var(--mj-status-success, #10b981); }
-        .mjs-deal-hero__presence[data-tone='warning'] { background: var(--mj-status-warning, #f59e0b); }
+        .mjs-deal-hero__presence[data-tone='success'] { background: var(--mj-status-success); }
+        .mjs-deal-hero__presence[data-tone='warning'] { background: var(--mj-status-warning); }
         .mjs-deal-hero__copy { min-width: 0; flex: 1; }
         .mjs-deal-hero__title-row {
             display: flex; align-items: center; flex-wrap: wrap;
@@ -329,6 +354,7 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
         .mjs-deal-hero__name {
             margin: 0; font-size: var(--mj-text-lg, 18px); font-weight: 800;
             letter-spacing: -.02em; line-height: 1.25; color: var(--mj-text-primary);
+            overflow-wrap: anywhere;
         }
         .mjs-deal-hero__aka { margin-top: 2px; font-size: var(--mj-text-xs); color: var(--mj-text-muted); }
         .mjs-deal-hero__badges {
@@ -359,6 +385,11 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
             background: var(--mj-status-warning-bg); color: var(--mj-status-warning-text);
             border-color: var(--mj-status-warning);
         }
+        .mjs-deal-hero__chip-action {
+            border: 0; padding: 2px 4px; background: transparent; color: var(--mj-text-link);
+            cursor: pointer; font: inherit; font-size: var(--mj-text-xs); font-weight: 650;
+        }
+        .mjs-deal-hero__chip-action:hover { text-decoration: underline; }
         /* The chip row brings its own styling — design tokens, its own class prefix — so the hero
            only places it. 'display: contents' rather than a margin because the hero is a COLUMN FLEX
            WITH A GAP: a host box that renders nothing still takes a gap, so every open deal (no
@@ -369,11 +400,11 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
             display: inline-flex; align-items: center; justify-content: center;
             flex: none; width: 32px; height: 32px; margin-left: auto; padding: 0;
             border: 1px solid var(--mj-border-default); border-radius: var(--mj-radius-md, 8px);
-            background: var(--mj-bg-surface-sunken, rgba(255,255,255,.04));
+            background: var(--mj-bg-surface-sunken);
             color: var(--mj-text-secondary); cursor: pointer; font-size: 12px;
         }
         .mjs-deal-hero__toggle:hover {
-            background: var(--mj-bg-surface-hover, rgba(255,255,255,.08));
+            background: var(--mj-bg-surface-hover);
             color: var(--mj-text-primary); border-color: var(--mj-brand-primary);
         }
         .mjs-deal-hero__summary {
@@ -402,7 +433,7 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md);
         }
-        .mjs-deal-hero__next-val { font-weight: 700; font-size: 15px; }
+        .mjs-deal-hero__next-val { font-weight: 700; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
         .mjs-deal-hero__next-when { color: var(--mj-text-muted); font-size: var(--mj-text-sm); }
         .mjs-deal-hero__edit {
             display: flex; flex-direction: column; gap: var(--mj-space-3);
@@ -443,6 +474,11 @@ function money(n: number | null | undefined, currencyID: string | null | undefin
         @media (max-width: 1024px) {
             .mjs-deal-hero__identity { align-items: flex-start; flex-wrap: wrap; }
             .mjs-deal-hero__summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 600px) {
+            .mjs-deal-hero { padding: 14px 16px; gap: var(--mj-space-3); }
+            .mjs-deal-hero__avatar { width: 44px; height: 44px; font-size: 1.05rem; }
+            .mjs-deal-hero__name { font-size: 1rem; }
         }
     `],
 })
@@ -489,6 +525,12 @@ export class MJSDealHeroPanel extends BaseFormPanel<DealEntity> implements After
     }
     public LockNotice: string | null = null;
     public StaleAmountNotice: string | null = null;
+    /** "No executed agreement" on a won deal whose contract awaits it (golive #490); null otherwise. */
+    public AgreementWarning: OrderAgreementWarning | null = null;
+    /** The contract the warning is about, which its button opens. */
+    public AgreementContractID: string | null = null;
+    /** Guards against a slower contract read for a previous record landing after the form moved on. */
+    private agreementGeneration = 0;
     /** The `HidePipelines` setting, read in `ngOnInit`. */
     public HidePipelines = false;
 
@@ -703,9 +745,7 @@ export class MJSDealHeroPanel extends BaseFormPanel<DealEntity> implements After
     public get CloseStatValue(): string {
         const when = this.IsClosed ? DealCloseDay(this.Record) : this.Record?.ExpectedCloseDate;
         if (!when) return '—';
-        return new Date(when).toLocaleDateString(undefined, {
-            day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-        });
+        return DealDay(when) || '—';
     }
 
     /**
@@ -768,6 +808,9 @@ export class MJSDealHeroPanel extends BaseFormPanel<DealEntity> implements After
     public OpenOwner(event: MouseEvent): void {
         this.open(event, MJS_FOREIGN_ENTITIES.Employee, this.Record?.OwnerEmployeeID);
     }
+    public OpenAgreementContract(event: MouseEvent): void {
+        this.open(event, MJS_FOREIGN_ENTITIES.Contract, this.AgreementContractID);
+    }
 
     private open(event: MouseEvent, entity: string, id: string | null | undefined): void {
         if (!id) return;
@@ -781,11 +824,93 @@ export class MJSDealHeroPanel extends BaseFormPanel<DealEntity> implements After
     }
 
     private async refreshNotices(): Promise<void> {
-        await RefreshDealCurrencyCodes();
+        await Promise.all([
+            RefreshDealCurrencyCodes(),
+            SalesEngineBase.Instance.EnsurePropertyLoaded('_DealStatusTypes', undefined, this.FormComponent?.ProviderToUse),
+        ]);
         await this.resolveLock();
-        await this.resolveReversals();
-        await this.resolveStale();
+        await this.resolvePostLockNoticesBatched();
         this.cdr.detectChanges();
+    }
+
+    /**
+     * Batches the independent post-lock header reads (order reversals, contract executed-agreement
+     * check, and order-total amount freshness) into a single `RunViews` round trip instead of three
+     * sequential `RunView` calls.
+     */
+    private async resolvePostLockNoticesBatched(): Promise<void> {
+        const revGen = ++this.reversalsGeneration;
+        const agrGen = ++this.agreementGeneration;
+
+        const orderID = this.Record?.OrderID;
+        const deal = { DealID: this.Record?.IsSaved ? this.Record.ID : null, ContractID: this.Record?.ContractID };
+        const freshnessInput = this.Record && this.AmountReadable
+            ? {
+                  IsLocked: this.IsLocked,
+                  AmountIsComputed: this.Record.AmountIsComputed,
+                  Amount: this.Record.Amount,
+                  OrderID: this.Record.OrderID,
+              }
+            : null;
+
+        const reversalParams: RunViewParams | null =
+            this.IsWon && orderID
+                ? {
+                      EntityName: MJS_FOREIGN_ENTITIES.OrderHeader,
+                      Fields: ['ID'],
+                      ExtraFilter: `ReversesOrderHeaderID = '${EscapeSQLString(String(orderID))}'`,
+                      OrderBy: '__mj_CreatedAt ASC',
+                      ResultType: 'simple',
+                  }
+                : null;
+        const agreementParams: RunViewParams | null = this.IsWon ? ContractLookupParams(deal) : null;
+        const staleParams: RunViewParams | null = freshnessInput ? DealAmountOrderTotalParams(freshnessInput) : null;
+
+        const batch: RunViewParams[] = [];
+        const revIdx = reversalParams ? batch.push(reversalParams) - 1 : -1;
+        const agrIdx = agreementParams ? batch.push(agreementParams) - 1 : -1;
+        const staleIdx = staleParams ? batch.push(staleParams) - 1 : -1;
+
+        let results: Awaited<ReturnType<RunView['RunViews']>> = [];
+        if (batch.length > 0) {
+            try {
+                results = await RunView.FromMetadataProvider(this.FormComponent?.ProviderToUse ?? Metadata.Provider).RunViews(batch);
+            } catch {
+                results = [];
+            }
+        }
+
+        if (revGen === this.reversalsGeneration) {
+            const revRes = revIdx >= 0 ? results[revIdx] : undefined;
+            this.reversalOrderIDs = revRes?.Success
+                ? ((revRes.Results ?? []) as Array<{ ID: string }>).map((r) => r.ID)
+                : [];
+        }
+
+        if (agrGen === this.agreementGeneration) {
+            const agrRes = agrIdx >= 0 ? results[agrIdx] : undefined;
+            if (agreementParams && agrRes) {
+                const found = ContractLookupResult(agrRes);
+                const warning = NoExecutedAgreementWarning({ ...deal, DealIsWon: true, ...found }, 'deal');
+                this.AgreementWarning = warning;
+                this.AgreementContractID = warning ? (found.Contract?.ID ?? null) : null;
+            } else {
+                this.AgreementWarning = null;
+                this.AgreementContractID = null;
+            }
+        }
+
+        if (freshnessInput && staleIdx >= 0) {
+            const staleRes = results[staleIdx];
+            if (staleRes?.Success) {
+                const rawTotal = ((staleRes.Results ?? [])[0] as { TotalGross?: number | string | null } | undefined)?.TotalGross;
+                this.StaleAmountNotice = EvaluateDealAmountFreshness(freshnessInput, rawTotal).Notice;
+            } else {
+                this.StaleAmountNotice = null;
+            }
+        } else {
+            this.StaleAmountNotice = null;
+        }
     }
 
     private async resolveLock(): Promise<void> {
@@ -801,52 +926,29 @@ export class MJSDealHeroPanel extends BaseFormPanel<DealEntity> implements After
     }
 
     /**
-     * The orders that reverse this deal's order, for the Reversal chips (MemberJunction/bizapps-orders#740).
-     *
-     * A REVERSE READ: the reversal holds the id (`ReversesOrderHeaderID`), the deal does not, so the
-     * chip row cannot find them from the deal row alone. Skipped before the win, when the chips are
-     * gated off anyway. A failed read — orders not installed, or the user cannot read orders — leaves
-     * no reversal chips, the same answer the chip row gives a link it cannot resolve.
+     * The "No executed agreement" warning (golive #490), through the same contract lookup and rule as
+     * the order header (`executed-agreement-warning.ts`). Read only for a saved, won deal; a deal with
+     * no contract gets no warning here, only the order does. A refused or failed read warns nothing.
      */
-    private async resolveReversals(): Promise<void> {
-        const generation = ++this.reversalsGeneration;
-        const orderID = this.Record?.OrderID;
-        let ids: string[] = [];
-        if (this.IsWon && orderID) {
+    private async resolveAgreementWarning(): Promise<void> {
+        const generation = ++this.agreementGeneration;
+        const deal = { DealID: this.Record?.IsSaved ? this.Record.ID : null, ContractID: this.Record?.ContractID };
+        const lookup = this.IsWon ? ContractLookupParams(deal) : null;
+        let warning: OrderAgreementWarning | null = null;
+        let contractID: string | null = null;
+        if (lookup) {
             try {
-                const result = await RunView.FromMetadataProvider(this.FormComponent?.ProviderToUse ?? Metadata.Provider).RunView<{ ID: string }>({
-                    EntityName: MJS_FOREIGN_ENTITIES.OrderHeader,
-                    Fields: ['ID'],
-                    ExtraFilter: `ReversesOrderHeaderID = '${EscapeSQLString(String(orderID))}'`,
-                    OrderBy: '__mj_CreatedAt ASC',
-                    ResultType: 'simple',
-                });
-                ids = result?.Success ? (result.Results ?? []).map((r) => r.ID) : [];
+                const result = await RunView.FromMetadataProvider(this.FormComponent?.ProviderToUse ?? Metadata.Provider).RunView(lookup);
+                const found = ContractLookupResult(result);
+                warning = NoExecutedAgreementWarning({ ...deal, DealIsWon: true, ...found }, 'deal');
+                contractID = found.Contract?.ID ?? null;
             } catch {
-                ids = [];
+                warning = null;
             }
         }
-        if (generation === this.reversalsGeneration) {
-            this.reversalOrderIDs = ids;
+        if (generation === this.agreementGeneration) {
+            this.AgreementWarning = warning;
+            this.AgreementContractID = warning ? contractID : null;
         }
-    }
-
-    /**
-     * Whether the cached amount still matches its order — through the SHARED rule, so this panel and the
-     * Deal form cannot disagree. See `amount-freshness.ts` for why it is no longer a timestamp test
-     * (golive#230), and note the ordering: `refreshNotices()` resolves the lock first, so `IsLocked` is
-     * settled before it is passed here and a closed deal never warns.
-     */
-    private async resolveStale(): Promise<void> {
-        this.StaleAmountNotice = null;
-        // A viewer who may not read the amount gets no notice about it either.
-        if (!this.Record || !this.AmountReadable) return;
-        const freshness = await ResolveDealAmountFreshness({
-            IsLocked: this.IsLocked,
-            AmountIsComputed: this.Record.AmountIsComputed,
-            Amount: this.Record.Amount,
-            OrderID: this.Record.OrderID,
-        });
-        this.StaleAmountNotice = freshness.Notice;
     }
 }

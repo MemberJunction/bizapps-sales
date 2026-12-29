@@ -72,16 +72,20 @@ import {
     DealFieldsEditableWhileLocked,
     DealFieldLabel,
     DealEntity,
+    DEAL_ORDER_PRICED_FIELDS,
+    DealOrderPricedEditRefusal,
     JoinLabels,
+    SalesEngineBase,
     type mjBizAppsSalesDealStageEventEntity,
 } from '@mj-biz-apps/sales-entities';
 
 import { SALES_SCHEMA, getNextDealNumber } from './SequenceService.js';
 import { FindUnansweredSubscriptionLines } from './subscription-choice.js';
-import { KeptOnDealNote, SendDealScheduleToOrder, StatusIsWon } from './deal-schedule-to-order.js';
 import { OrdersIsInstalled } from './orders-availability.js';
 import { CheckTeamGraphRoleRules } from './team-role-rules.js';
 import { VetoReader } from './veto-reader.js';
+import { RunWhileDeletingDealOrder } from './deal-delete-scope.js';
+import { PipelineDefaultTermMonths, PlanCommercialDefaults } from './deal-commercial-defaults.js';
 import {
     DealDeleteRefusal,
     DeleteDealChildRows,
@@ -148,7 +152,7 @@ interface PartyCheck {
     /** The Common entity the sales row extends (IsA): its ID is the party's ID. */
     ParentEntityName: string;
     ID: string;
-    Label: 'customer' | 'primary contact';
+    Label: 'customer' | 'primary contact' | 'billing contact';
 }
 
 /** Why a supplied party was refused: the sales row is missing but its parent exists, or neither does. */
@@ -190,11 +194,28 @@ interface PipelineCompanyLinkRow {
 }
 
 const STAGE_ENTITY = 'MJ_BizApps_Sales: Pipeline Stages';
+const PIPELINE_ENTITY = 'MJ_BizApps_Sales: Pipelines';
 const ORDER_HEADER_ENTITY = 'MJ_BizApps_Orders: Order Headers';
 
-/** The one column the order lookup selects for the amount cache. */
+/** The columns the order lookup selects for the amount cache. */
 interface OrderTotalRow {
     TotalGross: number | null;
+    /** Orders' recurring totals (golive #485). Absent on a host whose orders release predates them. */
+    RecurringMonthlyTotal?: number | null;
+    RecurringAnnualTotal?: number | null;
+}
+
+/** Orders' recurring totals and the deal columns each is copied to (golive #485). */
+const ORDER_RECURRING_COPIES = [
+    { Order: 'RecurringMonthlyTotal', Deal: 'MRR' },
+    { Order: 'RecurringAnnualTotal', Deal: 'ARR' },
+] as const;
+
+/** A finite number from a decimal column, or null. See the note in `refreshAmountFromOrder`. */
+function finiteOrNull(raw: unknown): number | null {
+    if (raw === null || raw === undefined) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
 }
 
 /** What the stage lookup selects for the order rule: the status it names, and the stage's own status. */
@@ -535,6 +556,12 @@ export class DealEntityServer extends DealEntity {
             return this.refuseSave(wonRefusal ?? stampRefusal);
         }
 
+        // Amount, MRR and ARR are copied from the order once the deal has products (golive #485).
+        const pricedRefusal = this.orderPricedEditRefusal();
+        if (pricedRefusal) {
+            return this.refuseSave(pricedRefusal);
+        }
+
         /**
          * THE CLOSE LOCK (L-17, master plan §7.3) — enforced HERE and nowhere else.
          *
@@ -648,8 +675,12 @@ export class DealEntityServer extends DealEntity {
         /**
          * AFTER the company check, because the company is what decides the currency, and OUTSIDE the
          * try above, because this one may not refuse a save. See {@link defaultCurrencyOnCreate}.
+         *
+         * The term and start date fill the same way (golive #486): only when empty, never on a locked
+         * deal, never refusing the save. See `deal-commercial-defaults.ts`.
          */
         await this.defaultCurrencyOnCreate();
+        await this.defaultEmptyTermAndStart();
         this.defaultCreationDateOnCreate();
 
         /**
@@ -775,9 +806,23 @@ export class DealEntityServer extends DealEntity {
          * stage writers below; the close and the reopen both save while the persisted status is open,
          * so they still refresh.
          */
+        /**
+         * ── AND ON EVERY CLOSE AND REOPEN, TYPED AMOUNT OR NOT (#643) ───────────────────────────────
+         *
+         * A typed amount (`AmountIsComputed` false, `Amount` non-null) on a deal whose lines were edited
+         * from the order form matches none of the tests above, so it closed with the typed figure and
+         * the lock then froze it. The close is the last save before that freeze, so it reads the order
+         * once. A status write (`transition`) and `Sales.CloseDeal` / `Sales.ReopenDeal`
+         * (`_declaredTransition`) are the two ways a save says it closes or reopens. This is one read per
+         * close or reopen, not polling: an ordinary save is unaffected. A header-only deal keeps its typed
+         * figure, because `refreshAmountFromOrder` leaves the columns alone when the order has no total.
+         * The status-write reopen's own save is still locked, so it does not refresh; the
+         * `Sales.ReopenDeal` save it runs does.
+         */
+        const closesOrReopens = transition !== null || this._declaredTransition !== null;
         const amountMayHaveMoved = !this._lockedAtSave && (
             (!!order && (order.Dirty || order.Lines.Dirty))
-            || (!!this.OrderID && (this.AmountIsComputed === true || this.Amount === null)));
+            || (!!this.OrderID && (this.AmountIsComputed === true || this.Amount === null || closesOrReopens)));
 
         // The stage's forecast defaults, on the same trigger as the three above. Read here, applied
         // inside the scope, for the same reason the others are: work that might not be needed should not
@@ -820,21 +865,6 @@ export class DealEntityServer extends DealEntity {
          */
         const needsStatusDefault = !this.IsSaved && !this.DealStatusTypeID;
 
-        /**
-         * A WON DEAL'S SCHEDULE EDIT REACHES ITS ORDER (bc-aidp-next-golive#290). Read here, sent inside
-         * the scope after the companion rows are written. A read that fails refuses the save: letting the
-         * edit through would leave the order on a schedule the deal no longer shows.
-         */
-        let scheduleOrderID: string | null;
-        try {
-            scheduleOrderID = await this.planScheduleSync(transition !== null);
-        } catch (err) {
-            return this.refuseSave(
-                `The deal's payment schedule could not be checked against its order, so nothing was saved. ` +
-                    `Try again. Details: ${err instanceof Error ? err.message : String(err)}`,
-            );
-        }
-
         // Staged BEFORE the save so the roster row travels in the same transaction, and so
         // `stampOwnerFromTeam()` derives the stamp from it rather than being told the answer.
         await this.seedOwnerOnCreate();
@@ -842,11 +872,11 @@ export class DealEntityServer extends DealEntity {
         const saved = this.IsSaved || this.DealNumber
             ? await this.saveWithinScope(options, {
                   stageOrder, orderBillTo, stageMove, stageDefaults, amountMayHaveMoved, assignNumber: false,
-                  needsStatusDefault, scheduleOrderID,
+                  needsStatusDefault,
               })
             : await this.saveWithinScope(options, {
                   stageOrder, orderBillTo, stageMove, stageDefaults, amountMayHaveMoved, assignNumber: true,
-                  needsStatusDefault, scheduleOrderID,
+                  needsStatusDefault,
               });
 
         // The declaration is cleared by the `finally` in `Save()` above, which covers this exit and the
@@ -1151,8 +1181,6 @@ export class DealEntityServer extends DealEntity {
             amountMayHaveMoved: boolean;
             assignNumber: boolean;
             needsStatusDefault: boolean;
-            /** The won deal's order its schedule is sent to after the save, or null. */
-            scheduleOrderID: string | null;
         },
     ): Promise<boolean> {
         if (
@@ -1164,8 +1192,7 @@ export class DealEntityServer extends DealEntity {
             !work.amountMayHaveMoved &&
             // Without this term a create that supplied its own DealNumber and touched no stage would take
             // the fast path and land NULL again -- the exact gap this closes, through the one door left open.
-            !work.needsStatusDefault &&
-            !work.scheduleOrderID
+            !work.needsStatusDefault
         ) {
             this._committed = await super.Save(options);
             return this._committed;
@@ -1241,25 +1268,6 @@ export class DealEntityServer extends DealEntity {
 
             if (work.stageMove) {
                 await this.appendStageEvent(work.stageMove);
-            }
-
-            // AFTER the save, which is what wrote the schedule rows the copy reads.
-            if (work.scheduleOrderID) {
-                const outcome = await SendDealScheduleToOrder(
-                    this.ID,
-                    work.scheduleOrderID,
-                    this.ProviderToUse as unknown as IMetadataProvider,
-                    this.ContextCurrentUser,
-                );
-                if (outcome.Kind === 'Hard') {
-                    await scope.Rollback();
-                    return this.reportPostSaveFailure(
-                        `This deal was not saved, because it is won and its order refused the new payment schedule: ${outcome.Message}`,
-                    );
-                }
-                if (outcome.Kind === 'Soft') {
-                    this._orderStatusWarnings.push(KeptOnDealNote(outcome.Message));
-                }
             }
 
             // LAST, because it reads a total the trigger only produced a moment ago. See the method.
@@ -1563,28 +1571,6 @@ export class DealEntityServer extends DealEntity {
         );
     }
 
-    /* ── The won deal's schedule → its order (bc-aidp-next-golive#290) ───────── */
-
-    /**
-     * The order a won deal's schedule edit must reach, or null when this save owes it nothing.
-     *
-     * Only a save that changes the `PaymentSchedule` collection on a deal that is ALREADY Won, by the
-     * persisted status row's `IsWon` flag. The closing save is not one: `Sales.CloseDeal` copies the
-     * schedule itself, before the order hears about the stage. A save that also moves the status hands
-     * off to that flow (`transitionPlanned`), and a reopened deal's edits stay on the deal.
-     *
-     * Throws when the status cannot be read; the caller refuses the save.
-     */
-    private async planScheduleSync(transitionPlanned: boolean): Promise<string | null> {
-        if (!this.IsSaved || transitionPlanned || this._closeInProgress || this._reopenInProgress) return null;
-        if (!this.OrderID || !OrdersIsInstalled()) return null;
-        if (!this.Companions.some((c) => c.Name === 'PaymentSchedule' && c.Dirty)) return null;
-        const persistedStatusID = this.GetFieldByName('DealStatusTypeID')?.OldValue as string | null | undefined;
-        if (!persistedStatusID) return null;
-        const won = await StatusIsWon(persistedStatusID, this.ProviderToUse as unknown as IMetadataProvider, this.ContextCurrentUser);
-        return won ? String(this.OrderID) : null;
-    }
-
     /* ── The stage → order status writer (S-US5 / S-US7 / S-US8, D-OS1) ─────── */
 
     /**
@@ -1675,31 +1661,48 @@ export class DealEntityServer extends DealEntity {
             }
         }
 
-        const view = this.ProviderToUse as unknown as IRunViewProvider;
-        const result = await view.RunView<{
+        let row: {
             Probability: number | null;
             ForecastCategoryTypeID: string | null;
             DealStatusTypeID: string | null;
-        }>(
-            {
-                EntityName: STAGE_ENTITY,
-                ExtraFilter: `ID = '${stageID}'`,
-                ResultType: 'simple',
-                Fields: ['Probability', 'ForecastCategoryTypeID', 'DealStatusTypeID'],
-            },
-            this.ContextCurrentUser,
-        );
-        if (!result.Success) {
-            // Not fatal, for the same reason the order-status read is not: a stage lookup that fails must
-            // not stop a rep moving a card. Recorded as a warning like anything else that did not happen.
-            this._orderStatusWarnings.push(
-                `The stage's default probability, forecast category and status were not applied, because ` +
-                `the stage could not be read (${result.ErrorMessage ?? 'unknown error'}).`,
+        } | undefined;
+        const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
+        const engine = SalesEngineBase.Instance;
+        if (await engine.EnsurePropertyLoaded('_PipelineStages', this.ContextCurrentUser, metadataProvider)) {
+            const cachedStage = engine.PipelineStageById(stageID);
+            if (cachedStage) {
+                row = {
+                    Probability: cachedStage.Probability ?? null,
+                    ForecastCategoryTypeID: cachedStage.ForecastCategoryTypeID ?? null,
+                    DealStatusTypeID: cachedStage.DealStatusTypeID ?? null,
+                };
+            }
+        } else {
+            const view = this.ProviderToUse as unknown as IRunViewProvider;
+            const result = await view.RunView<{
+                Probability: number | null;
+                ForecastCategoryTypeID: string | null;
+                DealStatusTypeID: string | null;
+            }>(
+                {
+                    EntityName: STAGE_ENTITY,
+                    ExtraFilter: `ID = '${stageID}'`,
+                    ResultType: 'simple',
+                    Fields: ['Probability', 'ForecastCategoryTypeID', 'DealStatusTypeID'],
+                },
+                this.ContextCurrentUser,
             );
-            return null;
+            if (!result.Success) {
+                // Not fatal, for the same reason the order-status read is not: a stage lookup that fails must
+                // not stop a rep moving a card. Recorded as a warning like anything else that did not happen.
+                this._orderStatusWarnings.push(
+                    `The stage's default probability, forecast category and status were not applied, because ` +
+                    `the stage could not be read (${result.ErrorMessage ?? 'unknown error'}).`,
+                );
+                return null;
+            }
+            row = (result.Results ?? [])[0];
         }
-
-        const row = (result.Results ?? [])[0];
         if (!row) {
             return null;
         }
@@ -1730,19 +1733,34 @@ export class DealEntityServer extends DealEntity {
         const stageStatusID = row.DealStatusTypeID ?? null;
         let derivableStatusID: string | null = null;
         if (stageStatusID && GUID_SHAPE.test(stageStatusID)) {
-            const status = await view.RunView<{ LocksDeal: boolean }>(
-                {
-                    EntityName: DEAL_STATUS_ENTITY,
-                    ExtraFilter: `ID = '${stageStatusID}'`,
-                    ResultType: 'simple',
-                    Fields: ['LocksDeal'],
-                },
-                this.ContextCurrentUser,
-            );
-            const flags = (status.Results ?? [])[0];
+            let statusReadOk = false;
+            let statusLocks = true;
+            if (await engine.EnsurePropertyLoaded('_DealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
+                const cachedStatus = engine.DealStatusTypeById(stageStatusID);
+                if (cachedStatus) {
+                    statusReadOk = true;
+                    statusLocks = cachedStatus.LocksDeal === true;
+                }
+            } else {
+                const view = this.ProviderToUse as unknown as IRunViewProvider;
+                const status = await view.RunView<{ LocksDeal: boolean }>(
+                    {
+                        EntityName: DEAL_STATUS_ENTITY,
+                        ExtraFilter: `ID = '${stageStatusID}'`,
+                        ResultType: 'simple',
+                        Fields: ['LocksDeal'],
+                    },
+                    this.ContextCurrentUser,
+                );
+                const flags = (status.Results ?? [])[0];
+                if (status.Success && flags) {
+                    statusReadOk = true;
+                    statusLocks = flags.LocksDeal === true;
+                }
+            }
             // Unreadable is treated as "do not derive". Failing closed here costs a rep one dropdown; the
             // other direction closes deals nobody asked to close.
-            if (status.Success && flags && flags.LocksDeal !== true) {
+            if (statusReadOk && !statusLocks) {
                 derivableStatusID = stageStatusID;
             } else if (!(await this.closesIntoLockingStage())) {
                 /**
@@ -1924,6 +1942,12 @@ export class DealEntityServer extends DealEntity {
      * closed. Returning null preserves exactly today's behaviour for that case and nothing more.
      */
     private async defaultOpeningStatusID(): Promise<string | null> {
+        const engine = SalesEngineBase.Instance;
+        const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
+        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
+            const match = engine.OpenDealStatusTypes.find((s) => !s.LocksDeal);
+            return match ? String(match.ID) : null;
+        }
         const view = this.ProviderToUse as unknown as IRunViewProvider;
         const result = await view.RunView<{ ID: string }>(
             {
@@ -1973,27 +1997,39 @@ export class DealEntityServer extends DealEntity {
          * `provisionEmbeddedOrder()`, and cleared at the top of every `Save()`.
          */
 
-        const view = this.ProviderToUse as unknown as IRunViewProvider;
-        const result = await view.RunView<StageOrderStatusRow>(
-            {
-                EntityName: STAGE_ENTITY,
-                ExtraFilter: `ID = '${stageID}'`,
-                ResultType: 'simple',
-                Fields: ['OrderStatusOnEntry', 'DealStatusTypeID'],
-            },
-            this.ContextCurrentUser,
-        );
-        if (!result.Success) {
-            // Not fatal, and deliberately so: a stage lookup that fails must not stop a rep moving a
-            // card. It is recorded as a warning like any other thing that did not happen.
-            this._orderStatusWarnings.push(
-                `The order status was not updated, because the stage's order status setting could not be ` +
-                `read (${result.ErrorMessage ?? 'unknown error'}).`,
+        let row: StageOrderStatusRow | undefined;
+        const engine = SalesEngineBase.Instance;
+        const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
+        if (await engine.EnsurePropertyLoaded('_PipelineStages', this.ContextCurrentUser, metadataProvider)) {
+            const cachedStage = engine.PipelineStageById(stageID);
+            if (cachedStage) {
+                row = {
+                    OrderStatusOnEntry: cachedStage.OrderStatusOnEntry ?? null,
+                    DealStatusTypeID: cachedStage.DealStatusTypeID ?? null,
+                };
+            }
+        } else {
+            const view = this.ProviderToUse as unknown as IRunViewProvider;
+            const result = await view.RunView<StageOrderStatusRow>(
+                {
+                    EntityName: STAGE_ENTITY,
+                    ExtraFilter: `ID = '${stageID}'`,
+                    ResultType: 'simple',
+                    Fields: ['OrderStatusOnEntry', 'DealStatusTypeID'],
+                },
+                this.ContextCurrentUser,
             );
-            return null;
+            if (!result.Success) {
+                // Not fatal, and deliberately so: a stage lookup that fails must not stop a rep moving a
+                // card. It is recorded as a warning like any other thing that did not happen.
+                this._orderStatusWarnings.push(
+                    `The order status was not updated, because the stage's order status setting could not be ` +
+                    `read (${result.ErrorMessage ?? 'unknown error'}).`,
+                );
+                return null;
+            }
+            row = (result.Results ?? [])[0];
         }
-
-        const row = (result.Results ?? [])[0];
         const target = row?.OrderStatusOnEntry;
         if (!target) {
             return null;   // this stage says nothing about the order. The common case.
@@ -2550,7 +2586,7 @@ export class DealEntityServer extends DealEntity {
                 EntityName: ORDER_HEADER_ENTITY,
                 ExtraFilter: `ID = '${this.OrderID}'`,
                 ResultType: 'simple',
-                Fields: ['TotalGross'],
+                Fields: ['TotalGross', ...this.orderRecurringFields()],
             },
             this.ContextCurrentUser,
         );
@@ -2577,11 +2613,12 @@ export class DealEntityServer extends DealEntity {
          * So the rule is the one a money cache should have had from the start: cache a finite number, or
          * do not touch the columns.
          */
-        const raw = (result.Results ?? [])[0]?.TotalGross;
-        const total = raw === null || raw === undefined ? null : Number(raw);
-        if (total === null || !Number.isFinite(total)) {
+        const row = (result.Results ?? [])[0];
+        const total = finiteOrNull(row?.TotalGross);
+        if (total === null) {
             return;   // no usable answer — see the note above; this still guards the mid-transaction read
         }
+        const recurring = this.recurringCopies(row);
 
         /**
          * ── "NO PRICED LINES" IS NOT REACHABLE ON THIS SCHEMA, AND THE COMMENT ABOVE OVERCLAIMED ───────
@@ -2611,7 +2648,11 @@ export class DealEntityServer extends DealEntity {
          * a reader holding the order can recompute this and compare without a second table.
          */
         const hash = createHash('sha256').update(`${this.OrderID}|${total}`).digest('hex');
-        if (Number(this.Amount) === Number(total) && this.AmountSourceHash === hash && this.AmountIsComputed) {
+        const recurringCurrent = recurring.every((c) => {
+            const current = this.readRecurringField(c.Deal);
+            return current !== null && Number(current) === c.Value;
+        });
+        if (Number(this.Amount) === Number(total) && this.AmountSourceHash === hash && this.AmountIsComputed && recurringCurrent) {
             return;   // already current; a no-op write would only churn the row
         }
 
@@ -2624,11 +2665,14 @@ export class DealEntityServer extends DealEntity {
                 user: unknown,
             ) => Promise<unknown>;
         };
+        // MRR and ARR travel in the same statement, as copies of orders' figures (golive #485).
+        const recurringSet = recurring.map((c) => `, ${c.Deal} = @${c.Deal}`).join('');
+        const recurringParams = Object.fromEntries(recurring.map((c) => [c.Deal, c.Value]));
         await sql.ExecuteSQL(
             `UPDATE ${SALES_SCHEMA}.Deal
-                SET Amount = @amount, AmountIsComputed = 1, AmountComputedAt = @at, AmountSourceHash = @hash
+                SET Amount = @amount, AmountIsComputed = 1, AmountComputedAt = @at, AmountSourceHash = @hash${recurringSet}
               WHERE ID = @id`,
-            { amount: total, at: now, hash, id: this.ID },
+            { amount: total, at: now, hash, id: this.ID, ...recurringParams },
             { isMutation: true, description: 'DealEntityServer: refresh Deal.Amount from OrderHeader.TotalGross' },
             this.ContextCurrentUser,
         );
@@ -2639,6 +2683,9 @@ export class DealEntityServer extends DealEntity {
         this.AmountIsComputed = true;
         this.AmountComputedAt = now;
         this.AmountSourceHash = hash;
+        for (const c of recurring) {
+            this.writeRecurringField(c.Deal, c.Value);
+        }
 
         /**
          * ── ...AND THE DIRTY FLAGS THOSE FOUR ASSIGNMENTS JUST SET ARE CLEARED ──────────────
@@ -2654,9 +2701,46 @@ export class DealEntityServer extends DealEntity {
          * legitimate to reset because the database already holds precisely what is in memory: this
          * method put it there itself, in the statement above.
          */
-        for (const name of ['Amount', 'AmountIsComputed', 'AmountComputedAt', 'AmountSourceHash']) {
+        for (const name of ['Amount', 'AmountIsComputed', 'AmountComputedAt', 'AmountSourceHash', ...recurring.map((c) => c.Deal)]) {
             this.GetFieldByName(name)?.ResetOldValue();
         }
+    }
+
+    /**
+     * Orders' recurring-total columns this host has (golive #485).
+     *
+     * Sales builds against RELEASED orders packages, and a host can run an orders release older than
+     * the one that added `RecurringMonthlyTotal` / `RecurringAnnualTotal`. Asking for a column the
+     * view lacks fails the whole read, Amount included, so each is requested only when the Order
+     * Headers entity's metadata lists it. Until orders ships them, MRR and ARR stay as typed; once it
+     * does, they are copied with no change here.
+     */
+    private orderRecurringFields(): string[] {
+        const provider = this.ProviderToUse as unknown as IMetadataProvider;
+        const fields = provider.Entities?.find((e) => e.Name === ORDER_HEADER_ENTITY)?.Fields ?? [];
+        return ORDER_RECURRING_COPIES.map((c) => c.Order).filter((name) => fields.some((f) => f.Name === name));
+    }
+
+    /**
+     * The MRR and ARR values to copy from an order row: each recurring total the row carries as a
+     * finite number. A copy, never a calculation: ARR is orders' annual figure, not twelve times MRR here.
+     */
+    private recurringCopies(row: OrderTotalRow | undefined): { Deal: 'MRR' | 'ARR'; Value: number }[] {
+        const out: { Deal: 'MRR' | 'ARR'; Value: number }[] = [];
+        for (const c of ORDER_RECURRING_COPIES) {
+            const value = finiteOrNull(row?.[c.Order]);
+            if (value !== null) out.push({ Deal: c.Deal, Value: value });
+        }
+        return out;
+    }
+
+    private readRecurringField(name: 'MRR' | 'ARR'): number | null {
+        return name === 'MRR' ? this.MRR : this.ARR;
+    }
+
+    private writeRecurringField(name: 'MRR' | 'ARR', value: number): void {
+        if (name === 'MRR') this.MRR = value;
+        else this.ARR = value;
     }
 
     /* ── The close lock (L-17, master plan §7.3) ────────────────────────────── */
@@ -2846,6 +2930,18 @@ export class DealEntityServer extends DealEntity {
             'use Expected Close Date. If this page was open while the deal was closed or reopened, ' +
             'reload it and try again. Nothing was changed.'
         );
+    }
+
+    /**
+     * Refuses a typed Amount, MRR or ARR on a deal whose saved row says its money comes from the order
+     * (golive #485). Keyed on the PERSISTED `AmountIsComputed`, the rule the deal form's
+     * `FieldEditable` reads, so a header-only deal can take a typed figure and its first products in
+     * one save; `refreshAmountFromOrder` then replaces the figure.
+     */
+    private orderPricedEditRefusal(): string | null {
+        const dirty = DEAL_ORDER_PRICED_FIELDS.filter((name) => this.GetFieldByName(name)?.Dirty === true);
+        const persisted = this.GetFieldByName('AmountIsComputed')?.OldValue as boolean | null | undefined;
+        return DealOrderPricedEditRefusal(this.IsSaved ? persisted : null, dirty, DealFieldLabel);
     }
 
     /**
@@ -3180,6 +3276,18 @@ export class DealEntityServer extends DealEntity {
         if (!GUID_SHAPE.test(statusID)) {
             return { LocksDeal: true, IsLost: false, IsWon: false, Read: false, Absent: false };
         }
+        const engine = SalesEngineBase.Instance;
+        const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
+        if (await engine.EnsurePropertyLoaded('_DealStatusTypes', this.ContextCurrentUser, metadataProvider)) {
+            const cached = engine.DealStatusTypeById(statusID);
+            return {
+                LocksDeal: cached?.LocksDeal === true,
+                IsLost: cached?.IsLost === true,
+                IsWon: cached?.IsWon === true,
+                Read: !!cached,
+                Absent: !cached,
+            };
+        }
         const provider = this.ProviderToUse as unknown as IRunViewProvider;
         const result = await provider.RunView(
             {
@@ -3251,10 +3359,13 @@ export class DealEntityServer extends DealEntity {
     /* ── Parties ────────────────────────────────────────────────────────────── */
 
     /**
-     * Refuses a customer or primary contact that this save writes and the database no longer holds.
+     * Refuses a customer, primary contact or billing contact that this save writes and the database no
+     * longer holds.
      *
      * Only a value the caller SUPPLIES is checked. One already on disk is guaranteed by
-     * `FK_Deal_SalesAccount` and `FK_Deal_PrimaryContact`, so reading it again proves nothing. A
+     * `FK_Deal_SalesAccount`, `FK_Deal_PrimaryContact` and `FK_Deal_BillingContact`, so reading it again
+     * proves nothing. The billing contact does not reach the embedded order, but a stale one still fails
+     * on its own foreign key as a SQL error rather than by name. A
      * supplied value can name a row that does not exist in two measured ways: it was picked from a list
      * read before a data reload re-keyed the customers, or the inline-create slide-in reported an id
      * other than the one it wrote (`DECISIONS-NEEDED.md` DN-19, the "INTERMITTENT" entry).
@@ -3339,7 +3450,7 @@ export class DealEntityServer extends DealEntity {
             return c.Label === 'customer'
                 ? 'The selected customer is not set up as a sales customer. Add the organization as a ' +
                       'sales account first, or pick another customer.'
-                : 'The selected primary contact is not set up as a sales contact. Add the person as a ' +
+                : `The selected ${c.Label} is not set up as a sales contact. Add the person as a ` +
                       'sales contact first, or pick another contact.';
         });
         return `Nothing was saved. ${sentences.join(' ')}`;
@@ -3361,6 +3472,14 @@ export class DealEntityServer extends DealEntity {
                 ParentEntityName: PERSON_ENTITY,
                 ID: this.PrimaryContactID,
                 Label: 'primary contact',
+            });
+        }
+        if (this.BillingContactID && this.callerSuppliedValue('BillingContactID', this.BillingContactID)) {
+            checks.push({
+                EntityName: SALES_CONTACT_ENTITY,
+                ParentEntityName: PERSON_ENTITY,
+                ID: this.BillingContactID,
+                Label: 'billing contact',
             });
         }
         return checks;
@@ -3401,6 +3520,17 @@ export class DealEntityServer extends DealEntity {
             return 'The company on this deal is not a valid ID.';
         }
 
+        const engine = SalesEngineBase.Instance;
+        const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
+        if (await engine.EnsurePropertyLoaded('_PipelineCompanies', this.ContextCurrentUser, metadataProvider)) {
+            const linked = engine
+                .PipelineCompaniesForPipeline(pipelineID, true)
+                .some((r) => UUIDsEqual(r.CompanyID, companyID));
+            if (!linked) {
+                return 'the pipeline on this deal is not available to its company. Pick a pipeline linked to the company, or link the company to the pipeline.';
+            }
+            return null;
+        }
         const viewProvider = this.ProviderToUse as unknown as IRunViewProvider;
         const result = await viewProvider.RunView<PipelineCompanyLinkRow>(
             {
@@ -3470,21 +3600,34 @@ export class DealEntityServer extends DealEntity {
             return 'The pipeline on this deal is not a valid ID.';
         }
 
-        const viewProvider = this.ProviderToUse as unknown as IRunViewProvider;
-        const result = await viewProvider.RunView<StagePipelineRow>(
-            {
-                EntityName: STAGE_ENTITY,
-                ExtraFilter: `ID = '${stageID}'`,
-                ResultType: 'simple',
-                Fields: ['Name', 'PipelineID', 'Pipeline'],
-            },
-            this.ContextCurrentUser,
-        );
-        if (!result.Success) {
-            throw new Error(`The stage's pipeline could not be read: ${result.ErrorMessage}`);
+        let stage: StagePipelineRow | undefined;
+        const engine = SalesEngineBase.Instance;
+        const metadataProvider = this.ProviderToUse as unknown as IMetadataProvider;
+        if (await engine.EnsurePropertyLoaded('_PipelineStages', this.ContextCurrentUser, metadataProvider)) {
+            const cachedStage = engine.PipelineStageById(stageID);
+            if (cachedStage) {
+                stage = {
+                    Name: cachedStage.Name ?? null,
+                    PipelineID: cachedStage.PipelineID ?? null,
+                    Pipeline: cachedStage.Pipeline ?? engine.PipelineById(cachedStage.PipelineID)?.Name ?? null,
+                };
+            }
+        } else {
+            const viewProvider = this.ProviderToUse as unknown as IRunViewProvider;
+            const result = await viewProvider.RunView<StagePipelineRow>(
+                {
+                    EntityName: STAGE_ENTITY,
+                    ExtraFilter: `ID = '${stageID}'`,
+                    ResultType: 'simple',
+                    Fields: ['Name', 'PipelineID', 'Pipeline'],
+                },
+                this.ContextCurrentUser,
+            );
+            if (!result.Success) {
+                throw new Error(`The stage's pipeline could not be read: ${result.ErrorMessage}`);
+            }
+            stage = (result.Results ?? [])[0];
         }
-
-        const stage = (result.Results ?? [])[0];
         if (!stage) {
             return `The stage on this deal could not be read, so it cannot be checked against the pipeline.`;
         }
@@ -3689,9 +3832,9 @@ export class DealEntityServer extends DealEntity {
      *
      * ── THE THREE THINGS IT WILL NOT DO ────────────────────────────────────────────────────────
      *
-     * 1. NOT ON UPDATE. `IsSaved` returns early: a default belongs to birth. A saved deal whose
-     *    currency is null is one somebody cleared, and re-filling it behind them is a write nobody
-     *    asked for -- the same reasoning `seedOwnerOnCreate` states for the owner.
+     * 1. NOT ON A LOCKED DEAL. A closed deal is the record of what was agreed. Until golive #486 this
+     *    ran only at create; older and migrated deals then kept no currency, so it now fills an empty
+     *    currency on every save of an open deal.
      * 2. NOT OVER A CALLER'S CHOICE. A supplied `CurrencyID` is left exactly as it is.
      * 3. NEVER REFUSES THE SAVE. Every failure path returns and leaves the field null, which is the
      *    state this method found. It sits outside the stamp try/catch for that reason: a *stamp* that
@@ -3701,8 +3844,9 @@ export class DealEntityServer extends DealEntity {
      * Absence of accounting is therefore ordinary, not exceptional: a host without it creates deals
      * with no currency exactly as it did before this existed.
      */
+    // Named for where it started; since golive #486 it also fills an empty currency on update.
     private async defaultCurrencyOnCreate(): Promise<void> {
-        if (this.IsSaved || this.CurrencyID) {
+        if (this._lockedAtSave || this.CurrencyID) {
             return;
         }
         if (!this.CompanyID) {
@@ -3714,6 +3858,41 @@ export class DealEntityServer extends DealEntity {
         if (currencyID) {
             this.CurrencyID = currencyID;
         }
+    }
+
+    /**
+     * Fills an empty `TermMonths` from the pipeline's Close Won Policy and an empty `StartDate` from
+     * `ExpectedCloseDate` (golive #486). Never on a locked deal, never over a value, never refusing the
+     * save: a pipeline that cannot be read leaves the term empty.
+     */
+    private async defaultEmptyTermAndStart(): Promise<void> {
+        if (this._lockedAtSave) {
+            return;
+        }
+        const pipelineTerm = this.TermMonths == null ? await this.pipelineDefaultTermMonths() : null;
+        const plan = PlanCommercialDefaults(
+            { TermMonths: this.TermMonths, StartDate: this.StartDate, ExpectedCloseDate: this.ExpectedCloseDate },
+            pipelineTerm,
+        );
+        if (plan.TermMonths !== undefined) this.TermMonths = plan.TermMonths;
+        if (plan.StartDate !== undefined) this.StartDate = plan.StartDate;
+    }
+
+    /** The deal's pipeline's Close Won Policy `TermMonths`, or null when there is none to read. */
+    private async pipelineDefaultTermMonths(): Promise<number | null> {
+        if (!this.PipelineID || !GUID_SHAPE.test(this.PipelineID)) {
+            return null;
+        }
+        const result = await (this.ProviderToUse as unknown as IRunViewProvider).RunView<{ CloseWonPolicy: string | null }>(
+            {
+                EntityName: PIPELINE_ENTITY,
+                ExtraFilter: `ID='${this.PipelineID}'`,
+                ResultType: 'simple',
+                Fields: ['CloseWonPolicy'],
+            },
+            this.ContextCurrentUser,
+        );
+        return result.Success ? PipelineDefaultTermMonths((result.Results ?? [])[0]?.CloseWonPolicy) : null;
     }
 
     /**
@@ -3826,7 +4005,10 @@ export class DealEntityServer extends DealEntity {
             return; // the caller is managing the team; do not second-guess it
         }
 
-        const employeeID = this.creatorEmployeeID() ?? (await this.accountOwnerEmployeeID());
+        const employeeID =
+            (await this.renewedDealOwnerEmployeeID()) ??
+            this.creatorEmployeeID() ??
+            (await this.accountOwnerEmployeeID());
         if (!employeeID) {
             return; // nothing to default to — an unowned deal is the honest outcome
         }
@@ -3856,6 +4038,34 @@ export class DealEntityServer extends DealEntity {
                 }`,
             );
         }
+    }
+
+    /**
+     * When a new deal renews an existing contract (`RenewsContractID`), look up the owner of the
+     * original deal that produced that contract so the renewal starts with the original owner (#598).
+     * Fail-open like `accountOwnerEmployeeID`: a malformed ID or failed read falls through cleanly.
+     */
+    private async renewedDealOwnerEmployeeID(): Promise<string | null> {
+        const contractID = this.RenewsContractID;
+        if (!contractID || !/^[0-9a-fA-F-]{36}$/.test(contractID)) {
+            return null;
+        }
+        const provider = this.ProviderToUse as unknown as IRunViewProvider;
+        const result = await provider.RunView<{ OwnerEmployeeID: string | null }>(
+            {
+                EntityName: 'MJ_BizApps_Sales: Deals',
+                ExtraFilter: `ContractID='${contractID}' AND OwnerEmployeeID IS NOT NULL`,
+                OrderBy: 'ActualCloseDate DESC, __mj_CreatedAt DESC',
+                MaxRows: 1,
+                ResultType: 'simple',
+                Fields: ['OwnerEmployeeID'],
+            },
+            this.ContextCurrentUser,
+        );
+        if (!result.Success) {
+            return null;
+        }
+        return (result.Results ?? [])[0]?.OwnerEmployeeID ?? null;
     }
 
     /** The owner of the account this deal is for, or null when there is no account or no owner. */
@@ -3980,6 +4190,11 @@ export class DealEntityServer extends DealEntity {
      * Loaded as the system user, so orders' delete of the order's lines, charges and schedule runs as
      * that user too. The caller's right to delete this deal was already checked; giving the Sales roles
      * delete on the order entities instead would let them delete rows of a booked order directly.
+     *
+     * Run inside `RunWhileDeletingDealOrder`, so `DealLockOrderLineVeto` answers this order's line
+     * deletes without reading the deal. The deal row is already deleted in this transaction, and on
+     * an orders release that passes no provider the veto's read would run on another connection and
+     * wait on that row until the request timed out (a 504 in production, and no delete).
      */
     private async deleteEmbeddedOrder(orderID: string): Promise<string | null> {
         const provider = this.ProviderToUse as unknown as IMetadataProvider;
@@ -3987,7 +4202,7 @@ export class DealEntityServer extends DealEntity {
         if (!(await order.Load(orderID))) {
             return `order ${orderID} could not be read`;
         }
-        if (await order.Delete()) {
+        if (await RunWhileDeletingDealOrder(orderID, () => order.Delete())) {
             return null;
         }
         return order.LatestResult?.CompleteMessage || order.LatestResult?.Message || 'the order refused the delete';
