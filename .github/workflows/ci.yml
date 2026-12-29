@@ -118,6 +118,15 @@ jobs:
         run: pnpm run test:token-gate
 
       # ===================================================================================
+      # GATE 1d - PostgreSQL folds unquoted schema names to lowercase (__mj_bizappssales,
+      # __mj_bizappstasks, etc.). Double-quoting mixed-case schema identifiers or comparing
+      # catalog columns like table_schema/nspname against mixed-case strings fails or silently
+      # skips on PostgreSQL (bizapps-sales#647).
+      # ===================================================================================
+      - name: PostgreSQL schema-case gate (no quoted mixed-case schemas or catalog guards)
+        run: pnpm run test:pg-schema-case-gate
+
+      # ===================================================================================
       # GATE 2 — the two pure-function gates, which were NOT in CI until now.
       #
       # `test:discount-gate` has existed and been described as a gate since the DealLine retirement, and

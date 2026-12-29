@@ -2,6 +2,7 @@ import { BaseEntity, EntitySaveOptions, EntityDeleteOptions, CompositeKey, Valid
 import { RegisterClass } from "@memberjunction/global";
 export * from '../schemas/__mj_BizAppsSales.js';
 import type {
+  mjBizAppsSalesAccountDocumentTypeEntityType,
   mjBizAppsSalesAccountTypeEntityType,
   mjBizAppsSalesBuyingRoleTypeEntityType,
   mjBizAppsSalesDealContactRoleEntityType,
@@ -23,9 +24,143 @@ import type {
   mjBizAppsSalesPipelineCompanyEntityType,
   mjBizAppsSalesPipelineStageEntityType,
   mjBizAppsSalesPipelineEntityType,
+  mjBizAppsSalesSalesAccountDocumentEntityType,
   mjBizAppsSalesSalesAccountEntityType,
   mjBizAppsSalesSalesContactEntityType
 } from '../schemas/__mj_BizAppsSales.js';
+
+/**
+ * MJ_BizApps_Sales: Account Document Types - strongly typed entity sub-class
+ * * Schema: __mj_BizAppsSales
+ * * Base Table: AccountDocumentType
+ * * Base View: vwAccountDocumentTypes
+ * * @description Lookup taxonomy for living account-level documents (Account Plan, Account Dossier, Strawman). Managed via metadata rather than hardcoded enum checks.
+ * * Primary Key: ID
+ * @extends {BaseEntity}
+ * @class
+ * @public
+ */
+@RegisterClass(BaseEntity, 'MJ_BizApps_Sales: Account Document Types')
+export class mjBizAppsSalesAccountDocumentTypeEntity extends BaseEntity<mjBizAppsSalesAccountDocumentTypeEntityType> {
+    /**
+    * Loads the MJ_BizApps_Sales: Account Document Types record from the database
+    * @param ID: string - primary key value to load the MJ_BizApps_Sales: Account Document Types record.
+    * @param EntityRelationshipsToLoad - (optional) the relationships to load
+    * @returns {Promise<boolean>} - true if successful, false otherwise
+    * @public
+    * @async
+    * @memberof mjBizAppsSalesAccountDocumentTypeEntity
+    * @method
+    * @override
+    */
+    public async Load(ID: string, EntityRelationshipsToLoad?: string[]) : Promise<boolean> {
+        const compositeKey: CompositeKey = new CompositeKey();
+        compositeKey.KeyValuePairs.push({ FieldName: 'ID', Value: ID });
+        return await super.InnerLoad(compositeKey, EntityRelationshipsToLoad);
+    }
+
+    /**
+    * * Field Name: ID
+    * * Display Name: ID
+    * * SQL Data Type: uniqueidentifier
+    * * Default Value: newsequentialid()
+    * * Description: Unique identifier for the account document type.
+    */
+    get ID(): string {
+        return this.Get('ID');
+    }
+    set ID(value: string) {
+        this.Set('ID', value);
+    }
+
+    /**
+    * * Field Name: Code
+    * * Display Name: Code
+    * * SQL Data Type: nvarchar(40)
+    * * Description: Short lookup code for the account document type (e.g., ACCOUNT_PLAN, ACCOUNT_DOSSIER, STRAWMAN). Code never branches on this column; callers select types by configured AccountDocumentTypeID or display metadata.
+    */
+    get Code(): string {
+        return this.Get('Code');
+    }
+    set Code(value: string) {
+        this.Set('Code', value);
+    }
+
+    /**
+    * * Field Name: Name
+    * * Display Name: Name
+    * * SQL Data Type: nvarchar(100)
+    * * Description: Human-readable display name for the account document type.
+    */
+    get Name(): string {
+        return this.Get('Name');
+    }
+    set Name(value: string) {
+        this.Set('Name', value);
+    }
+
+    /**
+    * * Field Name: Description
+    * * Display Name: Description
+    * * SQL Data Type: nvarchar(MAX)
+    * * Description: Optional description explaining the purpose and lifecycle of this account document type.
+    */
+    get Description(): string | null {
+        return this.Get('Description');
+    }
+    set Description(value: string | null) {
+        this.Set('Description', value);
+    }
+
+    /**
+    * * Field Name: DisplayRank
+    * * Display Name: Display Rank
+    * * SQL Data Type: int
+    * * Default Value: 0
+    * * Description: Sort order for rendering account document types in selectors and lists.
+    */
+    get DisplayRank(): number {
+        return this.Get('DisplayRank');
+    }
+    set DisplayRank(value: number) {
+        this.Set('DisplayRank', value);
+    }
+
+    /**
+    * * Field Name: IsActive
+    * * Display Name: Is Active
+    * * SQL Data Type: bit
+    * * Default Value: 1
+    * * Description: Whether this account document type is active and selectable for new documents.
+    */
+    get IsActive(): boolean {
+        return this.Get('IsActive');
+    }
+    set IsActive(value: boolean) {
+        this.Set('IsActive', value);
+    }
+
+    /**
+    * * Field Name: __mj_CreatedAt
+    * * Display Name: Created At
+    * * SQL Data Type: datetimeoffset
+    * * Default Value: getutcdate()
+    */
+    get __mj_CreatedAt(): Date {
+        return this.Get('__mj_CreatedAt');
+    }
+
+    /**
+    * * Field Name: __mj_UpdatedAt
+    * * Display Name: Updated At
+    * * SQL Data Type: datetimeoffset
+    * * Default Value: getutcdate()
+    */
+    get __mj_UpdatedAt(): Date {
+        return this.Get('__mj_UpdatedAt');
+    }
+}
+
 
 /**
  * MJ_BizApps_Sales: Account Types - strongly typed entity sub-class
@@ -520,7 +655,7 @@ export class mjBizAppsSalesDealContactRoleEntity extends BaseEntity<mjBizAppsSal
     * * Display Name: Deal
     * * SQL Data Type: nvarchar(500)
     */
-    get Deal(): string {
+    get Deal(): string | null {
         return this.Get('Deal');
     }
 
@@ -529,7 +664,7 @@ export class mjBizAppsSalesDealContactRoleEntity extends BaseEntity<mjBizAppsSal
     * * Display Name: Sales Contact
     * * SQL Data Type: nvarchar(753)
     */
-    get SalesContact(): string {
+    get SalesContact(): string | null {
         return this.Get('SalesContact');
     }
 
@@ -940,7 +1075,7 @@ export class mjBizAppsSalesDealDigestRecipientEntity extends BaseEntity<mjBizApp
     * * Display Name: Deal Digest Audience Type
     * * SQL Data Type: nvarchar(100)
     */
-    get DealDigestAudienceType(): string {
+    get DealDigestAudienceType(): string | null {
         return this.Get('DealDigestAudienceType');
     }
 
@@ -1096,7 +1231,7 @@ export class mjBizAppsSalesDealPaymentScheduleEntity extends BaseEntity<mjBizApp
     * * Display Name: Deal
     * * SQL Data Type: nvarchar(500)
     */
-    get Deal(): string {
+    get Deal(): string | null {
         return this.Get('Deal');
     }
 }
@@ -1727,7 +1862,7 @@ export class mjBizAppsSalesDealStageEventEntity extends BaseEntity<mjBizAppsSale
     * * Display Name: Deal
     * * SQL Data Type: nvarchar(500)
     */
-    get Deal(): string {
+    get Deal(): string | null {
         return this.Get('Deal');
     }
 
@@ -2261,7 +2396,7 @@ export class mjBizAppsSalesDealTeamMemberEntity extends BaseEntity<mjBizAppsSale
     * * Display Name: Deal
     * * SQL Data Type: nvarchar(500)
     */
-    get Deal(): string {
+    get Deal(): string | null {
         return this.Get('Deal');
     }
 
@@ -2288,7 +2423,7 @@ export class mjBizAppsSalesDealTeamMemberEntity extends BaseEntity<mjBizAppsSale
     * * Display Name: Deal Role
     * * SQL Data Type: nvarchar(200)
     */
-    get DealRole(): string {
+    get DealRole(): string | null {
         return this.Get('DealRole');
     }
 }
@@ -3322,7 +3457,7 @@ export class mjBizAppsSalesDealEntity extends BaseEntity<mjBizAppsSalesDealEntit
 
     /**
     * * Field Name: ProposalArtifactID
-    * * Display Name: Proposal Artifact ID
+    * * Display Name: Proposal Artifact
     * * SQL Data Type: uniqueidentifier
     * * Related Entity/Foreign Key: MJ: Artifacts (vwArtifacts.ID)
     * * Description: Optional foreign key referencing the MJ Docs (MJ: Artifacts) record for this Deal (Customer Proposal, Executive Deal Brief, or Mutual Action Plan).
@@ -3947,7 +4082,7 @@ export class mjBizAppsSalesForecastSnapshotEntity extends BaseEntity<mjBizAppsSa
     * * Display Name: Company
     * * SQL Data Type: nvarchar(50)
     */
-    get Company(): string {
+    get Company(): string | null {
         return this.Get('Company');
     }
 
@@ -4609,7 +4744,7 @@ export class mjBizAppsSalesPipelineCompanyEntity extends BaseEntity<mjBizAppsSal
     * * Display Name: Pipeline Name
     * * SQL Data Type: nvarchar(200)
     */
-    get Pipeline(): string {
+    get Pipeline(): string | null {
         return this.Get('Pipeline');
     }
 
@@ -4618,7 +4753,7 @@ export class mjBizAppsSalesPipelineCompanyEntity extends BaseEntity<mjBizAppsSal
     * * Display Name: Company Name
     * * SQL Data Type: nvarchar(50)
     */
-    get Company(): string {
+    get Company(): string | null {
         return this.Get('Company');
     }
 }
@@ -4926,7 +5061,7 @@ export class mjBizAppsSalesPipelineStageEntity extends BaseEntity<mjBizAppsSales
     * * Display Name: Pipeline
     * * SQL Data Type: nvarchar(200)
     */
-    get Pipeline(): string {
+    get Pipeline(): string | null {
         return this.Get('Pipeline');
     }
 
@@ -5218,6 +5353,181 @@ export class mjBizAppsSalesPipelineEntity extends BaseEntity<mjBizAppsSalesPipel
     */
     get CloseWonAssigneeRole(): string | null {
         return this.Get('CloseWonAssigneeRole');
+    }
+}
+
+
+/**
+ * MJ_BizApps_Sales: Sales Account Documents - strongly typed entity sub-class
+ * * Schema: __mj_BizAppsSales
+ * * Base Table: SalesAccountDocument
+ * * Base View: vwSalesAccountDocuments
+ * * @description Links a SalesAccount to an MJ Docs (MJ: Artifacts) document classified by AccountDocumentType. At most one active row per (SalesAccountID, AccountDocumentTypeID).
+ * * Primary Key: ID
+ * @extends {BaseEntity}
+ * @class
+ * @public
+ */
+@RegisterClass(BaseEntity, 'MJ_BizApps_Sales: Sales Account Documents')
+export class mjBizAppsSalesSalesAccountDocumentEntity extends BaseEntity<mjBizAppsSalesSalesAccountDocumentEntityType> {
+    /**
+    * Loads the MJ_BizApps_Sales: Sales Account Documents record from the database
+    * @param ID: string - primary key value to load the MJ_BizApps_Sales: Sales Account Documents record.
+    * @param EntityRelationshipsToLoad - (optional) the relationships to load
+    * @returns {Promise<boolean>} - true if successful, false otherwise
+    * @public
+    * @async
+    * @memberof mjBizAppsSalesSalesAccountDocumentEntity
+    * @method
+    * @override
+    */
+    public async Load(ID: string, EntityRelationshipsToLoad?: string[]) : Promise<boolean> {
+        const compositeKey: CompositeKey = new CompositeKey();
+        compositeKey.KeyValuePairs.push({ FieldName: 'ID', Value: ID });
+        return await super.InnerLoad(compositeKey, EntityRelationshipsToLoad);
+    }
+
+    /**
+    * * Field Name: ID
+    * * Display Name: ID
+    * * SQL Data Type: uniqueidentifier
+    * * Default Value: newsequentialid()
+    * * Description: Unique identifier for the sales account document link.
+    */
+    get ID(): string {
+        return this.Get('ID');
+    }
+    set ID(value: string) {
+        this.Set('ID', value);
+    }
+
+    /**
+    * * Field Name: SalesAccountID
+    * * Display Name: Sales Account ID
+    * * SQL Data Type: uniqueidentifier
+    * * Related Entity/Foreign Key: MJ_BizApps_Sales: Sales Accounts (vwSalesAccounts.ID)
+    * * Description: Foreign key referencing the SalesAccount this document belongs to. Record access inherits from this parent account.
+    */
+    get SalesAccountID(): string {
+        return this.Get('SalesAccountID');
+    }
+    set SalesAccountID(value: string) {
+        this.Set('SalesAccountID', value);
+    }
+
+    /**
+    * * Field Name: AccountDocumentTypeID
+    * * Display Name: Account Document Type ID
+    * * SQL Data Type: uniqueidentifier
+    * * Related Entity/Foreign Key: MJ_BizApps_Sales: Account Document Types (vwAccountDocumentTypes.ID)
+    * * Description: Foreign key referencing AccountDocumentType classifying this document.
+    */
+    get AccountDocumentTypeID(): string {
+        return this.Get('AccountDocumentTypeID');
+    }
+    set AccountDocumentTypeID(value: string) {
+        this.Set('AccountDocumentTypeID', value);
+    }
+
+    /**
+    * * Field Name: ArtifactID
+    * * Display Name: Artifact ID
+    * * SQL Data Type: uniqueidentifier
+    * * Related Entity/Foreign Key: MJ: Artifacts (vwArtifacts.ID)
+    * * Description: Foreign key referencing the backing MJ Docs (MJ: Artifacts) record.
+    */
+    get ArtifactID(): string {
+        return this.Get('ArtifactID');
+    }
+    set ArtifactID(value: string) {
+        this.Set('ArtifactID', value);
+    }
+
+    /**
+    * * Field Name: Title
+    * * Display Name: Title
+    * * SQL Data Type: nvarchar(255)
+    * * Description: Display title of the account document.
+    */
+    get Title(): string {
+        return this.Get('Title');
+    }
+    set Title(value: string) {
+        this.Set('Title', value);
+    }
+
+    /**
+    * * Field Name: IsActive
+    * * Display Name: Is Active
+    * * SQL Data Type: bit
+    * * Default Value: 1
+    * * Description: True for the single active document per (SalesAccountID, AccountDocumentTypeID); set to false when superseded.
+    */
+    get IsActive(): boolean {
+        return this.Get('IsActive');
+    }
+    set IsActive(value: boolean) {
+        this.Set('IsActive', value);
+    }
+
+    /**
+    * * Field Name: LastResearchedAt
+    * * Display Name: Last Researched At
+    * * SQL Data Type: datetimeoffset
+    * * Description: UTC timestamp when this document was last refreshed or researched.
+    */
+    get LastResearchedAt(): Date | null {
+        return this.Get('LastResearchedAt');
+    }
+    set LastResearchedAt(value: Date | null) {
+        this.Set('LastResearchedAt', value);
+    }
+
+    /**
+    * * Field Name: __mj_CreatedAt
+    * * Display Name: Created At
+    * * SQL Data Type: datetimeoffset
+    * * Default Value: getutcdate()
+    */
+    get __mj_CreatedAt(): Date {
+        return this.Get('__mj_CreatedAt');
+    }
+
+    /**
+    * * Field Name: __mj_UpdatedAt
+    * * Display Name: Updated At
+    * * SQL Data Type: datetimeoffset
+    * * Default Value: getutcdate()
+    */
+    get __mj_UpdatedAt(): Date {
+        return this.Get('__mj_UpdatedAt');
+    }
+
+    /**
+    * * Field Name: SalesAccount
+    * * Display Name: Sales Account
+    * * SQL Data Type: nvarchar(255)
+    */
+    get SalesAccount(): string | null {
+        return this.Get('SalesAccount');
+    }
+
+    /**
+    * * Field Name: AccountDocumentType
+    * * Display Name: Account Document Type
+    * * SQL Data Type: nvarchar(100)
+    */
+    get AccountDocumentType(): string | null {
+        return this.Get('AccountDocumentType');
+    }
+
+    /**
+    * * Field Name: Artifact
+    * * Display Name: Artifact
+    * * SQL Data Type: nvarchar(255)
+    */
+    get Artifact(): string | null {
+        return this.Get('Artifact');
     }
 }
 
@@ -5690,6 +6000,20 @@ export class mjBizAppsSalesSalesAccountEntity extends BaseEntity<mjBizAppsSalesS
     }
 
     /**
+    * * Field Name: LinkedCompanyID
+    * * Display Name: Linked Company
+    * * SQL Data Type: uniqueidentifier
+    * * Related Entity/Foreign Key: MJ: Companies (vwCompanies.ID)
+    * * IS-A Source: Inherited from MJ_BizApps_Common: Organizations
+    */
+    get LinkedCompanyID(): string | null {
+        return this.Get('LinkedCompanyID');
+    }
+    set LinkedCompanyID(value: string | null) {
+        this.Set('LinkedCompanyID', value);
+    }
+
+    /**
     * * Field Name: OwnerEmployee
     * * Display Name: Owner
     * * SQL Data Type: nvarchar(81)
@@ -5909,6 +6233,20 @@ export class mjBizAppsSalesSalesContactEntity extends BaseEntity<mjBizAppsSalesS
     */
     get __mj_UpdatedAt(): Date {
         return this.Get('__mj_UpdatedAt');
+    }
+
+    /**
+    * * Field Name: DossierArtifactID
+    * * Display Name: Dossier Artifact ID
+    * * SQL Data Type: uniqueidentifier
+    * * Related Entity/Foreign Key: MJ: Artifacts (vwArtifacts.ID)
+    * * Description: Optional foreign key referencing the MJ Docs (MJ: Artifacts) individual person dossier for this SalesContact.
+    */
+    get DossierArtifactID(): string | null {
+        return this.Get('DossierArtifactID');
+    }
+    set DossierArtifactID(value: string | null) {
+        this.Set('DossierArtifactID', value);
     }
 
     /**
@@ -6140,6 +6478,20 @@ export class mjBizAppsSalesSalesContactEntity extends BaseEntity<mjBizAppsSalesS
     }
 
     /**
+    * * Field Name: SupervisorPersonID
+    * * Display Name: Supervisor Person
+    * * SQL Data Type: uniqueidentifier
+    * * Related Entity/Foreign Key: MJ_BizApps_Common: People (vwPeople.ID)
+    * * IS-A Source: Inherited from MJ_BizApps_Common: People
+    */
+    get SupervisorPersonID(): string | null {
+        return this.Get('SupervisorPersonID');
+    }
+    set SupervisorPersonID(value: string | null) {
+        this.Set('SupervisorPersonID', value);
+    }
+
+    /**
     * * Field Name: OwnerEmployee
     * * Display Name: Owner
     * * SQL Data Type: nvarchar(81)
@@ -6173,6 +6525,15 @@ export class mjBizAppsSalesSalesContactEntity extends BaseEntity<mjBizAppsSalesS
     */
     get LeadSourceType(): string | null {
         return this.Get('LeadSourceType');
+    }
+
+    /**
+    * * Field Name: DossierArtifact
+    * * Display Name: Dossier Artifact
+    * * SQL Data Type: nvarchar(255)
+    */
+    get DossierArtifact(): string | null {
+        return this.Get('DossierArtifact');
     }
 
     /**
