@@ -46,6 +46,8 @@ export function stubService() {
         LoadDashboardSummary: vi.fn().mockResolvedValue(null),
         LoadWinRate: vi.fn().mockResolvedValue([]),
         LoadStageEntries: vi.fn().mockResolvedValue(new Map<string, string>()),
+        LoadProductCompanyDealIDs: vi.fn().mockResolvedValue([]),
+        LoadCompanyDealIDs: vi.fn().mockResolvedValue([]),
     };
 }
 

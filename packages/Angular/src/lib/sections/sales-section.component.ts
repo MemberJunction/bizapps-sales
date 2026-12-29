@@ -399,6 +399,7 @@ export class MJSSalesSectionComponent implements OnInit {
      * the Inspect list and All deals, which refresh together, so one pick costs one query.
      */
     private productDeals: { Key: string; IDs: Promise<string[]> } | null = null;
+    private companyDeals: { Key: string; IDs: Promise<string[]> } | null = null;
     /**
      * The shared pipeline view, read once per `Refresh()`. Both grids, and every deal list click, take a
      * copy of it instead of reading it again (bizapps-sales#261). Null when the Deals entity is not in
@@ -505,9 +506,11 @@ export class MJSSalesSectionComponent implements OnInit {
     }
 
     private filtersOf(url: SalesUrlState): DashboardFilters {
+        // Old links with `productCompanies=` fold into Company (golive #484), since the filter bar no
+        // longer has a separate Product company control to display or clear them.
         return {
-            CompanyIDs: url.Companies,
-            ProductCompanyIDs: url.ProductCompanies,
+            CompanyIDs: CleanIDs([...url.Companies, ...url.ProductCompanies]),
+            ProductCompanyIDs: [],
             OwnerEmployeeIDs: url.Owners,
             PipelineIDs: url.Pipelines,
             StageIDs: url.Stages,
@@ -671,6 +674,7 @@ export class MJSSalesSectionComponent implements OnInit {
         const token = ++this.refreshToken;
         // A refresh re-reads the deals, so a line added since the last one must change what the filter keeps.
         this.productDeals = null;
+        this.companyDeals = null;
         if (!quiet) {
             this.Loading = true;
             this.DetailLoading = true;
@@ -1049,9 +1053,15 @@ export class MJSSalesSectionComponent implements OnInit {
 
     // ── Filter bar ─────────────────────────────────────────────────────────────
 
-    /** Selling companies: the companies that own a pipeline. */
+    /**
+     * Every company, for the one Company filter (golive #484): it matches a deal's selling company, its
+     * listed companies and its lines' companies, so a company with no pipeline can still match.
+     */
     public get CompanyOptions(): FilterOption[] {
-        return SortedOptions(PipelineCompanies(this.Pipelines).map((c) => ({ ID: c.CompanyID, Name: c.CompanyName ?? 'Unnamed company' })));
+        return SortedOptions([
+            ...PipelineCompanies(this.Pipelines).map((c) => ({ ID: c.CompanyID, Name: c.CompanyName ?? 'Unnamed company' })),
+            ...this.companies.map((c) => ({ ID: c.ID, Name: c.Name })),
+        ]);
     }
 
     /** Product companies: those on any loaded deal's lines, and any already selected. */
@@ -1067,9 +1077,9 @@ export class MJSSalesSectionComponent implements OnInit {
         return SortedOptions([...named, ...selected]);
     }
 
-    /** Pipelines of the selected selling companies, or every pipeline when none is selected. */
+    /** Every pipeline, disambiguated by company when multiple companies have pipelines. */
     public get PipelineOptions(): FilterOption[] {
-        const several = PipelineCompanies(this.Pipelines).length > 1 && !this.Filters.CompanyIDs.length;
+        const several = PipelineCompanies(this.Pipelines).length > 1;
         // A pipeline shared by several companies is named alone: labelling it with one would be wrong.
         const shared = (id: string): boolean => this.Pipelines.filter((p) => HasID([id], p.ID)).length > 1;
         return PipelineOptionsFor(this.Pipelines, this.Filters.CompanyIDs)
@@ -1382,9 +1392,9 @@ export class MJSSalesSectionComponent implements OnInit {
     private async refreshInspectView(): Promise<void> {
         const token = ++this.inspectToken;
         try {
-            const productDealIDs = await this.productDealIDs();
+            const [productDealIDs, companyDealIDs] = await Promise.all([this.productDealIDs(), this.companyDealIDs()]);
             const view = this.pipelineView
-                ? await DealPipelineViewWith(this.pipelineView, this.inspectWhere(productDealIDs))
+                ? await DealPipelineViewWith(this.pipelineView, this.inspectWhere(productDealIDs, companyDealIDs))
                 : null;
             // Two clicks in quick succession: only the latest one's view is shown.
             if (token === this.inspectToken) {
@@ -1403,7 +1413,7 @@ export class MJSSalesSectionComponent implements OnInit {
      * the list holds the deals the figure counted. `idle` is worked out from stage history in the
      * browser, so it is a list of at most the open deals' IDs.
      */
-    private inspectWhere(productDealIDs: readonly string[] | null): string {
+    private inspectWhere(productDealIDs: readonly string[] | null, companyDealIDs: readonly string[] | null): string {
         const key = this.InspectFilter;
         if (key === 'idle') {
             return DealInListWhere([...this.IdleIDs]);
@@ -1415,7 +1425,11 @@ export class MJSSalesSectionComponent implements OnInit {
             return key === 'won' || key === 'closed' ? '1 = 0' : DealInListWhere(this.InspectRows.map((d) => d.ID));
         }
         return InspectCriteriaWhere(key, tables, BusinessToday(this.singleCompanyID), {
-            Window: this.Window, Filters: this.Filters, Arg: this.InspectArg, ProductDealIDs: productDealIDs,
+            Window: this.Window,
+            Filters: this.Filters,
+            Arg: this.InspectArg,
+            ProductDealIDs: productDealIDs,
+            CompanyDealIDs: companyDealIDs,
         });
     }
 
@@ -1456,6 +1470,30 @@ export class MJSSalesSectionComponent implements OnInit {
     }
 
     /**
+     * The deals the Company filter keeps (golive #484: selling company, DealCompany, or order line),
+     * or null with no company picked. Resolved via `Sales: Deal Roster` to avoid RLS-blocked subqueries.
+     */
+    private async companyDealIDs(): Promise<string[] | null> {
+        const companies = this.Filters.CompanyIDs;
+        if (!companies.length) {
+            return null;
+        }
+        const key = [...companies].sort().join(',');
+        if (this.companyDeals?.Key !== key) {
+            this.companyDeals = { Key: key, IDs: this.service.LoadCompanyDealIDs(companies) };
+        }
+        const pending = this.companyDeals;
+        try {
+            return await pending.IDs;
+        } catch (e) {
+            if (this.companyDeals === pending) {
+                this.companyDeals = null;
+            }
+            throw e;
+        }
+    }
+
+    /**
      * All deals takes the saved view's sort: open deals first (no ClosedAt), then soonest expected close
      * (bizapps-sales#371), narrowed by the filter bar's lists and never by the period
      * (bc-aidp-next-golive#453). With no list set it keeps the saved view's own filter.
@@ -1463,7 +1501,8 @@ export class MJSSalesSectionComponent implements OnInit {
     private async refreshAllDealsView(): Promise<void> {
         const token = ++this.allDealsToken;
         try {
-            const where = DealFiltersWhere(this.Filters, await this.productDealIDs()) || undefined;
+            const [productDealIDs, companyDealIDs] = await Promise.all([this.productDealIDs(), this.companyDealIDs()]);
+            const where = DealFiltersWhere(this.Filters, productDealIDs, companyDealIDs) || undefined;
             const view = this.pipelineView ? await DealPipelineViewWith(this.pipelineView, where) : null;
             // Two filter changes in quick succession: only the latest one's view is shown.
             if (token === this.allDealsToken) {

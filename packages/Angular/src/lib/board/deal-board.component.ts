@@ -243,17 +243,22 @@ export interface BoardLane {
 }
 
 /**
- * The pipelines the Board offers as tabs (bc-aidp-next-golive#351): those the section's filter bar
- * allows, in picker order. The Pipeline list when it names any; else the selling companies' pipelines;
- * else every pipeline, including those flagged out of the forecast, which the Board still shows.
+ * The pipelines the Board offers as tabs (bc-aidp-next-golive#351, golive #484): the Pipeline list
+ * when it names any, else every pipeline, in picker order (including those flagged out of the
+ * forecast, which the Board still shows).
+ *
+ * The Company filter no longer narrows pipelines: a deal on any pipeline can involve a picked company
+ * via `DealCompany` or an order line even when that company has no pipeline of its own (golive #484).
+ * `_companyIDs` stays in the signature so callers passing `(pipelines, companyIDs, pipelineIDs)` do not
+ * break across stacked/parallel PRs.
  */
 export function BoardPipelines<T extends CompanyPipeline>(
     pipelines: readonly T[],
-    companyIDs: readonly string[],
+    _companyIDs: readonly string[],
     pipelineIDs: readonly string[],
 ): T[] {
     const allowed = OrderPipelinesByCompany(pipelines).filter(
-        (p) => (!companyIDs.length || HasID(companyIDs, p.CompanyID)) && (!pipelineIDs.length || HasID(pipelineIDs, p.ID)),
+        (p) => !pipelineIDs.length || HasID(pipelineIDs, p.ID),
     );
     // A pipeline appears once per linked company; it is one tab.
     return DistinctPipelines(allowed);

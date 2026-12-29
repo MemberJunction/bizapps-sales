@@ -859,6 +859,32 @@ export class DealWorkspaceService {
     }
 
     /**
+     * Deal IDs matching the Company filter (golive #484: selling company, a DealCompany row, or an
+     * order line's company), resolved through `Sales: Deal Roster` so the grid filters on `ID IN (...)`
+     * without an ExtraFilter subquery over RLS-filtered entities (bizapps-sales#690).
+     */
+    public async LoadCompanyDealIDs(companyIDs: readonly string[]): Promise<string[]> {
+        const ids = CleanIDs([...companyIDs]);
+        if (!ids.length) {
+            throw new Error('LoadCompanyDealIDs needs at least one company ID');
+        }
+        await assertCallerCanRun('Sales: Deal Roster', 'The Company filter is not available for your roles yet (bizapps-sales#692).');
+        const result = await new RunQuery().RunQuery({
+            QueryName: 'Sales: Deal Roster',
+            CategoryPath: 'Sales',
+            Parameters: { CompanyIDs: ids },
+        });
+        if (!result?.Success) {
+            throw new Error(`Sales: Deal Roster failed for the Company filter - ${result?.ErrorMessage ?? 'unknown error'}`);
+        }
+        const rows = (result.Results ?? []) as Record<string, unknown>[];
+        if (rows.some((row) => !row['DealID'])) {
+            throw new Error('Sales: Deal Roster returned a row without DealID for the Company filter');
+        }
+        return CleanIDs(rows.map((row) => String(row['DealID'])));
+    }
+
+    /**
      * The deal roster, from the `Sales: Deal Roster` MJ Query.
      *
      * -- WHAT THIS REPLACED, AND WHY IT IS NOT JUST A RELOCATION --

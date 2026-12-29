@@ -63,14 +63,16 @@ describe('the lists', () => {
     });
 });
 
-describe('pipeline choices follow the selling companies', () => {
-    it('offer only the selected companies\' pipelines, or all with none selected', () => {
-        expect(PipelineOptionsFor(PIPELINES, ['C2']).map((p) => p.ID)).toEqual(['P3']);
+describe('pipeline choices stay available across any company pick (golive #484)', () => {
+    it('offer every distinct pipeline even when a company with no pipeline is picked', () => {
+        expect(PipelineOptionsFor(PIPELINES, ['C2']).map((p) => p.ID)).toEqual(['P1', 'P2', 'P3']);
+        expect(PipelineOptionsFor(PIPELINES, ['C-NO-PIPELINE']).map((p) => p.ID)).toEqual(['P1', 'P2', 'P3']);
         expect(PipelineOptionsFor(PIPELINES, []).map((p) => p.ID)).toEqual(['P1', 'P2', 'P3']);
     });
 
-    it('drop a selected pipeline whose company is no longer selected', () => {
-        expect(PipelinesWithinCompanies(['P1', 'P3'], PIPELINES, ['C1'])).toEqual(['P1']);
+    it('keep picked pipelines when the company filter picks a different or listed-only company', () => {
+        expect(PipelinesWithinCompanies(['P1', 'P3'], PIPELINES, ['C1'])).toEqual(['P1', 'P3']);
+        expect(PipelinesWithinCompanies(['P1', 'P3'], PIPELINES, ['C-NO-PIPELINE'])).toEqual(['P1', 'P3']);
         expect(PipelinesWithinCompanies(['P1', 'P3'], PIPELINES, [])).toEqual(['P1', 'P3']);
     });
 
@@ -81,13 +83,13 @@ describe('pipeline choices follow the selling companies', () => {
         it('is offered once, whichever companies are selected', () => {
             expect(PipelineOptionsFor(SHARED, []).map((p) => p.ID)).toEqual(['P1', 'P2', 'P3', 'P4']);
             expect(PipelineOptionsFor(SHARED, ['C1', 'C2']).map((p) => p.ID)).toEqual(['P1', 'P2', 'P3', 'P4']);
-            expect(PipelineOptionsFor(SHARED, ['C2']).map((p) => p.ID)).toEqual(['P3', 'p4']);
+            expect(PipelineOptionsFor(SHARED, ['C2']).map((p) => p.ID)).toEqual(['P1', 'P2', 'P3', 'P4']);
         });
 
-        it('stays selected while any of its companies is', () => {
+        it('stays selected regardless of the company pick', () => {
             expect(PipelinesWithinCompanies(['P4'], SHARED, ['C2'])).toEqual(['P4']);
             expect(PipelinesWithinCompanies(['P4'], SHARED, ['C1'])).toEqual(['P4']);
-            expect(PipelinesWithinCompanies(['P4'], SHARED, ['C3'])).toEqual([]);
+            expect(PipelinesWithinCompanies(['P4'], SHARED, ['C3'])).toEqual(['P4']);
         });
     });
 });
