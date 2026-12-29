@@ -60,9 +60,12 @@ import {
     InspectCriteriaWhere,
     LoadDealPipelineViewTemplate,
     RelatedRecordTarget,
+    WithDealStatusRules,
     WithoutPipelineColumn,
+    type DealStatusStyleRow,
     type InspectTables,
 } from '../pages/deal-views';
+import { SalesEngineBase } from '@mj-biz-apps/sales-entities';
 import {
     DEFAULT_SALES_URL_STATE,
     ParseSalesUrlState,
@@ -830,7 +833,7 @@ export class MJSSalesSectionComponent implements OnInit {
         this.ViewError = pipelineView.Error;
         // Without the history no deal is flagged idle; the failure is logged below rather than shown.
         this.StageEnteredOn = entries.Value ?? new Map();
-        this.pipelineView = this.HidePipelines && pipelineView.Value ? await WithoutPipelineColumn(pipelineView.Value) : pipelineView.Value;
+        this.pipelineView = await this.preparePipelineView(pipelineView.Value);
         this.cdr.detectChanges();
         await Promise.all([this.refreshInspectView(), this.refreshAllDealsView()]);
         for (const failed of [winRate.Error, pipelineView.Error, entries.Error]) {
@@ -838,6 +841,54 @@ export class MJSSalesSectionComponent implements OnInit {
                 LogError(`Sales: part of the section failed to load - ${failed}`);
             }
         }
+    }
+
+    /**
+     * Applies flag-derived `DealStatusType` styling and `HidePipelines` onto the loaded pipeline view
+     * once per refresh so both All deals and Inspect grids stay consistent without extra round trips.
+     */
+    private async preparePipelineView(
+        template: MJUserViewEntityExtended | null,
+    ): Promise<MJUserViewEntityExtended | null> {
+        if (!template) {
+            return null;
+        }
+        const statuses = this.allDealStatusStyles();
+        let view = statuses.length > 0 ? await WithDealStatusRules(template, statuses) : template;
+        if (this.HidePipelines) {
+            view = await WithoutPipelineColumn(view);
+        }
+        return view;
+    }
+
+    /**
+     * Collects every known `DealStatusType` row (active lookups plus any inactive historical rows
+     * cached in `SalesEngineBase`) so status styling is driven solely by `IsWon`/`IsLost`/`IsOpen` flags.
+     */
+    private allDealStatusStyles(): readonly DealStatusStyleRow[] {
+        const merged: DealStatusStyleRow[] = [];
+        const seen = new Set<string>();
+        const push = (row: DealStatusStyleRow): void => {
+            const label = row.Name.trim();
+            const key = label.toLowerCase();
+            if (!label || seen.has(key)) {
+                return;
+            }
+            seen.add(key);
+            merged.push({ Name: label, IsWon: row.IsWon, IsLost: row.IsLost, IsOpen: row.IsOpen });
+        };
+        for (const row of this.DealStatusTypes) {
+            push(row);
+        }
+        for (const row of SalesEngineBase.Instance.DealStatusTypes) {
+            push({
+                Name: row.Name,
+                IsWon: row.IsWon === true,
+                IsLost: row.IsLost === true,
+                IsOpen: row.IsOpen === true,
+            });
+        }
+        return merged;
     }
 
     /**

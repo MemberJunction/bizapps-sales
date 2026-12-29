@@ -10,7 +10,14 @@
  */
 import { BaseEntity, CompositeKey, Metadata, RunView } from '@memberjunction/core';
 import type { EntityInfo } from '@memberjunction/core';
-import type { MJUserViewEntityExtended } from '@memberjunction/core-entities';
+import type {
+    MJUserViewEntityExtended,
+    MJUserViewEntity_IColumnConditionalRule,
+    MJUserViewEntity_IColumnFormat,
+    MJUserViewEntity_IColumnTextStyle,
+    MJUserViewEntity_IDisplayState,
+    MJUserViewEntity_IViewTypeConfigEntry,
+} from '@memberjunction/core-entities';
 import type { ViewRelatedRecordNavigation } from '@memberjunction/ng-entity-viewer';
 import { MJS_ENTITIES } from '../data/entity-names';
 import type { PeriodWindow } from './dashboard-period';
@@ -20,6 +27,50 @@ import { NO_FILTERS, SplitStageIDs, type DashboardFilters } from './dashboard-fi
 
 export const SALES_PIPELINE_VIEW_NAME = 'Sales: Pipeline';
 
+const DEAL_STATUS_FIELD = 'DealStatusType';
+const GRID_VIEW_TYPE_KEY = 'Grid';
+
+/** Status flags that drive how a deal's status cell is coloured — never the status's name. */
+export interface DealStatusStyleRow {
+    readonly Name: string;
+    readonly IsWon: boolean;
+    readonly IsLost: boolean;
+    readonly IsOpen: boolean;
+}
+
+/** Semantic badge tone accepted by `mj-entity-data-grid` conditional formatting rules. */
+export type DealStatusGridTone = 'success' | 'error' | 'info' | 'warning';
+
+/** Serializable badge rule persisted in `DisplayState.viewTypeConfigs[Grid].config.conditionalFormatRules`. */
+export interface DealGridConditionalFormatRule {
+    id: string;
+    field: string;
+    style: 'badge';
+    op: 'eq';
+    value: string;
+    tone: DealStatusGridTone;
+}
+
+/**
+ * Default seeded `DealStatusType` rows mirroring `metadata/deal-status-types/.deal-status-types.json`.
+ * Used only as a fallback when live status lookups have not loaded; whenever live statuses are loaded,
+ * {@link WithDealStatusRules} derives every rule directly from their boolean flags.
+ */
+const DEFAULT_DEAL_STATUS_ROWS: readonly DealStatusStyleRow[] = [
+    { Name: 'Won', IsWon: true, IsLost: false, IsOpen: false },
+    { Name: 'Lost', IsWon: false, IsLost: true, IsOpen: false },
+    { Name: 'Abandoned', IsWon: false, IsLost: true, IsOpen: false },
+    { Name: 'Open', IsWon: false, IsLost: false, IsOpen: true },
+    { Name: 'On Hold', IsWon: false, IsLost: false, IsOpen: false },
+];
+
+const DEAL_STATUS_COLUMN_STYLE: Readonly<Record<DealStatusGridTone, MJUserViewEntity_IColumnTextStyle>> = {
+    success: { color: 'var(--mj-status-success-text)', backgroundColor: 'var(--mj-status-success-bg)', bold: true },
+    error: { color: 'var(--mj-status-error-text)', backgroundColor: 'var(--mj-status-error-bg)' },
+    info: { color: 'var(--mj-status-info-text)', backgroundColor: 'var(--mj-status-info-bg)' },
+    warning: { color: 'var(--mj-status-warning-text)', backgroundColor: 'var(--mj-status-warning-bg)' },
+};
+
 type GridCol = {
     Name: string;
     DisplayName: string;
@@ -27,10 +78,103 @@ type GridCol = {
     width: number;
     pinned?: 'left' | 'right' | null;
     hidden?: boolean;
-    format?: Record<string, unknown>;
+    format?: MJUserViewEntity_IColumnFormat;
 };
 
-export function DealPipelineGridState(): { sortSettings: { field: string; dir: 'asc' | 'desc' }[]; columnSettings: GridCol[] } {
+/**
+ * Maps a `DealStatusType` row's behaviour flags (`IsWon`, `IsLost`, `IsOpen`) to a semantic grid badge tone:
+ * won -> `success`, lost (including Abandoned and any custom lost status) -> `error`,
+ * open -> `info`, and paused/other (e.g. On Hold) -> `warning`.
+ */
+export function DealStatusGridToneFor(
+    flags: Pick<DealStatusStyleRow, 'IsWon' | 'IsLost' | 'IsOpen'>,
+): DealStatusGridTone {
+    if (flags.IsWon) return 'success';
+    if (flags.IsLost) return 'error';
+    if (flags.IsOpen) return 'info';
+    return 'warning';
+}
+
+function normalizeStatusRows(rows: readonly DealStatusStyleRow[]): DealStatusStyleRow[] {
+    const out: DealStatusStyleRow[] = [];
+    const seen = new Set<string>();
+    for (const row of rows) {
+        const label = row.Name.trim();
+        const key = label.toLowerCase();
+        if (!label || seen.has(key)) continue;
+        seen.add(key);
+        out.push({ Name: label, IsWon: row.IsWon, IsLost: row.IsLost, IsOpen: row.IsOpen });
+    }
+    return out;
+}
+
+function statusRuleId(label: string, index: number, used: Set<string>): string {
+    const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || String(index);
+    const base = `deal-status-${slug}`;
+    let id = base;
+    let suffix = 2;
+    while (used.has(id)) {
+        id = `${base}-${suffix++}`;
+    }
+    used.add(id);
+    return id;
+}
+
+/**
+ * Builds `mj-entity-data-grid` badge conditional format rules for `DealStatusType` strictly from
+ * each status row's boolean flags.
+ */
+export function BuildDealStatusConditionalFormatRules(
+    rows: readonly DealStatusStyleRow[],
+): DealGridConditionalFormatRule[] {
+    const usedIds = new Set<string>();
+    return normalizeStatusRows(rows).map((row, index) => ({
+        id: statusRuleId(row.Name, index, usedIds),
+        field: DEAL_STATUS_FIELD,
+        style: 'badge',
+        op: 'eq',
+        value: row.Name,
+        tone: DealStatusGridToneFor(row),
+    }));
+}
+
+/**
+ * Builds `GridState.columnSettings[DealStatusType].format.conditionalRules` strictly from
+ * each status row's boolean flags using semantic `--mj-status-*` tokens.
+ */
+export function BuildDealStatusColumnConditionalRules(
+    rows: readonly DealStatusStyleRow[],
+): MJUserViewEntity_IColumnConditionalRule[] {
+    return normalizeStatusRows(rows).map((row) => ({
+        condition: 'equals',
+        value: row.Name,
+        style: { ...DEAL_STATUS_COLUMN_STYLE[DealStatusGridToneFor(row)] },
+    }));
+}
+
+/**
+ * Default Grid `DisplayState` carrying badge rules for `DealStatusType` so `mj-entity-data-grid`
+ * renders semantic status badges even before a saved view is pushed to the database.
+ */
+export function DealPipelineDisplayState(
+    rows: readonly DealStatusStyleRow[] = DEFAULT_DEAL_STATUS_ROWS,
+): MJUserViewEntity_IDisplayState {
+    return {
+        defaultMode: 'grid',
+        viewTypeConfigs: [
+            {
+                viewTypeId: GRID_VIEW_TYPE_KEY,
+                config: {
+                    conditionalFormatRules: BuildDealStatusConditionalFormatRules(rows),
+                },
+            },
+        ],
+    };
+}
+
+export function DealPipelineGridState(
+    rows: readonly DealStatusStyleRow[] = DEFAULT_DEAL_STATUS_ROWS,
+): { sortSettings: { field: string; dir: 'asc' | 'desc' }[]; columnSettings: GridCol[] } {
     return {
         // Matches the saved view: open deals (no ClosedAt) first, then Expected Close (bizapps-sales#371).
         sortSettings: [{ field: 'ClosedAt', dir: 'asc' }, { field: 'ExpectedCloseDate', dir: 'asc' }],
@@ -41,14 +185,10 @@ export function DealPipelineGridState(): { sortSettings: { field: string; dir: '
             { Name: 'Pipeline', DisplayName: 'Pipeline', orderIndex: 3, width: 140 },
             { Name: 'PipelineStage', DisplayName: 'Stage', orderIndex: 4, width: 130 },
             {
-                Name: 'DealStatusType', DisplayName: 'Status', orderIndex: 5, width: 110,
+                Name: DEAL_STATUS_FIELD, DisplayName: 'Status', orderIndex: 5, width: 110,
                 format: {
                     type: 'text',
-                    conditionalRules: [
-                        { condition: 'contains', value: 'Won', style: { color: '#047857', backgroundColor: '#d1fae5', bold: true } },
-                        { condition: 'contains', value: 'Lost', style: { color: '#b45309', backgroundColor: '#fef3c7' } },
-                        { condition: 'equals', value: 'Open', style: { color: '#1d4ed8', backgroundColor: '#dbeafe' } },
-                    ],
+                    conditionalRules: BuildDealStatusColumnConditionalRules(rows),
                 },
             },
             { Name: 'Amount', DisplayName: 'Amount', orderIndex: 6, width: 120, format: { type: 'number', decimals: 0, align: 'right' } },
@@ -91,8 +231,8 @@ export function DealActivityGridState(): { sortSettings: { field: string; dir: '
 }
 
 /**
- * Read the shared pipeline view once. Falls back to an in-memory view with the same GridState when the
- * metadata row is not pushed yet.
+ * Read the shared pipeline view once. Falls back to an in-memory view with the same GridState and
+ * DisplayState when the metadata row is not pushed yet.
  *
  * ── ONE READ, MANY GRIDS (bizapps-sales#261) ────────────────────────────────────────────────────
  *
@@ -107,6 +247,7 @@ export async function LoadDealPipelineViewTemplate(entity: EntityInfo): Promise<
         return named;
     }
     const grid = DealPipelineGridState();
+    const display = DealPipelineDisplayState();
     return {
         EntityID: entity.ID,
         Entity: entity.Name,
@@ -114,6 +255,8 @@ export async function LoadDealPipelineViewTemplate(entity: EntityInfo): Promise<
         WhereClause: '',
         GridState: JSON.stringify(grid),
         GridStateObject: grid,
+        DisplayState: JSON.stringify(display),
+        DisplayStateObject: display,
         OrderByClause: 'ClosedAt ASC, ExpectedCloseDate ASC',
     } as unknown as MJUserViewEntityExtended;
 }
@@ -138,6 +281,140 @@ export async function DealPipelineViewWith(
         copy.WhereClause = whereClause;
     }
     return copy;
+}
+
+/**
+ * A copy of `template` with flag-derived `DealStatusType` conditional formatting rules applied to
+ * both `DisplayState` (rendered as badges by `mj-entity-data-grid`) and `GridState` (read by the
+ * View Studio). Preserves non-status rules, other view types, and any host column customizations.
+ */
+export async function WithDealStatusRules(
+    template: MJUserViewEntityExtended,
+    rows: readonly DealStatusStyleRow[],
+): Promise<MJUserViewEntityExtended> {
+    const badgeRules = BuildDealStatusConditionalFormatRules(rows);
+    const columnRules = BuildDealStatusColumnConditionalRules(rows);
+    if (!badgeRules.length) {
+        return template;
+    }
+    const copy = await DealPipelineViewWith(template);
+    applyStatusRulesToGridState(copy, columnRules);
+    applyStatusRulesToDisplayState(copy, badgeRules);
+    return copy;
+}
+
+function applyStatusRulesToGridState(
+    view: MJUserViewEntityExtended,
+    columnRules: MJUserViewEntity_IColumnConditionalRule[],
+): void {
+    const parsed = parseGridState(view);
+    if (!parsed?.columnSettings?.length) {
+        return;
+    }
+    const nextGrid = {
+        ...parsed,
+        columnSettings: parsed.columnSettings.map((col) =>
+            col.Name === DEAL_STATUS_FIELD
+                ? { ...col, format: { ...col.format, type: col.format?.type ?? 'text', conditionalRules: columnRules } }
+                : col,
+        ),
+    };
+    view.GridState = JSON.stringify(nextGrid);
+    if (!(view instanceof BaseEntity)) {
+        Object.assign(view, { GridStateObject: nextGrid });
+    }
+}
+
+function parseGridState(view: MJUserViewEntityExtended): { columnSettings?: GridCol[] } | null {
+    if (typeof view.GridState === 'string' && view.GridState.trim()) {
+        try {
+            return JSON.parse(view.GridState) as { columnSettings?: GridCol[] };
+        } catch {
+            return null;
+        }
+    }
+    return (view.GridStateObject as { columnSettings?: GridCol[] } | null | undefined) ?? null;
+}
+
+function parseDisplayState(view: MJUserViewEntityExtended): MJUserViewEntity_IDisplayState | null {
+    if (view.DisplayStateObject) {
+        return view.DisplayStateObject;
+    }
+    if (typeof view.DisplayState === 'string' && view.DisplayState.trim()) {
+        try {
+            return JSON.parse(view.DisplayState) as MJUserViewEntity_IDisplayState;
+        } catch {
+            return null;
+        }
+    }
+    return null;
+}
+
+function findGridConfigIndex(
+    configs: readonly MJUserViewEntity_IViewTypeConfigEntry[],
+    viewTypeId: string | null | undefined,
+): number {
+    const targetId = viewTypeId?.trim().toLowerCase();
+    if (targetId) {
+        const byId = configs.findIndex((c) => c.viewTypeId.trim().toLowerCase() === targetId);
+        if (byId >= 0) return byId;
+    }
+    const byAlias = configs.findIndex((c) => {
+        const id = c.viewTypeId.trim().toLowerCase();
+        return id === 'grid' || id === 'gridviewtype';
+    });
+    if (byAlias >= 0) return byAlias;
+    return configs.findIndex((c) => Array.isArray(c.config?.['conditionalFormatRules']));
+}
+
+interface GridConditionalRuleEntry {
+    field?: string;
+}
+
+interface GridViewTypeConfigPayload {
+    conditionalFormatRules?: GridConditionalRuleEntry[];
+}
+
+function isDealStatusRule(rule: GridConditionalRuleEntry | null | undefined): boolean {
+    return typeof rule?.field === 'string' && rule.field.trim().toLowerCase() === DEAL_STATUS_FIELD.toLowerCase();
+}
+
+function applyStatusRulesToDisplayState(
+    view: MJUserViewEntityExtended,
+    badgeRules: DealGridConditionalFormatRule[],
+): void {
+    const existing = parseDisplayState(view);
+    const configs: MJUserViewEntity_IViewTypeConfigEntry[] = Array.isArray(existing?.viewTypeConfigs)
+        ? existing.viewTypeConfigs.map((entry) => ({ viewTypeId: entry.viewTypeId, config: { ...entry.config } }))
+        : [];
+    const idx = findGridConfigIndex(configs, view.ViewTypeID);
+    if (idx >= 0) {
+        const payload = configs[idx].config as GridViewTypeConfigPayload;
+        const currentRules = Array.isArray(payload.conditionalFormatRules) ? payload.conditionalFormatRules : [];
+        const kept = currentRules.filter((rule) => !isDealStatusRule(rule));
+        configs[idx] = {
+            ...configs[idx],
+            config: { ...configs[idx].config, conditionalFormatRules: [...kept, ...badgeRules] },
+        };
+    } else {
+        configs.push({
+            viewTypeId: view.ViewTypeID?.trim() || GRID_VIEW_TYPE_KEY,
+            config: { conditionalFormatRules: badgeRules },
+        });
+    }
+    const nextDisplay: MJUserViewEntity_IDisplayState = {
+        ...(existing ?? { defaultMode: 'grid' }),
+        defaultMode: existing?.defaultMode ?? 'grid',
+        viewTypeConfigs: configs,
+    };
+    if (view instanceof BaseEntity) {
+        view.DisplayStateObject = nextDisplay;
+    } else {
+        Object.assign(view as object, {
+            DisplayState: JSON.stringify(nextDisplay),
+            DisplayStateObject: nextDisplay,
+        });
+    }
 }
 
 /**
