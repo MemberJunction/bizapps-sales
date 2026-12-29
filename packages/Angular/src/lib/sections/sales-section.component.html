@@ -257,6 +257,7 @@
                   <mj-entity-viewer
                     [Entity]="DealEntityInfo"
                     [ViewEntity]="InspectView"
+                    [ViewTypeConfigs]="InspectViewTypeConfigs"
                     (RecordOpened)="OnInspectOpened($event)"
                     (OpenRelatedRecordRequested)="OpenRelatedRecord($event)"
                     (CreateRecordRequested)="StartPrimary()">
@@ -305,6 +306,7 @@
               <mj-entity-viewer
                 [Entity]="DealEntityInfo"
                 [ViewEntity]="AllDealsView"
+                [ViewTypeConfigs]="AllDealsViewTypeConfigs"
                 (RecordOpened)="OnAllDealsOpened($event)"
                 (OpenRelatedRecordRequested)="OpenRelatedRecord($event)"
                 (CreateRecordRequested)="StartPrimary()">

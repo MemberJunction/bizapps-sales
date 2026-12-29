@@ -52,7 +52,7 @@ import { RegisterClass } from '@memberjunction/global';
 import { BaseResourceComponent, NavigationService } from '@memberjunction/ng-shared';
 import { SharedGenericModule } from '@memberjunction/ng-shared-generic';
 import { EntityViewerModule, type RecordOpenedEvent, type ViewRelatedRecordNavigation } from '@memberjunction/ng-entity-viewer';
-import type { MJUserViewEntityExtended } from '@memberjunction/core-entities';
+import type { MJUserViewEntityExtended, MJUserViewEntity_IViewTypeConfigEntry } from '@memberjunction/core-entities';
 import {
     DealFiltersWhere,
     DealInListWhere,
@@ -60,6 +60,7 @@ import {
     InspectCriteriaWhere,
     LoadDealPipelineViewTemplate,
     RelatedRecordTarget,
+    ViewTypeConfigsOf,
     WithDealStatusRules,
     WithoutPipelineColumn,
     type DealStatusStyleRow,
@@ -394,7 +395,9 @@ export class MJSSalesSectionComponent implements OnInit {
     public AccountEntityInfo: EntityInfo | null = null;
     public ContactEntityInfo: EntityInfo | null = null;
     public InspectView: MJUserViewEntityExtended | null = null;
+    public InspectViewTypeConfigs: MJUserViewEntity_IViewTypeConfigEntry[] | null = null;
     public AllDealsView: MJUserViewEntityExtended | null = null;
+    public AllDealsViewTypeConfigs: MJUserViewEntity_IViewTypeConfigEntry[] | null = null;
     /** Identifies the newest All Deals view, so a slower superseded one cannot apply late. */
     private allDealsToken = 0;
     /**
@@ -1440,6 +1443,7 @@ export class MJSSalesSectionComponent implements OnInit {
             // Two clicks in quick succession: only the latest one's view is shown.
             if (token === this.inspectToken) {
                 this.InspectView = view;
+                this.InspectViewTypeConfigs = ViewTypeConfigsOf(view);
             }
         } catch (e) {
             if (token === this.inspectToken) {
@@ -1519,6 +1523,7 @@ export class MJSSalesSectionComponent implements OnInit {
             // Two filter changes in quick succession: only the latest one's view is shown.
             if (token === this.allDealsToken) {
                 this.AllDealsView = view;
+                this.AllDealsViewTypeConfigs = ViewTypeConfigsOf(view);
             }
         } catch (e) {
             if (token === this.allDealsToken) {

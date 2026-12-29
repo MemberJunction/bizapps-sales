@@ -361,7 +361,7 @@ function findGridConfigIndex(
     }
     const byAlias = configs.findIndex((c) => {
         const id = c.viewTypeId.trim().toLowerCase();
-        return id === 'grid' || id === 'gridviewtype';
+        return id === 'grid' || id === 'gridviewtype' || id === '@lookup:mj: view types.name=grid';
     });
     if (byAlias >= 0) return byAlias;
     return configs.findIndex((c) => Array.isArray(c.config?.['conditionalFormatRules']));
@@ -379,26 +379,62 @@ function isDealStatusRule(rule: GridConditionalRuleEntry | null | undefined): bo
     return typeof rule?.field === 'string' && rule.field.trim().toLowerCase() === DEAL_STATUS_FIELD.toLowerCase();
 }
 
+function cloneViewTypeConfigs(
+    raw: MJUserViewEntity_IDisplayState['viewTypeConfigs'] | Record<string, MJUserViewEntity_IViewTypeConfigEntry['config']> | null | undefined,
+): MJUserViewEntity_IViewTypeConfigEntry[] {
+    if (Array.isArray(raw)) {
+        return raw.map((entry) => ({ viewTypeId: entry.viewTypeId, config: { ...entry.config } }));
+    }
+    if (raw && typeof raw === 'object') {
+        const out: MJUserViewEntity_IViewTypeConfigEntry[] = [];
+        for (const [viewTypeId, config] of Object.entries(raw)) {
+            if (config && typeof config === 'object' && !Array.isArray(config)) {
+                out.push({ viewTypeId, config: { ...config } });
+            }
+        }
+        return out;
+    }
+    return [];
+}
+
+/**
+ * Extracts per-view-type configs from a view's `DisplayState`, ready to pass to
+ * `mj-entity-viewer`'s `[ViewTypeConfigs]` input so quiet refreshes and fallback views
+ * always push updated conditional formatting rules to the mounted grid renderer.
+ */
+export function ViewTypeConfigsOf(
+    view: MJUserViewEntityExtended | null | undefined,
+): MJUserViewEntity_IViewTypeConfigEntry[] | null {
+    if (!view) {
+        return null;
+    }
+    const display = parseDisplayState(view);
+    const entries = cloneViewTypeConfigs(display?.viewTypeConfigs);
+    return entries.length > 0 ? entries : null;
+}
+
 function applyStatusRulesToDisplayState(
     view: MJUserViewEntityExtended,
     badgeRules: DealGridConditionalFormatRule[],
 ): void {
     const existing = parseDisplayState(view);
-    const configs: MJUserViewEntity_IViewTypeConfigEntry[] = Array.isArray(existing?.viewTypeConfigs)
-        ? existing.viewTypeConfigs.map((entry) => ({ viewTypeId: entry.viewTypeId, config: { ...entry.config } }))
-        : [];
+    const configs = cloneViewTypeConfigs(existing?.viewTypeConfigs);
     const idx = findGridConfigIndex(configs, view.ViewTypeID);
+    const resolvedGridKey = view.ViewTypeID?.trim() || GRID_VIEW_TYPE_KEY;
     if (idx >= 0) {
         const payload = configs[idx].config as GridViewTypeConfigPayload;
         const currentRules = Array.isArray(payload.conditionalFormatRules) ? payload.conditionalFormatRules : [];
         const kept = currentRules.filter((rule) => !isDealStatusRule(rule));
+        const entryId = configs[idx].viewTypeId.trim().startsWith('@lookup:')
+            ? resolvedGridKey
+            : configs[idx].viewTypeId;
         configs[idx] = {
-            ...configs[idx],
+            viewTypeId: entryId,
             config: { ...configs[idx].config, conditionalFormatRules: [...kept, ...badgeRules] },
         };
     } else {
         configs.push({
-            viewTypeId: view.ViewTypeID?.trim() || GRID_VIEW_TYPE_KEY,
+            viewTypeId: resolvedGridKey,
             config: { conditionalFormatRules: badgeRules },
         });
     }

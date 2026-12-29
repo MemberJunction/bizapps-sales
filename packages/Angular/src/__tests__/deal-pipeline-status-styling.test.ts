@@ -4,9 +4,17 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
-import { Metadata, RunView, type EntityInfo } from '@memberjunction/core';
-import type { MJUserViewEntityExtended } from '@memberjunction/core-entities';
+import { Metadata, RunView, type EntityFieldInfo, type EntityInfo, type IMetadataProvider, type UserInfo } from '@memberjunction/core';
+import { UserInfoEngine, type MJUserViewEntityExtended, type MJViewTypeEntity } from '@memberjunction/core-entities';
+import {
+    EntityDataGridComponent,
+    EntityViewerComponent,
+    EntityViewerModule,
+    GridViewType,
+    ViewTypeEngine,
+} from '@memberjunction/ng-entity-viewer';
 
 import * as dealViews from '../lib/pages/deal-views';
 import { SalesSettings } from '../lib/data/sales-settings';
@@ -100,6 +108,8 @@ function expectedToneFor(status: { IsWon: boolean; IsLost: boolean; IsOpen: bool
     if (status.IsOpen) return 'info';
     return 'warning';
 }
+
+beforeAll(initSectionTestEnvironment);
 
 describe('Sales: Pipeline metadata view (#300)', () => {
     it('drops hardcoded USD on Amount and keeps the Currency column', () => {
@@ -295,8 +305,6 @@ describe('DealPipelineGridState and flag-driven status rules (#300)', () => {
 });
 
 describe('MJSSalesSectionComponent applies flag-derived status rules to All deals and Inspect grids (#300)', () => {
-    beforeAll(initSectionTestEnvironment);
-
     afterEach(() => {
         TestBed.resetTestingModule();
         vi.restoreAllMocks();
@@ -386,6 +394,424 @@ describe('MJSSalesSectionComponent applies flag-derived status rules to All deal
             const colRules = cols.find((c) => c.Name === 'DealStatusType')?.format?.conditionalRules ?? [];
             expect(colRules.find((r) => r.value === 'Abandoned'), `${label} GridState Abandoned`).toBeDefined();
             expect(colRules.find((r) => r.value === 'On Hold'), `${label} GridState On Hold`).toBeDefined();
+        }
+
+        expect(section.AllDealsViewTypeConfigs).toEqual(section.AllDealsView?.DisplayStateObject?.viewTypeConfigs);
+        expect(section.InspectViewTypeConfigs).toEqual(section.InspectView?.DisplayStateObject?.viewTypeConfigs);
+    });
+});
+
+describe('WithDealStatusRules DisplayState edge cases (#300)', () => {
+    it('preserves non-Grid entries when existing DisplayState.viewTypeConfigs uses legacy keyed-object shape', async () => {
+        const legacyObjectDisplayState = {
+            defaultMode: 'grid' as const,
+            viewTypeConfigs: {
+                Grid: {
+                    density: 'compact',
+                    conditionalFormatRules: [
+                        { id: 'prob-bar', field: 'Probability', style: 'progress_bar', maxValue: 100, tone: 'brand' },
+                    ],
+                },
+                Cards: { layout: 'compact' },
+            },
+        };
+        const template = {
+            Name: dealViews.SALES_PIPELINE_VIEW_NAME,
+            WhereClause: '',
+            GridState: JSON.stringify(dealViews.DealPipelineGridState()),
+            DisplayState: JSON.stringify(legacyObjectDisplayState),
+            DisplayStateObject: legacyObjectDisplayState as unknown as MJUserViewEntityExtended['DisplayStateObject'],
+        } as unknown as MJUserViewEntityExtended;
+
+        const styled = await dealViews.WithDealStatusRules(template, SEEDED_STATUSES);
+        const configs = dealViews.ViewTypeConfigsOf(styled) ?? [];
+        const gridEntry = configs.find((c) => c.viewTypeId === 'Grid');
+        const cardsEntry = configs.find((c) => c.viewTypeId === 'Cards');
+        const rules = (gridEntry?.config['conditionalFormatRules'] as GridFormatRule[] | undefined) ?? [];
+
+        expect(cardsEntry?.config).toEqual({ layout: 'compact' });
+        expect(gridEntry?.config['density']).toBe('compact');
+        expect(rules.find((r) => r.id === 'prob-bar')).toBeDefined();
+        expect(rules.find((r) => r.value === 'Abandoned')?.tone).toBe('error');
+        expect(rules.find((r) => r.value === 'On Hold')?.tone).toBe('warning');
+    });
+
+    it('normalizes an unpushed @lookup Grid viewTypeId when updating DisplayState', async () => {
+        const meta = readPipelineViewMetadata();
+        const rawTemplate = {
+            Name: meta.fields.Name,
+            ViewTypeID: null,
+            WhereClause: '',
+            GridState: meta.fields.GridState,
+            DisplayState: JSON.stringify(meta.fields.DisplayState),
+            DisplayStateObject: meta.fields.DisplayState as unknown as MJUserViewEntityExtended['DisplayStateObject'],
+        } as unknown as MJUserViewEntityExtended;
+
+        const styled = await dealViews.WithDealStatusRules(rawTemplate, SEEDED_STATUSES);
+        const configs = dealViews.ViewTypeConfigsOf(styled) ?? [];
+        expect(configs).toHaveLength(1);
+        expect(configs[0].viewTypeId).toBe('Grid');
+    });
+});
+
+interface MockFieldSpec {
+    Name: string;
+    DisplayName?: string;
+    TSType: 'string' | 'number' | 'boolean' | 'Date';
+    Type: string;
+    IsPrimaryKey?: boolean;
+    IsVirtual?: boolean;
+    RelatedEntityID?: string | null;
+    RelatedEntity?: string | null;
+}
+
+function buildDealEntityInfo(): EntityInfo {
+    const specs: MockFieldSpec[] = [
+        { Name: 'ID', TSType: 'string', Type: 'uniqueidentifier', IsPrimaryKey: true },
+        { Name: 'Name', DisplayName: 'Deal', TSType: 'string', Type: 'nvarchar' },
+        { Name: 'DealNumber', DisplayName: 'Number', TSType: 'string', Type: 'nvarchar' },
+        { Name: 'Account', DisplayName: 'Customer', TSType: 'string', Type: 'nvarchar', IsVirtual: true },
+        { Name: 'AccountID', TSType: 'string', Type: 'uniqueidentifier', RelatedEntityID: 'ent-account', RelatedEntity: 'MJ_BizApps_Sales: Sales Accounts' },
+        { Name: 'Pipeline', DisplayName: 'Pipeline', TSType: 'string', Type: 'nvarchar', IsVirtual: true },
+        { Name: 'PipelineStage', DisplayName: 'Stage', TSType: 'string', Type: 'nvarchar', IsVirtual: true },
+        { Name: 'DealStatusType', DisplayName: 'Status', TSType: 'string', Type: 'nvarchar', IsVirtual: true },
+        { Name: 'DealStatusTypeID', TSType: 'string', Type: 'uniqueidentifier', RelatedEntityID: 'ent-status', RelatedEntity: 'MJ_BizApps_Sales: Deal Status Types' },
+        { Name: 'Amount', DisplayName: 'Amount', TSType: 'number', Type: 'decimal' },
+        { Name: 'CurrencyID', DisplayName: 'Currency', TSType: 'string', Type: 'uniqueidentifier', RelatedEntityID: 'ent-currency', RelatedEntity: 'MJ_BizApps_Accounting: Currencies' },
+        { Name: 'Probability', DisplayName: 'Prob', TSType: 'number', Type: 'decimal' },
+        { Name: 'ExpectedCloseDate', DisplayName: 'Expected close', TSType: 'Date', Type: 'date' },
+        { Name: 'ActualCloseDate', DisplayName: 'Closed on', TSType: 'Date', Type: 'date' },
+        { Name: 'OwnerEmployee', DisplayName: 'Owner', TSType: 'string', Type: 'nvarchar', IsVirtual: true },
+        { Name: 'ForecastCategoryType', DisplayName: 'Forecast', TSType: 'string', Type: 'nvarchar', IsVirtual: true },
+        { Name: 'NextStep', DisplayName: 'Next step', TSType: 'string', Type: 'nvarchar' },
+        { Name: 'ClosedAt', DisplayName: 'Closed at', TSType: 'Date', Type: 'datetimeoffset' },
+    ];
+    const fields = specs.map((s) => ({
+        Name: s.Name,
+        DisplayNameOrName: s.DisplayName ?? s.Name,
+        TSType: s.TSType,
+        Type: s.Type,
+        IsPrimaryKey: s.IsPrimaryKey === true,
+        IsVirtual: s.IsVirtual === true,
+        RelatedEntityID: s.RelatedEntityID ?? null,
+        RelatedEntity: s.RelatedEntity ?? null,
+        ExtendedType: null,
+        DefaultInView: !s.IsPrimaryKey && s.Name !== 'ClosedAt',
+        AllowsNull: true,
+        ReadOnly: false,
+        Description: '',
+    })) as unknown as EntityFieldInfo[];
+    const pk = fields[0];
+    return {
+        ID: 'deal-entity-id',
+        Name: 'MJ_BizApps_Sales: Deals',
+        DisplayNameOrName: 'Deals',
+        DisplayNamePlural: 'Deals',
+        SchemaName: '__mj_BizAppsSales',
+        BaseTable: 'Deal',
+        BaseView: 'vwDeals',
+        AllowCreateAPI: false,
+        AllowUpdateAPI: false,
+        AllowDeleteAPI: false,
+        Fields: fields,
+        PrimaryKeys: [pk],
+        FirstPrimaryKey: pk,
+        GetUserPermisions: () => ({ CanCreate: false, CanRead: true, CanUpdate: false, CanDelete: false }),
+        GetDeniedReadFields: () => new Set<string>(),
+        GetDeniedCreateFields: () => new Set<string>(),
+        GetDeniedUpdateFields: () => new Set<string>(),
+        UserExemptFromRowLevelSecurity: () => true,
+        GetRowLevelSecurityFilter: () => '',
+    } as unknown as EntityInfo;
+}
+
+const GRID_VIEW_TYPE_UUID = 'E0000001-0000-4000-8000-000000000001';
+
+async function mountRealEntityViewerWithGrid(
+    entity: EntityInfo,
+    view: MJUserViewEntityExtended,
+    viewTypeConfigs: ReturnType<typeof dealViews.ViewTypeConfigsOf>,
+    records: Record<string, string | number | null>[],
+) {
+    const gridDescriptor = new GridViewType();
+    const gridRow = {
+        ID: GRID_VIEW_TYPE_UUID,
+        Name: 'Grid',
+        DriverClass: 'GridViewType',
+        IsActive: true,
+    } as unknown as MJViewTypeEntity;
+
+    const mockProvider = {
+        Entities: [entity],
+        CurrentUser: { ID: 'test-user-id', Name: 'Test User' } as UserInfo,
+        EntityByName: (name: string) => (name === entity.Name ? entity : undefined),
+        EntityByID: (id: string) => (id === entity.ID ? entity : undefined),
+    } as unknown as IMetadataProvider;
+
+    vi.spyOn(Metadata, 'Provider', 'get').mockReturnValue(mockProvider);
+    vi.spyOn(ViewTypeEngine.Instance, 'Config').mockResolvedValue(true);
+    vi.spyOn(ViewTypeEngine.Instance, 'EnsureAvailabilityData').mockResolvedValue(undefined);
+    vi.spyOn(ViewTypeEngine.Instance, 'GetAvailableViewTypeRows').mockReturnValue([
+        { ViewType: gridRow, Descriptor: gridDescriptor },
+    ]);
+    vi.spyOn(UserInfoEngine.Instance, 'Config').mockResolvedValue(true);
+    vi.spyOn(UserInfoEngine.Instance, 'GetSetting').mockReturnValue(undefined);
+
+    TestBed.configureTestingModule({
+        imports: [EntityViewerModule],
+    });
+
+    const fixture = TestBed.createComponent(EntityViewerComponent);
+    const viewer = fixture.componentInstance;
+    viewer.Provider = mockProvider;
+    viewer.ShowRecycleBin = false;
+    viewer.Entity = entity;
+    viewer.ViewEntity = view;
+    if (viewTypeConfigs !== undefined) {
+        viewer.ViewTypeConfigs = viewTypeConfigs;
+    }
+    viewer.Records = records;
+    fixture.detectChanges();
+
+    let grid: EntityDataGridComponent | null = null;
+    await vi.waitFor(() => {
+        fixture.detectChanges();
+        const debugEl = fixture.debugElement.query(By.directive(EntityDataGridComponent));
+        expect(debugEl, 'real mj-entity-data-grid should mount inside mj-entity-viewer').not.toBeNull();
+        grid = debugEl.componentInstance as EntityDataGridComponent;
+        expect(grid.AgColumnDefs.length).toBeGreaterThan(0);
+    });
+    return { fixture, viewer, grid: grid! };
+}
+
+function invokeCellRenderer(
+    grid: EntityDataGridComponent,
+    fieldName: string,
+    row: Record<string, string | number | null>,
+): { rendered: HTMLElement | string | null; classes: string[] } {
+    const colDef = grid.AgColumnDefs.find((c) => c.field === fieldName);
+    expect(colDef, `AgColumnDefs should include ${fieldName}`).toBeDefined();
+    const params = { value: row[fieldName], data: row } as Parameters<NonNullable<typeof colDef>['cellRenderer']>[0];
+    const rendered = typeof colDef?.cellRenderer === 'function'
+        ? (colDef.cellRenderer(params) as HTMLElement | string | null)
+        : null;
+    const rawClass = typeof colDef?.cellClass === 'function'
+        ? colDef.cellClass(params)
+        : colDef?.cellClass;
+    const classes = Array.isArray(rawClass)
+        ? rawClass
+        : typeof rawClass === 'string' && rawClass.trim()
+            ? rawClass.trim().split(/\s+/)
+            : [];
+    return { rendered, classes };
+}
+
+describe('Real @memberjunction/ng-entity-viewer grid cell rendering (#300)', () => {
+    afterEach(() => {
+        TestBed.resetTestingModule();
+        vi.restoreAllMocks();
+    });
+
+    const sampleDeals: Record<string, string | number | null>[] = [
+        { ID: 'd1', Name: 'Alpine Pavilion', DealNumber: 'DEAL-1', DealStatusType: 'Won', DealStatusTypeID: 's-won', Amount: 20950, CurrencyID: 'cur-usd', Probability: 100 },
+        { ID: 'd2', Name: 'EU Tasting Suite', DealNumber: 'DEAL-2', DealStatusType: 'Open', DealStatusTypeID: 's-open', Amount: 42500, CurrencyID: 'cur-eur', Probability: 60 },
+        { ID: 'd3', Name: 'Tokyo Pop-Up', DealNumber: 'DEAL-3', DealStatusType: 'Lost', DealStatusTypeID: 's-lost', Amount: 310000, CurrencyID: 'cur-jpy', Probability: 0 },
+        { ID: 'd4', Name: 'UK Retail Pilot', DealNumber: 'DEAL-4', DealStatusType: 'Abandoned', DealStatusTypeID: 's-abandoned', Amount: 18400, CurrencyID: 'cur-gbp', Probability: 0 },
+        { ID: 'd5', Name: 'Winter Freeze', DealNumber: 'DEAL-5', DealStatusType: 'On Hold', DealStatusTypeID: 's-hold', Amount: 14750, CurrencyID: 'cur-cad', Probability: 35 },
+        { ID: 'd6', Name: 'Zurich Renewal', DealNumber: 'DEAL-6', DealStatusType: 'Walked Away', DealStatusTypeID: 's-walked', Amount: 9500, CurrencyID: 'cur-chf', Probability: 0 },
+    ];
+
+    it('reproduces the legacy GridState-only failure mode (zero badges rendered without DisplayState rules)', async () => {
+        const entity = buildDealEntityInfo();
+        const legacyGrid = {
+            sortSettings: [{ field: 'ClosedAt', dir: 'asc' }],
+            columnSettings: [
+                { Name: 'Name', DisplayName: 'Deal', orderIndex: 0, width: 260 },
+                {
+                    Name: 'DealStatusType',
+                    DisplayName: 'Status',
+                    orderIndex: 1,
+                    width: 110,
+                    format: {
+                        type: 'text',
+                        conditionalRules: [
+                            { condition: 'contains', value: 'Won', style: { color: '#047857', backgroundColor: '#d1fae5', bold: true } },
+                            { condition: 'contains', value: 'Lost', style: { color: '#b45309', backgroundColor: '#fef3c7' } },
+                            { condition: 'equals', value: 'Open', style: { color: '#1d4ed8', backgroundColor: '#dbeafe' } },
+                        ],
+                    },
+                },
+                { Name: 'Amount', DisplayName: 'Amount', orderIndex: 2, width: 120, format: { type: 'currency', currencyCode: 'USD', decimals: 0, align: 'right' } },
+            ],
+        };
+        const legacyView = {
+            ID: 'A11DEA15-0001-4E71-B0A8-3F17C5E2D803',
+            EntityID: entity.ID,
+            Entity: entity.Name,
+            Name: dealViews.SALES_PIPELINE_VIEW_NAME,
+            WhereClause: '',
+            GridState: JSON.stringify(legacyGrid),
+            GridStateObject: legacyGrid,
+            DisplayState: null,
+            DisplayStateObject: null,
+        } as unknown as MJUserViewEntityExtended;
+
+        const { grid } = await mountRealEntityViewerWithGrid(entity, legacyView, null, sampleDeals);
+
+        expect(grid.ConditionalFormatRules).toEqual([]);
+        const abandonedCell = invokeCellRenderer(grid, 'DealStatusType', sampleDeals[3]);
+        expect(abandonedCell.rendered instanceof HTMLElement).toBe(false);
+        expect(abandonedCell.classes).not.toContain('mj-cf-badge');
+
+        const eurAmountCell = invokeCellRenderer(grid, 'Amount', sampleDeals[1]);
+        expect(String(eurAmountCell.rendered)).toContain('$42,500');
+    });
+
+    it('renders semantic status badges for Won, Open, Lost, Abandoned, On Hold, and custom statuses AND formats non-USD Amount without $ in the real MJ grid', async () => {
+        const entity = buildDealEntityInfo();
+        const baseTemplate = {
+            ID: 'A11DEA15-0001-4E71-B0A8-3F17C5E2D803',
+            EntityID: entity.ID,
+            Entity: entity.Name,
+            Name: dealViews.SALES_PIPELINE_VIEW_NAME,
+            WhereClause: '',
+            GridState: JSON.stringify(dealViews.DealPipelineGridState()),
+            GridStateObject: dealViews.DealPipelineGridState(),
+            DisplayState: null,
+            DisplayStateObject: null,
+        } as unknown as MJUserViewEntityExtended;
+
+        const liveStatuses: dealViews.DealStatusStyleRow[] = [
+            ...SEEDED_STATUSES,
+            { Name: 'Walked Away', IsWon: false, IsLost: true, IsOpen: false },
+        ];
+        const styledView = await dealViews.WithDealStatusRules(baseTemplate, liveStatuses);
+        const viewTypeConfigs = dealViews.ViewTypeConfigsOf(styledView);
+
+        const { grid } = await mountRealEntityViewerWithGrid(entity, styledView, viewTypeConfigs, sampleDeals);
+
+        const expectedTones: ReadonlyArray<readonly [number, string, string]> = [
+            [0, 'Won', 'mj-cf-tone-success'],
+            [1, 'Open', 'mj-cf-tone-info'],
+            [2, 'Lost', 'mj-cf-tone-error'],
+            [3, 'Abandoned', 'mj-cf-tone-error'],
+            [4, 'On Hold', 'mj-cf-tone-warning'],
+            [5, 'Walked Away', 'mj-cf-tone-error'],
+        ];
+
+        for (const [idx, label, toneClass] of expectedTones) {
+            const { rendered, classes } = invokeCellRenderer(grid, 'DealStatusType', sampleDeals[idx]);
+            expect(rendered instanceof HTMLElement, `${label} must render a badge element`).toBe(true);
+            const el = rendered as HTMLElement;
+            expect(el.tagName).toBe('SPAN');
+            expect(el.textContent).toBe(label);
+            expect(el.classList.contains('mj-cf-badge')).toBe(true);
+            expect(el.classList.contains(toneClass), `${label} should carry ${toneClass}`).toBe(true);
+            expect(classes).toContain('mj-cf-cell');
+            expect(classes).toContain('mj-cf-badge');
+            expect(classes).toContain(toneClass);
+        }
+
+        // Verify non-USD amounts format cleanly as numbers without hardcoded "$"
+        for (const [idx, expectedNumber] of [[1, '42,500'], [2, '310,000'], [3, '18,400'], [4, '14,750']] as const) {
+            const { rendered } = invokeCellRenderer(grid, 'Amount', sampleDeals[idx]);
+            const html = typeof rendered === 'string' ? rendered : rendered?.textContent ?? '';
+            expect(html).toContain(expectedNumber);
+            expect(html).not.toContain('$');
+        }
+    });
+
+    it('pushes updated flag-derived rules on a quiet refresh (same ViewEntity.ID) via [ViewTypeConfigs]', async () => {
+        const entity = buildDealEntityInfo();
+        const baseTemplate = {
+            ID: 'A11DEA15-0001-4E71-B0A8-3F17C5E2D803',
+            EntityID: entity.ID,
+            Entity: entity.Name,
+            Name: dealViews.SALES_PIPELINE_VIEW_NAME,
+            WhereClause: '',
+            GridState: JSON.stringify(dealViews.DealPipelineGridState()),
+            GridStateObject: dealViews.DealPipelineGridState(),
+            DisplayState: null,
+            DisplayStateObject: null,
+        } as unknown as MJUserViewEntityExtended;
+
+        const initialView = await dealViews.WithDealStatusRules(baseTemplate, SEEDED_STATUSES);
+        const { fixture, viewer, grid } = await mountRealEntityViewerWithGrid(
+            entity,
+            initialView,
+            dealViews.ViewTypeConfigsOf(initialView),
+            sampleDeals,
+        );
+
+        // Before quiet refresh, custom "Deferred" status falls back to base text rendering (no badge)
+        const deferredRow = { ID: 'd7', Name: 'Deferred Deal', DealStatusType: 'Deferred', Amount: 12000, CurrencyID: 'cur-eur' };
+        const beforeCell = invokeCellRenderer(grid, 'DealStatusType', deferredRow);
+        expect(beforeCell.rendered instanceof HTMLElement).toBe(false);
+        expect(beforeCell.classes).not.toContain('mj-cf-badge');
+
+        // Quiet refresh keeps the SAME ViewEntity.ID, adding the new paused status.
+        // Without [ViewTypeConfigs], EntityViewerComponent sees same ViewEntity.ID and does not re-seed rules.
+        const refreshedView = await dealViews.WithDealStatusRules(baseTemplate, [
+            ...SEEDED_STATUSES,
+            { Name: 'Deferred', IsWon: false, IsLost: false, IsOpen: false },
+        ]);
+        viewer.ViewEntity = refreshedView;
+        fixture.detectChanges();
+        expect(invokeCellRenderer(grid, 'DealStatusType', deferredRow).rendered instanceof HTMLElement).toBe(false);
+
+        // Passing [ViewTypeConfigs] pushes the refreshed rules straight to the mounted grid renderer.
+        viewer.ViewTypeConfigs = dealViews.ViewTypeConfigsOf(refreshedView);
+        fixture.detectChanges();
+
+        const afterCell = invokeCellRenderer(grid, 'DealStatusType', deferredRow);
+        expect(afterCell.rendered instanceof HTMLElement).toBe(true);
+        const badge = afterCell.rendered as HTMLElement;
+        expect(badge.classList.contains('mj-cf-badge')).toBe(true);
+        expect(badge.classList.contains('mj-cf-tone-warning')).toBe(true);
+        expect(badge.textContent).toBe('Deferred');
+    });
+
+    it('renders badges on BOTH AllDealsView and InspectView outputs produced by MJSSalesSectionComponent', async () => {
+        const entity = buildDealEntityInfo();
+        const baseTemplate = {
+            ID: 'A11DEA15-0001-4E71-B0A8-3F17C5E2D803',
+            EntityID: entity.ID,
+            Entity: entity.Name,
+            Name: dealViews.SALES_PIPELINE_VIEW_NAME,
+            WhereClause: '',
+            GridState: JSON.stringify(dealViews.DealPipelineGridState()),
+            GridStateObject: dealViews.DealPipelineGridState(),
+            DisplayState: null,
+            DisplayStateObject: null,
+        } as unknown as MJUserViewEntityExtended;
+
+        const liveStatuses: dealViews.DealStatusStyleRow[] = [
+            ...SEEDED_STATUSES,
+            { Name: 'Walked Away', IsWon: false, IsLost: true, IsOpen: false },
+        ];
+        const prepared = await dealViews.WithDealStatusRules(baseTemplate, liveStatuses);
+        const allDealsView = await dealViews.DealPipelineViewWith(prepared);
+        const inspectView = await dealViews.DealPipelineViewWith(prepared, "ID IN ('d4','d5')");
+
+        for (const [surface, view] of [
+            ['All deals', allDealsView],
+            ['Inspect', inspectView],
+        ] as const) {
+            TestBed.resetTestingModule();
+            const { grid } = await mountRealEntityViewerWithGrid(
+                entity,
+                view,
+                dealViews.ViewTypeConfigsOf(view),
+                sampleDeals,
+            );
+            const abandoned = invokeCellRenderer(grid, 'DealStatusType', sampleDeals[3]);
+            const onHold = invokeCellRenderer(grid, 'DealStatusType', sampleDeals[4]);
+            const eurAmount = invokeCellRenderer(grid, 'Amount', sampleDeals[1]);
+
+            expect((abandoned.rendered as HTMLElement).classList.contains('mj-cf-tone-error'), `${surface}: Abandoned`).toBe(true);
+            expect((onHold.rendered as HTMLElement).classList.contains('mj-cf-tone-warning'), `${surface}: On Hold`).toBe(true);
+            expect(String(eurAmount.rendered), `${surface}: EUR Amount`).toContain('42,500');
+            expect(String(eurAmount.rendered), `${surface}: EUR Amount has no $`).not.toContain('$');
         }
     });
 });
