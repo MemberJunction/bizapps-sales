@@ -22,9 +22,43 @@
 /** The deal fields copied from the order once the deal has products. */
 export const DEAL_ORDER_PRICED_FIELDS: readonly string[] = ['Amount', 'MRR', 'ARR'];
 
-/** Whether `fieldName` is one of {@link DEAL_ORDER_PRICED_FIELDS}. */
-export function IsDealOrderPricedField(fieldName: string): boolean {
-    return DEAL_ORDER_PRICED_FIELDS.includes(fieldName);
+/** Mapping from Order Header recurring-total columns to Deal fields (golive #485). */
+export const DEAL_ORDER_RECURRING_COPIES: readonly {
+    readonly Order: 'RecurringMonthlyTotal' | 'RecurringAnnualTotal';
+    readonly Deal: 'MRR' | 'ARR';
+}[] = [
+    { Order: 'RecurringMonthlyTotal', Deal: 'MRR' },
+    { Order: 'RecurringAnnualTotal', Deal: 'ARR' },
+];
+
+/**
+ * Which deal money fields this host's Order Headers entity actually supplies.
+ * `Amount` always comes from `TotalGross`; `MRR` and `ARR` are included only when the host's
+ * Order Headers metadata lists `RecurringMonthlyTotal` / `RecurringAnnualTotal`, so hosts on
+ * older orders releases can still type and edit MRR/ARR instead of freezing them.
+ */
+export function DealOrderPricedFieldsForOrderMetadata(
+    orderHeaderFieldNames: readonly string[] | null | undefined,
+): readonly string[] {
+    if (!orderHeaderFieldNames || orderHeaderFieldNames.length === 0) {
+        return ['Amount'];
+    }
+    const available = new Set(orderHeaderFieldNames);
+    const fields: string[] = ['Amount'];
+    for (const copy of DEAL_ORDER_RECURRING_COPIES) {
+        if (available.has(copy.Order)) {
+            fields.push(copy.Deal);
+        }
+    }
+    return fields;
+}
+
+/** Whether `fieldName` is one of `pricedFields` (defaults to {@link DEAL_ORDER_PRICED_FIELDS}). */
+export function IsDealOrderPricedField(
+    fieldName: string,
+    pricedFields: readonly string[] = DEAL_ORDER_PRICED_FIELDS,
+): boolean {
+    return pricedFields.includes(fieldName);
 }
 
 /**
@@ -44,16 +78,18 @@ export function DealMoneyComesFromOrder(persistedAmountIsComputed: boolean | nul
  * @param persistedAmountIsComputed see {@link DealMoneyComesFromOrder}
  * @param dirtyFields the fields this save changes
  * @param label the display label for a field name
+ * @param pricedFields which fields this host's order entity actually supplies
  */
 export function DealOrderPricedEditRefusal(
     persistedAmountIsComputed: boolean | null | undefined,
     dirtyFields: readonly string[],
     label: (fieldName: string) => string = (name) => name,
+    pricedFields: readonly string[] = DEAL_ORDER_PRICED_FIELDS,
 ): string | null {
     if (!DealMoneyComesFromOrder(persistedAmountIsComputed)) {
         return null;
     }
-    const typed = DEAL_ORDER_PRICED_FIELDS.filter((name) => dirtyFields.includes(name));
+    const typed = pricedFields.filter((name) => dirtyFields.includes(name));
     if (typed.length === 0) {
         return null;
     }

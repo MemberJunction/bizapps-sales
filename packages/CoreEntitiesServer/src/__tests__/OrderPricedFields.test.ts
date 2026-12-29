@@ -137,8 +137,16 @@ describe('copying MRR and ARR from the order', () => {
 
 describe('typing Amount, MRR or ARR', () => {
     it('is refused on a deal whose saved row says its money comes from the order', () => {
-        const d = deal({ dirty: ['MRR'], oldValues: { AmountIsComputed: true } });
+        const d = deal({ orderFields: RECURRING, dirty: ['MRR'], oldValues: { AmountIsComputed: true } });
         expect(d.instance.orderPricedEditRefusal()).toMatch(/cannot be typed on a deal with products/);
+    });
+
+    it('keeps MRR and ARR editable on a host whose orders release lacks recurring columns, while still locking Amount', () => {
+        const mrrArr = deal({ dirty: ['MRR', 'ARR'], oldValues: { AmountIsComputed: true } });
+        expect(mrrArr.instance.orderPricedEditRefusal()).toBeNull();
+
+        const amount = deal({ dirty: ['Amount'], oldValues: { AmountIsComputed: true } });
+        expect(amount.instance.orderPricedEditRefusal()).toMatch(/cannot be typed on a deal with products/);
     });
 
     it('is allowed on a deal without products', () => {

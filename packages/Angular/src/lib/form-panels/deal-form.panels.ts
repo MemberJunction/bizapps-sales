@@ -35,6 +35,7 @@ import {
 import {
     DealEntity,
     DealMoneyComesFromOrder,
+    DealOrderPricedFieldsForOrderMetadata,
     IsDealCloseStamp,
     IsDealFieldEditableWhileLocked,
     IsDealOrderPricedField,
@@ -930,8 +931,9 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
         // The close stamps likewise, from the set the entity server refuses writes against (#252).
         if (IsDealCloseStamp(fieldName)) return false;
         // Amount, MRR and ARR come from the order once the deal has products (golive #485); the save
-        // refuses a typed one by the same rule.
-        if (IsDealOrderPricedField(fieldName) && DealMoneyComesFromOrder(this.persistedAmountIsComputed())) return false;
+        // refuses a typed one by the same rule. Gate MRR/ARR on the host's Order Headers metadata so
+        // older orders releases without recurring columns keep them editable.
+        if (IsDealOrderPricedField(fieldName, this.orderPricedFields()) && DealMoneyComesFromOrder(this.persistedAmountIsComputed())) return false;
 
         const form = this.FormComponent as unknown as Partial<DealFormLockState> | undefined;
         const locked = form?.IsLocked === true;
@@ -950,6 +952,15 @@ abstract class MJSDealFieldPanel extends BaseFormPanel<DealEntity> {
     private persistedAmountIsComputed(): boolean | null {
         const field = this.Record?.GetFieldByName?.('AmountIsComputed');
         return (field ? field.OldValue : this.Record?.AmountIsComputed) as boolean | null;
+    }
+
+    /** Which money fields this host's Order Headers entity supplies (mirrors DealEntityServer). */
+    private orderPricedFields(): readonly string[] {
+        const provider = (this.FormComponent?.ProviderToUse ?? Metadata.Provider) as
+            | { Entities?: { Name: string; Fields?: { Name: string }[] }[] }
+            | undefined;
+        const fields = provider?.Entities?.find((e) => e.Name === 'MJ_BizApps_Orders: Order Headers')?.Fields?.map((f) => f.Name);
+        return DealOrderPricedFieldsForOrderMetadata(fields);
     }
 
     /**

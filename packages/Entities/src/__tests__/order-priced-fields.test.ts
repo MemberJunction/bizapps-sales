@@ -3,6 +3,7 @@ import {
     DEAL_ORDER_PRICED_FIELDS,
     DealMoneyComesFromOrder,
     DealOrderPricedEditRefusal,
+    DealOrderPricedFieldsForOrderMetadata,
     IsDealOrderPricedField,
 } from '../order-priced-fields';
 
@@ -12,6 +13,20 @@ describe('the order-priced deal fields', () => {
         expect([...DEAL_ORDER_PRICED_FIELDS]).toEqual(['Amount', 'MRR', 'ARR']);
         expect(IsDealOrderPricedField('MRR')).toBe(true);
         expect(IsDealOrderPricedField('TermMonths')).toBe(false);
+    });
+
+    it('gate MRR and ARR on Order Headers metadata so older orders releases keep them editable', () => {
+        expect(DealOrderPricedFieldsForOrderMetadata(undefined)).toEqual(['Amount']);
+        expect(DealOrderPricedFieldsForOrderMetadata(['TotalGross'])).toEqual(['Amount']);
+        expect(DealOrderPricedFieldsForOrderMetadata(['TotalGross', 'RecurringMonthlyTotal'])).toEqual(['Amount', 'MRR']);
+        expect(DealOrderPricedFieldsForOrderMetadata(['TotalGross', 'RecurringMonthlyTotal', 'RecurringAnnualTotal'])).toEqual([
+            'Amount',
+            'MRR',
+            'ARR',
+        ]);
+        expect(IsDealOrderPricedField('MRR', ['Amount'])).toBe(false);
+        expect(DealOrderPricedEditRefusal(true, ['MRR', 'ARR'], (n) => n, ['Amount'])).toBeNull();
+        expect(DealOrderPricedEditRefusal(true, ['Amount', 'MRR'], (n) => n, ['Amount'])).toContain('Amount');
     });
 
     it('come from the order only when the saved row says so', () => {

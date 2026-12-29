@@ -72,7 +72,7 @@ import {
     DealFieldsEditableWhileLocked,
     DealFieldLabel,
     DealEntity,
-    DEAL_ORDER_PRICED_FIELDS,
+    DealOrderPricedFieldsForOrderMetadata,
     DealOrderPricedEditRefusal,
     JoinLabels,
     type mjBizAppsSalesDealStageEventEntity,
@@ -2929,15 +2929,27 @@ export class DealEntityServer extends DealEntity {
     }
 
     /**
+     * Which money fields this host's Order Headers entity actually supplies (golive #485).
+     * Mirrors {@link orderRecurringFields} so hosts running an orders release without
+     * `RecurringMonthlyTotal` / `RecurringAnnualTotal` keep MRR and ARR editable instead of freezing them.
+     */
+    private orderPricedFields(): readonly string[] {
+        const provider = this.ProviderToUse as unknown as IMetadataProvider | undefined;
+        const fields = provider?.Entities?.find((e) => e.Name === ORDER_HEADER_ENTITY)?.Fields?.map((f) => f.Name);
+        return DealOrderPricedFieldsForOrderMetadata(fields);
+    }
+
+    /**
      * Refuses a typed Amount, MRR or ARR on a deal whose saved row says its money comes from the order
      * (golive #485). Keyed on the PERSISTED `AmountIsComputed`, the rule the deal form's
      * `FieldEditable` reads, so a header-only deal can take a typed figure and its first products in
      * one save; `refreshAmountFromOrder` then replaces the figure.
      */
     private orderPricedEditRefusal(): string | null {
-        const dirty = DEAL_ORDER_PRICED_FIELDS.filter((name) => this.GetFieldByName(name)?.Dirty === true);
+        const pricedFields = this.orderPricedFields();
+        const dirty = pricedFields.filter((name) => this.GetFieldByName(name)?.Dirty === true);
         const persisted = this.GetFieldByName('AmountIsComputed')?.OldValue as boolean | null | undefined;
-        return DealOrderPricedEditRefusal(this.IsSaved ? persisted : null, dirty, DealFieldLabel);
+        return DealOrderPricedEditRefusal(this.IsSaved ? persisted : null, dirty, DealFieldLabel, pricedFields);
     }
 
     /**
