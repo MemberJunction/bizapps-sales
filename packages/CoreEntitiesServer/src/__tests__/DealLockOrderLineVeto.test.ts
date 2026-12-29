@@ -12,9 +12,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
  * implementation detail.
  */
 const runView = vi.fn();
+/** The provider each `RunView` was constructed with, in order: which connection each read ran on. */
+const constructedWith: unknown[] = [];
 vi.mock('@memberjunction/core', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@memberjunction/core')>();
-    return { ...actual, LogError: () => undefined, RunView: class { public RunView = runView; } };
+    return {
+        ...actual,
+        LogError: () => undefined,
+        RunView: class {
+            public RunView = runView;
+            constructor(provider?: unknown) {
+                constructedWith.push(provider);
+            }
+        },
+    };
 });
 
 const { DealLockOrderLineVeto, DealLockRefusal, DealLockRefusalUnreadable, DealAbsentStatusLockRefusal } = await import('../DealLockOrderLineVeto.js');
@@ -26,6 +37,7 @@ const entityByName = vi.spyOn(Metadata.prototype, 'EntityByName').mockImplementa
     () => ({ GetUserPermisions: () => ({ CanRead: callerCanRead }) }) as never,
 );
 const { UserCache } = await import('@memberjunction/generic-database-provider');
+const { RunWhileDeletingDealOrder } = await import('../deal-delete-scope.js');
 
 const ORDER = 'b1c2d3e4-0000-4000-8000-000000000001';
 const DEAL = 'b1c2d3e4-0000-4000-8000-000000000002';
@@ -34,6 +46,7 @@ const USER = { ID: 'user-1' } as never;
 
 afterEach(() => {
     runView.mockReset();
+    constructedWith.length = 0;
     callerCanRead = true;
 });
 
@@ -224,5 +237,98 @@ describe('the refusal for a caller who cannot read Deals', () => {
         callerCanRead = false;
         answers({ deal: { ID: DEAL, DealStatusTypeID: STATUS }, locks: undefined });
         expect(await new DealLockOrderLineVeto().MayEdit(ctx())).toBe(DealLockRefusalUnreadable());
+    });
+});
+
+/**
+ * THE READ RUNS ON THE CALLER'S CONNECTION WHEN THE SEAM SAYS WHICH ONE IT IS.
+ *
+ * Production, December 2026: deleting an open deal with a draft order hung for 30 seconds, CloudFront
+ * answered 504, and nothing was deleted. `DealEntityServer.Delete` deletes the deal row inside a
+ * transaction and then deletes the order, whose line deletes ask this veto. A `new RunView()` with no
+ * provider reads on the global provider's pool -- a different connection -- and with
+ * READ_COMMITTED_SNAPSHOT off it waits on the deleted deal row's lock until the request timeout. The
+ * transaction waits on the read; SQL Server sees no deadlock, only a blocked session.
+ */
+describe('the connection the deal is read on', () => {
+    it('is the provider the seam passes, for both reads', async () => {
+        const provider = { name: 'the caller transaction provider' };
+        answers({ locks: false });
+        expect(await new DealLockOrderLineVeto().MayEdit({ ...ctx(), Provider: provider as never })).toBeNull();
+        expect(constructedWith, 'one RunView, on the caller provider').toEqual([provider]);
+        expect(runView, 'and both reads go through it: the deal, then its status').toHaveBeenCalledTimes(2);
+    });
+
+    it('is the default provider when the seam passes none (an orders release without the field)', async () => {
+        answers({ locks: false });
+        await new DealLockOrderLineVeto().MayEdit(ctx());
+        expect(constructedWith).toEqual([undefined]);
+    });
+
+    it('is the default provider when the seam passes null', async () => {
+        answers({ locks: false });
+        await new DealLockOrderLineVeto().MayEdit({ ...ctx(), Provider: null });
+        expect(constructedWith).toEqual([undefined]);
+    });
+});
+
+/**
+ * WHILE A DEAL DELETES ITS OWN ORDER, THE VETO HAS NOTHING TO GUARD.
+ *
+ * `DealEntityServer.Delete` refuses a deal that is closed, was ever closed, or whose order has booked,
+ * BEFORE it deletes anything, and the deal row is gone by the time the order's lines are removed. The
+ * veto's question -- is a closed deal holding these lines? -- has already been answered "no" by the
+ * delete, so it answers without a read. That makes the delete work whatever orders release the host
+ * runs, including one that passes no provider.
+ */
+describe('an order whose deal this delete is removing', () => {
+    it('allows the line delete without reading anything', async () => {
+        answers({ locks: true });
+        const verdict = await RunWhileDeletingDealOrder(ORDER, () => new DealLockOrderLineVeto().MayEdit(ctx('delete')));
+        expect(verdict).toBeNull();
+        expect(runView, 'no read, so nothing can wait on the deleted deal row').not.toHaveBeenCalled();
+    });
+
+    it('still checks a different order inside the same delete', async () => {
+        answers({ locks: true });
+        const other = 'b1c2d3e4-0000-4000-8000-000000000009';
+        const verdict = await RunWhileDeletingDealOrder(ORDER, () =>
+            new DealLockOrderLineVeto().MayEdit({ ...ctx('delete'), OrderHeaderID: other }),
+        );
+        expect(verdict).toBe(DealLockRefusal('delete'));
+    });
+
+    it('still checks an edit that is not a delete', async () => {
+        answers({ locks: true });
+        const verdict = await RunWhileDeletingDealOrder(ORDER, () => new DealLockOrderLineVeto().MayEdit(ctx('update')));
+        expect(verdict).toBe(DealLockRefusal('update'));
+    });
+
+    it('still checks the same order once the delete has returned', async () => {
+        answers({ locks: true });
+        await RunWhileDeletingDealOrder(ORDER, async () => null);
+        expect(await new DealLockOrderLineVeto().MayEdit(ctx('delete'))).toBe(DealLockRefusal('delete'));
+    });
+
+    it('does not reach a concurrent request for the same order that is not part of the delete', async () => {
+        // The scope follows the delete's own async chain, not the process: another user editing the
+        // same order's lines while the delete runs is still asked about, and refused if the deal locks.
+        answers({ locks: true });
+        let release: () => void = () => undefined;
+        const held = new Promise<void>((resolve) => { release = resolve; });
+        const inside = RunWhileDeletingDealOrder(ORDER, async () => {
+            await held;
+            return new DealLockOrderLineVeto().MayEdit(ctx('delete'));
+        });
+        const outside = new DealLockOrderLineVeto().MayEdit(ctx('delete'));
+        release();
+        expect(await outside, 'the concurrent request').toBe(DealLockRefusal('delete'));
+        expect(await inside, 'the delete itself').toBeNull();
+    });
+
+    it('matches the order id whatever its case', async () => {
+        answers({ locks: true });
+        const verdict = await RunWhileDeletingDealOrder(ORDER.toUpperCase(), () => new DealLockOrderLineVeto().MayEdit(ctx('delete')));
+        expect(verdict).toBeNull();
     });
 });

@@ -7,18 +7,147 @@
 *   >>> THE NEXT TIME THIS FILE IS GENERATED
 *
 **********************************************************************************/
-import { Arg, Ctx, Int, Query, Resolver, Field, Float, ObjectType, InputType, Mutation,
-            PubSub, PubSubEngine, ResolverBase, RunViewByIDInput, RunViewByNameInput, RunDynamicViewInput,
+import { Arg, Ctx, Int, Resolver, Field, Float, ObjectType, InputType, Mutation,
+            PubSub, PubSubEngine, ResolverBase,
             AppContext, KeyValuePairInput, DeleteOptionsInput, GraphQLTimestamp as Timestamp,
-            GetReadOnlyProvider, GetReadWriteProvider, RestoreContextInput } from '@memberjunction/server';
-import { Metadata, EntityPermissionType, CompositeKey, UserInfo } from '@memberjunction/core'
+            GetReadWriteProvider, RestoreContextInput } from '@memberjunction/server';
+import { CompositeKey } from '@memberjunction/core'
 
 import { MaxLength } from 'class-validator';
 import * as mj_core_schema_server_object_types from '@memberjunction/server'
 
 
-import { mjBizAppsSalesAccountTypeEntity, mjBizAppsSalesBuyingRoleTypeEntity, mjBizAppsSalesDealContactRoleEntity, mjBizAppsSalesDealPaymentScheduleEntity, mjBizAppsSalesDealRoleEntity, mjBizAppsSalesDealSequenceEntity, mjBizAppsSalesDealStageEventEntity, mjBizAppsSalesDealStatusTypeEntity, mjBizAppsSalesDealTeamMemberEntity, mjBizAppsSalesDealTypeEntity, mjBizAppsSalesDealEntity, mjBizAppsSalesForecastCategoryTypeEntity, mjBizAppsSalesForecastSnapshotEntity, mjBizAppsSalesLeadSourceTypeEntity, mjBizAppsSalesLifecycleStageTypeEntity, mjBizAppsSalesLossReasonEntity, mjBizAppsSalesPipelineCompanyEntity, mjBizAppsSalesPipelineStageEntity, mjBizAppsSalesPipelineEntity, mjBizAppsSalesSalesAccountEntity, mjBizAppsSalesSalesContactEntity } from '@mj-biz-apps/sales-entities';
+import { mjBizAppsSalesAccountDocumentTypeEntity, mjBizAppsSalesAccountTypeEntity, mjBizAppsSalesBuyingRoleTypeEntity, mjBizAppsSalesDealContactRoleEntity, mjBizAppsSalesDealDigestAudienceTypeEntity, mjBizAppsSalesDealDigestRecipientEntity, mjBizAppsSalesDealPaymentScheduleEntity, mjBizAppsSalesDealRoleEntity, mjBizAppsSalesDealSequenceEntity, mjBizAppsSalesDealStageEventEntity, mjBizAppsSalesDealStatusTypeEntity, mjBizAppsSalesDealTeamMemberEntity, mjBizAppsSalesDealTypeEntity, mjBizAppsSalesDealEntity, mjBizAppsSalesForecastCategoryTypeEntity, mjBizAppsSalesForecastSnapshotEntity, mjBizAppsSalesLeadSourceTypeEntity, mjBizAppsSalesLifecycleStageTypeEntity, mjBizAppsSalesLossReasonEntity, mjBizAppsSalesPipelineCompanyEntity, mjBizAppsSalesPipelineStageEntity, mjBizAppsSalesPipelineEntity, mjBizAppsSalesSalesAccountDocumentEntity, mjBizAppsSalesSalesAccountEntity, mjBizAppsSalesSalesContactEntity } from '@mj-biz-apps/sales-entities';
     
+
+//****************************************************************************
+// ENTITY CLASS for MJ_BizApps_Sales: Account Document Types
+//****************************************************************************
+@ObjectType({ description: "Lookup taxonomy for living account-level documents (Account Plan, Account Dossier, Strawman). Managed via metadata rather than hardcoded enum checks." })
+export class mjBizAppsSalesAccountDocumentType_ {
+    @Field({description: "Unique identifier for the account document type."}) 
+    @MaxLength(36)
+    ID: string;
+        
+    @Field({nullable: true, description: "Short lookup code for the account document type (e.g., ACCOUNT_PLAN, ACCOUNT_DOSSIER, STRAWMAN). Code never branches on this column; callers select types by configured AccountDocumentTypeID or display metadata."}) 
+    @MaxLength(40)
+    Code?: string;
+        
+    @Field({nullable: true, description: "Human-readable display name for the account document type."}) 
+    @MaxLength(100)
+    Name?: string;
+        
+    @Field({nullable: true, description: "Optional description explaining the purpose and lifecycle of this account document type."}) 
+    Description?: string;
+        
+    @Field(() => Int, {nullable: true, description: "Sort order for rendering account document types in selectors and lists."}) 
+    DisplayRank?: number;
+        
+    @Field(() => Boolean, {nullable: true, description: "Whether this account document type is active and selectable for new documents."}) 
+    IsActive?: boolean;
+        
+    @Field() 
+    _mj__CreatedAt: Date;
+        
+    @Field() 
+    _mj__UpdatedAt: Date;
+        
+    @Field(() => [String], { nullable: true, description: `Field-level security: when non-null, the fields on this entity the calling user may read. Any other field arriving as null was withheld by the server rather than genuinely empty. Null for callers with no field restrictions.` })
+    ReadableFields___?: string[];
+        
+}
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Account Document Types
+//****************************************************************************
+@InputType()
+export class CreatemjBizAppsSalesAccountDocumentTypeInput {
+    @Field({ nullable: true })
+    ID?: string;
+
+    @Field({ nullable: true })
+    Code?: string;
+
+    @Field({ nullable: true })
+    Name?: string;
+
+    @Field({ nullable: true })
+    Description: string | null;
+
+    @Field(() => Int, { nullable: true })
+    DisplayRank?: number;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Account Document Types
+//****************************************************************************
+@InputType()
+export class UpdatemjBizAppsSalesAccountDocumentTypeInput {
+    @Field()
+    ID: string;
+
+    @Field({ nullable: true })
+    Code?: string;
+
+    @Field({ nullable: true })
+    Name?: string;
+
+    @Field({ nullable: true })
+    Description?: string | null;
+
+    @Field(() => Int, { nullable: true })
+    DisplayRank?: number;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field(() => [KeyValuePairInput], { nullable: true })
+    OldValues___?: KeyValuePairInput[];
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+//****************************************************************************
+// RESOLVER for MJ_BizApps_Sales: Account Document Types
+//****************************************************************************
+@Resolver(mjBizAppsSalesAccountDocumentType_)
+export class mjBizAppsSalesAccountDocumentTypeResolver extends ResolverBase {
+    @Mutation(() => mjBizAppsSalesAccountDocumentType_)
+    async CreatemjBizAppsSalesAccountDocumentType(
+        @Arg('input', () => CreatemjBizAppsSalesAccountDocumentTypeInput) input: CreatemjBizAppsSalesAccountDocumentTypeInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.CreateRecord('MJ_BizApps_Sales: Account Document Types', input, provider, userPayload, pubSub)
+    }
+        
+    @Mutation(() => mjBizAppsSalesAccountDocumentType_)
+    async UpdatemjBizAppsSalesAccountDocumentType(
+        @Arg('input', () => UpdatemjBizAppsSalesAccountDocumentTypeInput) input: UpdatemjBizAppsSalesAccountDocumentTypeInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.UpdateRecord('MJ_BizApps_Sales: Account Document Types', input, provider, userPayload, pubSub);
+    }
+    
+    @Mutation(() => mjBizAppsSalesAccountDocumentType_)
+    async DeletemjBizAppsSalesAccountDocumentType(@Arg('ID', () => String) ID: string, @Arg('options___', () => DeleteOptionsInput) options: DeleteOptionsInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
+        const provider = GetReadWriteProvider(providers);
+        const key = new CompositeKey([{FieldName: 'ID', Value: ID}]);
+        return this.DeleteRecord('MJ_BizApps_Sales: Account Document Types', key, options, provider, userPayload, pubSub);
+    }
+    
+}
 
 //****************************************************************************
 // ENTITY CLASS for MJ_BizApps_Sales: Account Types
@@ -145,60 +274,8 @@ export class UpdatemjBizAppsSalesAccountTypeInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Account Types
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesAccountTypeViewResult {
-    @Field(() => [mjBizAppsSalesAccountType_])
-    Results: mjBizAppsSalesAccountType_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesAccountType_)
 export class mjBizAppsSalesAccountTypeResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesAccountTypeViewResult)
-    async RunmjBizAppsSalesAccountTypeViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesAccountTypeViewResult)
-    async RunmjBizAppsSalesAccountTypeViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesAccountTypeViewResult)
-    async RunmjBizAppsSalesAccountTypeDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Account Types';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesAccountType_, { nullable: true })
-    async mjBizAppsSalesAccountType(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesAccountType_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Account Types', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwAccountTypes')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Account Types', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Account Types', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesAccountType_)
     async CreatemjBizAppsSalesAccountType(
         @Arg('input', () => CreatemjBizAppsSalesAccountTypeInput) input: CreatemjBizAppsSalesAccountTypeInput,
@@ -353,60 +430,8 @@ export class UpdatemjBizAppsSalesBuyingRoleTypeInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Buying Role Types
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesBuyingRoleTypeViewResult {
-    @Field(() => [mjBizAppsSalesBuyingRoleType_])
-    Results: mjBizAppsSalesBuyingRoleType_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesBuyingRoleType_)
 export class mjBizAppsSalesBuyingRoleTypeResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesBuyingRoleTypeViewResult)
-    async RunmjBizAppsSalesBuyingRoleTypeViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesBuyingRoleTypeViewResult)
-    async RunmjBizAppsSalesBuyingRoleTypeViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesBuyingRoleTypeViewResult)
-    async RunmjBizAppsSalesBuyingRoleTypeDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Buying Role Types';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesBuyingRoleType_, { nullable: true })
-    async mjBizAppsSalesBuyingRoleType(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesBuyingRoleType_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Buying Role Types', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwBuyingRoleTypes')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Buying Role Types', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Buying Role Types', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesBuyingRoleType_)
     async CreatemjBizAppsSalesBuyingRoleType(
         @Arg('input', () => CreatemjBizAppsSalesBuyingRoleTypeInput) input: CreatemjBizAppsSalesBuyingRoleTypeInput,
@@ -547,60 +572,8 @@ export class UpdatemjBizAppsSalesDealContactRoleInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Deal Contact Roles
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesDealContactRoleViewResult {
-    @Field(() => [mjBizAppsSalesDealContactRole_])
-    Results: mjBizAppsSalesDealContactRole_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesDealContactRole_)
 export class mjBizAppsSalesDealContactRoleResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesDealContactRoleViewResult)
-    async RunmjBizAppsSalesDealContactRoleViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealContactRoleViewResult)
-    async RunmjBizAppsSalesDealContactRoleViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealContactRoleViewResult)
-    async RunmjBizAppsSalesDealContactRoleDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Deal Contact Roles';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesDealContactRole_, { nullable: true })
-    async mjBizAppsSalesDealContactRole(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesDealContactRole_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Deal Contact Roles', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwDealContactRoles')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Deal Contact Roles', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Deal Contact Roles', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesDealContactRole_)
     async CreatemjBizAppsSalesDealContactRole(
         @Arg('input', () => CreatemjBizAppsSalesDealContactRoleInput) input: CreatemjBizAppsSalesDealContactRoleInput,
@@ -626,6 +599,342 @@ export class mjBizAppsSalesDealContactRoleResolver extends ResolverBase {
         const provider = GetReadWriteProvider(providers);
         const key = new CompositeKey([{FieldName: 'ID', Value: ID}]);
         return this.DeleteRecord('MJ_BizApps_Sales: Deal Contact Roles', key, options, provider, userPayload, pubSub);
+    }
+    
+}
+
+//****************************************************************************
+// ENTITY CLASS for MJ_BizApps_Sales: Deal Digest Audience Types
+//****************************************************************************
+@ObjectType({ description: "One kind of audience for the Lapsed Close Date Digest (Company Leader, CEO, CFO, CTO). Behaviour comes from the flags on this row, never from the Code or Name: the digest builder reads IsPortfolioWide, MinDaysLapsed, IncludeMissingCloseDate, SendWhenEmpty and GroupByCompany, so adding an audience is a data change with no code impact." })
+export class mjBizAppsSalesDealDigestAudienceType_ {
+    @Field() 
+    @MaxLength(36)
+    ID: string;
+        
+    @Field({nullable: true, description: "Stable identifier the seeds and the digest builder key on. Renaming Name is cosmetic; renaming Code changes an identifier."}) 
+    @MaxLength(50)
+    Code?: string;
+        
+    @Field({nullable: true, description: "Display name of the audience, as shown to the people who administer recipients."}) 
+    @MaxLength(100)
+    Name?: string;
+        
+    @Field({nullable: true, description: "What this audience is for and who belongs in it."}) 
+    Description?: string;
+        
+    @Field(() => Boolean, {nullable: true, description: "When 1, recipients of this audience receive one digest covering every company, and their recipient rows carry no Company. When 0, each recipient row names the company the digest covers. Enforced in the recipient's Save(), not by a CHECK, because it ties a column on this table to one on another."}) 
+    IsPortfolioWide?: boolean;
+        
+    @Field(() => Int, {nullable: true, description: "A deal appears only once its expected close date is more than this many days past. Empty means no minimum: any deal whose date has passed appears. Never negative."}) 
+    MinDaysLapsed?: number;
+        
+    @Field(() => Boolean, {nullable: true, description: "When 1, open deals that never had an expected close date are listed too, after the lapsed ones. When 0 only deals whose date has passed appear."}) 
+    IncludeMissingCloseDate?: boolean;
+        
+    @Field(() => Boolean, {nullable: true, description: "When 1, a recipient with nothing lapsed still gets the email, carrying the Empty Message, so silence cannot be mistaken for a missed send. When 0 the email is skipped."}) 
+    SendWhenEmpty?: boolean;
+        
+    @Field(() => Boolean, {nullable: true, description: "When 1, the digest lists deals under a heading per company. When 0 it is one flat list."}) 
+    GroupByCompany?: boolean;
+        
+    @Field({nullable: true, description: "Subject line of the email. Empty means the digest builder's built-in subject."}) 
+    @MaxLength(255)
+    SubjectTemplate?: string;
+        
+    @Field({nullable: true, description: "Opening text of the email, above the deal list. Empty means the digest builder's built-in introduction."}) 
+    IntroTemplate?: string;
+        
+    @Field({nullable: true, description: "Text sent in place of the deal list when nothing is lapsed and Send When Empty is on."}) 
+    @MaxLength(500)
+    EmptyMessage?: string;
+        
+    @Field(() => Int, {nullable: true, description: "Order in which audiences are listed and processed; lowest first."}) 
+    DisplayRank?: number;
+        
+    @Field(() => Boolean, {nullable: true, description: "Whether this audience is sent at all. Clearing it pauses the audience without deleting its recipients."}) 
+    IsActive?: boolean;
+        
+    @Field() 
+    _mj__CreatedAt: Date;
+        
+    @Field() 
+    _mj__UpdatedAt: Date;
+        
+    @Field(() => [String], { nullable: true, description: `Field-level security: when non-null, the fields on this entity the calling user may read. Any other field arriving as null was withheld by the server rather than genuinely empty. Null for callers with no field restrictions.` })
+    ReadableFields___?: string[];
+        
+}
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Deal Digest Audience Types
+//****************************************************************************
+@InputType()
+export class CreatemjBizAppsSalesDealDigestAudienceTypeInput {
+    @Field({ nullable: true })
+    ID?: string;
+
+    @Field({ nullable: true })
+    Code?: string;
+
+    @Field({ nullable: true })
+    Name?: string;
+
+    @Field({ nullable: true })
+    Description: string | null;
+
+    @Field(() => Boolean, { nullable: true })
+    IsPortfolioWide?: boolean;
+
+    @Field(() => Int, { nullable: true })
+    MinDaysLapsed: number | null;
+
+    @Field(() => Boolean, { nullable: true })
+    IncludeMissingCloseDate?: boolean;
+
+    @Field(() => Boolean, { nullable: true })
+    SendWhenEmpty?: boolean;
+
+    @Field(() => Boolean, { nullable: true })
+    GroupByCompany?: boolean;
+
+    @Field({ nullable: true })
+    SubjectTemplate: string | null;
+
+    @Field({ nullable: true })
+    IntroTemplate: string | null;
+
+    @Field({ nullable: true })
+    EmptyMessage: string | null;
+
+    @Field(() => Int, { nullable: true })
+    DisplayRank?: number;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Deal Digest Audience Types
+//****************************************************************************
+@InputType()
+export class UpdatemjBizAppsSalesDealDigestAudienceTypeInput {
+    @Field()
+    ID: string;
+
+    @Field({ nullable: true })
+    Code?: string;
+
+    @Field({ nullable: true })
+    Name?: string;
+
+    @Field({ nullable: true })
+    Description?: string | null;
+
+    @Field(() => Boolean, { nullable: true })
+    IsPortfolioWide?: boolean;
+
+    @Field(() => Int, { nullable: true })
+    MinDaysLapsed?: number | null;
+
+    @Field(() => Boolean, { nullable: true })
+    IncludeMissingCloseDate?: boolean;
+
+    @Field(() => Boolean, { nullable: true })
+    SendWhenEmpty?: boolean;
+
+    @Field(() => Boolean, { nullable: true })
+    GroupByCompany?: boolean;
+
+    @Field({ nullable: true })
+    SubjectTemplate?: string | null;
+
+    @Field({ nullable: true })
+    IntroTemplate?: string | null;
+
+    @Field({ nullable: true })
+    EmptyMessage?: string | null;
+
+    @Field(() => Int, { nullable: true })
+    DisplayRank?: number;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field(() => [KeyValuePairInput], { nullable: true })
+    OldValues___?: KeyValuePairInput[];
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+//****************************************************************************
+// RESOLVER for MJ_BizApps_Sales: Deal Digest Audience Types
+//****************************************************************************
+@Resolver(mjBizAppsSalesDealDigestAudienceType_)
+export class mjBizAppsSalesDealDigestAudienceTypeResolver extends ResolverBase {
+    @Mutation(() => mjBizAppsSalesDealDigestAudienceType_)
+    async CreatemjBizAppsSalesDealDigestAudienceType(
+        @Arg('input', () => CreatemjBizAppsSalesDealDigestAudienceTypeInput) input: CreatemjBizAppsSalesDealDigestAudienceTypeInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.CreateRecord('MJ_BizApps_Sales: Deal Digest Audience Types', input, provider, userPayload, pubSub)
+    }
+        
+    @Mutation(() => mjBizAppsSalesDealDigestAudienceType_)
+    async UpdatemjBizAppsSalesDealDigestAudienceType(
+        @Arg('input', () => UpdatemjBizAppsSalesDealDigestAudienceTypeInput) input: UpdatemjBizAppsSalesDealDigestAudienceTypeInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.UpdateRecord('MJ_BizApps_Sales: Deal Digest Audience Types', input, provider, userPayload, pubSub);
+    }
+    
+    @Mutation(() => mjBizAppsSalesDealDigestAudienceType_)
+    async DeletemjBizAppsSalesDealDigestAudienceType(@Arg('ID', () => String) ID: string, @Arg('options___', () => DeleteOptionsInput) options: DeleteOptionsInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
+        const provider = GetReadWriteProvider(providers);
+        const key = new CompositeKey([{FieldName: 'ID', Value: ID}]);
+        return this.DeleteRecord('MJ_BizApps_Sales: Deal Digest Audience Types', key, options, provider, userPayload, pubSub);
+    }
+    
+}
+
+//****************************************************************************
+// ENTITY CLASS for MJ_BizApps_Sales: Deal Digest Recipients
+//****************************************************************************
+@ObjectType({ description: "One person receiving one audience's Lapsed Close Date Digest, for one company or, on a portfolio-wide audience, for all of them. The audience decides what the email contains; this row decides who gets it." })
+export class mjBizAppsSalesDealDigestRecipient_ {
+    @Field() 
+    @MaxLength(36)
+    ID: string;
+        
+    @Field({nullable: true, description: "The audience this person receives."}) 
+    @MaxLength(36)
+    DealDigestAudienceTypeID?: string;
+        
+    @Field({nullable: true, description: "The company the digest covers for this person. Empty on a portfolio-wide audience, and required on any other; the recipient's Save() enforces that pairing."}) 
+    @MaxLength(36)
+    CompanyID?: string;
+        
+    @Field({nullable: true, description: "The employee who receives the digest, at their work email."}) 
+    @MaxLength(36)
+    EmployeeID?: string;
+        
+    @Field(() => Boolean, {nullable: true, description: "Whether this person is sent the digest. Clearing it stops the email without deleting the row."}) 
+    IsActive?: boolean;
+        
+    @Field() 
+    _mj__CreatedAt: Date;
+        
+    @Field() 
+    _mj__UpdatedAt: Date;
+        
+    @Field({nullable: true}) 
+    @MaxLength(100)
+    DealDigestAudienceType?: string;
+        
+    @Field({nullable: true}) 
+    @MaxLength(50)
+    Company?: string;
+        
+    @Field({nullable: true}) 
+    @MaxLength(81)
+    Employee?: string;
+        
+    @Field(() => [String], { nullable: true, description: `Field-level security: when non-null, the fields on this entity the calling user may read. Any other field arriving as null was withheld by the server rather than genuinely empty. Null for callers with no field restrictions.` })
+    ReadableFields___?: string[];
+        
+}
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Deal Digest Recipients
+//****************************************************************************
+@InputType()
+export class CreatemjBizAppsSalesDealDigestRecipientInput {
+    @Field({ nullable: true })
+    ID?: string;
+
+    @Field({ nullable: true })
+    DealDigestAudienceTypeID?: string;
+
+    @Field({ nullable: true })
+    CompanyID: string | null;
+
+    @Field({ nullable: true })
+    EmployeeID?: string;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Deal Digest Recipients
+//****************************************************************************
+@InputType()
+export class UpdatemjBizAppsSalesDealDigestRecipientInput {
+    @Field()
+    ID: string;
+
+    @Field({ nullable: true })
+    DealDigestAudienceTypeID?: string;
+
+    @Field({ nullable: true })
+    CompanyID?: string | null;
+
+    @Field({ nullable: true })
+    EmployeeID?: string;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field(() => [KeyValuePairInput], { nullable: true })
+    OldValues___?: KeyValuePairInput[];
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+//****************************************************************************
+// RESOLVER for MJ_BizApps_Sales: Deal Digest Recipients
+//****************************************************************************
+@Resolver(mjBizAppsSalesDealDigestRecipient_)
+export class mjBizAppsSalesDealDigestRecipientResolver extends ResolverBase {
+    @Mutation(() => mjBizAppsSalesDealDigestRecipient_)
+    async CreatemjBizAppsSalesDealDigestRecipient(
+        @Arg('input', () => CreatemjBizAppsSalesDealDigestRecipientInput) input: CreatemjBizAppsSalesDealDigestRecipientInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.CreateRecord('MJ_BizApps_Sales: Deal Digest Recipients', input, provider, userPayload, pubSub)
+    }
+        
+    @Mutation(() => mjBizAppsSalesDealDigestRecipient_)
+    async UpdatemjBizAppsSalesDealDigestRecipient(
+        @Arg('input', () => UpdatemjBizAppsSalesDealDigestRecipientInput) input: UpdatemjBizAppsSalesDealDigestRecipientInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.UpdateRecord('MJ_BizApps_Sales: Deal Digest Recipients', input, provider, userPayload, pubSub);
+    }
+    
+    @Mutation(() => mjBizAppsSalesDealDigestRecipient_)
+    async DeletemjBizAppsSalesDealDigestRecipient(@Arg('ID', () => String) ID: string, @Arg('options___', () => DeleteOptionsInput) options: DeleteOptionsInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
+        const provider = GetReadWriteProvider(providers);
+        const key = new CompositeKey([{FieldName: 'ID', Value: ID}]);
+        return this.DeleteRecord('MJ_BizApps_Sales: Deal Digest Recipients', key, options, provider, userPayload, pubSub);
     }
     
 }
@@ -732,60 +1041,8 @@ export class UpdatemjBizAppsSalesDealPaymentScheduleInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Deal Payment Schedules
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesDealPaymentScheduleViewResult {
-    @Field(() => [mjBizAppsSalesDealPaymentSchedule_])
-    Results: mjBizAppsSalesDealPaymentSchedule_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesDealPaymentSchedule_)
 export class mjBizAppsSalesDealPaymentScheduleResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesDealPaymentScheduleViewResult)
-    async RunmjBizAppsSalesDealPaymentScheduleViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealPaymentScheduleViewResult)
-    async RunmjBizAppsSalesDealPaymentScheduleViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealPaymentScheduleViewResult)
-    async RunmjBizAppsSalesDealPaymentScheduleDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Deal Payment Schedules';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesDealPaymentSchedule_, { nullable: true })
-    async mjBizAppsSalesDealPaymentSchedule(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesDealPaymentSchedule_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Deal Payment Schedules', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwDealPaymentSchedules')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Deal Payment Schedules', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Deal Payment Schedules', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesDealPaymentSchedule_)
     async CreatemjBizAppsSalesDealPaymentSchedule(
         @Arg('input', () => CreatemjBizAppsSalesDealPaymentScheduleInput) input: CreatemjBizAppsSalesDealPaymentScheduleInput,
@@ -949,60 +1206,8 @@ export class UpdatemjBizAppsSalesDealRoleInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Deal Roles
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesDealRoleViewResult {
-    @Field(() => [mjBizAppsSalesDealRole_])
-    Results: mjBizAppsSalesDealRole_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesDealRole_)
 export class mjBizAppsSalesDealRoleResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesDealRoleViewResult)
-    async RunmjBizAppsSalesDealRoleViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealRoleViewResult)
-    async RunmjBizAppsSalesDealRoleViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealRoleViewResult)
-    async RunmjBizAppsSalesDealRoleDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Deal Roles';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesDealRole_, { nullable: true })
-    async mjBizAppsSalesDealRole(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesDealRole_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Deal Roles', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwDealRoles')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Deal Roles', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Deal Roles', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesDealRole_)
     async CreatemjBizAppsSalesDealRole(
         @Arg('input', () => CreatemjBizAppsSalesDealRoleInput) input: CreatemjBizAppsSalesDealRoleInput,
@@ -1091,60 +1296,8 @@ export class UpdatemjBizAppsSalesDealSequenceInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Deal Sequences
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesDealSequenceViewResult {
-    @Field(() => [mjBizAppsSalesDealSequence_])
-    Results: mjBizAppsSalesDealSequence_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesDealSequence_)
 export class mjBizAppsSalesDealSequenceResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesDealSequenceViewResult)
-    async RunmjBizAppsSalesDealSequenceViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealSequenceViewResult)
-    async RunmjBizAppsSalesDealSequenceViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealSequenceViewResult)
-    async RunmjBizAppsSalesDealSequenceDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Deal Sequences';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesDealSequence_, { nullable: true })
-    async mjBizAppsSalesDealSequence(@Arg('ID', () => Int) ID: number, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesDealSequence_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Deal Sequences', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwDealSequences')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Deal Sequences', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Deal Sequences', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesDealSequence_)
     async CreatemjBizAppsSalesDealSequence(
         @Arg('input', () => CreatemjBizAppsSalesDealSequenceInput) input: CreatemjBizAppsSalesDealSequenceInput,
@@ -1311,60 +1464,8 @@ export class CreatemjBizAppsSalesDealStageEventInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Deal Stage Events
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesDealStageEventViewResult {
-    @Field(() => [mjBizAppsSalesDealStageEvent_])
-    Results: mjBizAppsSalesDealStageEvent_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesDealStageEvent_)
 export class mjBizAppsSalesDealStageEventResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesDealStageEventViewResult)
-    async RunmjBizAppsSalesDealStageEventViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealStageEventViewResult)
-    async RunmjBizAppsSalesDealStageEventViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealStageEventViewResult)
-    async RunmjBizAppsSalesDealStageEventDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Deal Stage Events';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesDealStageEvent_, { nullable: true })
-    async mjBizAppsSalesDealStageEvent(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesDealStageEvent_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Deal Stage Events', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwDealStageEvents')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Deal Stage Events', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Deal Stage Events', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesDealStageEvent_)
     async CreatemjBizAppsSalesDealStageEvent(
         @Arg('input', () => CreatemjBizAppsSalesDealStageEventInput) input: CreatemjBizAppsSalesDealStageEventInput,
@@ -1520,60 +1621,8 @@ export class UpdatemjBizAppsSalesDealStatusTypeInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Deal Status Types
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesDealStatusTypeViewResult {
-    @Field(() => [mjBizAppsSalesDealStatusType_])
-    Results: mjBizAppsSalesDealStatusType_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesDealStatusType_)
 export class mjBizAppsSalesDealStatusTypeResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesDealStatusTypeViewResult)
-    async RunmjBizAppsSalesDealStatusTypeViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealStatusTypeViewResult)
-    async RunmjBizAppsSalesDealStatusTypeViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealStatusTypeViewResult)
-    async RunmjBizAppsSalesDealStatusTypeDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Deal Status Types';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesDealStatusType_, { nullable: true })
-    async mjBizAppsSalesDealStatusType(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesDealStatusType_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Deal Status Types', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwDealStatusTypes')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Deal Status Types', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Deal Status Types', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesDealStatusType_)
     async CreatemjBizAppsSalesDealStatusType(
         @Arg('input', () => CreatemjBizAppsSalesDealStatusTypeInput) input: CreatemjBizAppsSalesDealStatusTypeInput,
@@ -1755,60 +1804,8 @@ export class UpdatemjBizAppsSalesDealTeamMemberInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Deal Team Members
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesDealTeamMemberViewResult {
-    @Field(() => [mjBizAppsSalesDealTeamMember_])
-    Results: mjBizAppsSalesDealTeamMember_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesDealTeamMember_)
 export class mjBizAppsSalesDealTeamMemberResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesDealTeamMemberViewResult)
-    async RunmjBizAppsSalesDealTeamMemberViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealTeamMemberViewResult)
-    async RunmjBizAppsSalesDealTeamMemberViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealTeamMemberViewResult)
-    async RunmjBizAppsSalesDealTeamMemberDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Deal Team Members';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesDealTeamMember_, { nullable: true })
-    async mjBizAppsSalesDealTeamMember(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesDealTeamMember_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Deal Team Members', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwDealTeamMembers')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Deal Team Members', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Deal Team Members', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesDealTeamMember_)
     async CreatemjBizAppsSalesDealTeamMember(
         @Arg('input', () => CreatemjBizAppsSalesDealTeamMemberInput) input: CreatemjBizAppsSalesDealTeamMemberInput,
@@ -1968,60 +1965,8 @@ export class UpdatemjBizAppsSalesDealTypeInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Deal Types
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesDealTypeViewResult {
-    @Field(() => [mjBizAppsSalesDealType_])
-    Results: mjBizAppsSalesDealType_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesDealType_)
 export class mjBizAppsSalesDealTypeResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesDealTypeViewResult)
-    async RunmjBizAppsSalesDealTypeViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealTypeViewResult)
-    async RunmjBizAppsSalesDealTypeViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealTypeViewResult)
-    async RunmjBizAppsSalesDealTypeDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Deal Types';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesDealType_, { nullable: true })
-    async mjBizAppsSalesDealType(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesDealType_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Deal Types', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwDealTypes')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Deal Types', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Deal Types', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesDealType_)
     async CreatemjBizAppsSalesDealType(
         @Arg('input', () => CreatemjBizAppsSalesDealTypeInput) input: CreatemjBizAppsSalesDealTypeInput,
@@ -2238,6 +2183,10 @@ export class mjBizAppsSalesDeal_ {
     @Field({nullable: true, description: "Date and Time the Deal was created, defaulted to the record creation date but editable by the User. Used for deal aging."}) 
     CreationDate?: Date;
         
+    @Field({nullable: true, description: "Optional foreign key referencing the MJ Docs (MJ: Artifacts) record for this Deal (Customer Proposal, Executive Deal Brief, or Mutual Action Plan)."}) 
+    @MaxLength(36)
+    ProposalArtifactID?: string;
+        
     @Field({nullable: true}) 
     @MaxLength(200)
     Pipeline?: string;
@@ -2293,6 +2242,10 @@ export class mjBizAppsSalesDeal_ {
     @Field({nullable: true}) 
     @MaxLength(40)
     Order?: string;
+        
+    @Field({nullable: true}) 
+    @MaxLength(255)
+    ProposalArtifact?: string;
         
     @Field(() => Int, {nullable: true}) 
     WinOutcome?: number;
@@ -2478,6 +2431,9 @@ export class CreatemjBizAppsSalesDealInput {
     @Field({ nullable: true })
     CreationDate?: Date;
 
+    @Field({ nullable: true })
+    ProposalArtifactID: string | null;
+
     @Field(() => RestoreContextInput, { nullable: true })
     RestoreContext___?: RestoreContextInput;
 }
@@ -2638,6 +2594,9 @@ export class UpdatemjBizAppsSalesDealInput {
     @Field({ nullable: true })
     CreationDate?: Date;
 
+    @Field({ nullable: true })
+    ProposalArtifactID?: string | null;
+
     @Field(() => [KeyValuePairInput], { nullable: true })
     OldValues___?: KeyValuePairInput[];
 
@@ -2648,60 +2607,8 @@ export class UpdatemjBizAppsSalesDealInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Deals
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesDealViewResult {
-    @Field(() => [mjBizAppsSalesDeal_])
-    Results: mjBizAppsSalesDeal_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesDeal_)
 export class mjBizAppsSalesDealResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesDealViewResult)
-    async RunmjBizAppsSalesDealViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealViewResult)
-    async RunmjBizAppsSalesDealViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesDealViewResult)
-    async RunmjBizAppsSalesDealDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Deals';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesDeal_, { nullable: true })
-    async mjBizAppsSalesDeal(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesDeal_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Deals', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwDeals')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Deals', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Deals', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesDeal_)
     async CreatemjBizAppsSalesDeal(
         @Arg('input', () => CreatemjBizAppsSalesDealInput) input: CreatemjBizAppsSalesDealInput,
@@ -2856,60 +2763,8 @@ export class UpdatemjBizAppsSalesForecastCategoryTypeInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Forecast Category Types
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesForecastCategoryTypeViewResult {
-    @Field(() => [mjBizAppsSalesForecastCategoryType_])
-    Results: mjBizAppsSalesForecastCategoryType_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesForecastCategoryType_)
 export class mjBizAppsSalesForecastCategoryTypeResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesForecastCategoryTypeViewResult)
-    async RunmjBizAppsSalesForecastCategoryTypeViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesForecastCategoryTypeViewResult)
-    async RunmjBizAppsSalesForecastCategoryTypeViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesForecastCategoryTypeViewResult)
-    async RunmjBizAppsSalesForecastCategoryTypeDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Forecast Category Types';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesForecastCategoryType_, { nullable: true })
-    async mjBizAppsSalesForecastCategoryType(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesForecastCategoryType_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Forecast Category Types', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwForecastCategoryTypes')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Forecast Category Types', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Forecast Category Types', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesForecastCategoryType_)
     async CreatemjBizAppsSalesForecastCategoryType(
         @Arg('input', () => CreatemjBizAppsSalesForecastCategoryTypeInput) input: CreatemjBizAppsSalesForecastCategoryTypeInput,
@@ -3104,60 +2959,8 @@ export class UpdatemjBizAppsSalesForecastSnapshotInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Forecast Snapshots
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesForecastSnapshotViewResult {
-    @Field(() => [mjBizAppsSalesForecastSnapshot_])
-    Results: mjBizAppsSalesForecastSnapshot_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesForecastSnapshot_)
 export class mjBizAppsSalesForecastSnapshotResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesForecastSnapshotViewResult)
-    async RunmjBizAppsSalesForecastSnapshotViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesForecastSnapshotViewResult)
-    async RunmjBizAppsSalesForecastSnapshotViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesForecastSnapshotViewResult)
-    async RunmjBizAppsSalesForecastSnapshotDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Forecast Snapshots';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesForecastSnapshot_, { nullable: true })
-    async mjBizAppsSalesForecastSnapshot(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesForecastSnapshot_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Forecast Snapshots', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwForecastSnapshots')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Forecast Snapshots', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Forecast Snapshots', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesForecastSnapshot_)
     async CreatemjBizAppsSalesForecastSnapshot(
         @Arg('input', () => CreatemjBizAppsSalesForecastSnapshotInput) input: CreatemjBizAppsSalesForecastSnapshotInput,
@@ -3312,60 +3115,8 @@ export class UpdatemjBizAppsSalesLeadSourceTypeInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Lead Source Types
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesLeadSourceTypeViewResult {
-    @Field(() => [mjBizAppsSalesLeadSourceType_])
-    Results: mjBizAppsSalesLeadSourceType_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesLeadSourceType_)
 export class mjBizAppsSalesLeadSourceTypeResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesLeadSourceTypeViewResult)
-    async RunmjBizAppsSalesLeadSourceTypeViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesLeadSourceTypeViewResult)
-    async RunmjBizAppsSalesLeadSourceTypeViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesLeadSourceTypeViewResult)
-    async RunmjBizAppsSalesLeadSourceTypeDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Lead Source Types';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesLeadSourceType_, { nullable: true })
-    async mjBizAppsSalesLeadSourceType(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesLeadSourceType_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Lead Source Types', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwLeadSourceTypes')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Lead Source Types', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Lead Source Types', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesLeadSourceType_)
     async CreatemjBizAppsSalesLeadSourceType(
         @Arg('input', () => CreatemjBizAppsSalesLeadSourceTypeInput) input: CreatemjBizAppsSalesLeadSourceTypeInput,
@@ -3520,60 +3271,8 @@ export class UpdatemjBizAppsSalesLifecycleStageTypeInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Lifecycle Stage Types
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesLifecycleStageTypeViewResult {
-    @Field(() => [mjBizAppsSalesLifecycleStageType_])
-    Results: mjBizAppsSalesLifecycleStageType_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesLifecycleStageType_)
 export class mjBizAppsSalesLifecycleStageTypeResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesLifecycleStageTypeViewResult)
-    async RunmjBizAppsSalesLifecycleStageTypeViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesLifecycleStageTypeViewResult)
-    async RunmjBizAppsSalesLifecycleStageTypeViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesLifecycleStageTypeViewResult)
-    async RunmjBizAppsSalesLifecycleStageTypeDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Lifecycle Stage Types';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesLifecycleStageType_, { nullable: true })
-    async mjBizAppsSalesLifecycleStageType(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesLifecycleStageType_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Lifecycle Stage Types', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwLifecycleStageTypes')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Lifecycle Stage Types', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Lifecycle Stage Types', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesLifecycleStageType_)
     async CreatemjBizAppsSalesLifecycleStageType(
         @Arg('input', () => CreatemjBizAppsSalesLifecycleStageTypeInput) input: CreatemjBizAppsSalesLifecycleStageTypeInput,
@@ -3729,60 +3428,8 @@ export class UpdatemjBizAppsSalesLossReasonInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Loss Reasons
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesLossReasonViewResult {
-    @Field(() => [mjBizAppsSalesLossReason_])
-    Results: mjBizAppsSalesLossReason_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesLossReason_)
 export class mjBizAppsSalesLossReasonResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesLossReasonViewResult)
-    async RunmjBizAppsSalesLossReasonViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesLossReasonViewResult)
-    async RunmjBizAppsSalesLossReasonViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesLossReasonViewResult)
-    async RunmjBizAppsSalesLossReasonDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Loss Reasons';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesLossReason_, { nullable: true })
-    async mjBizAppsSalesLossReason(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesLossReason_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Loss Reasons', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwLossReasons')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Loss Reasons', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Loss Reasons', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesLossReason_)
     async CreatemjBizAppsSalesLossReason(
         @Arg('input', () => CreatemjBizAppsSalesLossReasonInput) input: CreatemjBizAppsSalesLossReasonInput,
@@ -3900,60 +3547,8 @@ export class UpdatemjBizAppsSalesPipelineCompanyInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Pipeline Companies
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesPipelineCompanyViewResult {
-    @Field(() => [mjBizAppsSalesPipelineCompany_])
-    Results: mjBizAppsSalesPipelineCompany_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesPipelineCompany_)
 export class mjBizAppsSalesPipelineCompanyResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesPipelineCompanyViewResult)
-    async RunmjBizAppsSalesPipelineCompanyViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesPipelineCompanyViewResult)
-    async RunmjBizAppsSalesPipelineCompanyViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesPipelineCompanyViewResult)
-    async RunmjBizAppsSalesPipelineCompanyDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Pipeline Companies';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesPipelineCompany_, { nullable: true })
-    async mjBizAppsSalesPipelineCompany(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesPipelineCompany_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Pipeline Companies', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwPipelineCompanies')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Pipeline Companies', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Pipeline Companies', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesPipelineCompany_)
     async CreatemjBizAppsSalesPipelineCompany(
         @Arg('input', () => CreatemjBizAppsSalesPipelineCompanyInput) input: CreatemjBizAppsSalesPipelineCompanyInput,
@@ -4178,60 +3773,8 @@ export class UpdatemjBizAppsSalesPipelineStageInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Pipeline Stages
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesPipelineStageViewResult {
-    @Field(() => [mjBizAppsSalesPipelineStage_])
-    Results: mjBizAppsSalesPipelineStage_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesPipelineStage_)
 export class mjBizAppsSalesPipelineStageResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesPipelineStageViewResult)
-    async RunmjBizAppsSalesPipelineStageViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesPipelineStageViewResult)
-    async RunmjBizAppsSalesPipelineStageViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesPipelineStageViewResult)
-    async RunmjBizAppsSalesPipelineStageDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Pipeline Stages';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesPipelineStage_, { nullable: true })
-    async mjBizAppsSalesPipelineStage(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesPipelineStage_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Pipeline Stages', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwPipelineStages')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Pipeline Stages', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Pipeline Stages', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesPipelineStage_)
     async CreatemjBizAppsSalesPipelineStage(
         @Arg('input', () => CreatemjBizAppsSalesPipelineStageInput) input: CreatemjBizAppsSalesPipelineStageInput,
@@ -4451,60 +3994,8 @@ export class UpdatemjBizAppsSalesPipelineInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Pipelines
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesPipelineViewResult {
-    @Field(() => [mjBizAppsSalesPipeline_])
-    Results: mjBizAppsSalesPipeline_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesPipeline_)
 export class mjBizAppsSalesPipelineResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesPipelineViewResult)
-    async RunmjBizAppsSalesPipelineViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesPipelineViewResult)
-    async RunmjBizAppsSalesPipelineViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesPipelineViewResult)
-    async RunmjBizAppsSalesPipelineDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Pipelines';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesPipeline_, { nullable: true })
-    async mjBizAppsSalesPipeline(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesPipeline_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Pipelines', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwPipelines')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Pipelines', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Pipelines', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesPipeline_)
     async CreatemjBizAppsSalesPipeline(
         @Arg('input', () => CreatemjBizAppsSalesPipelineInput) input: CreatemjBizAppsSalesPipelineInput,
@@ -4530,6 +4021,158 @@ export class mjBizAppsSalesPipelineResolver extends ResolverBase {
         const provider = GetReadWriteProvider(providers);
         const key = new CompositeKey([{FieldName: 'ID', Value: ID}]);
         return this.DeleteRecord('MJ_BizApps_Sales: Pipelines', key, options, provider, userPayload, pubSub);
+    }
+    
+}
+
+//****************************************************************************
+// ENTITY CLASS for MJ_BizApps_Sales: Sales Account Documents
+//****************************************************************************
+@ObjectType({ description: "Links a SalesAccount to an MJ Docs (MJ: Artifacts) document classified by AccountDocumentType. At most one active row per (SalesAccountID, AccountDocumentTypeID)." })
+export class mjBizAppsSalesSalesAccountDocument_ {
+    @Field({description: "Unique identifier for the sales account document link."}) 
+    @MaxLength(36)
+    ID: string;
+        
+    @Field({nullable: true, description: "Foreign key referencing the SalesAccount this document belongs to. Record access inherits from this parent account."}) 
+    @MaxLength(36)
+    SalesAccountID?: string;
+        
+    @Field({nullable: true, description: "Foreign key referencing AccountDocumentType classifying this document."}) 
+    @MaxLength(36)
+    AccountDocumentTypeID?: string;
+        
+    @Field({nullable: true, description: "Foreign key referencing the backing MJ Docs (MJ: Artifacts) record."}) 
+    @MaxLength(36)
+    ArtifactID?: string;
+        
+    @Field({nullable: true, description: "Display title of the account document."}) 
+    @MaxLength(255)
+    Title?: string;
+        
+    @Field(() => Boolean, {nullable: true, description: "True for the single active document per (SalesAccountID, AccountDocumentTypeID); set to false when superseded."}) 
+    IsActive?: boolean;
+        
+    @Field({nullable: true, description: "UTC timestamp when this document was last refreshed or researched."}) 
+    LastResearchedAt?: Date;
+        
+    @Field() 
+    _mj__CreatedAt: Date;
+        
+    @Field() 
+    _mj__UpdatedAt: Date;
+        
+    @Field({nullable: true}) 
+    @MaxLength(255)
+    SalesAccount?: string;
+        
+    @Field({nullable: true}) 
+    @MaxLength(100)
+    AccountDocumentType?: string;
+        
+    @Field({nullable: true}) 
+    @MaxLength(255)
+    Artifact?: string;
+        
+    @Field(() => [String], { nullable: true, description: `Field-level security: when non-null, the fields on this entity the calling user may read. Any other field arriving as null was withheld by the server rather than genuinely empty. Null for callers with no field restrictions.` })
+    ReadableFields___?: string[];
+        
+}
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Sales Account Documents
+//****************************************************************************
+@InputType()
+export class CreatemjBizAppsSalesSalesAccountDocumentInput {
+    @Field({ nullable: true })
+    ID?: string;
+
+    @Field({ nullable: true })
+    SalesAccountID?: string;
+
+    @Field({ nullable: true })
+    AccountDocumentTypeID?: string;
+
+    @Field({ nullable: true })
+    ArtifactID?: string;
+
+    @Field({ nullable: true })
+    Title?: string;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field({ nullable: true })
+    LastResearchedAt: Date | null;
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+
+//****************************************************************************
+// INPUT TYPE for MJ_BizApps_Sales: Sales Account Documents
+//****************************************************************************
+@InputType()
+export class UpdatemjBizAppsSalesSalesAccountDocumentInput {
+    @Field()
+    ID: string;
+
+    @Field({ nullable: true })
+    SalesAccountID?: string;
+
+    @Field({ nullable: true })
+    AccountDocumentTypeID?: string;
+
+    @Field({ nullable: true })
+    ArtifactID?: string;
+
+    @Field({ nullable: true })
+    Title?: string;
+
+    @Field(() => Boolean, { nullable: true })
+    IsActive?: boolean;
+
+    @Field({ nullable: true })
+    LastResearchedAt?: Date | null;
+
+    @Field(() => [KeyValuePairInput], { nullable: true })
+    OldValues___?: KeyValuePairInput[];
+
+    @Field(() => RestoreContextInput, { nullable: true })
+    RestoreContext___?: RestoreContextInput;
+}
+    
+//****************************************************************************
+// RESOLVER for MJ_BizApps_Sales: Sales Account Documents
+//****************************************************************************
+@Resolver(mjBizAppsSalesSalesAccountDocument_)
+export class mjBizAppsSalesSalesAccountDocumentResolver extends ResolverBase {
+    @Mutation(() => mjBizAppsSalesSalesAccountDocument_)
+    async CreatemjBizAppsSalesSalesAccountDocument(
+        @Arg('input', () => CreatemjBizAppsSalesSalesAccountDocumentInput) input: CreatemjBizAppsSalesSalesAccountDocumentInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.CreateRecord('MJ_BizApps_Sales: Sales Account Documents', input, provider, userPayload, pubSub)
+    }
+        
+    @Mutation(() => mjBizAppsSalesSalesAccountDocument_)
+    async UpdatemjBizAppsSalesSalesAccountDocument(
+        @Arg('input', () => UpdatemjBizAppsSalesSalesAccountDocumentInput) input: UpdatemjBizAppsSalesSalesAccountDocumentInput,
+        @Ctx() { providers, userPayload }: AppContext,
+        @PubSub() pubSub: PubSubEngine
+    ) {
+        const provider = GetReadWriteProvider(providers);
+        return this.UpdateRecord('MJ_BizApps_Sales: Sales Account Documents', input, provider, userPayload, pubSub);
+    }
+    
+    @Mutation(() => mjBizAppsSalesSalesAccountDocument_)
+    async DeletemjBizAppsSalesSalesAccountDocument(@Arg('ID', () => String) ID: string, @Arg('options___', () => DeleteOptionsInput) options: DeleteOptionsInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
+        const provider = GetReadWriteProvider(providers);
+        const key = new CompositeKey([{FieldName: 'ID', Value: ID}]);
+        return this.DeleteRecord('MJ_BizApps_Sales: Sales Account Documents', key, options, provider, userPayload, pubSub);
     }
     
 }
@@ -4660,6 +4303,10 @@ export class mjBizAppsSalesSalesAccount_ {
     Acronym?: string;
         
     @Field({nullable: true}) 
+    @MaxLength(36)
+    LinkedCompanyID?: string;
+        
+    @Field({nullable: true}) 
     @MaxLength(81)
     OwnerEmployee?: string;
         
@@ -4780,6 +4427,9 @@ export class CreatemjBizAppsSalesSalesAccountInput {
     @Field({ nullable: true })
     Acronym: string | null;
 
+    @Field({ nullable: true })
+    LinkedCompanyID: string | null;
+
     @Field(() => RestoreContextInput, { nullable: true })
     RestoreContext___?: RestoreContextInput;
 }
@@ -4877,6 +4527,9 @@ export class UpdatemjBizAppsSalesSalesAccountInput {
     @Field({ nullable: true })
     Acronym?: string | null;
 
+    @Field({ nullable: true })
+    LinkedCompanyID?: string | null;
+
     @Field(() => [KeyValuePairInput], { nullable: true })
     OldValues___?: KeyValuePairInput[];
 
@@ -4887,60 +4540,8 @@ export class UpdatemjBizAppsSalesSalesAccountInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Sales Accounts
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesSalesAccountViewResult {
-    @Field(() => [mjBizAppsSalesSalesAccount_])
-    Results: mjBizAppsSalesSalesAccount_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesSalesAccount_)
 export class mjBizAppsSalesSalesAccountResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesSalesAccountViewResult)
-    async RunmjBizAppsSalesSalesAccountViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesSalesAccountViewResult)
-    async RunmjBizAppsSalesSalesAccountViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesSalesAccountViewResult)
-    async RunmjBizAppsSalesSalesAccountDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Sales Accounts';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesSalesAccount_, { nullable: true })
-    async mjBizAppsSalesSalesAccount(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesSalesAccount_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Sales Accounts', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwSalesAccounts')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Sales Accounts', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Sales Accounts', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesSalesAccount_)
     async CreatemjBizAppsSalesSalesAccount(
         @Arg('input', () => CreatemjBizAppsSalesSalesAccountInput) input: CreatemjBizAppsSalesSalesAccountInput,
@@ -5015,6 +4616,10 @@ export class mjBizAppsSalesSalesContact_ {
     @Field() 
     _mj__UpdatedAt: Date;
         
+    @Field({nullable: true, description: "Optional foreign key referencing the MJ Docs (MJ: Artifacts) individual person dossier for this SalesContact."}) 
+    @MaxLength(36)
+    DossierArtifactID?: string;
+        
     @Field({nullable: true}) 
     @MaxLength(100)
     FirstName?: string;
@@ -5085,6 +4690,10 @@ export class mjBizAppsSalesSalesContact_ {
     EmailDomain?: string;
         
     @Field({nullable: true}) 
+    @MaxLength(36)
+    SupervisorPersonID?: string;
+        
+    @Field({nullable: true}) 
     @MaxLength(81)
     OwnerEmployee?: string;
         
@@ -5099,6 +4708,10 @@ export class mjBizAppsSalesSalesContact_ {
     @Field({nullable: true}) 
     @MaxLength(200)
     LeadSourceType?: string;
+        
+    @Field({nullable: true}) 
+    @MaxLength(255)
+    DossierArtifact?: string;
         
     @Field({nullable: true, description: "The contact's display name, followed by their primary email in brackets when they have one. Derived in vwSalesContacts; this is what lookups to a Sales Contact show instead of a GUID."}) 
     @MaxLength(753)
@@ -5140,6 +4753,9 @@ export class CreatemjBizAppsSalesSalesContactInput {
 
     @Field({ nullable: true })
     LastEngagedAt: Date | null;
+
+    @Field({ nullable: true })
+    DossierArtifactID: string | null;
 
     @Field({ nullable: true })
     FirstName?: string;
@@ -5189,6 +4805,9 @@ export class CreatemjBizAppsSalesSalesContactInput {
     @Field({ nullable: true })
     SeniorityLevelID: string | null;
 
+    @Field({ nullable: true })
+    SupervisorPersonID: string | null;
+
     @Field(() => RestoreContextInput, { nullable: true })
     RestoreContext___?: RestoreContextInput;
 }
@@ -5225,6 +4844,9 @@ export class UpdatemjBizAppsSalesSalesContactInput {
 
     @Field({ nullable: true })
     LastEngagedAt?: Date | null;
+
+    @Field({ nullable: true })
+    DossierArtifactID?: string | null;
 
     @Field({ nullable: true })
     FirstName?: string;
@@ -5274,6 +4896,9 @@ export class UpdatemjBizAppsSalesSalesContactInput {
     @Field({ nullable: true })
     SeniorityLevelID?: string | null;
 
+    @Field({ nullable: true })
+    SupervisorPersonID?: string | null;
+
     @Field(() => [KeyValuePairInput], { nullable: true })
     OldValues___?: KeyValuePairInput[];
 
@@ -5284,60 +4909,8 @@ export class UpdatemjBizAppsSalesSalesContactInput {
 //****************************************************************************
 // RESOLVER for MJ_BizApps_Sales: Sales Contacts
 //****************************************************************************
-@ObjectType()
-export class RunmjBizAppsSalesSalesContactViewResult {
-    @Field(() => [mjBizAppsSalesSalesContact_])
-    Results: mjBizAppsSalesSalesContact_[];
-
-    @Field(() => String, {nullable: true})
-    UserViewRunID?: string;
-
-    @Field(() => Int, {nullable: true})
-    RowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    TotalRowCount: number;
-
-    @Field(() => Int, {nullable: true})
-    ExecutionTime: number;
-
-    @Field({nullable: true})
-    ErrorMessage?: string;
-
-    @Field(() => Boolean, {nullable: false})
-    Success: boolean;
-}
-
 @Resolver(mjBizAppsSalesSalesContact_)
 export class mjBizAppsSalesSalesContactResolver extends ResolverBase {
-    @Query(() => RunmjBizAppsSalesSalesContactViewResult)
-    async RunmjBizAppsSalesSalesContactViewByID(@Arg('input', () => RunViewByIDInput) input: RunViewByIDInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByIDGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesSalesContactViewResult)
-    async RunmjBizAppsSalesSalesContactViewByName(@Arg('input', () => RunViewByNameInput) input: RunViewByNameInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        return super.RunViewByNameGeneric(input, provider, userPayload, pubSub);
-    }
-
-    @Query(() => RunmjBizAppsSalesSalesContactViewResult)
-    async RunmjBizAppsSalesSalesContactDynamicView(@Arg('input', () => RunDynamicViewInput) input: RunDynamicViewInput, @Ctx() { providers, userPayload }: AppContext, @PubSub() pubSub: PubSubEngine) {
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        input.EntityName = 'MJ_BizApps_Sales: Sales Contacts';
-        return super.RunDynamicViewGeneric(input, provider, userPayload, pubSub);
-    }
-    @Query(() => mjBizAppsSalesSalesContact_, { nullable: true })
-    async mjBizAppsSalesSalesContact(@Arg('ID', () => String) ID: string, @Ctx() { userPayload, providers }: AppContext, @PubSub() pubSub: PubSubEngine): Promise<mjBizAppsSalesSalesContact_ | null> {
-        this.CheckUserReadPermissions('MJ_BizApps_Sales: Sales Contacts', userPayload);
-        const provider = GetReadOnlyProvider(providers, { allowFallbackToReadWrite: true });
-        const sSQL = `SELECT * FROM ${provider.QuoteSchemaAndView('__mj_BizAppsSales', 'vwSalesContacts')} WHERE ${provider.QuoteIdentifier('ID')}=${provider.BuildParameterPlaceholder(0)} ` + this.getRowLevelSecurityWhereClause(provider, 'MJ_BizApps_Sales: Sales Contacts', userPayload, EntityPermissionType.Read, 'AND');
-        const rows = await provider.ExecuteSQL(sSQL, [ID], undefined, this.GetUserFromPayload(userPayload));
-        const result = await this.MapFieldNamesToCodeNames('MJ_BizApps_Sales: Sales Contacts', rows && rows.length > 0 ? rows[0] : null, this.GetUserFromPayload(userPayload));
-        return result;
-    }
-    
     @Mutation(() => mjBizAppsSalesSalesContact_)
     async CreatemjBizAppsSalesSalesContact(
         @Arg('input', () => CreatemjBizAppsSalesSalesContactInput) input: CreatemjBizAppsSalesSalesContactInput,

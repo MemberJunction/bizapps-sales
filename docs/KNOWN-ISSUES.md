@@ -38,6 +38,9 @@ Statuses checked on 2026-10-11 against `next` here and in the sibling repos.
 | KI-26 | `mj sync push` after seeding empties every product picker | Resolved: pipelines link to companies, and a push no longer re-activates a retired link, [below](#ki-26--mj-sync-push-after-seeding-empties-every-product-picker) | sales | — |
 | KI-27 | Orders' lifecycle collapse would break CD24's `Posted` step | Resolved: CD24 asserts the collapse instead (`cf89281`) | sales | — |
 | KI-28 | A fresh install registered 10 fewer orders fields than the views expose, so saves failed on a column-count mismatch | Resolved: orders folded the missing rows into migrations (bizapps-orders `2daf9b9`, `a389782`), and the drift query returned nothing on fresh hosts in October (#161). Metadata that CodeGen still adds on a first run: bizapps-orders#491 | bizapps-orders | bizapps-orders#491 |
+| KI-29 | A very large lapsed-deal list is cut off, and the digest reports failure instead of mailing it | By design, [below](#ki-29--a-lapsed-deal-list-past-the-row-cap-fails-the-run-instead-of-being-mailed) | sales | — |
+| KI-30 | MJ's `Send Single Message` action cannot send HTML, so the digest sends through the communication engine instead | Open upstream, [below](#ki-30--mjs-send-single-message-action-cannot-send-html) | MJ | MJ#6761 |
+| KI-31 | Saved queries ignore record access, so a query open to reps shows them deals their own grants do not cover; the Board's queries are scoped to Developer and Integration, 20 others are not (#692) | Open upstream, [below](#ki-31--saved-queries-ignore-record-access) | MJ | MJ#7528 |
 | — | Contracts' minimum bootstrap | Obsolete: written for contracts v1 (`ContractTerm`, `ContractLine`), which v2 removed; `scripts/seed-demo-data.sh` seeds the contract template. Its remote-operation rule is [below](#remote-operations-report-success-twice) | — | — |
 
 ---
@@ -95,6 +98,83 @@ Any common entity can hit it, because nothing loads common's entity subclasses i
 opens correctly (`RequiresSubclass` is false), and the harness does not trip on it: it is a warning, and
 `captureConsoleErrors` reads only errors. The fix belongs in the host's client bootstrap. Recorded in
 2026-08 and not re-checked since.
+
+### KI-29 — A lapsed-deal list past the row cap fails the run instead of being mailed
+
+The digest reads every open lapsed deal in one query, capped at `MAX_DEALS_PER_RUN` (5,000). Beneath that,
+MJ also caps any view at the entity's `UserViewMaxRows`, which CodeGen sets to 1,000, so the effective
+ceiling is the lower of the two unless a host raises the entity's value. The read is ordered by company, so
+when it is cut, the companies later in the alphabet drop out **entirely**. Their company leaders then match
+no deals and fall into the "nothing lapsed" skip (counted in `SkippedEmpty`) instead of being mailed, which
+looks exactly like a company that really has nothing lapsed. Nothing in the emails that did go out would
+show it.
+
+So a truncated run reports **failure**: it records one error naming the cap, the ordering and the
+skipped-leader consequence, and the scheduled job's run ends `Failed` with that message. Executive emails
+that were sent still say, in their footer, that the list is incomplete. A failed Monday run is the signal;
+treat the emails it did send as partial.
+
+Pagination was considered and not built. When this was decided, the one production host measured held
+about 157 open deals against a 1,000-row cap, roughly an order of magnitude short, and paging adds an ordering and a failure mode of its own for a
+case that has not happened. If this error ever appears, that is the time to build pagination; raising
+`UserViewMaxRows` on Deals only moves the ceiling to 5,000. Do not "fix" the failure by suppressing the
+error: the cut companies would go back to being invisible.
+
+### KI-30 — MJ's `Send Single Message` action cannot send HTML
+
+MJ's core `__SendSingleMessage` action builds its message from `Subject`, `Body`, `To` and `From`, and
+declares no HTML parameter. An HTML body passed to it arrives as `Message.Body`, so
+`ProcessedHTMLBody` stays empty, and every provider keys its content type off that field — for example
+`MSGraphProvider`: `contentType: message.ProcessedHTMLBody ? 'HTML' : 'Text'`. The email is therefore
+delivered as plain text and the reader sees raw markup. The action reports `SUCCESS` and the provider
+accepts the message, so nothing surfaces until someone opens the mail.
+
+MJ's own route to an HTML email is a `BodyTemplate` carrying HTML content, which means a Template per
+message shape for a body the digest already renders in code.
+
+**What the digest does instead:** `digest/run.ts` calls `CommunicationEngine.SendSingleMessage`
+directly, with `HTMLBody` carrying the digest and `Body` carrying its text rendition (`RenderDigest`
+returns both). Checked on `lts/6.2` (`v6.2.1`) and on `next` (2026-11-18); filed as MJ#6761.
+
+The audit trail is unaffected, and this is the reason the swap was safe: the engine writes the
+`MJ: Communication Logs` row itself in `BaseEngine.StartLog`, before the provider call, and refuses to
+send when that row cannot be saved. It records To, From, Subject, `HTMLBody` and `TextBody` — strictly
+more than the one `SUCCESS` row `MJ: Action Execution Logs` held on the action path.
+
+**When MJ#6761 ships** the action becomes usable, but moving back is optional, not required: it would
+trade the richer Communication Log entry for an Action Execution Log row. Do not reintroduce the
+action without setting an HTML parameter, and do not "simplify" `run.ts` by putting the markup back in
+`Body` — `DigestRun.test.ts` fails on exactly that mutation, which is the regression this entry exists
+to prevent. The text part has the same protection from the other direction: assigning `BodyHtml` to
+`Body`, or making `htmlToText` stop stripping tags, each fails a test.
+
+### KI-31 — Saved queries ignore record access
+
+A saved query (`RunQuery`) gets no row filter in MJ 6.3: it is authorized by its QueryPermissions roles
+and the relation gate, not by `Sales: Record Access - Deals`. So for a Sales User, every Sales query
+(Deal Roster, Dashboard Summary, Forecast by Owner, Win Rate, the party lookups, …) returns every row,
+while a RunView of the same entity (All deals, a deal form) returns only the rows their grants cover.
+Measured on 2026-12-13 (bizapps-sales#690): a rep with grants on 3 deals saw all 5 open deals on the
+Board.
+
+- **What sales does about it.** A query that reads a filtered entity carries `MJ: Query Permissions`
+  for Developer and Integration only, the roles that read every filtered entity unfiltered, so MJ
+  refuses it for everyone else (`saved-queries-respect-record-access.test.ts` enforces this). Deal
+  Roster, Dashboard Summary and Won Deals With Unconfirmed Orders are scoped (PR 691), so Sales Users
+  and UI users get no Board, dashboard figures or Product company filter until a RunView path exists.
+  The 20 other queries still return every row to them: bizapps-sales#692.
+
+- **Why sales cannot filter in its own SQL.** The record-access filters join
+  `__mj.vwUserEffectivePrincipals`, which has no registered entity, so the relation gate refuses any
+  saved query that reads it.
+- **What closes it today, per host.** Put the entity under native row-level security
+  (`rlsEnforcement.entityOverrides: { 'MJ_BizApps_Sales: Deals': 'on' }`, then
+  `mj rls reconcile`). The database then filters the query's reads of `vwDeals`. A query that reads a
+  protected entity's base table is refused, which is why every Deals read in `metadata/queries/` goes
+  through `vwDeals`. Accounts, contacts, team members, stage events, forecast snapshots and order lines
+  are still read from their tables.
+- **The fix.** MJ#7528 §8 plans to enrol filtered entities into native row-level security
+  automatically and to make RunQuery fail closed.
 
 ## Standing rules
 

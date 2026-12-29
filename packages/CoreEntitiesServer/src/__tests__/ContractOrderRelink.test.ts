@@ -123,24 +123,85 @@ describe('RelinkWonDealOrdersToContracts', () => {
         expect(saved).toEqual([{ ContractID: C2, OrderID: O2 }]);
     });
 
+    const NO_SLEEP = { Sleep: async () => undefined };
+
     it('creates nothing when the existing links cannot be read', async () => {
         givenDeals([{ ID: 'D1', ContractID: C1, OrderID: O1 }]);
         runViews.mockResolvedValue([{ Success: false, ErrorMessage: 'timeout', Results: [] }]);
         const { provider, saved } = makeProvider();
-        const result = await RelinkWonDealOrdersToContracts(provider, USER);
+        const result = await RelinkWonDealOrdersToContracts(provider, USER, { Retry: NO_SLEEP });
         expect(result).toMatchObject({ Success: false, Outcome: 'QUERY_FAILED' });
         expect(result.Issues[0]).toContain('timeout');
+        expect(runViews).toHaveBeenCalledTimes(3);
         expect(saved).toEqual([]);
     });
 
     it('fails without linking when the won deals cannot be read', async () => {
         runView
             .mockResolvedValueOnce({ Success: true, Results: [{ ID: WON }] })
-            .mockResolvedValueOnce({ Success: false, ErrorMessage: 'deadlock', Results: [] });
+            .mockResolvedValue({ Success: false, ErrorMessage: 'deadlock', Results: [] });
         const { provider, saved } = makeProvider();
-        const result = await RelinkWonDealOrdersToContracts(provider, USER);
+        const result = await RelinkWonDealOrdersToContracts(provider, USER, { Retry: NO_SLEEP });
         expect(result).toMatchObject({ Success: false, Outcome: 'QUERY_FAILED' });
         expect(result.Issues[0]).toContain('deadlock');
+        expect(runView).toHaveBeenCalledTimes(4);
         expect(saved).toEqual([]);
+    });
+
+    it('retries transient timeouts on won-deal reads and links once the read succeeds (#703)', async () => {
+        runView
+            .mockResolvedValueOnce({ Success: true, Results: [{ ID: WON }] })
+            .mockResolvedValueOnce({ Success: false, ErrorMessage: 'Request timeout after 30000ms', Results: [] })
+            .mockResolvedValueOnce({ Success: true, Results: [{ ID: 'D1', ContractID: C1, OrderID: O1 }] });
+        runViews.mockResolvedValueOnce([{ Success: true, Results: [] }]);
+        const { provider, saved } = makeProvider();
+        const result = await RelinkWonDealOrdersToContracts(provider, USER, { Retry: NO_SLEEP });
+        expect(result).toMatchObject({ Success: true, Outcome: 'LINKED', Found: 1, Linked: 1, Failed: 0 });
+        expect(saved).toEqual([{ ContractID: C1, OrderID: O1 }]);
+    });
+
+    it('does not retry non-transient read errors (#703)', async () => {
+        runView
+            .mockResolvedValueOnce({ Success: true, Results: [{ ID: WON }] })
+            .mockResolvedValueOnce({ Success: false, ErrorMessage: 'Invalid object name vwDeals', Results: [] });
+        const { provider } = makeProvider();
+        const result = await RelinkWonDealOrdersToContracts(provider, USER, { Retry: NO_SLEEP });
+        expect(result).toMatchObject({ Success: false, Outcome: 'QUERY_FAILED' });
+        expect(runView).toHaveBeenCalledTimes(2);
+    });
+
+    it('paginates won deals and existing links past the page size without truncating (#703)', async () => {
+        runView
+            .mockResolvedValueOnce({ Success: true, Results: [{ ID: WON }] })
+            .mockResolvedValueOnce({
+                Success: true,
+                Results: [
+                    { ID: 'D1', ContractID: C1, OrderID: O1 },
+                    { ID: 'D2', ContractID: C2, OrderID: O2 },
+                ],
+            })
+            .mockResolvedValueOnce({
+                Success: true,
+                Results: [{ ID: 'D3', ContractID: C1, OrderID: O2 }],
+            });
+        runViews
+            .mockResolvedValueOnce([
+                {
+                    Success: true,
+                    Results: [
+                        { ContractID: C1, OrderID: O1 },
+                        { ContractID: C2, OrderID: O2 },
+                    ],
+                },
+            ])
+            .mockResolvedValueOnce([{ Success: true, Results: [] }]);
+        const { provider, saved } = makeProvider();
+        const result = await RelinkWonDealOrdersToContracts(provider, USER, { PageSize: 2, Retry: NO_SLEEP });
+        expect(result).toMatchObject({ Success: true, Outcome: 'LINKED', Found: 3, AlreadyLinked: 2, Linked: 1 });
+        expect(runView.mock.calls[1][0]).toMatchObject({ StartRow: 0, MaxRows: 2, OrderBy: 'ID' });
+        expect(runView.mock.calls[2][0]).toMatchObject({ StartRow: 2, MaxRows: 2, OrderBy: 'ID' });
+        expect(runViews.mock.calls[0][0][0]).toMatchObject({ StartRow: 0, MaxRows: 2, OrderBy: 'ID' });
+        expect(runViews.mock.calls[1][0][0]).toMatchObject({ StartRow: 2, MaxRows: 2, OrderBy: 'ID' });
+        expect(saved).toEqual([{ ContractID: C1, OrderID: O2 }]);
     });
 });

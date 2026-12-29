@@ -77,8 +77,8 @@ async function wonClose(row: PipelineRow) {
     op.validate = async () => ({ Issues: [], LossReasonName: null, RenewalNextTerm: [] });
     op.planRouting = async () => [];
     op.resolveClosing = async () => NO_CLOSING;
-    // The deal's schedule reaching its order has its own checks (close-won-schedule CS1-CS5).
-    op.sendScheduleToOrder = async () => null;
+    // The order's schedule check at Close Won has its own tests (deal-order-schedule-check, close-won-schedule).
+    op.requireBillableSchedule = async () => undefined;
 
     const result = await op.InternalExecute({ DealID: 'd1', DealStatusTypeID: WON.ID }, provider, { ID: 'u1' });
     expect(result.Success, 'the close itself must run').toBe(true);
