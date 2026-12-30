@@ -1,0 +1,29 @@
+[
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "TypeKey": "sales.deal.briefing",
+      "Name": "Sales Deal Briefing",
+      "Description": "Canonical executive briefing digest for a Sales Deal, aggregating deal terms, buying committee contact roles, stage transition history, renewal posture, and payment schedule milestones under strict RLS/FLS and bounded budgets.",
+      "Purpose": "Executive deal briefing covering pipeline posture, buying committee, stage progression, renewal window, and payment schedule milestones",
+      "Instructions": "Synthesize a concise, dated executive deal briefing strictly from approved evidence items. Highlight deal status, pipeline stage, ARR and Amount, probability and predicted win risk band, buying committee contact roles and influence, stage progression history, renewal posture (auto-renew, expected and actual close dates, renewed contract), scheduled payment milestones, and next step. Cite every factual claim and preserve dated conflicts.",
+      "TargetWords": 500,
+      "RunAsUserID": "@lookup:MJ: Users.Name=System",
+      "ReaderRoleID": "@lookup:MJ: Roles.Name=UI",
+      "BuilderRoleID": "@lookup:MJ: Roles.Name=UI",
+      "OwnerApp": "BizApps Sales",
+      "MaxCostUSD": 0.35,
+      "MaxDurationSeconds": 45,
+      "MaxDepth": 2,
+      "MaxRecords": 50,
+      "IdentityMatchThreshold": 0.85,
+      "AllowPartialResults": true,
+      "PolicyJSON": "{\"budgetProfile\":\"sales-standard\",\"enforceFLS\":true,\"enforceRLS\":true}",
+      "Revision": 1,
+      "Status": "Active"
+    },
+    "primaryKey": {
+      "ID": "51D13EC4-7DBF-48EB-98EA-850EDB2FDA32"
+    }
+  }
+]
