@@ -20,23 +20,111 @@
       "ViewTypeID": "@lookup:MJ: View Types.Name=Kanban",
       "GridState": {
         "sortSettings": [
-          { "field": "ExpectedCloseDate", "dir": "asc" },
-          { "field": "Amount", "dir": "desc" }
+          {
+            "field": "ExpectedCloseDate",
+            "dir": "asc"
+          },
+          {
+            "field": "Amount",
+            "dir": "desc"
+          }
         ],
         "columnSettings": [
-          { "Name": "DealNumber", "DisplayName": "Deal #", "orderIndex": 0, "width": 120, "pinned": "left" },
-          { "Name": "Name", "DisplayName": "Deal", "orderIndex": 1, "width": 250, "pinned": "left" },
-          { "Name": "Account", "DisplayName": "Account", "orderIndex": 2, "width": 190 },
-          { "Name": "Pipeline", "DisplayName": "Pipeline", "orderIndex": 3, "width": 140 },
-          { "Name": "PipelineStage", "DisplayName": "Stage", "orderIndex": 4, "width": 130 },
-          { "Name": "DealType", "DisplayName": "Deal Type", "orderIndex": 5, "width": 115 },
-          { "Name": "DealStatusType", "DisplayName": "Status", "orderIndex": 6, "width": 105 },
-          { "Name": "Amount", "DisplayName": "Amount", "orderIndex": 7, "width": 130, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
-          { "Name": "Probability", "DisplayName": "Prob (%)", "orderIndex": 8, "width": 95, "format": { "type": "number", "decimals": 0, "align": "right" } },
-          { "Name": "ExpectedCloseDate", "DisplayName": "Expected Close", "orderIndex": 9, "width": 135, "format": { "type": "date", "dateFormat": "medium" } },
-          { "Name": "ForecastCategoryType", "DisplayName": "Forecast", "orderIndex": 10, "width": 125 },
-          { "Name": "PredictedWinRiskBand", "DisplayName": "Risk Band", "orderIndex": 11, "width": 105 },
-          { "Name": "OwnerEmployee", "DisplayName": "Owner", "orderIndex": 12, "width": 150 }
+          {
+            "Name": "DealNumber",
+            "DisplayName": "Deal #",
+            "orderIndex": 0,
+            "width": 120,
+            "pinned": "left"
+          },
+          {
+            "Name": "Name",
+            "DisplayName": "Deal",
+            "orderIndex": 1,
+            "width": 250,
+            "pinned": "left"
+          },
+          {
+            "Name": "Account",
+            "DisplayName": "Account",
+            "orderIndex": 2,
+            "width": 190
+          },
+          {
+            "Name": "Pipeline",
+            "DisplayName": "Pipeline",
+            "orderIndex": 3,
+            "width": 140
+          },
+          {
+            "Name": "PipelineStage",
+            "DisplayName": "Stage",
+            "orderIndex": 4,
+            "width": 130
+          },
+          {
+            "Name": "DealType",
+            "DisplayName": "Deal Type",
+            "orderIndex": 5,
+            "width": 115
+          },
+          {
+            "Name": "DealStatusType",
+            "DisplayName": "Status",
+            "orderIndex": 6,
+            "width": 105
+          },
+          {
+            "Name": "Amount",
+            "DisplayName": "Amount",
+            "orderIndex": 7,
+            "width": 130,
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "Probability",
+            "DisplayName": "Prob (%)",
+            "orderIndex": 8,
+            "width": 95,
+            "format": {
+              "type": "number",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "ExpectedCloseDate",
+            "DisplayName": "Expected Close",
+            "orderIndex": 9,
+            "width": 135,
+            "format": {
+              "type": "date",
+              "dateFormat": "medium"
+            }
+          },
+          {
+            "Name": "ForecastCategoryType",
+            "DisplayName": "Forecast",
+            "orderIndex": 10,
+            "width": 125
+          },
+          {
+            "Name": "PredictedWinRiskBand",
+            "DisplayName": "Risk Band",
+            "orderIndex": 11,
+            "width": 105
+          },
+          {
+            "Name": "OwnerEmployee",
+            "DisplayName": "Owner",
+            "orderIndex": 12,
+            "width": 150
+          }
         ]
       },
       "DisplayState": {
@@ -61,8 +149,17 @@
               "sortDirection": "asc",
               "includeUnassignedColumn": true,
               "unassignedLabel": "No Stage",
-              "columnOrder": ["Discovery", "Qualification", "Proposal", "Negotiation", "Signed", "Lost"],
-              "collapsedColumns": ["Lost"],
+              "columnOrder": [
+                "Discovery",
+                "Qualification",
+                "Proposal",
+                "Negotiation",
+                "Signed",
+                "Lost"
+              ],
+              "collapsedColumns": [
+                "Lost"
+              ],
               "allowCardDrag": false,
               "compactMode": false
             }
@@ -96,26 +193,145 @@
       "ViewTypeID": "@lookup:MJ: View Types.Name=Grid",
       "GridState": {
         "sortSettings": [
-          { "field": "ExpectedCloseDate", "dir": "asc" },
-          { "field": "Amount", "dir": "desc" }
+          {
+            "field": "ExpectedCloseDate",
+            "dir": "asc"
+          },
+          {
+            "field": "Amount",
+            "dir": "desc"
+          }
         ],
         "columnSettings": [
-          { "Name": "DealNumber", "DisplayName": "Deal #", "orderIndex": 0, "width": 120, "pinned": "left" },
-          { "Name": "Name", "DisplayName": "Deal", "orderIndex": 1, "width": 250, "pinned": "left" },
-          { "Name": "Account", "DisplayName": "Account", "orderIndex": 2, "width": 190 },
-          { "Name": "Pipeline", "DisplayName": "Pipeline", "orderIndex": 3, "width": 140 },
-          { "Name": "PipelineStage", "DisplayName": "Stage", "orderIndex": 4, "width": 130 },
-          { "Name": "DealStatusType", "DisplayName": "Status", "orderIndex": 5, "width": 105 },
-          { "Name": "Amount", "DisplayName": "Amount", "orderIndex": 6, "width": 130, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
-          { "Name": "ARR", "DisplayName": "ARR", "orderIndex": 7, "width": 120, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
-          { "Name": "MRR", "DisplayName": "MRR", "orderIndex": 8, "width": 110, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
-          { "Name": "Probability", "DisplayName": "Prob (%)", "orderIndex": 9, "width": 95, "format": { "type": "number", "decimals": 0, "align": "right" } },
-          { "Name": "ExpectedCloseDate", "DisplayName": "Expected Close", "orderIndex": 10, "width": 135, "format": { "type": "date", "dateFormat": "medium" } },
-          { "Name": "ForecastCategoryType", "DisplayName": "Forecast", "orderIndex": 11, "width": 120 },
-          { "Name": "PredictedWinRiskBand", "DisplayName": "Risk Band", "orderIndex": 12, "width": 105 },
-          { "Name": "AmountIsComputed", "DisplayName": "Priced", "orderIndex": 13, "width": 85, "format": { "type": "boolean", "booleanDisplay": "icon" } },
-          { "Name": "OwnerEmployee", "DisplayName": "Owner", "orderIndex": 14, "width": 150 },
-          { "Name": "NextStep", "DisplayName": "Next Step", "orderIndex": 15, "width": 220 }
+          {
+            "Name": "DealNumber",
+            "DisplayName": "Deal #",
+            "orderIndex": 0,
+            "width": 120,
+            "pinned": "left"
+          },
+          {
+            "Name": "Name",
+            "DisplayName": "Deal",
+            "orderIndex": 1,
+            "width": 250,
+            "pinned": "left"
+          },
+          {
+            "Name": "Account",
+            "DisplayName": "Account",
+            "orderIndex": 2,
+            "width": 190
+          },
+          {
+            "Name": "Pipeline",
+            "DisplayName": "Pipeline",
+            "orderIndex": 3,
+            "width": 140
+          },
+          {
+            "Name": "PipelineStage",
+            "DisplayName": "Stage",
+            "orderIndex": 4,
+            "width": 130
+          },
+          {
+            "Name": "DealStatusType",
+            "DisplayName": "Status",
+            "orderIndex": 5,
+            "width": 105
+          },
+          {
+            "Name": "Amount",
+            "DisplayName": "Amount",
+            "orderIndex": 6,
+            "width": 130,
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "ARR",
+            "DisplayName": "ARR",
+            "orderIndex": 7,
+            "width": 120,
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "MRR",
+            "DisplayName": "MRR",
+            "orderIndex": 8,
+            "width": 110,
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "Probability",
+            "DisplayName": "Prob (%)",
+            "orderIndex": 9,
+            "width": 95,
+            "format": {
+              "type": "number",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "ExpectedCloseDate",
+            "DisplayName": "Expected Close",
+            "orderIndex": 10,
+            "width": 135,
+            "format": {
+              "type": "date",
+              "dateFormat": "medium"
+            }
+          },
+          {
+            "Name": "ForecastCategoryType",
+            "DisplayName": "Forecast",
+            "orderIndex": 11,
+            "width": 120
+          },
+          {
+            "Name": "PredictedWinRiskBand",
+            "DisplayName": "Risk Band",
+            "orderIndex": 12,
+            "width": 105
+          },
+          {
+            "Name": "AmountIsComputed",
+            "DisplayName": "Priced",
+            "orderIndex": 13,
+            "width": 85,
+            "format": {
+              "type": "boolean",
+              "booleanDisplay": "icon"
+            }
+          },
+          {
+            "Name": "OwnerEmployee",
+            "DisplayName": "Owner",
+            "orderIndex": 14,
+            "width": 150
+          },
+          {
+            "Name": "NextStep",
+            "DisplayName": "Next Step",
+            "orderIndex": 15,
+            "width": 220
+          }
         ]
       },
       "DisplayState": {
@@ -134,14 +350,69 @@
                 "MRR": "sum"
               },
               "conditionalFormatRules": [
-                { "id": "deal-won", "field": "DealStatusType", "style": "badge", "op": "eq", "value": "Won", "tone": "success" },
-                { "id": "deal-open", "field": "DealStatusType", "style": "badge", "op": "eq", "value": "Open", "tone": "info" },
-                { "id": "deal-lost", "field": "DealStatusType", "style": "badge", "op": "eq", "value": "Lost", "tone": "warning" },
-                { "id": "deal-hold", "field": "DealStatusType", "style": "badge", "op": "eq", "value": "On Hold", "tone": "neutral" },
-                { "id": "deal-risk-critical", "field": "PredictedWinRiskBand", "style": "badge", "op": "eq", "value": "Critical", "tone": "error" },
-                { "id": "deal-risk-high", "field": "PredictedWinRiskBand", "style": "badge", "op": "eq", "value": "High", "tone": "warning" },
-                { "id": "deal-risk-low", "field": "PredictedWinRiskBand", "style": "badge", "op": "eq", "value": "Low", "tone": "success" },
-                { "id": "deal-prob-bar", "field": "Probability", "style": "progress_bar", "maxValue": 100, "tone": "brand" }
+                {
+                  "id": "deal-won",
+                  "field": "DealStatusType",
+                  "style": "badge",
+                  "op": "eq",
+                  "value": "Won",
+                  "tone": "success"
+                },
+                {
+                  "id": "deal-open",
+                  "field": "DealStatusType",
+                  "style": "badge",
+                  "op": "eq",
+                  "value": "Open",
+                  "tone": "info"
+                },
+                {
+                  "id": "deal-lost",
+                  "field": "DealStatusType",
+                  "style": "badge",
+                  "op": "eq",
+                  "value": "Lost",
+                  "tone": "warning"
+                },
+                {
+                  "id": "deal-hold",
+                  "field": "DealStatusType",
+                  "style": "badge",
+                  "op": "eq",
+                  "value": "On Hold",
+                  "tone": "neutral"
+                },
+                {
+                  "id": "deal-risk-critical",
+                  "field": "PredictedWinRiskBand",
+                  "style": "badge",
+                  "op": "eq",
+                  "value": "Critical",
+                  "tone": "error"
+                },
+                {
+                  "id": "deal-risk-high",
+                  "field": "PredictedWinRiskBand",
+                  "style": "badge",
+                  "op": "eq",
+                  "value": "High",
+                  "tone": "warning"
+                },
+                {
+                  "id": "deal-risk-low",
+                  "field": "PredictedWinRiskBand",
+                  "style": "badge",
+                  "op": "eq",
+                  "value": "Low",
+                  "tone": "success"
+                },
+                {
+                  "id": "deal-prob-bar",
+                  "field": "Probability",
+                  "style": "progress_bar",
+                  "maxValue": 100,
+                  "tone": "brand"
+                }
               ],
               "masterDetail": {
                 "enabled": true,
@@ -255,19 +526,93 @@
       "ViewTypeID": "@lookup:MJ: View Types.Name=Pivot",
       "GridState": {
         "sortSettings": [
-          { "field": "Amount", "dir": "desc" }
+          {
+            "field": "Amount",
+            "dir": "desc"
+          }
         ],
         "columnSettings": [
-          { "Name": "DealNumber", "DisplayName": "Deal #", "orderIndex": 0, "width": 120 },
-          { "Name": "Name", "DisplayName": "Deal", "orderIndex": 1, "width": 240 },
-          { "Name": "Account", "DisplayName": "Account", "orderIndex": 2, "width": 190 },
-          { "Name": "ForecastCategoryType", "DisplayName": "Forecast", "orderIndex": 3, "width": 125 },
-          { "Name": "PipelineStage", "DisplayName": "Stage", "orderIndex": 4, "width": 130 },
-          { "Name": "OwnerEmployee", "DisplayName": "Owner", "orderIndex": 5, "width": 150 },
-          { "Name": "Amount", "DisplayName": "Amount", "orderIndex": 6, "width": 130, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
-          { "Name": "ARR", "DisplayName": "ARR", "orderIndex": 7, "width": 120, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
-          { "Name": "Probability", "DisplayName": "Prob (%)", "orderIndex": 8, "width": 95, "format": { "type": "number", "decimals": 0, "align": "right" } },
-          { "Name": "ExpectedCloseDate", "DisplayName": "Expected Close", "orderIndex": 9, "width": 135, "format": { "type": "date", "dateFormat": "medium" } }
+          {
+            "Name": "DealNumber",
+            "DisplayName": "Deal #",
+            "orderIndex": 0,
+            "width": 120
+          },
+          {
+            "Name": "Name",
+            "DisplayName": "Deal",
+            "orderIndex": 1,
+            "width": 240
+          },
+          {
+            "Name": "Account",
+            "DisplayName": "Account",
+            "orderIndex": 2,
+            "width": 190
+          },
+          {
+            "Name": "ForecastCategoryType",
+            "DisplayName": "Forecast",
+            "orderIndex": 3,
+            "width": 125
+          },
+          {
+            "Name": "PipelineStage",
+            "DisplayName": "Stage",
+            "orderIndex": 4,
+            "width": 130
+          },
+          {
+            "Name": "OwnerEmployee",
+            "DisplayName": "Owner",
+            "orderIndex": 5,
+            "width": 150
+          },
+          {
+            "Name": "Amount",
+            "DisplayName": "Amount",
+            "orderIndex": 6,
+            "width": 130,
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "ARR",
+            "DisplayName": "ARR",
+            "orderIndex": 7,
+            "width": 120,
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "Probability",
+            "DisplayName": "Prob (%)",
+            "orderIndex": 8,
+            "width": 95,
+            "format": {
+              "type": "number",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "ExpectedCloseDate",
+            "DisplayName": "Expected Close",
+            "orderIndex": 9,
+            "width": 135,
+            "format": {
+              "type": "date",
+              "dateFormat": "medium"
+            }
+          }
         ]
       },
       "DisplayState": {
@@ -276,13 +621,43 @@
           {
             "viewTypeId": "@lookup:MJ: View Types.Name=Pivot",
             "config": {
-              "rowFields": ["ForecastCategoryType", "PipelineStage"],
-              "columnFields": ["OwnerEmployee"],
+              "rowFields": [
+                "ForecastCategoryType",
+                "PipelineStage"
+              ],
+              "columnFields": [
+                "OwnerEmployee"
+              ],
               "values": [
-                { "field": "Amount", "op": "sum", "label": "Total Amount", "format": "currency", "currencyCode": "USD", "decimals": 0 },
-                { "field": "ARR", "op": "sum", "label": "Total ARR", "format": "currency", "currencyCode": "USD", "decimals": 0 },
-                { "field": "Probability", "op": "avg", "label": "Avg Prob (%)", "format": "number", "decimals": 0 },
-                { "field": "ID", "op": "count", "label": "Deals", "format": "integer" }
+                {
+                  "field": "Amount",
+                  "op": "sum",
+                  "label": "Total Amount",
+                  "format": "currency",
+                  "currencyCode": "USD",
+                  "decimals": 0
+                },
+                {
+                  "field": "ARR",
+                  "op": "sum",
+                  "label": "Total ARR",
+                  "format": "currency",
+                  "currencyCode": "USD",
+                  "decimals": 0
+                },
+                {
+                  "field": "Probability",
+                  "op": "avg",
+                  "label": "Avg Prob (%)",
+                  "format": "number",
+                  "decimals": 0
+                },
+                {
+                  "field": "ID",
+                  "op": "count",
+                  "label": "Deals",
+                  "format": "integer"
+                }
               ],
               "showGrandTotals": true,
               "showSubtotals": true,
@@ -313,26 +688,81 @@
       "FilterState": {
         "logic": "and",
         "filters": [
-          { "field": "ExpectedCloseDate", "operator": "isnotnull" }
+          {
+            "field": "ExpectedCloseDate",
+            "operator": "isnotnull"
+          }
         ]
       },
-      "WhereClause": "",
       "CustomWhereClause": false,
       "SortState": "[{\"field\":\"ExpectedCloseDate\",\"direction\":\"asc\"}]",
       "ViewTypeID": "@lookup:MJ: View Types.Name=Chart",
       "GridState": {
         "sortSettings": [
-          { "field": "ExpectedCloseDate", "dir": "asc" }
+          {
+            "field": "ExpectedCloseDate",
+            "dir": "asc"
+          }
         ],
         "columnSettings": [
-          { "Name": "ExpectedCloseDate", "DisplayName": "Expected Close", "orderIndex": 0, "width": 135, "format": { "type": "date", "dateFormat": "medium" } },
-          { "Name": "DealNumber", "DisplayName": "Deal #", "orderIndex": 1, "width": 120 },
-          { "Name": "Name", "DisplayName": "Deal", "orderIndex": 2, "width": 240 },
-          { "Name": "Account", "DisplayName": "Account", "orderIndex": 3, "width": 185 },
-          { "Name": "DealStatusType", "DisplayName": "Status", "orderIndex": 4, "width": 105 },
-          { "Name": "ForecastCategoryType", "DisplayName": "Forecast", "orderIndex": 5, "width": 125 },
-          { "Name": "Amount", "DisplayName": "Amount", "orderIndex": 6, "width": 130, "format": { "type": "currency", "currencyCode": "USD", "decimals": 0, "align": "right" } },
-          { "Name": "OwnerEmployee", "DisplayName": "Owner", "orderIndex": 7, "width": 150 }
+          {
+            "Name": "ExpectedCloseDate",
+            "DisplayName": "Expected Close",
+            "orderIndex": 0,
+            "width": 135,
+            "format": {
+              "type": "date",
+              "dateFormat": "medium"
+            }
+          },
+          {
+            "Name": "DealNumber",
+            "DisplayName": "Deal #",
+            "orderIndex": 1,
+            "width": 120
+          },
+          {
+            "Name": "Name",
+            "DisplayName": "Deal",
+            "orderIndex": 2,
+            "width": 240
+          },
+          {
+            "Name": "Account",
+            "DisplayName": "Account",
+            "orderIndex": 3,
+            "width": 185
+          },
+          {
+            "Name": "DealStatusType",
+            "DisplayName": "Status",
+            "orderIndex": 4,
+            "width": 105
+          },
+          {
+            "Name": "ForecastCategoryType",
+            "DisplayName": "Forecast",
+            "orderIndex": 5,
+            "width": 125
+          },
+          {
+            "Name": "Amount",
+            "DisplayName": "Amount",
+            "orderIndex": 6,
+            "width": 130,
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "OwnerEmployee",
+            "DisplayName": "Owner",
+            "orderIndex": 7,
+            "width": 150
+          }
         ]
       },
       "DisplayState": {
@@ -377,28 +807,94 @@
       "FilterState": {
         "logic": "and",
         "filters": [
-          { "field": "IsActive", "operator": "eq", "value": true }
+          {
+            "field": "IsActive",
+            "operator": "eq",
+            "value": true
+          }
         ]
       },
-      "WhereClause": "",
       "CustomWhereClause": false,
       "SortState": "[{\"field\":\"Name\",\"direction\":\"asc\"}]",
       "ViewTypeID": "@lookup:MJ: View Types.Name=Grid",
       "GridState": {
         "sortSettings": [
-          { "field": "Name", "dir": "asc" }
+          {
+            "field": "Name",
+            "dir": "asc"
+          }
         ],
         "columnSettings": [
-          { "Name": "Name", "DisplayName": "Account", "orderIndex": 0, "width": 230, "pinned": "left" },
-          { "Name": "AccountType", "DisplayName": "Type", "orderIndex": 1, "width": 125 },
-          { "Name": "LifecycleStageType", "DisplayName": "Lifecycle Stage", "orderIndex": 2, "width": 140 },
-          { "Name": "Tier", "DisplayName": "Tier", "orderIndex": 3, "width": 105 },
-          { "Name": "Territory", "DisplayName": "Territory", "orderIndex": 4, "width": 135 },
-          { "Name": "HealthStatus", "DisplayName": "Health", "orderIndex": 5, "width": 110 },
-          { "Name": "ICPFitScore", "DisplayName": "Fit Score", "orderIndex": 6, "width": 100, "format": { "type": "number", "decimals": 0, "align": "right" } },
-          { "Name": "AnnualRevenueBand", "DisplayName": "Revenue Band", "orderIndex": 7, "width": 140 },
-          { "Name": "OwnerEmployee", "DisplayName": "Owner", "orderIndex": 8, "width": 150 },
-          { "Name": "FirstClosedWonDate", "DisplayName": "Customer Since", "orderIndex": 9, "width": 135, "format": { "type": "date", "dateFormat": "medium" } }
+          {
+            "Name": "Name",
+            "DisplayName": "Account",
+            "orderIndex": 0,
+            "width": 230,
+            "pinned": "left"
+          },
+          {
+            "Name": "AccountType",
+            "DisplayName": "Type",
+            "orderIndex": 1,
+            "width": 125
+          },
+          {
+            "Name": "LifecycleStageType",
+            "DisplayName": "Lifecycle Stage",
+            "orderIndex": 2,
+            "width": 140
+          },
+          {
+            "Name": "Tier",
+            "DisplayName": "Tier",
+            "orderIndex": 3,
+            "width": 105
+          },
+          {
+            "Name": "Territory",
+            "DisplayName": "Territory",
+            "orderIndex": 4,
+            "width": 135
+          },
+          {
+            "Name": "HealthStatus",
+            "DisplayName": "Health",
+            "orderIndex": 5,
+            "width": 110
+          },
+          {
+            "Name": "ICPFitScore",
+            "DisplayName": "Fit Score",
+            "orderIndex": 6,
+            "width": 100,
+            "format": {
+              "type": "number",
+              "decimals": 0,
+              "align": "right"
+            }
+          },
+          {
+            "Name": "AnnualRevenueBand",
+            "DisplayName": "Revenue Band",
+            "orderIndex": 7,
+            "width": 140
+          },
+          {
+            "Name": "OwnerEmployee",
+            "DisplayName": "Owner",
+            "orderIndex": 8,
+            "width": 150
+          },
+          {
+            "Name": "FirstClosedWonDate",
+            "DisplayName": "Customer Since",
+            "orderIndex": 9,
+            "width": 135,
+            "format": {
+              "type": "date",
+              "dateFormat": "medium"
+            }
+          }
         ]
       },
       "DisplayState": {
@@ -415,10 +911,37 @@
                 "ICPFitScore": "avg"
               },
               "conditionalFormatRules": [
-                { "id": "acct-healthy", "field": "HealthStatus", "style": "badge", "op": "eq", "value": "Healthy", "tone": "success" },
-                { "id": "acct-at-risk", "field": "HealthStatus", "style": "badge", "op": "eq", "value": "At Risk", "tone": "warning" },
-                { "id": "acct-critical", "field": "HealthStatus", "style": "badge", "op": "eq", "value": "Critical", "tone": "error" },
-                { "id": "acct-fit-bar", "field": "ICPFitScore", "style": "progress_bar", "maxValue": 100, "tone": "brand" }
+                {
+                  "id": "acct-healthy",
+                  "field": "HealthStatus",
+                  "style": "badge",
+                  "op": "eq",
+                  "value": "Healthy",
+                  "tone": "success"
+                },
+                {
+                  "id": "acct-at-risk",
+                  "field": "HealthStatus",
+                  "style": "badge",
+                  "op": "eq",
+                  "value": "At Risk",
+                  "tone": "warning"
+                },
+                {
+                  "id": "acct-critical",
+                  "field": "HealthStatus",
+                  "style": "badge",
+                  "op": "eq",
+                  "value": "Critical",
+                  "tone": "error"
+                },
+                {
+                  "id": "acct-fit-bar",
+                  "field": "ICPFitScore",
+                  "style": "progress_bar",
+                  "maxValue": 100,
+                  "tone": "brand"
+                }
               ],
               "masterDetail": {
                 "enabled": true,
@@ -430,7 +953,17 @@
                     "id": "acct-overview",
                     "type": "record-overview",
                     "title": "Account Summary",
-                    "fields": ["Name", "LegalName", "AccountType", "LifecycleStageType", "Tier", "Territory", "OwnerEmployee", "DefaultPrimaryContact", "WebsiteDomain"],
+                    "fields": [
+                      "Name",
+                      "LegalName",
+                      "AccountType",
+                      "LifecycleStageType",
+                      "Tier",
+                      "Territory",
+                      "OwnerEmployee",
+                      "DefaultPrimaryContact",
+                      "WebsiteDomain"
+                    ],
                     "columns": 3,
                     "showOpenRecordButton": true,
                     "mode": "summary"
