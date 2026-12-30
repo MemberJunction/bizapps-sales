@@ -40,7 +40,7 @@
  *
  * @module @mj-biz-apps/sales-ng
  */
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CompositeKey, LogError, Metadata, type EntityInfo } from '@memberjunction/core';
 import {
@@ -51,18 +51,24 @@ import { CanCreateEntity } from '../data/promote-party';
 import { RegisterClass } from '@memberjunction/global';
 import { BaseResourceComponent, NavigationService } from '@memberjunction/ng-shared';
 import { SharedGenericModule } from '@memberjunction/ng-shared-generic';
-import { EntityViewerModule, type RecordOpenedEvent, type ViewRelatedRecordNavigation } from '@memberjunction/ng-entity-viewer';
-import type { MJUserViewEntityExtended } from '@memberjunction/core-entities';
+import { EntityViewerComponent, EntityViewerModule, type RecordOpenedEvent, type ViewRelatedRecordNavigation } from '@memberjunction/ng-entity-viewer';
+import type { MJUserViewEntityExtended, MJUserViewEntity_IViewTypeConfigEntry } from '@memberjunction/core-entities';
 import {
     DealFiltersWhere,
     DealInListWhere,
     DealPipelineViewWith,
     InspectCriteriaWhere,
     LoadDealPipelineViewTemplate,
+    MergeLiveViewTypeConfigs,
     RelatedRecordTarget,
+    ViewTypeConfigsKey,
+    ViewTypeConfigsOf,
+    WithDealStatusRules,
     WithoutPipelineColumn,
+    type DealStatusStyleRow,
     type InspectTables,
 } from '../pages/deal-views';
+import { SalesEngineBase } from '@mj-biz-apps/sales-entities';
 import {
     DEFAULT_SALES_URL_STATE,
     ParseSalesUrlState,
@@ -391,7 +397,15 @@ export class MJSSalesSectionComponent implements OnInit {
     public AccountEntityInfo: EntityInfo | null = null;
     public ContactEntityInfo: EntityInfo | null = null;
     public InspectView: MJUserViewEntityExtended | null = null;
+    public InspectViewTypeConfigs: MJUserViewEntity_IViewTypeConfigEntry[] | null = null;
     public AllDealsView: MJUserViewEntityExtended | null = null;
+    public AllDealsViewTypeConfigs: MJUserViewEntity_IViewTypeConfigEntry[] | null = null;
+    @ViewChild('inspectViewer', { read: EntityViewerComponent })
+    private inspectViewer?: EntityViewerComponent;
+    @ViewChild('allDealsViewer', { read: EntityViewerComponent })
+    private allDealsViewer?: EntityViewerComponent;
+    /** Serialized signature of the last derived pipeline `[ViewTypeConfigs]`; keeps input references stable across refreshes. */
+    private pipelineViewTypeConfigsKey: string | null = null;
     /** Identifies the newest All Deals view, so a slower superseded one cannot apply late. */
     private allDealsToken = 0;
     /**
@@ -675,6 +689,7 @@ export class MJSSalesSectionComponent implements OnInit {
             this.Loading = true;
             this.DetailLoading = true;
             this.BoardLoading = true;
+            this.pipelineViewTypeConfigsKey = null;
         }
         this.LoadError = null;
         this.cdr.detectChanges();
@@ -830,7 +845,8 @@ export class MJSSalesSectionComponent implements OnInit {
         this.ViewError = pipelineView.Error;
         // Without the history no deal is flagged idle; the failure is logged below rather than shown.
         this.StageEnteredOn = entries.Value ?? new Map();
-        this.pipelineView = this.HidePipelines && pipelineView.Value ? await WithoutPipelineColumn(pipelineView.Value) : pipelineView.Value;
+        this.pipelineView = await this.preparePipelineView(pipelineView.Value);
+        this.syncPipelineViewTypeConfigs(this.pipelineView);
         this.cdr.detectChanges();
         await Promise.all([this.refreshInspectView(), this.refreshAllDealsView()]);
         for (const failed of [winRate.Error, pipelineView.Error, entries.Error]) {
@@ -838,6 +854,86 @@ export class MJSSalesSectionComponent implements OnInit {
                 LogError(`Sales: part of the section failed to load - ${failed}`);
             }
         }
+    }
+
+    /**
+     * Applies flag-derived `DealStatusType` styling and `HidePipelines` onto the loaded pipeline view
+     * once per refresh so both All deals and Inspect grids stay consistent without extra round trips.
+     */
+    private async preparePipelineView(
+        template: MJUserViewEntityExtended | null,
+    ): Promise<MJUserViewEntityExtended | null> {
+        if (!template) {
+            return null;
+        }
+        const statuses = this.allDealStatusStyles();
+        let view = statuses.length > 0 ? await WithDealStatusRules(template, statuses) : template;
+        if (this.HidePipelines) {
+            view = await WithoutPipelineColumn(view);
+        }
+        return view;
+    }
+
+    /**
+     * Keeps `[ViewTypeConfigs]` array references stable across filter/slice/save refreshes so
+     * `mj-entity-viewer` preserves in-session user settings (`showTotalsFooter`, custom rules,
+     * column pins, density). Rebinds only when derived configs change, merging updated status
+     * rules into each mounted viewer's live config.
+     */
+    private syncPipelineViewTypeConfigs(view: MJUserViewEntityExtended | null): void {
+        const derived = ViewTypeConfigsOf(view);
+        const nextKey = ViewTypeConfigsKey(derived);
+        if (nextKey === this.pipelineViewTypeConfigsKey) {
+            return;
+        }
+        this.pipelineViewTypeConfigsKey = nextKey;
+        this.InspectViewTypeConfigs = this.mergeViewerConfigs(this.inspectViewer, derived);
+        this.AllDealsViewTypeConfigs = this.mergeViewerConfigs(this.allDealsViewer, derived);
+    }
+
+    private mergeViewerConfigs(
+        viewer: EntityViewerComponent | undefined,
+        derived: readonly MJUserViewEntity_IViewTypeConfigEntry[] | null,
+    ): MJUserViewEntity_IViewTypeConfigEntry[] | null {
+        if (!derived?.length) {
+            return null;
+        }
+        if (!viewer) {
+            return derived.map((entry) => ({ viewTypeId: entry.viewTypeId, config: { ...entry.config } }));
+        }
+        const gridViewTypeId =
+            viewer.AvailableViewTypes.find((o) => o.descriptor.UsesCanonicalGridState)?.viewTypeId ?? null;
+        return MergeLiveViewTypeConfigs(viewer.GetActiveViewTypeConfigs(), derived, gridViewTypeId);
+    }
+
+    /**
+     * Collects every known `DealStatusType` row (active lookups plus any inactive historical rows
+     * cached in `SalesEngineBase`) so status styling is driven solely by `IsWon`/`IsLost`/`IsOpen` flags.
+     */
+    private allDealStatusStyles(): readonly DealStatusStyleRow[] {
+        const merged: DealStatusStyleRow[] = [];
+        const seen = new Set<string>();
+        const push = (row: DealStatusStyleRow): void => {
+            const label = row.Name.trim();
+            const key = label.toLowerCase();
+            if (!label || seen.has(key)) {
+                return;
+            }
+            seen.add(key);
+            merged.push({ Name: label, IsWon: row.IsWon, IsLost: row.IsLost, IsOpen: row.IsOpen });
+        };
+        for (const row of this.DealStatusTypes) {
+            push(row);
+        }
+        for (const row of SalesEngineBase.Instance.DealStatusTypes) {
+            push({
+                Name: row.Name,
+                IsWon: row.IsWon === true,
+                IsLost: row.IsLost === true,
+                IsOpen: row.IsOpen === true,
+            });
+        }
+        return merged;
     }
 
     /**
