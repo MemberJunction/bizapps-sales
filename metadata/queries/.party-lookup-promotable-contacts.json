@@ -14,6 +14,20 @@
     },
     "primaryKey": {
       "ID": "2DC466E2-C634-48EC-AB6E-73A6E7D961DF"
+    },
+    "relatedEntities": {
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/party-lookup-promotable-contacts.sql"
+          },
+          "primaryKey": {
+            "ID": "33827292-E25B-48F3-A7E5-D24F10786C9B"
+          }
+        }
+      ]
     }
   }
 ]

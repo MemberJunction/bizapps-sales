@@ -35,6 +35,18 @@
             "ID": "9F30B9E6-9349-4EC1-A4FF-534B6229B890"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/won-deals-order-not-confirmed.sql"
+          },
+          "primaryKey": {
+            "ID": "A3BE51BE-25E0-41E7-8CBA-D68DB40512F1"
+          }
+        }
       ]
     },
     "primaryKey": {

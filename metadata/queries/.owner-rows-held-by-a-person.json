@@ -35,6 +35,18 @@
             "ID": "2DBCA48F-76FA-4C6F-91D1-513CB22BE73B"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/owner-rows-held-by-a-person.sql"
+          },
+          "primaryKey": {
+            "ID": "190D84B2-77DA-4E48-ADCA-FE9F06EEEE4A"
+          }
+        }
       ]
     }
   }

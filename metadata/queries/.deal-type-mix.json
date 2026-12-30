@@ -69,6 +69,18 @@
             "ID": "7CE7DBB5-DBC8-4619-B8E4-08BCB2E5B423"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/deal-type-mix.sql"
+          },
+          "primaryKey": {
+            "ID": "148CEB7B-2B03-4ECF-92D0-FFA3DE0127C9"
+          }
+        }
       ]
     }
   }

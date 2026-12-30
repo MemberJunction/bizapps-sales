@@ -79,7 +79,7 @@ import {
     type mjBizAppsSalesDealStageEventEntity,
 } from '@mj-biz-apps/sales-entities';
 
-import { SALES_SCHEMA, getNextDealNumber } from './SequenceService.js';
+import { SALES_SCHEMA, SALES_SCHEMA_PG, getNextDealNumber } from './SequenceService.js';
 import { FindUnansweredSubscriptionLines } from './subscription-choice.js';
 import { OrdersIsInstalled } from './orders-availability.js';
 import { CheckTeamGraphRoleRules } from './team-role-rules.js';
@@ -438,6 +438,9 @@ export class DealEntityServer extends DealEntity {
              */
             if (!this._committed && this._revertedStatusTarget) {
                 this.Set('DealStatusTypeID', this._revertedStatusTarget);
+            }
+            if (this._committed && (this._ownerStampWarnings?.length ?? 0) > 0) {
+                this.surfaceOwnerStampWarnings();
             }
             this._declaredTransition = null;
             this._revertedStatusTarget = null;
@@ -1597,6 +1600,32 @@ export class DealEntityServer extends DealEntity {
     }
 
     /**
+     * Copies {@link OwnerStampWarnings} onto `LatestResult.Message` after a committed save so API
+     * callers and importers that check `LatestResult` see when the team roster replaced a supplied
+     * `OwnerEmployeeID` (#410). `LatestResult.Success` stays `true` because the save succeeded.
+     */
+    private surfaceOwnerStampWarnings(): void {
+        const warningText = this._ownerStampWarnings.join(' ');
+        if (!warningText) {
+            return;
+        }
+        const latest = this.LatestResult;
+        if (latest && latest.Success) {
+            latest.Message = latest.Message ? `${latest.Message} ${warningText}` : warningText;
+            return;
+        }
+        if (!latest && typeof this.RegisterResultHistoryEntry === 'function') {
+            const entry = new BaseEntityResult();
+            entry.Success = true;
+            entry.Type = this.IsSaved ? 'update' : 'create';
+            entry.Message = warningText;
+            entry.StartedAt = new Date();
+            entry.EndedAt = new Date();
+            this.RegisterResultHistoryEntry(entry);
+        }
+    }
+
+    /**
      * Resolves what this save's stage change asks of the order. Reads only; opens nothing.
      *
      * ── WHAT COUNTS AS "CHANGING STAGE" ──
@@ -2649,24 +2678,44 @@ export class DealEntityServer extends DealEntity {
 
         const now = new Date();
         const sql = this.ProviderToUse as unknown as {
+            PlatformKey?: string;
             ExecuteSQL: (
                 sql: string,
-                params: Record<string, unknown>,
+                params: Record<string, unknown> | unknown[],
                 options: { isMutation: boolean; description: string },
                 user: unknown,
             ) => Promise<unknown>;
         };
+        const platform = sql.PlatformKey ?? 'sqlserver';
         // MRR and ARR travel in the same statement, as copies of orders' figures (golive #485).
-        const recurringSet = recurring.map((c) => `, ${c.Deal} = @${c.Deal}`).join('');
-        const recurringParams = Object.fromEntries(recurring.map((c) => [c.Deal, c.Value]));
-        await sql.ExecuteSQL(
-            `UPDATE ${SALES_SCHEMA}.Deal
-                SET Amount = @amount, AmountIsComputed = 1, AmountComputedAt = @at, AmountSourceHash = @hash${recurringSet}
-              WHERE ID = @id`,
-            { amount: total, at: now, hash, id: this.ID, ...recurringParams },
-            { isMutation: true, description: 'DealEntityServer: refresh Deal.Amount from OrderHeader.TotalGross' },
-            this.ContextCurrentUser,
-        );
+        // Dialect-aware so PostgreSQL receives quoted identifiers, TRUE, and $1.. positional params (#378).
+        if (platform === 'postgresql') {
+            const pgRecurringSet = recurring.map((c, i) => `, "${c.Deal}" = $${i + 4}`).join('');
+            const idPlaceholder = `$${recurring.length + 4}`;
+            await sql.ExecuteSQL(
+                `UPDATE ${SALES_SCHEMA_PG}."Deal"
+                    SET "Amount" = $1, "AmountIsComputed" = TRUE, "AmountComputedAt" = $2, "AmountSourceHash" = $3${pgRecurringSet}
+                  WHERE "ID" = ${idPlaceholder}`,
+                [total, now, hash, ...recurring.map((c) => c.Value), this.ID],
+                { isMutation: true, description: 'DealEntityServer: refresh Deal.Amount from OrderHeader.TotalGross' },
+                this.ContextCurrentUser,
+            );
+        } else if (platform === 'sqlserver') {
+            const recurringSet = recurring.map((c) => `, ${c.Deal} = @${c.Deal}`).join('');
+            const recurringParams = Object.fromEntries(recurring.map((c) => [c.Deal, c.Value]));
+            await sql.ExecuteSQL(
+                `UPDATE ${SALES_SCHEMA}.Deal
+                    SET Amount = @amount, AmountIsComputed = 1, AmountComputedAt = @at, AmountSourceHash = @hash${recurringSet}
+                  WHERE ID = @id`,
+                { amount: total, at: now, hash, id: this.ID, ...recurringParams },
+                { isMutation: true, description: 'DealEntityServer: refresh Deal.Amount from OrderHeader.TotalGross' },
+                this.ContextCurrentUser,
+            );
+        } else {
+            throw new Error(
+                `DealEntityServer.refreshAmountFromOrder: unsupported database platform '${platform}'.`,
+            );
+        }
 
         // The in-memory record follows, so a caller reading the entity back after `Save()` sees the
         // cache it just wrote rather than the value it came in with.

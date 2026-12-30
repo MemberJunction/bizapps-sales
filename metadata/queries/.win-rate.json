@@ -48,6 +48,20 @@
     "sync": {
       "lastModified": "2026-09-28T21:43:51.158Z",
       "checksum": "f86508564d4ee4c330d5f2e94d2370968d4ed6070dadf655c3dbfb442751d728"
+    },
+    "relatedEntities": {
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/win-rate.sql"
+          },
+          "primaryKey": {
+            "ID": "A995693F-808E-4619-A1E4-6E9F01B1244E"
+          }
+        }
+      ]
     }
   }
 ]

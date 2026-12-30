@@ -69,6 +69,18 @@
             "ID": "F4B320CC-EF96-4420-A453-266AA37B0A5D"
           }
         }
+      ],
+      "MJ: Query SQLs": [
+        {
+          "fields": {
+            "QueryID": "@parent:ID",
+            "SQLDialectID": "@lookup:MJ: SQL Dialects.PlatformKey=postgresql",
+            "SQL": "@file:SQL/pg/deal-cycle-time.sql"
+          },
+          "primaryKey": {
+            "ID": "469DB3AB-B701-4734-8CF2-EEBB51B2787F"
+          }
+        }
       ]
     }
   }
