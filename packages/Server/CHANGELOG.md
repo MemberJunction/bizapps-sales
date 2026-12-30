@@ -1,5 +1,23 @@
 # @mj-biz-apps/sales-server
 
+## 7.3.0
+
+### Patch Changes
+
+- 4333140: Add Axis 5 `BindMessageToOpenDealAction` (`Sales.BindMessageToOpenDeal`) registered via `LoadBizAppsSalesServer()` so MJ Inbox automatically surfaces 1-click (1–3 deals) or picker (>3 deals) actions to bind threads linked to People/Organizations to caller-readable open deals (`DealStatusType.IsOpen = 1`).
+- Updated dependencies [922b519]
+- Updated dependencies [80f624f]
+- Updated dependencies [b624ad8]
+- Updated dependencies [9246097]
+- Updated dependencies [a8c7405]
+- Updated dependencies [df78588]
+- Updated dependencies [e1a4aff]
+- Updated dependencies [eea6173]
+- Updated dependencies [cc3452f]
+  - @mj-biz-apps/sales-entities@7.3.0
+  - @mj-biz-apps/sales-core-entities-server@7.3.0
+  - @mj-biz-apps/sales-actions@7.3.0
+
 ## 7.2.0
 
 ### Patch Changes

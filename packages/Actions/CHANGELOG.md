@@ -1,5 +1,19 @@
 # @mj-biz-apps/sales-actions
 
+## 7.3.0
+
+### Minor Changes
+
+- a8c7405: Add V202612292356**v7.3.x**Metadata_Sync metadata sync migration for next.
+
+### Patch Changes
+
+- Updated dependencies [b624ad8]
+- Updated dependencies [e1a4aff]
+- Updated dependencies [eea6173]
+- Updated dependencies [cc3452f]
+  - @mj-biz-apps/sales-core-entities-server@7.3.0
+
 ## 7.2.0
 
 ### Patch Changes
