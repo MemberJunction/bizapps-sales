@@ -84,3 +84,6 @@ export * from './activities/activity-vocabulary.js';
 
 /** Shared bounded reference & taxonomy engine (`BaseSingleton` + `@RegisterForStartup()`). */
 export * from './sales-engine-base.js';
+
+/** Open-deal lookup helper for a SalesAccount / SalesContact / Person. */
+export * from './open-deals.js';
