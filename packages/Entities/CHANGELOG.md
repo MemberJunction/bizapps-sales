@@ -1,5 +1,28 @@
 # @mj-biz-apps/sales-entities
 
+## 7.3.0
+
+### Minor Changes
+
+- 922b519: Add 5 flagship Layer 2 built-in `MJ: User Views` plus the Entity-Bound `Deal Room 360 — Record Dashboard` (4 parameterized companion views wired into inline Grid Row Expansion on `Deals — Master-Detail Deal Console`), with paired `UI`-role `MJ: Resource Permissions`, sync-order configuration (`user-views` → `dashboards` → `resource-permissions`), and `docs/BUILT_IN_VIEWS.md`.
+- 80f624f: Regeneration-only `@memberjunction/cli@6.3.0-edge.7` CodeGen catch-up and MJ `6.3.0-edge.7` floor bump on `next` (no schema DDL changes):
+  - Bumps the MJ `6.3` release-line floor to `>=6.3.0-edge.7 <6.4.0` (so hosts carry MJ `#7903` `spRebindLayeredOuterView` transitive-dep restoration and `#7915` layered-view RLS `security_invoker`/`security_barrier` re-assertion before this migration runs on PostgreSQL) and refreshes `scripts/mj-tokens.json` (`388` tokens).
+  - Captures verbatim `EntityUniqueKey`, `EntityIndex`, inherited IS-A fields (`SalesAccount.LinkedCompanyID`, `SalesContact.SupervisorPersonID` — both present in Common `v7.0.0`), `EntityFieldValue`, base view, FK index, `sp_refreshview`, and CRUD stored-procedure updates emitted by `6.3.0-edge.7` in `migrations/V202612231200__v7.2.x__MJ_6_3_Edge7_CodeGen_Regen.sql`, with its baked PostgreSQL counterpart in `migrations-pg/V202612231200__v7.2.x__MJ_6_3_Edge7_CodeGen_Regen.pg.sql` (generated via `mj migrate convert --split --bake-codegen` on `@memberjunction/cli@6.3.0-edge.7`, zero hand-edited SQL lines).
+  - Regenerates `packages/Server/src/generated/graphql-schemas/__mj_BizAppsSales.ts` (removes legacy per-entity `Run<E>View*` / `<E>(pk)` read operations and `Run<E>ViewResult` wrapper types dropped in `6.3.0-edge.4+`; zero hand-written callers found).
+  - Regenerates entity/schema/remote-operation outputs (including `deferredEntitySchema` lazy Zod wrappers from `6.3.0-edge.7`) and generated Angular form templates from the same CLI run, and appends an entity-scoped `spUpdateExistingEntityFieldsFromSchema` call for the 8 entities whose virtual view-joined columns became nullable (`AllowsNull` 0 → 1) after base-view regeneration (11 fields total; `generated/queries/` was not emitted because Sales has 0 approved reusable queries).
+  - **Consumer-visible type change:** 11 joined virtual display fields across 8 generated entity classes tighten from `string` to `string | null` (no runtime behavior change; callers reading them as `string` will see a TypeScript compile error): `DealContactRole.{Deal,SalesContact}`, `DealDigestRecipient.DealDigestAudienceType`, `DealPaymentSchedule.Deal`, `DealStageEvent.Deal`, `DealTeamMember.{Deal,DealRole}`, `ForecastSnapshot.Company`, `PipelineCompany.{Company,Pipeline}`, `PipelineStage.Pipeline`.
+- 9246097: Omit empty `WhereClause` on filtered built-in User Views so `UserViewEntityExtended.Save()`-generated `WhereClause` values remain idempotent across `mj sync push` replays.
+- cc3452f: Add `AccountDocumentType`, `SalesAccountDocument`, `SalesContact.DossierArtifactID`, `SalesEngineBase` caching for `AccountDocumentType`, the `FindOpenDealsForParty` helper, and `SalesAccount`/`SalesContact` artifact permission delegates:
+  - `AccountDocumentType` taxonomy lookup (using MJ's default `Catalog` record access model) seeded via metadata with `ACCOUNT_PLAN`, `ACCOUNT_DOSSIER`, and `STRAWMAN`, and cached in `SalesEngineBase` (`AccountDocumentTypes`, `ActiveAccountDocumentTypes`, `AccountDocumentTypeById`, `AccountDocumentTypeByCode`).
+  - `SalesAccountDocument` linking `SalesAccount`, `AccountDocumentType`, and `MJ: Artifacts` with filtered unique index `UX_SalesAccountDocument_AccountType_Active` (`WHERE IsActive = 1`), flipped to `RecordGrant` by entity ID in `V202612231220__v7.2.x__SalesAccountDocument_RecordGrant.sql` with `ParentInherit` access policy inheriting from `SalesAccount`, and `ReadRLSFilterID`, `CreateRLSFilterID`, and `UpdateRLSFilterID` on `Sales User` and `UI` permissions (`Sales Admin` unfiltered).
+  - `SalesContact.DossierArtifactID` nullable FK to `MJ: Artifacts` (indexed by CodeGen's `IDX_AUTO_MJ_FKEY_SalesContact_DossierArtifactID`).
+  - `SalesAccountArtifactPermissionDelegate` and `SalesContactArtifactPermissionDelegate` (`@mj-biz-apps/sales-core-entities-server`) extending a shared `SalesRecordGrantArtifactPermissionDelegate` base backed by `ArtifactPermissionEngine.Instance.EvaluateDefaultEntityFallback`, allowing delegated `MJ: Artifacts` on `MJ_BizApps_Sales: Sales Accounts` and `MJ_BizApps_Sales: Sales Contacts` to follow host `RecordGrant`/RLS visibility (noting `EvaluateDefaultEntityFallback` evaluates record visibility and does not yet distinguish read-only vs. write grants).
+  - `FindOpenDealsForParty(party, provider, contextUser)` returning a discriminated union (`{ Status: 'Ok'; HasOpenDeal; OpenDeals } | { Status: 'ReadFailed'; ErrorMessage }`), reading `DealStatusTypes` from `SalesEngineBase`, filtering wave-1 `Deals` server-side to non-closed status types, passing `IgnoreMaxRows: true` on every query, chunking wave-2 `ID IN` lookups, and failing closed (`ReadFailed`) on invalid UUIDs, empty/blank party input, missing wave-2 deal IDs, or any failed/partial batch.
+
+### Patch Changes
+
+- df78588: Enforce lowercase/unquoted PostgreSQL schema casing across `migrations-pg/` and `scripts/*.pg.sql`, and unquote `"__mj_BizAppsSales"` schema references in `scripts/seed-sales-deals.pg.sql` so PostgreSQL installs do not fail with `relation "__mj_BizAppsSales.<Table>" does not exist` (#647).
+
 ## 7.2.0
 
 ### Minor Changes
