@@ -52,6 +52,7 @@ import { randomUUID } from 'node:crypto';
 import {
     CompositeKey,
     EntityFieldTSType,
+    IsConstraintViolation,
     LogError,
     RunView,
     type BaseEntity,
@@ -713,10 +714,35 @@ export const SalesIsaChecks: NamedCheck[] = [
             try {
                 Assert(!(await contact.Save()), 'a Sales Contact whose own row the database refuses must not report success');
 
+                const violation = contact.LatestResult?.ConstraintViolation;
                 const message = contact.LatestResult?.CompleteMessage ?? '';
+                /**
+                 * PROOF THE DATABASE REFUSED SALESCONTACT'S OWN WRITE (NOT VALIDATION).
+                 * Since MJ 6.3.0-edge.5 (`416c2105f2` / `b48fea687f6`), foreign-key errors are
+                 * rendered as plain human sentences without raw constraint names, and the typed
+                 * `ConstraintViolation` is populated exclusively by `ApplyCallerSafeWriteFailure`
+                 * after parsing a database constraint error (`Validate()` never sets it). Asserting
+                 * `Kind === 'missing-reference'`, `EntityName === E_CONTACT`, `BuyingRoleTypeID` in
+                 * `FieldNames`, and `RelatedEntityName === 'MJ_BizApps_Sales: Buying Role Types'`
+                 * proves the database rejected `spCreateSalesContact` after `Person` had inserted.
+                 */
                 Assert(
-                    message.includes('FK_SalesContact_BuyingRoleType'),
-                    `the failure is the SalesContact's own write, refused by its foreign key — got: ${message}`,
+                    IsConstraintViolation(contact.LatestResult, 'missing-reference'),
+                    `the failure must be a database foreign-key refusal (ConstraintViolation.Kind === 'missing-reference') — got violation=${JSON.stringify(violation)} message=${message}`,
+                );
+                AssertEqual(
+                    violation?.EntityName,
+                    E_CONTACT,
+                    `ConstraintViolation.EntityName must name SalesContact's own write (${E_CONTACT}), not Person's — got violation=${JSON.stringify(violation)}`,
+                );
+                Assert(
+                    Array.isArray(violation?.FieldNames) && violation.FieldNames.includes('BuyingRoleTypeID'),
+                    `ConstraintViolation.FieldNames must include BuyingRoleTypeID (empty or missing means metadata/FLS hid it) — got FieldNames=${JSON.stringify(violation?.FieldNames)}`,
+                );
+                AssertEqual(
+                    violation?.RelatedEntityName,
+                    'MJ_BizApps_Sales: Buying Role Types',
+                    `ConstraintViolation.RelatedEntityName must name 'MJ_BizApps_Sales: Buying Role Types' (null means metadata/message did not identify the target) — got RelatedEntityName=${JSON.stringify(violation?.RelatedEntityName)}`,
                 );
                 /**
                  * PROOF THE PERSON WAS WRITTEN FIRST, or nothing here tests a rollback. The refusal above

@@ -21,31 +21,20 @@ import {
 } from './savedQueries';
 
 /**
- * Queries that read a filtered entity without a role list, each shipped that way before this check
- * existed (KI-31). Restricting one changes who can use the screen behind it, so each is scoped in
- * its own change: bizapps-sales#692. Remove a name when its query is scoped; the last test fails
- * when a name here no longer reads a filtered entity.
+ * Remaining queries that read a filtered entity without a role list (KI-31 / bizapps-sales#692):
+ *   - The 4 Party Lookup queries and `Sales: Win Rate by Count and Value` are called directly by
+ *     Angular UI screens for Sales Users and need either a RunView path or a product decision.
+ *   - `Sales: Slipped Deals` reads both `Deals` (unfiltered: Developer, Integration) and
+ *     `MJ: Record Changes` (unfiltered: Finance, SLT, System Service), whose unfiltered role sets
+ *     do not intersect.
+ * The 14 non-UI analytics/job queries are scoped to unfiltered roles via `MJ: Query Permissions`.
  */
 const KNOWN_UNSCOPED: ReadonlySet<string> = new Set<string>([
-    'Sales: Bookings by Owner',
-    'Sales: Bookings by Period',
-    'Sales: Confirmed Orders Missing Agreement',
-    'Sales: Deal Cycle Time',
-    'Sales: Deal Involvement by Rep (Attribution-Weighted)',
-    'Sales: Deal Owners Without a Linked Login',
-    'Sales: Deal Type Mix',
-    'Sales: Forecast by Category',
-    'Sales: Forecast by Owner',
-    'Sales: Forecast History',
-    'Sales: Owner Rows Held by a Person',
     'Sales: Party Lookup Accounts',
     'Sales: Party Lookup Contacts',
     'Sales: Party Lookup Promotable Accounts',
     'Sales: Party Lookup Promotable Contacts',
-    'Sales: Pipeline Summary',
-    'Sales: Product Mix and Discount Depth',
     'Sales: Slipped Deals',
-    'Sales: Stage Conversion and Dwell',
     'Sales: Win Rate by Count and Value',
 ]);
 

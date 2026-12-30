@@ -1,5 +1,28 @@
 # @mj-biz-apps/sales-core-entities-server
 
+## 7.3.0
+
+### Minor Changes
+
+- eea6173: Scope 14 non-UI Sales analytics and job saved queries to unfiltered roles (`Developer`, `Integration`) via `MJ: Query Permissions` so Record Access read filters are not bypassed (#692).
+- cc3452f: Add `AccountDocumentType`, `SalesAccountDocument`, `SalesContact.DossierArtifactID`, `SalesEngineBase` caching for `AccountDocumentType`, the `FindOpenDealsForParty` helper, and `SalesAccount`/`SalesContact` artifact permission delegates:
+  - `AccountDocumentType` taxonomy lookup (using MJ's default `Catalog` record access model) seeded via metadata with `ACCOUNT_PLAN`, `ACCOUNT_DOSSIER`, and `STRAWMAN`, and cached in `SalesEngineBase` (`AccountDocumentTypes`, `ActiveAccountDocumentTypes`, `AccountDocumentTypeById`, `AccountDocumentTypeByCode`).
+  - `SalesAccountDocument` linking `SalesAccount`, `AccountDocumentType`, and `MJ: Artifacts` with filtered unique index `UX_SalesAccountDocument_AccountType_Active` (`WHERE IsActive = 1`), flipped to `RecordGrant` by entity ID in `V202612231220__v7.2.x__SalesAccountDocument_RecordGrant.sql` with `ParentInherit` access policy inheriting from `SalesAccount`, and `ReadRLSFilterID`, `CreateRLSFilterID`, and `UpdateRLSFilterID` on `Sales User` and `UI` permissions (`Sales Admin` unfiltered).
+  - `SalesContact.DossierArtifactID` nullable FK to `MJ: Artifacts` (indexed by CodeGen's `IDX_AUTO_MJ_FKEY_SalesContact_DossierArtifactID`).
+  - `SalesAccountArtifactPermissionDelegate` and `SalesContactArtifactPermissionDelegate` (`@mj-biz-apps/sales-core-entities-server`) extending a shared `SalesRecordGrantArtifactPermissionDelegate` base backed by `ArtifactPermissionEngine.Instance.EvaluateDefaultEntityFallback`, allowing delegated `MJ: Artifacts` on `MJ_BizApps_Sales: Sales Accounts` and `MJ_BizApps_Sales: Sales Contacts` to follow host `RecordGrant`/RLS visibility (noting `EvaluateDefaultEntityFallback` evaluates record visibility and does not yet distinguish read-only vs. write grants).
+  - `FindOpenDealsForParty(party, provider, contextUser)` returning a discriminated union (`{ Status: 'Ok'; HasOpenDeal; OpenDeals } | { Status: 'ReadFailed'; ErrorMessage }`), reading `DealStatusTypes` from `SalesEngineBase`, filtering wave-1 `Deals` server-side to non-closed status types, passing `IgnoreMaxRows: true` on every query, chunking wave-2 `ID IN` lookups, and failing closed (`ReadFailed`) on invalid UUIDs, empty/blank party input, missing wave-2 deal IDs, or any failed/partial batch.
+
+### Patch Changes
+
+- b624ad8: **A deal save naming a billing contact that does not exist is refused by name.** The server check that refuses a missing customer or primary contact before anything is written did not look at `BillingContactID`, so a stale billing contact failed later on `FK_Deal_BillingContact` as a SQL error. It is now checked the same way, and the refusal names it as the billing contact. Fixes #248.
+- e1a4aff: Retry transient SQL timeouts/deadlocks and paginate reads past 1000 rows in the Relink Won Deal Orders job (#703), retry transient SQL errors and surface `RunQuery` error details in the Forecast Snapshot job (#702), and default a renewal deal's owner from the original deal's owner before falling back to creator or account owner (#598).
+- Updated dependencies [922b519]
+- Updated dependencies [80f624f]
+- Updated dependencies [9246097]
+- Updated dependencies [df78588]
+- Updated dependencies [cc3452f]
+  - @mj-biz-apps/sales-entities@7.3.0
+
 ## 7.2.0
 
 ### Patch Changes

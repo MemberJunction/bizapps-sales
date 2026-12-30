@@ -33,6 +33,7 @@ import {
 import { NormalizeUUID } from '@memberjunction/global';
 
 import {
+    mjBizAppsSalesAccountDocumentTypeEntity,
     mjBizAppsSalesAccountTypeEntity,
     mjBizAppsSalesBuyingRoleTypeEntity,
     mjBizAppsSalesDealDigestAudienceTypeEntity,
@@ -63,6 +64,7 @@ export const SALES_ENGINE_ENTITIES = {
     LeadSourceTypes: 'MJ_BizApps_Sales: Lead Source Types',
     LifecycleStageTypes: 'MJ_BizApps_Sales: Lifecycle Stage Types',
     DealDigestAudienceTypes: 'MJ_BizApps_Sales: Deal Digest Audience Types',
+    AccountDocumentTypes: 'MJ_BizApps_Sales: Account Document Types',
 } as const;
 
 /** Valid backing property names managed by {@link SalesEngineBase}. */
@@ -89,10 +91,11 @@ interface SalesEngineBackingArrays {
     _LeadSourceTypes: mjBizAppsSalesLeadSourceTypeEntity[];
     _LifecycleStageTypes: mjBizAppsSalesLifecycleStageTypeEntity[];
     _DealDigestAudienceTypes: mjBizAppsSalesDealDigestAudienceTypeEntity[];
+    _AccountDocumentTypes: mjBizAppsSalesAccountDocumentTypeEntity[];
 }
 
 /**
- * Canonical load configs for all 13 bounded reference/taxonomy tables.
+ * Canonical load configs for all 14 bounded reference/taxonomy tables.
  *
  * Ordering matches every UI and server surface so workspace, board, deal form, and server see
  * identical ordering (`DisplayRank ASC, Name ASC` for ranked taxonomies; `DisplayOrder ASC, Name ASC`
@@ -115,6 +118,7 @@ const SALES_ENGINE_CONFIG_DEFS: readonly SalesConfigDefinition[] = [
     { PropertyName: '_LeadSourceTypes', EntityName: SALES_ENGINE_ENTITIES.LeadSourceTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
     { PropertyName: '_LifecycleStageTypes', EntityName: SALES_ENGINE_ENTITIES.LifecycleStageTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
     { PropertyName: '_DealDigestAudienceTypes', EntityName: SALES_ENGINE_ENTITIES.DealDigestAudienceTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
+    { PropertyName: '_AccountDocumentTypes', EntityName: SALES_ENGINE_ENTITIES.AccountDocumentTypes, OrderBy: 'DisplayRank ASC, Name ASC', CacheLocal: true },
 ];
 
 function normalizeId(value: string | null | undefined): string {
@@ -204,6 +208,7 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     private _LeadSourceTypes: mjBizAppsSalesLeadSourceTypeEntity[] = [];
     private _LifecycleStageTypes: mjBizAppsSalesLifecycleStageTypeEntity[] = [];
     private _DealDigestAudienceTypes: mjBizAppsSalesDealDigestAudienceTypeEntity[] = [];
+    private _AccountDocumentTypes: mjBizAppsSalesAccountDocumentTypeEntity[] = [];
 
     // ── O(1) lookup indexes rebuilt after every Load / AutoRefresh ───────────────────────────────
     private _pipelinesById = new Map<string, mjBizAppsSalesPipelineEntity>();
@@ -232,6 +237,8 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
     private _lifecycleStageTypesByCode = new Map<string, mjBizAppsSalesLifecycleStageTypeEntity>();
     private _digestAudienceTypesById = new Map<string, mjBizAppsSalesDealDigestAudienceTypeEntity>();
     private _digestAudienceTypesByCode = new Map<string, mjBizAppsSalesDealDigestAudienceTypeEntity>();
+    private _accountDocumentTypesById = new Map<string, mjBizAppsSalesAccountDocumentTypeEntity>();
+    private _accountDocumentTypesByCode = new Map<string, mjBizAppsSalesAccountDocumentTypeEntity>();
 
     /**
      * Loads (or refreshes) all readable BizApps Sales reference & taxonomy entities in a single
@@ -390,6 +397,7 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
             case '_LeadSourceTypes': this._LeadSourceTypes = []; break;
             case '_LifecycleStageTypes': this._LifecycleStageTypes = []; break;
             case '_DealDigestAudienceTypes': this._DealDigestAudienceTypes = []; break;
+            case '_AccountDocumentTypes': this._AccountDocumentTypes = []; break;
         }
     }
 
@@ -427,6 +435,8 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
         this._lifecycleStageTypesByCode = indexByCode(this._LifecycleStageTypes);
         this._digestAudienceTypesById = indexById(this._DealDigestAudienceTypes);
         this._digestAudienceTypesByCode = indexByCode(this._DealDigestAudienceTypes);
+        this._accountDocumentTypesById = indexById(this._AccountDocumentTypes);
+        this._accountDocumentTypesByCode = indexByCode(this._AccountDocumentTypes);
     }
 
     // ── Pipelines ────────────────────────────────────────────────────────────────────────────────
@@ -716,6 +726,24 @@ export class SalesEngineBase extends BaseEngine<SalesEngineBase> {
 
     public DealDigestAudienceTypeByCode(code: string | null | undefined): mjBizAppsSalesDealDigestAudienceTypeEntity | undefined {
         return this._digestAudienceTypesByCode.get(normalizeCode(code));
+    }
+
+    // ── Account Document Types ───────────────────────────────────────────────────────────────────
+
+    public get AccountDocumentTypes(): readonly mjBizAppsSalesAccountDocumentTypeEntity[] {
+        return this._AccountDocumentTypes;
+    }
+
+    public get ActiveAccountDocumentTypes(): mjBizAppsSalesAccountDocumentTypeEntity[] {
+        return this._AccountDocumentTypes.filter((row) => row.IsActive === true);
+    }
+
+    public AccountDocumentTypeById(id: string | null | undefined): mjBizAppsSalesAccountDocumentTypeEntity | undefined {
+        return this._accountDocumentTypesById.get(normalizeId(id));
+    }
+
+    public AccountDocumentTypeByCode(code: string | null | undefined): mjBizAppsSalesAccountDocumentTypeEntity | undefined {
+        return this._accountDocumentTypesByCode.get(normalizeCode(code));
     }
 }
 
