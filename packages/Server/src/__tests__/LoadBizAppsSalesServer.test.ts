@@ -10,14 +10,26 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const loadAgent = vi.fn();
-const loadSalesEngineBase = vi.fn();
-const loadBindOpenDealAction = vi.fn();
+const {
+    loadAgent,
+    loadSalesEngineBase,
+    loadBindOpenDealAction,
+    loadSalesRecordDigestProviders,
+} = vi.hoisted(() => ({
+    loadAgent: vi.fn(),
+    loadSalesEngineBase: vi.fn(),
+    loadBindOpenDealAction: vi.fn(),
+    loadSalesRecordDigestProviders: vi.fn(),
+}));
+
 vi.mock('../custom/lapsed-close-date-digest.agent.js', () => ({ LoadLapsedCloseDateDigestAgent: loadAgent }));
 vi.mock('../custom/bind-message-to-open-deal.action.js', () => ({
     BaseInboxMessageAction: class {},
     BindMessageToOpenDealAction: class {},
     LoadBindMessageToOpenDealAction: loadBindOpenDealAction,
+}));
+vi.mock('../custom/record-digest-providers.js', () => ({
+    LoadSalesRecordDigestProviders: loadSalesRecordDigestProviders,
 }));
 vi.mock('@mj-biz-apps/sales-entities', () => ({ LoadSalesDealEntities: vi.fn(), LoadSalesEngineBase: loadSalesEngineBase }));
 vi.mock('@mj-biz-apps/sales-actions', () => ({}));
@@ -33,19 +45,21 @@ vi.mock('../custom/link-default-pipeline.action.js', () => ({ LoadLinkDefaultPip
 vi.mock('../generated/generated.js', () => ({}));
 vi.mock('../generated/class-registrations-manifest.js', () => ({ CLASS_REGISTRATIONS: [] }));
 
-const { LoadBizAppsSalesServer } = await import('../index.js');
+import { LoadBizAppsSalesServer } from '../index.js';
 
 describe('LoadBizAppsSalesServer', () => {
     beforeEach(() => {
         loadAgent.mockClear();
         loadSalesEngineBase.mockClear();
         loadBindOpenDealAction.mockClear();
+        loadSalesRecordDigestProviders.mockClear();
     });
 
-    it('calls the lapsed close date digest agent, SalesEngineBase, and Inbox message action anchors', () => {
+    it('calls the lapsed close date digest agent, SalesEngineBase, Inbox message action, and Record Digest provider anchors', () => {
         LoadBizAppsSalesServer();
         expect(loadAgent).toHaveBeenCalledTimes(1);
         expect(loadSalesEngineBase).toHaveBeenCalledTimes(1);
         expect(loadBindOpenDealAction).toHaveBeenCalledTimes(1);
+        expect(loadSalesRecordDigestProviders).toHaveBeenCalledTimes(1);
     });
 });
