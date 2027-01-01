@@ -814,6 +814,10 @@ export class CloseDealOperation extends SalesCloseDealOperationBase {
             await db.CommitTransaction();
             transactionOpen = false;
 
+            if ((target.IsWon || target.IsLost) && typeof deal.NotifyDealClosed === 'function') {
+                await deal.NotifyDealClosed({ isWon: target.IsWon, isLost: target.IsLost });
+            }
+
             const outcomeLabel = target.IsWon ? 'Outcome: Won.' : target.IsLost ? 'Outcome: Lost.' : 'Outcome: Closed.';
             const closeBodyParts = [
                 outcomeLabel,

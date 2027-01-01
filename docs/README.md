@@ -19,6 +19,7 @@ Open defects are GitHub issues, not documents: [bizapps-sales issues](https://gi
 | Document | What it is for | Status |
 |---|---|---|
 | [`docs/WORKFLOWS.md`](WORKFLOWS.md) | For business users and administrators: the deal moments worth automating, the conditions that catch them, and the rules Sales adds. Builds on MemberJunction's workflow guides | Current |
+| [`docs/NOTIFICATIONS.md`](NOTIFICATIONS.md) | Unified Inbox notification types (`Sales: Lapsed Close-Date Digest`, `Sales: Deal Assigned / Closed`, `Sales: Won Deal Missing Order`), the internal MJ digest bridge vs. external email fallback, deduplication rules, and verification steps | Current |
 
 ## Decisions and known issues
 

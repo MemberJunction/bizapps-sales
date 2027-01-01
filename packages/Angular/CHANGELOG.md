@@ -1,5 +1,11 @@
 # @mj-biz-apps/sales-ng
 
+## 7.4.0
+
+### Patch Changes
+
+- @mj-biz-apps/sales-entities@7.4.0
+
 ## 7.3.0
 
 ### Patch Changes

@@ -43,11 +43,13 @@ import { Metadata, RunView, type RunViewParams, type UserInfo } from '@memberjun
 import { ApplicationSettingEngine } from '@memberjunction/core-entities';
 import { CommunicationEngine } from '@memberjunction/communication-engine';
 import type { Message } from '@memberjunction/communication-types';
+import { NotificationEngine } from '@memberjunction/notifications';
 import { BusinessTimeZoneEngine } from '@mj-biz-apps/common-entities';
 
 import { LoadLapsedDeals, MAX_DEALS_PER_RUN } from '../digest/lapsed-deals.js';
 import { ResolveSender } from '../digest/sender.js';
 import { RunLapsedCloseDateDigest } from '../digest/run.js';
+import { SALES_NOTIFICATION_TYPES, type ExtendedSendNotificationParams } from '../notifications/sales-notifications.js';
 
 const TODAY = '2026-11-23';
 const user = { ID: 'user-1', Name: 'Test User' } as unknown as UserInfo;
@@ -62,6 +64,8 @@ interface World {
     dealsTotalRowCount?: number;
     dealsFail?: boolean;
     employees: Array<Record<string, unknown>>;
+    /** Active MJ: Users linked by EmployeeID. Empty means all recipients are external-only email recipients. */
+    users?: Array<Record<string, unknown>>;
     audiences: Array<Record<string, unknown>>;
     recipients: Array<Record<string, unknown>>;
     identities: Array<Record<string, unknown>>;
@@ -104,6 +108,10 @@ function stubRunView(world: World): RunViewParams[] {
                 // Both the recipient join and the owner lookup read employees by ID list.
                 const wanted = idsIn(p.ExtraFilter ?? '');
                 return ok(world.employees.filter((e) => wanted.includes(String(e.ID))));
+            }
+            case 'MJ: Users': {
+                const wanted = idsIn(p.ExtraFilter ?? '').map((id) => id.toLowerCase());
+                return ok((world.users ?? []).filter((u) => wanted.includes(String(u.EmployeeID ?? '').toLowerCase())));
             }
             case 'MJ_BizApps_Sales: Deal Digest Audience Types':
                 return ok(world.audiences);
@@ -149,7 +157,15 @@ function stubEngines(settings: Record<string, string | undefined> = {}, provider
     // On MessageResult, `Error` carries the failure text; `Message` is the processed message object.
     const sendMessage = vi.spyOn(CommunicationEngine.Instance, 'SendSingleMessage')
         .mockResolvedValue({ Success: true, Error: '' } as never);
-    return { settingsConfig, getSetting, today, commConfig, providerList, sendMessage };
+    const notifConfig = vi.spyOn(NotificationEngine.Instance, 'Config').mockResolvedValue(undefined);
+    const sendNotification = vi.spyOn(NotificationEngine.Instance, 'SendNotification')
+        .mockResolvedValue({
+            success: true,
+            inAppNotificationId: 'notif-1',
+            emailSent: true,
+            deliveryChannels: { inApp: true, email: true, sms: false },
+        });
+    return { settingsConfig, getSetting, today, commConfig, providerList, sendMessage, notifConfig, sendNotification };
 }
 
 const dealRow = (over: Record<string, unknown> = {}) => ({
@@ -981,5 +997,163 @@ describe('the audience table is the configuration', () => {
         expect(body).toContain('Thirty-one days');
         expect(body).not.toContain('Exactly thirty'); // the floor is strict
         expect(body).not.toContain('Twenty days');
+    });
+});
+
+describe('internal MJ-user NotificationEngine bridging vs external-email fallback', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('routes internal MJ users through NotificationEngine and keeps external-only recipients on CommunicationEngine', async () => {
+        const world = runWorld({
+            users: [
+                { ID: 'user-l1', EmployeeID: 'emp-l1', Email: 'lee@example.invalid' },
+                { ID: 'user-ceo', EmployeeID: 'emp-ceo', Email: 'cleo@example.invalid' },
+            ],
+        });
+        stubRunView(world);
+        const { sendMessage, sendNotification, notifConfig } = stubEngines(PORTFOLIO);
+
+        const out = await RunLapsedCloseDateDigest(user);
+        expect(out.Success).toBe(true);
+        expect(out.Sent).toBe(4);
+        expect(out.Errors).toEqual([]);
+
+        // Two internal MJ users go through NotificationEngine (config called once for the run).
+        expect(notifConfig).toHaveBeenCalledTimes(1);
+        expect(sendNotification).toHaveBeenCalledTimes(2);
+        const notifPayloads = sendNotification.mock.calls.map((c) => c[0] as ExtendedSendNotificationParams);
+        expect(notifPayloads.map((p) => p.userId).sort()).toEqual(['user-ceo', 'user-l1']);
+
+        const leaderNotif = notifPayloads.find((p) => p.userId === 'user-l1')!;
+        expect(leaderNotif.typeNameOrId).toBe(SALES_NOTIFICATION_TYPES.LAPSED_CLOSE_DATE_DIGEST);
+        expect(leaderNotif.priority).toBe('Normal');
+        expect(leaderNotif.needsAction).toBe(true);
+        expect(leaderNotif.sourceApplicationId).toBe(SALES_APP_ID);
+        expect(leaderNotif.resourceEntityName).toBe('MJ_BizApps_Sales: Deals');
+        expect(leaderNotif.resourceConfiguration).toMatchObject({
+            type: 'lapsed-close-date-digest',
+            audienceCode: 'COMPANY_LEADER',
+            companyId: 'co-1',
+            dealsShown: 2,
+        });
+        expect(leaderNotif.templateData?.BodyHtml).toContain('<table');
+        expect(leaderNotif.templateData?.BodyText).toBeTruthy();
+
+        // Two external-only recipients (lou & cato) stay on CommunicationEngine.
+        expect(sendMessage).toHaveBeenCalledTimes(2);
+        expect(sendMessage.mock.calls.map((c) => toOf(c)).sort()).toEqual([
+            'cato@example.invalid',
+            'lou@example.invalid',
+        ]);
+    });
+
+    it('succeeds for all-internal MJ users without DigestProvider or DigestFromAddress configured', async () => {
+        const world = runWorld({
+            identities: [],
+            users: [
+                { ID: 'user-l1', EmployeeID: 'emp-l1', Email: 'lee@example.invalid' },
+                { ID: 'user-l2', EmployeeID: 'emp-l2', Email: 'lou@example.invalid' },
+                { ID: 'user-ceo', EmployeeID: 'emp-ceo', Email: 'cleo@example.invalid' },
+                { ID: 'user-cto', EmployeeID: 'emp-cto', Email: 'cato@example.invalid' },
+            ],
+        });
+        stubRunView(world);
+        const { sendMessage, sendNotification, commConfig } = stubEngines({
+            DigestProvider: '',
+            DigestFromAddress: '',
+        });
+
+        const out = await RunLapsedCloseDateDigest(user);
+        expect(out.Success).toBe(true);
+        expect(out.Sent).toBe(4);
+        expect(out.Errors).toEqual([]);
+        expect(sendNotification).toHaveBeenCalledTimes(4);
+        expect(sendMessage).not.toHaveBeenCalled();
+        expect(commConfig).not.toHaveBeenCalled();
+    });
+
+    it('sets needsAction to false on an empty all-clear digest sent via NotificationEngine', async () => {
+        const world = runWorld({
+            audiences: [CEO],
+            recipients: [recipientRow('aud-ceo', null, 'emp-ceo')],
+            deals: [dealRow({ ExpectedCloseDate: '2026-11-20' })], // under 14-day floor -> empty all-clear
+            users: [{ ID: 'user-ceo', EmployeeID: 'emp-ceo', Email: 'cleo@example.invalid' }],
+        });
+        stubRunView(world);
+        const { sendNotification } = stubEngines(PORTFOLIO);
+
+        const out = await RunLapsedCloseDateDigest(user);
+        expect(out.Success).toBe(true);
+        expect(out.Sent).toBe(1);
+        const sent = sendNotification.mock.calls[0][0] as ExtendedSendNotificationParams;
+        expect(sent.needsAction).toBe(false);
+        expect(sent.message).toContain('No open deals have a lapsed close date');
+    });
+
+    it('recipientOverride bypasses NotificationEngine and routes exclusively to CommunicationEngine', async () => {
+        const world = runWorld({
+            users: [
+                { ID: 'user-l1', EmployeeID: 'emp-l1', Email: 'lee@example.invalid' },
+                { ID: 'user-ceo', EmployeeID: 'emp-ceo', Email: 'cleo@example.invalid' },
+            ],
+        });
+        stubRunView(world);
+        const { sendMessage, sendNotification } = stubEngines(PORTFOLIO);
+
+        const out = await RunLapsedCloseDateDigest(user, {
+            recipientOverride: { name: 'QA Reviewer', email: 'qa@example.invalid' },
+        });
+        expect(out.Success).toBe(true);
+        expect(out.Sent).toBe(4);
+        expect(sendNotification).not.toHaveBeenCalled();
+        expect(sendMessage).toHaveBeenCalledTimes(4);
+        for (const c of sendMessage.mock.calls) {
+            expect(toOf(c)).toBe('qa@example.invalid');
+        }
+    });
+
+    it('dryRun calls neither NotificationEngine nor CommunicationEngine for internal MJ users', async () => {
+        const world = runWorld({
+            users: [{ ID: 'user-ceo', EmployeeID: 'emp-ceo', Email: 'cleo@example.invalid' }],
+        });
+        stubRunView(world);
+        const { sendMessage, sendNotification } = stubEngines(PORTFOLIO);
+
+        const out = await RunLapsedCloseDateDigest(user, { dryRun: true });
+        expect(out.Success).toBe(true);
+        expect(out.Sent).toBe(0);
+        expect(out.RenderedEmails).toHaveLength(4);
+        expect(sendNotification).not.toHaveBeenCalled();
+        expect(sendMessage).not.toHaveBeenCalled();
+    });
+
+    it('records a NotificationEngine delivery failure and continues delivering remaining recipients', async () => {
+        const world = runWorld({
+            users: [
+                { ID: 'user-l1', EmployeeID: 'emp-l1', Email: 'lee@example.invalid' },
+                { ID: 'user-ceo', EmployeeID: 'emp-ceo', Email: 'cleo@example.invalid' },
+            ],
+        });
+        stubRunView(world);
+        const { sendMessage, sendNotification } = stubEngines(PORTFOLIO);
+        sendNotification
+            .mockResolvedValueOnce({
+                success: false,
+                deliveryChannels: { inApp: false, email: false, sms: false },
+                errors: ['notification type missing'],
+            })
+            .mockResolvedValueOnce({
+                success: true,
+                inAppNotificationId: 'notif-2',
+                deliveryChannels: { inApp: true, email: true, sms: false },
+            });
+
+        const out = await RunLapsedCloseDateDigest(user);
+        expect(out.Success).toBe(false);
+        expect(out.Sent).toBe(3);
+        expect(out.Errors).toHaveLength(1);
+        expect(out.Errors[0]).toContain('lee@example.invalid');
+        expect(out.Errors[0]).toContain('notification type missing');
+        expect(sendMessage).toHaveBeenCalledTimes(2);
     });
 });

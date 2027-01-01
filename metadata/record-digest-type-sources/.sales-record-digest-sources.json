@@ -1,0 +1,71 @@
+[
+  {
+    "fields": {
+      "RecordDigestTypeID": "15E94300-9094-4DAF-9A46-7EA3B260782C",
+      "SourceKey": "sales.org.deals",
+      "OwnerApp": "BizApps Sales",
+      "Kind": "Plugin",
+      "ProviderKey": "sales.org.deals",
+      "ProviderVersion": "1.0.0",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "AllowedFieldsJSON": "[\"ID\",\"DealNumber\",\"Name\",\"AccountID\",\"Account\",\"PrimaryContactID\",\"PrimaryContact\",\"BillingContactID\",\"BillingContact\",\"Pipeline\",\"PipelineStage\",\"DealType\",\"DealStatusTypeID\",\"DealStatusType\",\"ForecastCategoryType\",\"Amount\",\"ARR\",\"MRR\",\"TermMonths\",\"Probability\",\"PredictedWinProbability\",\"PredictedWinRiskBand\",\"ExpectedCloseDate\",\"ActualCloseDate\",\"AutoRenew\",\"RenewsContractID\",\"ContractID\",\"NextStep\",\"NextStepDate\",\"WinOutcome\",\"LossReason\",\"Description\",\"CreationDate\",\"__mj_UpdatedAt\"]",
+      "Guidance": "Collect open and won commercial deals associated with the target Organization account, surfacing pipeline stage, ARR/Amount, probability and predicted win risk band, renewal posture, and next steps under FLS.",
+      "Sequence": 40,
+      "TrustTier": "High",
+      "MaxRecords": 15,
+      "MaxDepth": 1,
+      "MaxCostUSD": 0,
+      "ConfigurationJSON": "{\"includeClosedLost\":false}",
+      "Enabled": true
+    },
+    "primaryKey": {
+      "ID": "238B5ABE-B831-458C-AEB0-0D31A7323CBA"
+    }
+  },
+  {
+    "fields": {
+      "RecordDigestTypeID": "49A96E4D-F633-41F8-A0C3-ACA8FD58D679",
+      "SourceKey": "sales.person.deals",
+      "OwnerApp": "BizApps Sales",
+      "Kind": "Plugin",
+      "ProviderKey": "sales.person.deals",
+      "ProviderVersion": "1.0.0",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "AllowedFieldsJSON": "[\"ID\",\"DealNumber\",\"Name\",\"AccountID\",\"Account\",\"PrimaryContactID\",\"PrimaryContact\",\"BillingContactID\",\"BillingContact\",\"Pipeline\",\"PipelineStage\",\"DealType\",\"DealStatusTypeID\",\"DealStatusType\",\"ForecastCategoryType\",\"Amount\",\"ARR\",\"MRR\",\"TermMonths\",\"Probability\",\"PredictedWinProbability\",\"PredictedWinRiskBand\",\"ExpectedCloseDate\",\"ActualCloseDate\",\"AutoRenew\",\"RenewsContractID\",\"ContractID\",\"NextStep\",\"NextStepDate\",\"WinOutcome\",\"LossReason\",\"Description\",\"CreationDate\",\"__mj_UpdatedAt\"]",
+      "Guidance": "Collect open and won commercial deals where the target Person is Primary Contact, Billing Contact, or linked via Deal Contact Roles, surfacing buying role, pipeline stage, ARR/Amount, probability/win risk band, renewal posture, and next steps under FLS.",
+      "Sequence": 40,
+      "TrustTier": "High",
+      "MaxRecords": 15,
+      "MaxDepth": 1,
+      "MaxCostUSD": 0,
+      "ConfigurationJSON": "{\"includeClosedLost\":false,\"includeContactRoles\":true}",
+      "Enabled": true
+    },
+    "primaryKey": {
+      "ID": "C3802AF3-D59A-433B-8F75-1C90C7B5A221"
+    }
+  },
+  {
+    "fields": {
+      "RecordDigestTypeID": "51D13EC4-7DBF-48EB-98EA-850EDB2FDA32",
+      "SourceKey": "sales.deal.briefing.context",
+      "OwnerApp": "BizApps Sales",
+      "Kind": "Plugin",
+      "ProviderKey": "sales.deal.briefing.context",
+      "ProviderVersion": "1.0.0",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Sales: Deals",
+      "AllowedFieldsJSON": "[\"ID\",\"DealNumber\",\"Name\",\"AccountID\",\"Account\",\"PrimaryContactID\",\"PrimaryContact\",\"BillingContactID\",\"BillingContact\",\"Pipeline\",\"PipelineStage\",\"DealType\",\"DealStatusTypeID\",\"DealStatusType\",\"ForecastCategoryType\",\"Amount\",\"ARR\",\"MRR\",\"TermMonths\",\"Probability\",\"PredictedWinProbability\",\"PredictedWinRiskBand\",\"ExpectedCloseDate\",\"ActualCloseDate\",\"AutoRenew\",\"RenewsContractID\",\"ContractID\",\"NextStep\",\"NextStepDate\",\"WinOutcome\",\"LossReason\",\"Description\",\"CreationDate\",\"__mj_UpdatedAt\"]",
+      "Guidance": "Hydrate full briefing context for the target Deal: core commercial and renewal posture, buying committee contacts via Deal Contact Roles, stage transition history via Deal Stage Events, and scheduled payment milestones via Deal Payment Schedules under FLS.",
+      "Sequence": 10,
+      "TrustTier": "High",
+      "MaxRecords": 20,
+      "MaxDepth": 1,
+      "MaxCostUSD": 0,
+      "ConfigurationJSON": "{\"includeContactRoles\":true,\"includeStageEvents\":true,\"includePaymentSchedules\":true}",
+      "Enabled": true
+    },
+    "primaryKey": {
+      "ID": "57869BE1-3B1B-4ACD-81BF-BA9B0270EC06"
+    }
+  }
+]

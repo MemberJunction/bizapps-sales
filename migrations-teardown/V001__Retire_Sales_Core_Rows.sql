@@ -138,6 +138,23 @@ INSERT INTO #SalesDoomed (SchemaName, TableName, RowID, Depth) VALUES
     ('__mj_BizAppsTasks', 'TaskType',          '87ACA0BD-2FF6-493D-99B0-469D41825D1C', 0),  -- Order Review
     ('__mj_BizAppsTasks', 'TaskType',          '890C23F2-39D6-4075-8BA7-EC742A2D1CA8', 0);  -- Contract Processing
 
+-- Record Digest metadata roots (guarded on table presence so hosts on an earlier MJ core line
+-- without Record Digests still execute teardown cleanly). Both Common-linked Sales sources carry
+-- a nullable SourceEntityID, so entity-graph teardown alone would unlink rather than delete them.
+IF OBJECT_ID('[${mjSchema}].[RecordDigestType]', 'U') IS NOT NULL
+BEGIN
+    INSERT INTO #SalesDoomed (SchemaName, TableName, RowID, Depth) VALUES
+        ('${mjSchema}', 'RecordDigestType',       '51D13EC4-7DBF-48EB-98EA-850EDB2FDA32', 0);  -- sales.deal.briefing
+END;
+
+IF OBJECT_ID('[${mjSchema}].[RecordDigestTypeSource]', 'U') IS NOT NULL
+BEGIN
+    INSERT INTO #SalesDoomed (SchemaName, TableName, RowID, Depth) VALUES
+        ('${mjSchema}', 'RecordDigestTypeSource', '238B5ABE-B831-458C-AEB0-0D31A7323CBA', 0),  -- sales.org.deals
+        ('${mjSchema}', 'RecordDigestTypeSource', 'C3802AF3-D59A-433B-8F75-1C90C7B5A221', 0),  -- sales.person.deals
+        ('${mjSchema}', 'RecordDigestTypeSource', '57869BE1-3B1B-4ACD-81BF-BA9B0270EC06', 0);  -- sales.deal.briefing.context
+END;
+
 -- MJ's own AtomicBatchScript sets this, and for the same reason: with XACT_ABORT OFF an error
 -- inside EXEC sp_executesql does NOT abort the batch, so the loop would keep issuing destructive
 -- statements against an already-doomed transaction.

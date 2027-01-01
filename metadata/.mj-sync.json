@@ -104,7 +104,10 @@
     "entity-access-policies",
     "row-level-security-filters",
     "entity-permissions",
-    "authorization-roles"
+    "authorization-roles",
+    "record-digest-types",
+    "record-digest-type-sources",
+    "notification-types"
   ],
   "sqlLogging": {
     "enabled": true,

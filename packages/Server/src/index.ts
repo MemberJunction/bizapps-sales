@@ -29,6 +29,7 @@ import { LoadRelinkWonDealOrdersToContractsAction } from './custom/contract-orde
 import { LoadLinkDefaultPipelineToCompaniesAction } from './custom/link-default-pipeline.action.js';
 import { LoadLapsedCloseDateDigestAgent } from './custom/lapsed-close-date-digest.agent.js';
 import { LoadBindMessageToOpenDealAction } from './custom/bind-message-to-open-deal.action.js';
+import { LoadSalesRecordDigestProviders } from './custom/record-digest-providers.js';
 
 // Import generated GraphQL resolvers
 import './generated/generated.js';
@@ -107,6 +108,7 @@ export function LoadBizAppsSalesServer(): void {
     LoadLinkDefaultPipelineToCompaniesAction();
     LoadLapsedCloseDateDigestAgent();
     LoadBindMessageToOpenDealAction();
+    LoadSalesRecordDigestProviders();
 
     // Referenced so the manifest import is not elided; MJ reads it during registration.
     void CLASS_REGISTRATIONS;
@@ -133,3 +135,33 @@ export {
     BindMessageToOpenDealAction,
     LoadBindMessageToOpenDealAction,
 } from './custom/bind-message-to-open-deal.action.js';
+export {
+    SALES_DIGEST_OWNER_APP,
+    SALES_DIGEST_TYPE_KEYS,
+    SALES_DIGEST_PROVIDER_KEYS,
+    SanitizeDigestEvidenceText,
+    SalesOrgDealsDigestProvider,
+    SalesPersonDealsDigestProvider,
+    SalesDealBriefingContextDigestProvider,
+    CreateSalesRecordDigestProviders,
+    RegisterSalesRecordDigestProviders,
+    LoadSalesRecordDigestProviders,
+    type RecordDigestSourceKindLike,
+    type RecordDigestTrustTierLike,
+    type RecordDigestIdentityStatusLike,
+    type RecordDigestLimitReasonLike,
+    type RecordDigestEpochScopeKindLike,
+    type RecordDigestBuildLimitsLike,
+    type RecordDigestProfileInputLike,
+    type RecordDigestTypeSourceLike,
+    type RecordDigestTypeLike,
+    type RecordDigestEvidenceItemLike,
+    type RecordDigestDisambiguationCandidateLike,
+    type RecordDigestRevocationDependencyLike,
+    type RecordDigestSourceEstimateLike,
+    type RecordDigestSourceValidationResultLike,
+    type RecordDigestCollectionContextLike,
+    type RecordDigestCollectionResultLike,
+    type RecordDigestSourceProviderContract,
+    type RecordDigestSourceProviderRegistryLike,
+} from './custom/record-digest-providers.js';

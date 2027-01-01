@@ -1,5 +1,15 @@
 # @mj-biz-apps/sales-integration-tests
 
+## 7.4.0
+
+### Patch Changes
+
+- Updated dependencies [ccd6e51]
+- Updated dependencies [d5ed48d]
+  - @mj-biz-apps/sales-core-entities-server@7.4.0
+  - @mj-biz-apps/sales-server@7.4.0
+  - @mj-biz-apps/sales-entities@7.4.0
+
 ## 7.3.0
 
 ### Patch Changes

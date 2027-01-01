@@ -37,19 +37,23 @@ function answerFor(entity: string): ViewAnswer {
     return accounts;
 }
 
-vi.mock('@memberjunction/core', () => ({
-    RunView: class {
-        public static FromMetadataProvider(provider: unknown) {
-            return {
-                RunViews: async (params: RunViewParams[], user: unknown): Promise<ViewAnswer[]> => {
-                    calls.push({ Params: params, User: user, Provider: provider });
-                    return params.map((p) => answerFor(p.EntityName ?? ''));
-                },
-            };
-        }
-    },
-    LogError: () => undefined,
-}));
+vi.mock('@memberjunction/core', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('@memberjunction/core')>();
+    return {
+        ...actual,
+        RunView: class {
+            public static FromMetadataProvider(provider: unknown) {
+                return {
+                    RunViews: async (params: RunViewParams[], user: unknown): Promise<ViewAnswer[]> => {
+                        calls.push({ Params: params, User: user, Provider: provider });
+                        return params.map((p) => answerFor(p.EntityName ?? ''));
+                    },
+                };
+            }
+        },
+        LogError: () => undefined,
+    };
+});
 
 import { BaseActivityConsentSource, FREE_MAIL_DOMAINS, type StandingConsentRequest } from '@mj-biz-apps/common-activity-sync';
 import { MJGlobal } from '@memberjunction/global';
