@@ -44,6 +44,7 @@ import { LoadSalesWidgets } from './lib/widgets';
 import './lib/custom/custom-forms.module';
 import { DealFormComponentExtended } from './lib/custom/deal-form.component';
 import { DealStageEventFormComponentExtended } from './lib/custom/deal-stage-event-form.component';
+import { SalesAccountFormComponentExtended, SalesContactFormComponentExtended } from './lib/custom/party-create-forms.component';
 import { MJSDealHeroPanel } from './lib/form-panels/deal-hero.panel';
 import { DealFormPolicy } from './lib/form-panels/deal-form.policy';
 import {
@@ -74,6 +75,7 @@ import { MJSOrderRelatedPanel } from './lib/form-panels/order-related.panel';
 import { MJSDealStageEventNoticePanel } from './lib/form-panels/deal-stage-event-notice.panel';
 import { MJSAccountContactsPanel } from './lib/form-panels/account-contacts.panel';
 import { MJSContactAccountsPanel } from './lib/form-panels/contact-accounts.panel';
+import { MJSAccountCreatePanel, MJSContactCreatePanel } from './lib/form-panels/party-create.panel';
 import {
     DealProposalPreviewComponent,
     MJSDealProposalPanel,
@@ -153,6 +155,8 @@ export { MJSOrderRelatedPanel } from './lib/form-panels/order-related.panel';
 export { MJSDealStageEventNoticePanel, STAGE_EVENT_APPEND_ONLY_NOTICE } from './lib/form-panels/deal-stage-event-notice.panel';
 export { MJSAccountContactsPanel } from './lib/form-panels/account-contacts.panel';
 export { MJSContactAccountsPanel } from './lib/form-panels/contact-accounts.panel';
+export { MJSAccountCreatePanel, MJSContactCreatePanel } from './lib/form-panels/party-create.panel';
+export { SalesAccountFormComponentExtended, SalesContactFormComponentExtended } from './lib/custom/party-create-forms.component';
 export {
     BuildDealProposalPreviewBatchParams,
     BuildUnlinkedDealProposalState,
@@ -213,6 +217,8 @@ export function LoadBizAppsSalesClient(): void {
     // The symptom would be a Deal form that lets you edit a locked deal — a missing guard, not an error.
     void DealFormComponentExtended;
     void DealStageEventFormComponentExtended;
+    void SalesAccountFormComponentExtended;
+    void SalesContactFormComponentExtended;
     void MJSDealStageEventNoticePanel;
     void MJSDealHeroPanel;
     void DealFormPolicy;
@@ -238,6 +244,8 @@ export function LoadBizAppsSalesClient(): void {
     void MJSPersonDealTeamPanel;
     void MJSAccountContactsPanel;
     void MJSContactAccountsPanel;
+    void MJSAccountCreatePanel;
+    void MJSContactCreatePanel;
     // The provenance row on the ORDER form. Contributed onto an entity this app does not own, so
     // nothing in orders imports it — this anchor is the only thing keeping it in the bundle.
     void MJSOrderRelatedPanel;
