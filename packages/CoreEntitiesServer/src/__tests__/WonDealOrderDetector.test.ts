@@ -327,6 +327,12 @@ describe('raising one exception per deal', () => {
         });
         const result = await DetectWonDealsWithUnconfirmedOrders(PROVIDER, USER);
         expect(result).toMatchObject({ Success: true, Found: 3, Created: 1, AlreadyRaised: 1, SkippedByAccounting: 1 });
+        expect(result.NewlyRaisedDeals).toHaveLength(1);
+        expect(result.NewlyRaisedDeals?.[0]).toMatchObject({
+            DealID: DEAL_A,
+            DealNumber: 'D-A',
+            OwnerUserID: null,
+        });
     });
 });
 

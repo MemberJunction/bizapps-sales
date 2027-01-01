@@ -8,7 +8,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RunActionParams } from '@memberjunction/actions-base';
 
 const detect = vi.fn();
-vi.mock('@mj-biz-apps/sales-core-entities-server', () => ({ DetectWonDealsWithUnconfirmedOrders: detect }));
+const notifyMissingOrders = vi.fn();
+vi.mock('@mj-biz-apps/sales-core-entities-server', () => ({
+    DetectWonDealsWithUnconfirmedOrders: detect,
+    NotifyWonDealsMissingOrders: notifyMissingOrders,
+}));
 vi.mock('@memberjunction/core', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@memberjunction/core')>();
     return { ...actual, Metadata: { Provider: {} } };
@@ -41,7 +45,10 @@ function outcome(overrides: Record<string, unknown>) {
     };
 }
 
-afterEach(() => detect.mockReset());
+afterEach(() => {
+    detect.mockReset();
+    notifyMissingOrders.mockReset();
+});
 
 describe('the Action result', () => {
     it('reports a raised run with its tallies as outputs', async () => {
@@ -73,5 +80,51 @@ describe('the Action result', () => {
         detect.mockResolvedValue(outcome({ Outcome: 'SKIPPED', Found: 0, Created: 0, AlreadyRaised: 0, CreatorUnresolved: 0, Issues: ['type is inactive'] }));
         const result = await new Harness().Run(params());
         expect(result).toMatchObject({ Success: true, ResultCode: 'SKIPPED', Message: 'type is inactive' });
+        expect(notifyMissingOrders).not.toHaveBeenCalled();
+    });
+
+    it('dispatches Sales: Won Deal Missing Order notifications when newly raised deals exist', async () => {
+        const alert = {
+            DealID: 'deal-1',
+            DealNumber: 'D-100',
+            CompanyID: 'co-1',
+            OwnerEmployeeID: 'emp-1',
+            OwnerUserID: 'user-owner',
+            OwnerName: 'Dana Rep',
+            CloseDate: '2026-09-10',
+            DaysSinceClose: 17,
+            OrderID: null,
+            OrderStatus: null,
+            Summary: 'Deal D-100 closed Won on 2026-09-10 (17 days ago) and has no order, so it will not be billed.',
+        };
+        detect.mockResolvedValue(outcome({ NewlyRaisedDeals: [alert] }));
+        notifyMissingOrders.mockResolvedValue({ Sent: 2, Errors: [] });
+        const p = params();
+        const result = await new Harness().Run(p);
+
+        expect(result).toMatchObject({ Success: true, ResultCode: 'RAISED' });
+        expect(notifyMissingOrders).toHaveBeenCalledTimes(1);
+        expect(notifyMissingOrders).toHaveBeenCalledWith([alert], p.ContextUser);
+    });
+
+    it('does not fail the action if notification dispatch throws', async () => {
+        const alert = {
+            DealID: 'deal-1',
+            DealNumber: 'D-100',
+            CompanyID: 'co-1',
+            OwnerEmployeeID: 'emp-1',
+            OwnerUserID: 'user-owner',
+            OwnerName: 'Dana Rep',
+            CloseDate: '2026-09-10',
+            DaysSinceClose: 17,
+            OrderID: null,
+            OrderStatus: null,
+            Summary: 'Deal D-100 has no order.',
+        };
+        detect.mockResolvedValue(outcome({ NewlyRaisedDeals: [alert] }));
+        notifyMissingOrders.mockRejectedValue(new Error('notification service unavailable'));
+        const result = await new Harness().Run(params());
+
+        expect(result).toMatchObject({ Success: true, ResultCode: 'RAISED' });
     });
 });

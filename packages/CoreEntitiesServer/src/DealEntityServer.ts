@@ -92,6 +92,7 @@ import {
     ReadDealDeleteFacts,
     type DealDeleteSubject,
 } from './deal-delete.js';
+import { NotifyDealClosed } from './notifications/sales-notifications.js';
 
 const DEAL_ENTITY = 'MJ_BizApps_Sales: Deals';
 
@@ -515,6 +516,11 @@ export class DealEntityServer extends DealEntity {
             this.Set('DealStatusTypeID', transition.PriorStatusID);
         }
 
+        // Non-locking direct transition to a Won/Lost status (locking transitions route through
+        // `runStatusTransition` -> `CloseDealOperation`, which notifies post-commit).
+        const directCloseOutcome =
+            transition === null ? await this.planDirectCloseNotification() : null;
+
         /**
          * A CLOSE THAT CANNOT RUN IS REFUSED BEFORE ANYTHING IS WRITTEN.
          *
@@ -904,7 +910,63 @@ export class DealEntityServer extends DealEntity {
         if (transition) {
             return this.runStatusTransition(transition);
         }
+        if (directCloseOutcome) {
+            await this.NotifyDealClosed(directCloseOutcome);
+        }
         return true;
+    }
+
+    /**
+     * Notifies deal team members via `NotificationEngine` (`Sales: Deal Assigned / Closed`) when a
+     * deal transitions to Closed Won or Closed Lost. Non-fatal — never fails a committed close.
+     *
+     * Called post-commit by `CloseDealOperation` (for locking closes, including those triggered via
+     * `runStatusTransition`) and by `saveDeclared` for non-locking Won/Lost status writes.
+     */
+    public async NotifyDealClosed(outcome: { isWon: boolean; isLost: boolean }): Promise<void> {
+        if (!this.ID || !this.ContextCurrentUser || (!outcome.isWon && !outcome.isLost)) {
+            return;
+        }
+        await NotifyDealClosed({
+            dealId: this.ID,
+            dealName: this.Name ?? null,
+            dealNumber: this.DealNumber ?? null,
+            ownerEmployeeId: this.OwnerEmployeeID ?? null,
+            isWon: outcome.isWon,
+            isLost: outcome.isLost,
+            contextUser: this.ContextCurrentUser,
+            provider: this.ProviderToUse as unknown as IRunViewProvider,
+        });
+    }
+
+    /**
+     * Detects a direct save that moves a deal into a non-locking Won or Lost status (locking closes
+     * are already handled by `planStatusTransition` -> `CloseDealOperation`).
+     */
+    private async planDirectCloseNotification(): Promise<{ isWon: boolean; isLost: boolean } | null> {
+        if (!this.IsSaved || this._declaredTransition || !this.DealStatusTypeID) {
+            return null;
+        }
+        let field: { Dirty?: boolean; OldValue?: unknown } | undefined;
+        try {
+            field = this.GetFieldByName('DealStatusTypeID');
+        } catch {
+            return null;
+        }
+        if (!field?.Dirty) {
+            return null;
+        }
+        const target = this.DealStatusTypeID;
+        const targetFlags = await this.readStatusLockFlags(target);
+        if (!targetFlags.Read || targetFlags.LocksDeal || (!targetFlags.IsWon && !targetFlags.IsLost)) {
+            return null;
+        }
+        const priorID = (field.OldValue as string | null) ?? null;
+        const priorFlags = priorID ? await this.readStatusLockFlags(priorID) : null;
+        if (priorFlags?.IsWon || priorFlags?.IsLost) {
+            return null;
+        }
+        return { isWon: targetFlags.IsWon, isLost: targetFlags.IsLost };
     }
 
     /**

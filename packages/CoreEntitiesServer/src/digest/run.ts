@@ -2,17 +2,24 @@ import { RunView, type UserInfo } from '@memberjunction/core';
 import type { MJCommunicationProviderMessageTypeEntity } from '@memberjunction/core-entities';
 import { CommunicationEngine } from '@memberjunction/communication-engine';
 import type { Message } from '@memberjunction/communication-types';
+import { NotificationEngine } from '@memberjunction/notifications';
 import { NormalizeUUID, UUIDsEqual } from '@memberjunction/global';
 import { BusinessTimeZoneEngine, type CalendarDay } from '@mj-biz-apps/common-entities';
 import { SalesEngineBase } from '@mj-biz-apps/sales-entities';
 
-import { SelectForAudience, type DigestAudience } from './audience.js';
+import {
+    ResolveSalesApplicationID,
+    SALES_NOTIFICATION_TYPES,
+    SendSalesNotification,
+    type ExtendedSendNotificationParams,
+} from '../notifications/sales-notifications.js';
+import { SelectForAudience, type DigestAudience, type CompanyGroup } from './audience.js';
 import { ReadCurrencyCodes } from './currency.js';
 import { LoadLapsedDeals, MAX_DEALS_PER_RUN, type LapsedDealsResult } from './lapsed-deals.js';
 import { LoadDigestRecipients, type DigestRecipient } from './recipients.js';
 import { RenderDigest } from './render.js';
 import { ReadSalesSetting, ResolveSender, type SenderFromResolution } from './sender.js';
-import { AUDIENCE_ENTITY, CountDeals } from './shared.js';
+import { AUDIENCE_ENTITY, CountDeals, DEAL_ENTITY } from './shared.js';
 
 const lower = (s: string | null | undefined): string => (s ?? '').toLowerCase();
 
@@ -154,6 +161,7 @@ interface RunState {
     contextUser: UserInfo; options: DigestRunOptions; today: CalendarDay; deals: LapsedDealsResult;
     explorerBaseUrl: string | null; provider: string | null; currencyCodes: ReadonlyMap<string, string>;
     sendTarget: SendTargetLoader; senderCache: Map<string, Promise<SenderFromResolution>>; result: DigestRunResult;
+    notificationConfig: Promise<void> | null; sourceApplicationId: string;
 }
 
 /**
@@ -168,12 +176,78 @@ function requireProvider(provider: string | null): string {
     return provider;
 }
 
-/** Who the override stands in for is the recipient; everything else about the email is the real one's. */
+/**
+ * Who the override stands in for is the recipient; everything else about the email is the real one's.
+ * Clears `UserID` so a rehearsal/override run always sends to the override address via CommunicationEngine
+ * and never delivers a NotificationEngine alert to the real executive's Unified Inbox.
+ */
 function withOverride(recipient: DigestRecipient, override: DigestRunOptions['recipientOverride']): DigestRecipient {
-    return override ? { ...recipient, Email: override.email, FirstName: override.name, FullName: override.name } : recipient;
+    return override
+        ? { ...recipient, Email: override.email, FirstName: override.name, FullName: override.name, UserID: null }
+        : recipient;
 }
 
-/** Selects, renders and (unless dry) sends one recipient's email. Failures are recorded, never thrown. */
+function ensureNotificationEngineConfigured(state: RunState): Promise<void> {
+    if (!state.notificationConfig) {
+        state.notificationConfig = NotificationEngine.Instance.Config(false, state.contextUser);
+    }
+    return state.notificationConfig;
+}
+
+async function deliverViaNotificationEngine(
+    state: RunState,
+    audience: DigestAudience,
+    recipient: DigestRecipient,
+    target: DigestRecipient,
+    groups: readonly CompanyGroup[],
+    dealsShown: number,
+    email: RenderedEmail,
+): Promise<string | null> {
+    const dealIds = groups.flatMap((g) => g.Deals.map((d) => d.ID));
+    const notifParams: ExtendedSendNotificationParams = {
+        userId: target.UserID!,
+        typeNameOrId: SALES_NOTIFICATION_TYPES.LAPSED_CLOSE_DATE_DIGEST,
+        title: email.Subject,
+        message: email.BodyText.trim(),
+        priority: 'Normal',
+        needsAction: dealsShown > 0,
+        sourceApplicationId: state.sourceApplicationId,
+        resourceEntityName: DEAL_ENTITY,
+        ...(dealIds.length === 1 ? { resourceRecordId: dealIds[0] } : {}),
+        resourceConfiguration: {
+            type: 'lapsed-close-date-digest',
+            audienceCode: audience.Code,
+            audienceName: audience.Name,
+            companyId: recipient.CompanyID,
+            companyName: email.CompanyName,
+            dealsShown,
+            truncated: state.deals.Truncated,
+            today: state.today,
+            dealIds,
+        },
+        templateData: {
+            Subject: email.Subject,
+            BodyHtml: email.BodyHtml,
+            BodyText: email.BodyText,
+            AudienceCode: audience.Code,
+            AudienceName: audience.Name,
+            CompanyName: email.CompanyName,
+            DealsShown: dealsShown,
+            Today: state.today,
+            Truncated: state.deals.Truncated,
+            RecipientFirstName: target.FirstName,
+            RecipientFullName: target.FullName,
+        },
+    };
+    const res = await SendSalesNotification(
+        notifParams,
+        state.contextUser,
+        () => ensureNotificationEngineConfigured(state),
+    );
+    return res.success ? null : (res.errors?.join('; ') || 'NotificationEngine reported failure with no message');
+}
+
+/** Selects, renders and (unless dry) sends one recipient's digest. Failures are recorded, never thrown. */
 async function deliverOne(state: RunState, audience: DigestAudience, recipient: DigestRecipient): Promise<void> {
     const { result, options } = state;
     // One person can hold a leader row at several companies (dedupe keys on audience AND company), so
@@ -189,33 +263,42 @@ async function deliverOne(state: RunState, audience: DigestAudience, recipient: 
         }
         if (groups.length === 0 && !audience.SendWhenEmpty) { result.SkippedEmpty++; return; }
 
-        const senderKey = audience.IsPortfolioWide ? '__portfolio__' : NormalizeUUID(recipient.CompanyID ?? '');
-        let senderPromise = state.senderCache.get(senderKey);
-        if (!senderPromise) {
-            senderPromise = ResolveSender(audience.IsPortfolioWide ? null : recipient.CompanyID, state.contextUser);
-            state.senderCache.set(senderKey, senderPromise);
-        }
-        const sender = await senderPromise;
-        if (!sender) {
-            result.Errors.push(`${label} was not sent: no From address resolved (`
-                + `${companyName === null ? 'this audience has no company' : `company ${companyName} has no default Mailbox sender identity`}, `
-                + 'and the DigestFromAddress setting is empty).');
-            return;
+        const target = withOverride(recipient, options.recipientOverride);
+        const routeThroughNotifications = Boolean(target.UserID);
+
+        let sender: SenderFromResolution = null;
+        if (!routeThroughNotifications) {
+            const senderKey = audience.IsPortfolioWide ? '__portfolio__' : NormalizeUUID(recipient.CompanyID ?? '');
+            let senderPromise = state.senderCache.get(senderKey);
+            if (!senderPromise) {
+                senderPromise = ResolveSender(audience.IsPortfolioWide ? null : recipient.CompanyID, state.contextUser);
+                state.senderCache.set(senderKey, senderPromise);
+            }
+            sender = await senderPromise;
+            if (!sender) {
+                result.Errors.push(`${label} was not sent: no From address resolved (`
+                    + `${companyName === null ? 'this audience has no company' : `company ${companyName} has no default Mailbox sender identity`}, `
+                    + 'and the DigestFromAddress setting is empty).');
+                return;
+            }
         }
 
-        const target = withOverride(recipient, options.recipientOverride);
+        const dealsShown = CountDeals(groups);
         const { Subject, BodyHtml, BodyText } = RenderDigest({
             audience, recipient: target, groups, today: state.today, explorerBaseUrl: state.explorerBaseUrl,
-            dealsShown: CountDeals(groups), truncated: state.deals.Truncated, currencyCodes: state.currencyCodes,
+            dealsShown, truncated: state.deals.Truncated, currencyCodes: state.currencyCodes,
         });
         const email: RenderedEmail = {
-            To: target.Email, From: sender.From, FromName: sender.FromName, Subject, BodyHtml, BodyText, AudienceCode: audience.Code,
+            To: target.Email, From: sender?.From ?? '', FromName: sender?.FromName ?? null,
+            Subject, BodyHtml, BodyText, AudienceCode: audience.Code,
             CompanyName: !audience.IsPortfolioWide && groups.length === 1 ? groups[0].CompanyName : null,
         };
         if (options.dryRun || options.captureRenderedEmails) result.RenderedEmails.push(email);
         if (options.dryRun) return;
 
-        const failure = await sendOne(await state.sendTarget.get(), state.contextUser, email);
+        const failure = routeThroughNotifications
+            ? await deliverViaNotificationEngine(state, audience, recipient, target, groups, dealsShown, email)
+            : await sendOne(await state.sendTarget.get(), state.contextUser, email);
         if (failure) result.Errors.push(`${label} failed to send: ${failure}`);
         else result.Sent++;
     } catch (err) {
@@ -268,9 +351,15 @@ export async function RunLapsedCloseDateDigest(contextUser: UserInfo, options: D
             provider,
             currencyCodes,
             senderCache: new Map<string, Promise<SenderFromResolution>>(),
+            notificationConfig: null,
+            sourceApplicationId: ResolveSalesApplicationID(),
         };
-        if (!options.dryRun && state.provider === null) {
-            // Once, up front: otherwise every send fails separately with the provider's own "not found".
+        const hasInternalRecipients = !options.recipientOverride && recipients.some((r) => Boolean(r.UserID));
+        const hasExternalRecipients = recipients.some((r) => Boolean(options.recipientOverride) || !r.UserID);
+        if (!options.dryRun && hasExternalRecipients && !hasInternalRecipients && state.provider === null) {
+            // Once, up front when every recipient uses CommunicationEngine: otherwise every send fails
+            // separately with the provider's own "not found". Internal MJ users route through
+            // NotificationEngine and do not depend on DigestProvider.
             result.Errors.push('Nothing was sent: the DigestProvider setting is empty. Set it to the name of the active '
                 + 'communication provider (for example the one named in MJ: Communication Providers) and run again.');
             return finish(result);

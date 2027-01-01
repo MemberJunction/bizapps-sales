@@ -1,0 +1,15 @@
+{
+  "entity": "MJ: User Notification Types",
+  "filePattern": "**/.*.json",
+  "ignoreFiles": [
+    ".mj-sync.json"
+  ],
+  "pull": {
+    "createNewFileIfNotFound": true,
+    "newFileName": ".sales-notification-types.json",
+    "appendRecordsToExistingFile": true,
+    "updateExistingRecords": true,
+    "ignoreNullFields": true,
+    "ignoreVirtualFields": true
+  }
+}

@@ -106,7 +106,8 @@
     "entity-permissions",
     "authorization-roles",
     "record-digest-types",
-    "record-digest-type-sources"
+    "record-digest-type-sources",
+    "notification-types"
   ],
   "sqlLogging": {
     "enabled": true,

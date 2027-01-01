@@ -298,6 +298,9 @@ importers:
       '@memberjunction/global':
         specifier: '>=6.3.0-edge.7 <6.4.0'
         version: 6.3.0-edge.7
+      '@memberjunction/notifications':
+        specifier: 6.3.0-edge.7
+        version: 6.3.0-edge.7(@aws-sdk/credential-provider-node@3.972.102)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(@types/node@22.20.8)(axios@1.22.0)(chokidar@3.6.0)(encoding@0.1.14)(typescript@5.9.3)(ws@8.23.2)(zod@3.25.76)
       '@memberjunction/sqlserver-dataprovider':
         specifier: 6.3.0-edge.7
         version: 6.3.0-edge.7(@aws-sdk/credential-provider-node@3.972.102)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(@types/node@22.20.8)(axios@1.22.0)(chokidar@3.6.0)(encoding@0.1.14)(typescript@5.9.3)(ws@8.23.2)(zod@3.25.76)
@@ -11508,7 +11511,7 @@ snapshots:
       - canvas
     optional: true
 
-  '@hyperframes/engine@0.8.134':
+  '@hyperframes/engine@0.8.134(@types/node@22.20.8)':
     dependencies:
       '@hono/node-server': 2.1.11(hono@4.13.26)
       '@hyperframes/core': 0.8.134(@types/node@22.20.8)
@@ -11518,6 +11521,7 @@ snapshots:
       puppeteer: 25.19.0
       puppeteer-core: 25.19.0
     transitivePeerDependencies:
+      - '@types/node'
       - bufferutil
       - canvas
       - proxy-agent
@@ -11554,7 +11558,7 @@ snapshots:
     dependencies:
       '@hono/node-server': 2.1.11(hono@4.13.26)
       '@hyperframes/core': 0.8.134(@types/node@22.20.8)
-      '@hyperframes/engine': 0.8.134
+      '@hyperframes/engine': 0.8.134(@types/node@22.20.8)
       '@hyperframes/lint': 0.8.134
       '@hyperframes/parsers': 0.8.134
       '@hyperframes/studio-server': 0.8.134(@types/node@22.20.8)
@@ -19114,7 +19118,7 @@ snapshots:
   '@memberjunction/video-studio-render-worker@6.3.0-edge.7(@types/node@22.20.8)':
     dependencies:
       '@hyperframes/core': 0.8.134(@types/node@22.20.8)
-      '@hyperframes/engine': 0.8.134
+      '@hyperframes/engine': 0.8.134(@types/node@22.20.8)
       '@hyperframes/lint': 0.8.134
       '@hyperframes/parsers': 0.8.134
       '@hyperframes/producer': 0.8.134(@types/node@22.20.8)
