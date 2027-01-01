@@ -139,6 +139,7 @@ export * from './forecast/ForecastSnapshotJob.js';
  */
 export * from './finance-exceptions/FinanceExceptionBridge.js';
 export * from './finance-exceptions/WonDealOrderDetector.js';
+export * from './notifications/sales-notifications.js';
 
 /**
  * PER-COMPANY PIPELINES (#327). Links the default pipeline to every company that has no link to it;

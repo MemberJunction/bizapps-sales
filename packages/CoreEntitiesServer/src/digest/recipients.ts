@@ -1,12 +1,15 @@
 import { RunView, type UserInfo } from '@memberjunction/core';
 import { EscapeSQLString, NormalizeUUID } from '@memberjunction/global';
 
+import { PickUserForEmployee, ResolveActiveUsersByEmployeeIDs } from '../notifications/sales-notifications.js';
 import { EMPLOYEE_ENTITY, RECIPIENT_ENTITY } from './shared.js';
 
-/** One person who receives one audience's digest, joined to their employee record. */
+/** One person who receives one audience's digest, joined to their employee record and optional MJ user. */
 export interface DigestRecipient {
     AudienceTypeID: string; CompanyID: string | null;
     EmployeeID: string; Email: string; FirstName: string; FullName: string;
+    /** Linked active MJ User ID for internal MJ users, or null for external-only email recipients. */
+    UserID?: string | null;
 }
 
 /**
@@ -93,5 +96,18 @@ export async function LoadDigestRecipients(
             FullName: `${e.FirstName} ${e.LastName}`.trim(),
         });
     }
-    return DedupeByEmail(out);
+    const deduped = DedupeByEmail(out);
+    if (deduped.length === 0) return [];
+
+    // Resolve linked active MJ users in one batched query so internal MJ users can be routed
+    // through NotificationEngine (Unified Inbox + Brand Kit) while external-only recipients remain
+    // on CommunicationEngine. Lookup failures log and degrade cleanly to external email (UserID = null).
+    const usersByEmployee = await ResolveActiveUsersByEmployeeIDs(
+        deduped.map((r) => r.EmployeeID),
+        contextUser,
+    );
+    return deduped.map((r) => ({
+        ...r,
+        UserID: PickUserForEmployee(usersByEmployee.get(NormalizeUUID(r.EmployeeID)), r.Email),
+    }));
 }

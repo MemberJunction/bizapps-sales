@@ -190,12 +190,14 @@ describe('LoadDigestRecipients', () => {
     const empRow = (id: string, over: Record<string, unknown> = {}) =>
         ({ ID: id, Email: `${id}@example.invalid`, FirstName: 'Pat', LastName: id, ...over });
 
-    /** Stubs RunView: the first read answers `recipients`, the second `employees`. */
-    function stub(recipients: unknown, employees?: unknown) {
+    /** Stubs RunView: 1st read answers `recipients`, 2nd `employees`, 3rd `MJ: Users` (defaults to empty). */
+    function stub(recipients: unknown, employees?: unknown, users: unknown = { Success: true, Results: [] }) {
         const calls: RunViewParams[] = [];
         vi.spyOn(RunView.prototype, 'RunView').mockImplementation((async (p: RunViewParams) => {
             calls.push(p);
-            return calls.length === 1 ? recipients : employees;
+            if (calls.length === 1) return recipients;
+            if (calls.length === 2) return employees;
+            return users;
         }) as never);
         return calls;
     }
@@ -207,12 +209,15 @@ describe('LoadDigestRecipients', () => {
         );
         const out = await LoadDigestRecipients(user, NO_PORTFOLIO);
         expect(out.map((r) => r.EmployeeID)).toEqual(['emp-2']);
-        expect(calls).toHaveLength(2);
+        expect(calls).toHaveLength(3);
         expect(calls[0].EntityName).toBe('MJ_BizApps_Sales: Deal Digest Recipients');
         expect(calls[0].ExtraFilter).toContain('IsActive = 1');
         expect(calls[1].EntityName).toBe('MJ: Employees');
         expect(calls[1].ExtraFilter).toContain('Active = 1');
         expect(calls[1].ExtraFilter).toContain("IN ('emp-1', 'emp-2')");
+        expect(calls[2].EntityName).toBe('MJ: Users');
+        expect(calls[2].ExtraFilter).toContain('IsActive = 1');
+        expect(calls[2].ExtraFilter).toContain("EmployeeID IN ('emp-2')");
     });
 
     it('escapes the employee IDs with the library routine: a quote is doubled and a NUL is stripped', async () => {
@@ -238,7 +243,7 @@ describe('LoadDigestRecipients', () => {
         const out = await LoadDigestRecipients(user, NO_PORTFOLIO);
         expect(out).toEqual([{
             AudienceTypeID: 'aud-leader', CompanyID: 'co-1', EmployeeID: 'EMP-1',
-            Email: 'pat@example.invalid', FirstName: 'Pat', FullName: 'Pat Example',
+            Email: 'pat@example.invalid', FirstName: 'Pat', FullName: 'Pat Example', UserID: null,
         }]);
     });
 
@@ -303,5 +308,43 @@ describe('LoadDigestRecipients', () => {
         );
         const out = await LoadDigestRecipients(user, new Set(['aud-ceo']));
         expect(out.map((r) => r.CompanyID)).toEqual(['co-1', 'co-2']);
+    });
+
+    it('populates UserID for internal MJ users and leaves null for external-only recipients', async () => {
+        stub(
+            { Success: true, Results: [recRow('emp-internal'), recRow('emp-external')] },
+            { Success: true, Results: [empRow('emp-internal'), empRow('emp-external')] },
+            { Success: true, Results: [{ ID: 'usr-1', EmployeeID: 'EMP-INTERNAL', Email: 'emp-internal@example.invalid' }] },
+        );
+        const out = await LoadDigestRecipients(user, NO_PORTFOLIO);
+        expect(out.find((r) => r.EmployeeID === 'emp-internal')?.UserID).toBe('usr-1');
+        expect(out.find((r) => r.EmployeeID === 'emp-external')?.UserID).toBeNull();
+    });
+
+    it('prefers the login matching the employee email when multiple active logins exist', async () => {
+        stub(
+            { Success: true, Results: [recRow('emp-multi')] },
+            { Success: true, Results: [empRow('emp-multi', { Email: 'primary@example.invalid' })] },
+            {
+                Success: true,
+                Results: [
+                    { ID: 'usr-alt', EmployeeID: 'emp-multi', Email: 'alt@example.invalid' },
+                    { ID: 'usr-primary', EmployeeID: 'emp-multi', Email: 'PRIMARY@example.invalid' },
+                ],
+            },
+        );
+        const out = await LoadDigestRecipients(user, NO_PORTFOLIO);
+        expect(out[0].UserID).toBe('usr-primary');
+    });
+
+    it('degrades cleanly to UserID null when the MJ: Users lookup fails', async () => {
+        stub(
+            { Success: true, Results: [recRow('emp-1')] },
+            { Success: true, Results: [empRow('emp-1')] },
+            { Success: false, ErrorMessage: 'denied', Results: [] },
+        );
+        const out = await LoadDigestRecipients(user, NO_PORTFOLIO);
+        expect(out).toHaveLength(1);
+        expect(out[0].UserID).toBeNull();
     });
 });

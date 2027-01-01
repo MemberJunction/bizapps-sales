@@ -64,6 +64,7 @@ import {
 import { RegisterClass, UUIDsEqual } from '@memberjunction/global';
 import { DealTeamMemberEntity } from '@mj-biz-apps/sales-entities';
 import { DealEntityServer, type OwnerSeatCandidate } from './DealEntityServer.js';
+import { NotifyDealAssigned } from './notifications/sales-notifications.js';
 import {
     type DealRoleRules,
     OwnerWithoutEmployeeRefusal,
@@ -110,9 +111,10 @@ export class DealTeamMemberEntityServer extends DealTeamMemberEntity {
          * (`HoldsOwnerSeat`), but an inactive row still occupies the single-holder seat in the roster
          * until its employee is changed or the row is removed.
          */
+        let role: DealRoleRules | null = null;
         let refusal: string | null;
         try {
-            const role = await this.readRole();
+            role = await this.readRole();
             refusal = this.ownerWithoutEmployeeRefusal(role) ?? (await this.duplicateRoleRefusal(role));
         } catch (err) {
             // Fail closed on a READ failure, the same way the stage/pipeline check does: a lookup that
@@ -123,7 +125,17 @@ export class DealTeamMemberEntityServer extends DealTeamMemberEntity {
             return this.refuseSave(refusal);
         }
 
+        const wasNew = !this.IsSaved;
+        const priorEmployeeID = this.IsSaved
+            ? ((this.GetFieldByName('EmployeeID')?.OldValue as string | null) ?? null)
+            : null;
         const before = this.priorSnapshot();
+        const isNewAssignment =
+            Boolean(this.DealID && this.EmployeeID && this.IsActive !== false) &&
+            (wasNew ||
+                !UUIDsEqual(priorEmployeeID, this.EmployeeID) ||
+                !UUIDsEqual(before.dealID, this.DealID) ||
+                !before.isActive);
         const lastOwner = PartOfGraphSave(options)
             ? null
             : await this.lastOwnerRefusal(before.dealID, this.seatAfterEdit(before));
@@ -159,7 +171,21 @@ export class DealTeamMemberEntityServer extends DealTeamMemberEntity {
          * `PipelineStageID` or `PipelineID` is dirty, and a re-stamp dirties neither.)
          */
         // Both the deal it was on and the deal it is on now: a row moved between deals changes two.
-        await this.restampDeals([before.dealID, this.DealID ?? null]);
+        const dealDisplays = await this.restampDeals([before.dealID, this.DealID ?? null]);
+        if (isNewAssignment && this.DealID && this.EmployeeID && this.ContextCurrentUser) {
+            const dealDisplay = dealDisplays.get(this.DealID.toLowerCase());
+            await NotifyDealAssigned({
+                dealId: this.DealID,
+                dealName: dealDisplay?.name ?? null,
+                dealNumber: dealDisplay?.dealNumber ?? null,
+                employeeId: this.EmployeeID,
+                dealRoleId: this.DealRoleID ?? null,
+                roleName: role?.Name ?? null,
+                isOwnerRole: Boolean(role?.IsOwnerRole),
+                contextUser: this.ContextCurrentUser,
+                provider: this.ProviderToUse as unknown as IRunViewProvider,
+            });
+        }
         return saved;
     }
 
@@ -318,11 +344,15 @@ export class DealTeamMemberEntityServer extends DealTeamMemberEntity {
      * discard a correct edit because a derived field could not be refreshed. Logged instead, which is
      * what `seedOwnerOnCreate` does with the same reasoning about a default nobody asked for.
      */
-    private async restampDeals(dealIDs: Array<string | null>): Promise<void> {
+    private async restampDeals(
+        dealIDs: Array<string | null>,
+    ): Promise<Map<string, { name: string | null; dealNumber: string | null }>> {
+        const displays = new Map<string, { name: string | null; dealNumber: string | null }>();
         const wanted = [...new Set(dealIDs.filter((id): id is string => Boolean(id)).map((id) => id.toLowerCase()))];
         for (const dealID of wanted) {
             try {
-                await this.restampDeal(dealID);
+                const display = await this.restampDeal(dealID);
+                displays.set(dealID, display);
             } catch (e) {
                 LogError(
                     `DealTeamMemberEntityServer: the team row saved, but deal ${dealID}'s owner stamp could not be `
@@ -330,14 +360,20 @@ export class DealTeamMemberEntityServer extends DealTeamMemberEntity {
                 );
             }
         }
+        return displays;
     }
 
-    private async restampDeal(dealID: string): Promise<void> {
+    private async restampDeal(dealID: string): Promise<{ name: string | null; dealNumber: string | null }> {
         const provider = this.ProviderToUse as unknown as IMetadataProvider;
         const deal = await provider.GetEntityObject<DealEntityServer>(DEAL_ENTITY, this.ContextCurrentUser);
         if (!(await deal.Load(dealID))) {
             throw new Error(`deal ${dealID} could not be loaded`);
         }
+
+        const display = {
+            name: deal.Name ?? null,
+            dealNumber: deal.DealNumber ?? null,
+        };
 
         /**
          * LOADING THE TEAM IS THE WHOLE MECHANISM, not a convenience. `RosterDrivesThisSave` asks
@@ -350,6 +386,7 @@ export class DealTeamMemberEntityServer extends DealTeamMemberEntity {
         if (!(await deal.Save())) {
             throw new Error(`deal ${dealID} refused the save that refreshes its owner stamp`);
         }
+        return display;
     }
 }
 

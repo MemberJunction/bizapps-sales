@@ -9,10 +9,11 @@
  */
 import { BaseAction } from '@memberjunction/actions';
 import type { ActionParam, ActionResultSimple, RunActionParams } from '@memberjunction/actions-base';
-import { Metadata } from '@memberjunction/core';
+import { LogError, Metadata } from '@memberjunction/core';
 import { RegisterClass } from '@memberjunction/global';
 import {
     DetectWonDealsWithUnconfirmedOrders,
+    NotifyWonDealsMissingOrders,
     type WonDealDetectionResult,
 } from '@mj-biz-apps/sales-core-entities-server';
 
@@ -50,6 +51,24 @@ export class DetectWonDealsWithUnconfirmedOrdersAction extends BaseAction {
 
     private async detect(params: RunActionParams): Promise<ActionResultSimple> {
         const result = await DetectWonDealsWithUnconfirmedOrders(Metadata.Provider, params.ContextUser);
+
+        // Alert deal owners & Sales Ops in Unified Inbox for newly raised missing-order deals.
+        // Non-fatal: a notification error must never mark the nightly exception detector failed.
+        if (
+            result.Success &&
+            result.NewlyRaisedDeals &&
+            result.NewlyRaisedDeals.length > 0 &&
+            typeof NotifyWonDealsMissingOrders === 'function'
+        ) {
+            try {
+                await NotifyWonDealsMissingOrders(result.NewlyRaisedDeals, params.ContextUser);
+            } catch (err) {
+                LogError(
+                    `DetectWonDealsWithUnconfirmedOrdersAction: failed to dispatch notifications: `
+                        + `${err instanceof Error ? err.message : String(err)}`,
+                );
+            }
+        }
 
         setOutput(params, 'Found', result.Found);
         setOutput(params, 'Created', result.Created);

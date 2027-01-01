@@ -21,6 +21,7 @@ import {
     type FinanceExceptionTypeInfo,
     type RaiseFinanceExceptionsOutput,
 } from './FinanceExceptionBridge.js';
+import type { WonDealMissingOrderAlert } from '../notifications/sales-notifications.js';
 
 export const WON_DEAL_ORDER_NOT_CONFIRMED = 'WON_DEAL_ORDER_NOT_CONFIRMED';
 export const WON_DEALS_QUERY_NAME = 'Sales: Won Deals With Unconfirmed Orders';
@@ -54,6 +55,8 @@ export interface WonDealDetectionResult {
     SkippedByAccounting: number;
     /** Deals whose owner has no single linked login. */
     CreatorUnresolved: number;
+    /** Newly raised deals on this run, for downstream Unified Inbox alerting (`Sales: Won Deal Missing Order`). */
+    NewlyRaisedDeals?: WonDealMissingOrderAlert[];
     Issues: string[];
 }
 
@@ -310,6 +313,7 @@ function applyRaiseOutput(
     result: WonDealDetectionResult,
     output: RaiseFinanceExceptionsOutput,
     rows: WonDealRow[],
+    alertsByIndex: WonDealMissingOrderAlert[],
 ): WonDealDetectionResult {
     if (!output.Success) {
         const detail = (output.Errors ?? [])
@@ -325,16 +329,26 @@ function applyRaiseOutput(
             Issues: [...result.Issues, `Accounting refused the batch and wrote nothing. ${detail || 'No detail given.'}`],
         };
     }
+    const newlyRaised: WonDealMissingOrderAlert[] = [];
     for (const r of output.Results ?? []) {
         if (r.Skipped) {
             result.SkippedByAccounting++;
         } else if (r.Created) {
             result.Created++;
+            const alert = alertsByIndex[r.Index];
+            if (alert) {
+                newlyRaised.push(alert);
+            }
         } else {
             result.AlreadyRaised++;
         }
     }
-    return { ...result, Success: true, Outcome: 'RAISED' };
+    return {
+        ...result,
+        Success: true,
+        Outcome: 'RAISED',
+        ...(newlyRaised.length > 0 ? { NewlyRaisedDeals: newlyRaised } : {}),
+    };
 }
 
 /**
@@ -365,14 +379,29 @@ export async function DetectWonDealsWithUnconfirmedOrders(
     }
 
     await BusinessTimeZoneEngine.Instance.Config(false, user, provider);
+    const alertsByIndex: WonDealMissingOrderAlert[] = [];
     const exceptions = query.Rows.map((row) => {
         const creator = ResolveCreator(row.OwnerEmployeeID, logins);
         if (creator.Unresolved) {
             result.CreatorUnresolved++;
         }
-        return buildException(row, creator, BusinessTimeZoneEngine.Instance.Today(row.CompanyID));
+        const built = buildException(row, creator, BusinessTimeZoneEngine.Instance.Today(row.CompanyID));
+        alertsByIndex.push({
+            DealID: row.DealID,
+            DealNumber: row.DealNumber,
+            CompanyID: row.CompanyID,
+            OwnerEmployeeID: row.OwnerEmployeeID,
+            OwnerUserID: creator.UserID,
+            OwnerName: row.OwnerName,
+            CloseDate: row.CloseDate,
+            DaysSinceClose: row.DaysSinceClose,
+            OrderID: row.OrderID,
+            OrderStatus: row.OrderStatus,
+            Summary: built.Summary,
+        });
+        return built;
     });
 
     const output = await RaiseFinanceExceptions({ Exceptions: exceptions }, provider, user);
-    return applyRaiseOutput(result, output, query.Rows);
+    return applyRaiseOutput(result, output, query.Rows, alertsByIndex);
 }

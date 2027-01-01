@@ -1,0 +1,62 @@
+[
+  {
+    "fields": {
+      "Name": "Sales: Lapsed Close-Date Digest",
+      "Description": "Digest of open deals with lapsed or missing expected close dates for internal MemberJunction users.",
+      "DefaultPriority": "Normal",
+      "DefaultNeedsAction": true,
+      "Icon": "fa-calendar-xmark",
+      "Color": "#D97706",
+      "DefaultInApp": true,
+      "DefaultEmail": true,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "WrapInBrandKit": true,
+      "AutoExpireDays": 14,
+      "Priority": 20
+    },
+    "primaryKey": {
+      "ID": "ACF6247D-9553-4414-AFAE-CE064043E5CF"
+    }
+  },
+  {
+    "fields": {
+      "Name": "Sales: Deal Assigned / Closed",
+      "Description": "Notifies deal team members when assigned to a deal or when a deal transitions to Closed Won or Closed Lost.",
+      "DefaultPriority": "Normal",
+      "DefaultNeedsAction": false,
+      "Icon": "fa-handshake",
+      "Color": "#2E7D32",
+      "DefaultInApp": true,
+      "DefaultEmail": false,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "WrapInBrandKit": true,
+      "AutoExpireDays": 30,
+      "Priority": 25
+    },
+    "primaryKey": {
+      "ID": "CEE60ED2-AB40-4C21-9FCB-A58A8FFE36FC"
+    }
+  },
+  {
+    "fields": {
+      "Name": "Sales: Won Deal Missing Order",
+      "Description": "Alerts the deal owner and Sales Ops when a Closed Won deal has no linked or confirmed Order/Contract.",
+      "DefaultPriority": "High",
+      "DefaultNeedsAction": true,
+      "Icon": "fa-file-circle-exclamation",
+      "Color": "#B45309",
+      "DefaultInApp": true,
+      "DefaultEmail": true,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "WrapInBrandKit": true,
+      "AutoExpireDays": 30,
+      "Priority": 10
+    },
+    "primaryKey": {
+      "ID": "2EDCD8E9-9713-4C78-8B22-F2958DBA1690"
+    }
+  }
+]
