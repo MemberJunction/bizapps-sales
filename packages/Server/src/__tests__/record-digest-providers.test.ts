@@ -13,7 +13,10 @@ import {
 import { BaseSingleton, GetGlobalObjectStore, IsValidUUID, NormalizeUUID, UUIDsEqual } from '@memberjunction/global';
 import { SalesEngineBase, type mjBizAppsSalesDealStatusTypeEntity } from '@mj-biz-apps/sales-entities';
 import {
+    BuildDigestAudiencePrincipal,
     CreateSalesRecordDigestProviders,
+    EntityHasReadRLSOrUnloadedPermissions,
+    ProjectDigestRowForBuildAndAudience,
     RegisterSalesRecordDigestProviders,
     SALES_DIGEST_OWNER_APP,
     SALES_DIGEST_PROVIDER_KEYS,
@@ -94,28 +97,45 @@ function makeMockUser(id = 'U2000000-0000-4000-8000-000000000001'): UserInfo {
     return user;
 }
 
+const UI_ROLE_ID = 'R2000000-0000-4000-8000-000000000001';
+
 /**
- * Faithful EntityInfo fixture implementing the exact FLS hooks consumed by
- * `@memberjunction/core`'s `ProjectEntityValuesForUser` (`FieldLevelSecurityApplies`
- * + `GetDeniedReadFields`).
+ * Faithful EntityInfo fixture implementing the FLS & permissions hooks consumed by
+ * `@memberjunction/core`'s `ProjectEntityValuesForUser` and the digest audience checks.
  */
 function makeMockEntity(
     name: string,
-    opts?: { canRead?: boolean; deniedReadFields?: string[] },
+    opts?: {
+        canRead?: boolean;
+        canReadForUser?: (user: UserInfo) => boolean;
+        deniedReadFields?: string[];
+        readRLSFilterID?: string | null;
+        permissions?: Array<{ RoleID: string; CanRead: boolean; ReadRLSFilterID?: string | null }>;
+    },
 ): EntityInfo {
     const canRead = opts?.canRead ?? true;
     const deniedSet = new Set((opts?.deniedReadFields ?? []).map((f) => f.toLowerCase()));
+    const perms = opts?.permissions ?? [{ RoleID: UI_ROLE_ID, CanRead: canRead, ReadRLSFilterID: opts?.readRLSFilterID ?? null }];
     const entity = new EntityInfo({
         ID: ENTITY_IDS[name] ?? 'E9999999-0000-4000-8000-000000000000',
         Name: name,
+    });
+    Object.defineProperty(entity, 'Permissions', {
+        get: () => perms,
+        configurable: true,
     });
     Object.defineProperty(entity, 'FieldLevelSecurityApplies', {
         get: () => deniedSet.size > 0,
         configurable: true,
     });
+    Object.defineProperty(entity, 'EffectiveReadFieldSecurityApplies', {
+        get: () => deniedSet.size > 0,
+        configurable: true,
+    });
     entity.GetDeniedReadFields = () => deniedSet;
-    entity.GetUserPermisions = () => ({
-        CanRead: canRead,
+    (entity as unknown as { GetEffectiveDeniedReadFields: () => Set<string> }).GetEffectiveDeniedReadFields = () => deniedSet;
+    entity.GetUserPermisions = (u: UserInfo) => ({
+        CanRead: opts?.canReadForUser ? opts.canReadForUser(u) : canRead,
         CanCreate: false,
         CanUpdate: false,
         CanDelete: false,
@@ -123,11 +143,15 @@ function makeMockEntity(
     return entity;
 }
 
-function makeMockProvider(entities: Record<string, EntityInfo>): IMetadataProvider {
+function makeMockProvider(
+    entities: Record<string, EntityInfo>,
+    roles: Array<{ ID: string; Name: string }> = [{ ID: UI_ROLE_ID, Name: 'UI' }],
+): IMetadataProvider {
     const list = Object.values(entities);
     const byName = new Map(Object.entries(entities).map(([k, v]) => [k.toLowerCase(), v]));
     const provider: Partial<IMetadataProvider> = {
         Entities: list,
+        Roles: roles as unknown as IMetadataProvider['Roles'],
         EntityByName: (name: string) => byName.get(name.toLowerCase()),
         EntityByID: (id: string) => list.find((e) => UUIDsEqual(e.ID, id)),
     };
@@ -1376,5 +1400,292 @@ describe('BizApps Sales Record Digest metadata & source providers', () => {
 
         // Turkish dotted İ expands under String.toLowerCase(); ASCII folding preserves exact offsets!
         expect(SanitizeDigestEvidenceText('İstanbul <b>Pavilion</b> <script>bad()</script> İZMİR')).toBe('İstanbul Pavilion İZMİR');
+    });
+
+    describe('MJ shared-digest audience rule parity, RLS-before-query gate, and Deal briefing filter invariant', () => {
+        it('mirrors MJ RecordDigestSecurityService helper parity (BuildAudiencePrincipal, EntityHasReadRLS fail-closed, Deny-wins, Encrypt, IS-A ParentEntityInfo walk)', () => {
+            const salesRoleId = '11111111-1111-4111-8111-111111111111';
+            const denyRoleId = '22222222-2222-4222-8222-222222222222';
+            const mockProvider = {
+                Roles: [
+                    { ID: salesRoleId, Name: 'Sales' },
+                    { ID: denyRoleId, Name: 'RestrictedSales' },
+                ],
+            } as unknown as IMetadataProvider;
+
+            // Unknown / blank ReaderRoleID fails closed
+            expect(BuildDigestAudiencePrincipal('', mockProvider)).toBeNull();
+            expect(BuildDigestAudiencePrincipal('99999999-9999-4999-8999-999999999999', mockProvider)).toBeNull();
+            const audienceUser = BuildDigestAudiencePrincipal(salesRoleId, mockProvider);
+            expect(audienceUser).not.toBeNull();
+            expect(audienceUser?.Type).toBe('User');
+            expect(audienceUser?.UserRoles?.length).toBe(1);
+
+            // Missing entity or unloaded/empty Permissions fails closed as "has read RLS"
+            expect(EntityHasReadRLSOrUnloadedPermissions(null)).toBe(true);
+            expect(EntityHasReadRLSOrUnloadedPermissions(makeMockEntity('MJ_BizApps_Sales: Deals', { permissions: [] }))).toBe(true);
+            expect(EntityHasReadRLSOrUnloadedPermissions(makeMockEntity('MJ_BizApps_Sales: Deals', { readRLSFilterID: null }))).toBe(false);
+            expect(EntityHasReadRLSOrUnloadedPermissions(makeMockEntity('MJ_BizApps_Sales: Deals', { readRLSFilterID: '2F27D3D9-E76E-4E31-AC9B-8002DBF6044B' }))).toBe(true);
+
+            // Audience lacks CanRead even when BuildUser is Owner -> returns null
+            const ownerUser = { ID: 'owner-1', Type: 'Owner', UserRoles: [] } as unknown as UserInfo;
+            const ownerOnlyEntity = makeMockEntity('MJ_BizApps_Sales: Deals', {
+                canReadForUser: (u) => u.Type === 'Owner',
+            });
+            expect(
+                ProjectDigestRowForBuildAndAudience(mockProvider, ownerOnlyEntity, { ID: 'd-1', Name: 'Secret' }, ownerUser, audienceUser),
+            ).toBeNull();
+
+            // Multi-role Deny-wins (case-insensitive 'deny'), Encrypt: true, and IS-A ParentEntityInfo walk (cycle-guarded)
+            const multiRoleBuildUser = {
+                ID: 'user-multi',
+                Type: 'User',
+                UserRoles: [
+                    { RoleID: salesRoleId, Role: 'Sales' },
+                    { RoleID: denyRoleId, Role: 'RestrictedSales' },
+                ],
+            } as unknown as UserInfo;
+
+            const parentEntity: Record<string, unknown> = {
+                ID: 'E0000000-0000-4000-8000-000000000001',
+                Name: 'ParentContacts',
+                Fields: [
+                    { Name: 'ParentTaxID', CodeName: 'ParentTaxID', Encrypt: true, FieldPermissions: [] },
+                    {
+                        Name: 'ParentSecretNote',
+                        CodeName: 'ParentSecretNote',
+                        Encrypt: false,
+                        FieldPermissions: [{ RoleID: denyRoleId, ReadAccess: 'DENY' }],
+                    },
+                ],
+                ParentEntityInfo: null,
+            };
+            const childEntity = {
+                ID: 'E0000000-0000-4000-8000-000000000002',
+                Name: 'Contacts',
+                EnableFieldLevelSecurity: true,
+                Fields: [
+                    { Name: 'ID', CodeName: 'ID', Encrypt: false, FieldPermissions: [] },
+                    { Name: 'FullName', CodeName: 'FullName', Encrypt: false, FieldPermissions: [] },
+                    { Name: 'SSN', CodeName: 'SSN', Encrypt: true, FieldPermissions: [] },
+                    {
+                        Name: 'Compensation',
+                        CodeName: 'Compensation',
+                        Encrypt: false,
+                        FieldPermissions: [
+                            { RoleID: salesRoleId, ReadAccess: 'Allow' },
+                            { RoleID: denyRoleId, ReadAccess: 'deny' },
+                        ],
+                    },
+                ],
+                ParentEntityInfo: parentEntity,
+                GetUserPermisions: () => ({ CanRead: true }),
+            } as unknown as EntityInfo;
+            // Introduce a cycle to prove visitedEntities guards cleanly
+            parentEntity['ParentEntityInfo'] = childEntity;
+
+            const projected = ProjectDigestRowForBuildAndAudience(
+                mockProvider,
+                childEntity,
+                {
+                    ID: 'c-1',
+                    FullName: 'Amelie Laurent',
+                    SSN: '123-45-6789',
+                    Compensation: 250000,
+                    ParentTaxID: 'TAX-99',
+                    ParentSecretNote: 'Private parent note',
+                },
+                multiRoleBuildUser,
+                audienceUser,
+            );
+            expect(projected).not.toBeNull();
+            expect(projected?.['FullName']).toBe('Amelie Laurent');
+            expect(projected).not.toHaveProperty('SSN');
+            expect(projected).not.toHaveProperty('Compensation');
+            expect(projected).not.toHaveProperty('ParentTaxID');
+            expect(projected).not.toHaveProperty('ParentSecretNote');
+        });
+
+        it('skips Deals before issuing any RunView query on sales.org.deals and sales.person.deals when Deals has ReadRLSFilterID or unloaded permissions', async () => {
+            for (const dealsEntity of [
+                makeMockEntity('MJ_BizApps_Sales: Deals', { readRLSFilterID: '2F27D3D9-E76E-4E31-AC9B-8002DBF6044B' }),
+                makeMockEntity('MJ_BizApps_Sales: Deals', { permissions: [] }),
+            ]) {
+                runViewMock.mockClear();
+                const provider = makeMockProvider({
+                    'MJ_BizApps_Common: Organizations': makeMockEntity('MJ_BizApps_Common: Organizations'),
+                    'MJ_BizApps_Common: People': makeMockEntity('MJ_BizApps_Common: People'),
+                    'MJ_BizApps_Sales: Deal Status Types': makeMockEntity('MJ_BizApps_Sales: Deal Status Types'),
+                    'MJ_BizApps_Sales: Deals': dealsEntity,
+                    'MJ_BizApps_Sales: Deal Contact Roles': makeMockEntity('MJ_BizApps_Sales: Deal Contact Roles', {
+                        readRLSFilterID: 'F870D02B-8B53-4C77-B5FF-60FB0ACD17FA',
+                    }),
+                });
+
+                const orgRes = await new SalesOrgDealsDigestProvider().Collect(
+                    makeContext({
+                        Provider: provider,
+                        Source: {
+                            SourceKey: SALES_DIGEST_PROVIDER_KEYS.ORG_DEALS,
+                            OwnerApp: SALES_DIGEST_OWNER_APP,
+                            Kind: 'Plugin',
+                            ProviderKey: SALES_DIGEST_PROVIDER_KEYS.ORG_DEALS,
+                            TrustTier: 'High',
+                            Enabled: true,
+                        },
+                    }),
+                );
+                expect(orgRes.Evidence).toEqual([]);
+                expect(orgRes.RecordsExamined).toBe(0);
+                expect(runViewMock).not.toHaveBeenCalled();
+
+                const personRes = await new SalesPersonDealsDigestProvider().Collect(
+                    makeContext({
+                        TargetEntityName: 'MJ_BizApps_Common: People',
+                        TargetRecordID: PERSON_LUKAS_ID,
+                        Provider: provider,
+                        Source: {
+                            SourceKey: SALES_DIGEST_PROVIDER_KEYS.PERSON_DEALS,
+                            OwnerApp: SALES_DIGEST_OWNER_APP,
+                            Kind: 'Plugin',
+                            ProviderKey: SALES_DIGEST_PROVIDER_KEYS.PERSON_DEALS,
+                            TrustTier: 'High',
+                            Enabled: true,
+                        },
+                    }),
+                );
+                expect(personRes.Evidence).toEqual([]);
+                expect(personRes.RecordsExamined).toBe(0);
+                expect(runViewMock).not.toHaveBeenCalled();
+            }
+        });
+
+        it('preserves sales.deal.briefing.context under Deals/child ReadRLSFilterID with plain labels while enforcing BuildUser ∩ ReaderRole FLS', async () => {
+            const provider = makeMockProvider({
+                'MJ_BizApps_Sales: Deals': makeMockEntity('MJ_BizApps_Sales: Deals', {
+                    readRLSFilterID: '2F27D3D9-E76E-4E31-AC9B-8002DBF6044B',
+                    deniedReadFields: ['Description'],
+                }),
+                'MJ_BizApps_Sales: Deal Contact Roles': makeMockEntity('MJ_BizApps_Sales: Deal Contact Roles', {
+                    readRLSFilterID: 'F870D02B-8B53-4C77-B5FF-60FB0ACD17FA',
+                }),
+                'MJ_BizApps_Sales: Deal Stage Events': makeMockEntity('MJ_BizApps_Sales: Deal Stage Events', {
+                    readRLSFilterID: 'D58D8F44-01EB-4872-97F3-56697E19911F',
+                }),
+                'MJ_BizApps_Sales: Deal Payment Schedules': makeMockEntity('MJ_BizApps_Sales: Deal Payment Schedules', {
+                    readRLSFilterID: 'E5D6D495-AD49-41EF-A508-82B67D1E0689',
+                }),
+            });
+
+            runViewMock.mockResolvedValueOnce({
+                Success: true,
+                Results: [{
+                    ID: DEAL_ICF_001_ID,
+                    DealNumber: 'DEAL-000001',
+                    Name: 'Alpine Expansion',
+                    AccountID: ORG_ALPINE_VAT_ID,
+                    Account: 'Alpine Vat',
+                    DealStatusType: 'Open',
+                    Description: 'FLS_DENIED_DEAL_DESCRIPTION',
+                    __mj_UpdatedAt: '2026-04-12T16:30:00Z',
+                }],
+                RowCount: 1, TotalRowCount: 1, ExecutionTime: 1, ErrorMessage: '',
+            });
+            runViewsMock.mockResolvedValueOnce([
+                {
+                    Success: true,
+                    Results: [{ ID: DCR_001_ID, DealID: DEAL_ICF_001_ID, SalesContactID: PERSON_LUKAS_ID, SalesContact: 'Lukas', BuyingRoleType: 'Champion', __mj_UpdatedAt: '2026-04-12T16:30:00Z' }],
+                    RowCount: 1, TotalRowCount: 1, ExecutionTime: 1, ErrorMessage: '',
+                },
+                {
+                    Success: true,
+                    Results: [{ ID: STAGE_EVENT_001_ID, DealID: DEAL_ICF_001_ID, FromStage: 'Discovery', ToStage: 'Proposal', ChangedAt: '2026-04-12T16:30:00Z' }],
+                    RowCount: 1, TotalRowCount: 1, ExecutionTime: 1, ErrorMessage: '',
+                },
+                {
+                    Success: true,
+                    Results: [{ ID: PAY_001_1_ID, DealID: DEAL_ICF_001_ID, PaymentDate: '2026-06-01T00:00:00Z', Amount: 25000, DisplayOrder: 1, __mj_UpdatedAt: '2026-04-12T16:30:00Z' }],
+                    RowCount: 1, TotalRowCount: 1, ExecutionTime: 1, ErrorMessage: '',
+                },
+            ]);
+
+            const res = await new SalesDealBriefingContextDigestProvider().Collect(
+                makeContext({
+                    TargetEntityName: 'MJ_BizApps_Sales: Deals',
+                    TargetRecordID: DEAL_ICF_001_ID,
+                    Provider: provider,
+                    Source: {
+                        SourceKey: SALES_DIGEST_PROVIDER_KEYS.DEAL_BRIEFING_CONTEXT,
+                        OwnerApp: SALES_DIGEST_OWNER_APP,
+                        Kind: 'Plugin',
+                        ProviderKey: SALES_DIGEST_PROVIDER_KEYS.DEAL_BRIEFING_CONTEXT,
+                        TrustTier: 'High',
+                        Enabled: true,
+                    },
+                }),
+            );
+
+            expect(res.Evidence).toHaveLength(4);
+            expect(res.Evidence[0].ExcerptText).not.toContain('FLS_DENIED_DEAL_DESCRIPTION');
+            expect(res.Evidence.map((e) => e.AccessRuleLabel)).toEqual([
+                'Sales deal overview, visible to readers of this deal',
+                'Sales deal buying committee, visible to readers of this deal',
+                'Sales deal stage history, visible to readers of this deal',
+                'Sales deal payment schedule, visible to readers of this deal',
+            ]);
+        });
+
+        it('enforces shipped RLS filter invariant: all three Deal briefing child filters remain exact supersets of Deals RLS on SQL Server and PostgreSQL', () => {
+            const splitTopLevelOr = (expr: string): string[] => {
+                const inner = expr.startsWith('(') && expr.endsWith(')') ? expr.slice(1, -1) : expr;
+                const parts: string[] = [];
+                let depth = 0;
+                let start = 0;
+                for (let i = 0; i < inner.length; i++) {
+                    const ch = inner[i];
+                    if (ch === '(') depth++;
+                    else if (ch === ')') depth--;
+                    else if (depth === 0 && inner.slice(i, i + 4) === ' OR ') {
+                        parts.push(inner.slice(start, i));
+                        start = i + 4;
+                        i += 3;
+                    }
+                }
+                parts.push(inner.slice(start));
+                return parts;
+            };
+
+            const filtersPath = join(REPO_ROOT, 'metadata', 'row-level-security-filters', '.sales-rls-filters.json');
+            const filters = JSON.parse(readFileSync(filtersPath, 'utf8')) as Array<{
+                fields: { Name: string; FilterText: string; PlatformVariants: string };
+            }>;
+            const byName = new Map(filters.map((f) => [f.fields.Name, f.fields]));
+            const dealsFilter = byName.get('Sales: Record Access - Deals');
+            expect(dealsFilter).toBeDefined();
+
+            const dealsSqlParts = splitTopLevelOr(dealsFilter!.FilterText);
+            expect(dealsSqlParts).toHaveLength(2);
+            const dealsPgText = (JSON.parse(dealsFilter!.PlatformVariants) as { FilterText: { postgresql: string } }).FilterText.postgresql;
+            const dealsPgParts = splitTopLevelOr(dealsPgText);
+            expect(dealsPgParts).toHaveLength(2);
+
+            for (const childName of [
+                'Sales: Record Access - Deal Contact Roles',
+                'Sales: Record Access - Deal Stage Events',
+                'Sales: Record Access - Deal Payment Schedules',
+            ]) {
+                const child = byName.get(childName);
+                expect(child, `Missing shipped RLS filter ${childName}`).toBeDefined();
+                const childPgText = (JSON.parse(child!.PlatformVariants) as { FilterText: { postgresql: string } }).FilterText.postgresql;
+                for (const part of dealsSqlParts) {
+                    const expectedChildClause = part.replace(/^\[ID\] IN /, '[DealID] IN ');
+                    expect(child!.FilterText).toContain(`([DealID] IS NOT NULL AND ${expectedChildClause})`);
+                }
+                for (const part of dealsPgParts) {
+                    const expectedChildClause = part.replace(/^"ID" IN /, '"DealID" IN ');
+                    expect(childPgText).toContain(`("DealID" IS NOT NULL AND ${expectedChildClause})`);
+                }
+            }
+        });
     });
 });

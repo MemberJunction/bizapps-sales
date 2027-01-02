@@ -10,13 +10,15 @@
 
 import { createHash } from 'node:crypto';
 import {
+    GetIndexRestrictedFieldNames,
+    OmitDeniedFieldKeys,
     ProjectEntityValuesForUser,
     RunView,
+    UserInfo,
     type EntityInfo,
     type IMetadataProvider,
     type RunViewParams,
     type RunViewResult,
-    type UserInfo,
 } from '@memberjunction/core';
 import {
     EscapeSQLString,
@@ -649,16 +651,141 @@ function isRecordExcluded(recordId: string | null | undefined, context: RecordDi
     );
 }
 
-function resolveReadableEntity(
+/**
+ * Constructs a synthetic single-role principal representing the digest's `ReaderRoleID` audience
+ * so evidence collection enforces the true `BuildUser ∩ ReaderRole` entity and field-level
+ * security intersection. Fails closed (`null`) if `ReaderRoleID` is blank or absent from
+ * `provider.Roles`.
+ *
+ * Mirrors `RecordDigestSecurityService.BuildAudiencePrincipal` in
+ * `MJ/packages/RecordDigests/engine/src/RecordDigestSecurityService.ts`. Switch to MJ's own
+ * helper once `@mj-biz-apps/sales-server`'s MJ floor reaches `6.3.0-edge.9`.
+ */
+export function BuildDigestAudiencePrincipal(
+    readerRoleId: string,
+    provider: IMetadataProvider,
+): UserInfo | null {
+    const trimmed = (readerRoleId ?? '').trim();
+    if (!trimmed) {
+        return null;
+    }
+    const role = (provider.Roles ?? []).find((r) => UUIDsEqual(r.ID, trimmed));
+    if (!role) {
+        return null;
+    }
+    return new UserInfo(provider, {
+        ID: '00000000-0000-0000-0000-000000000000',
+        Name: `Audience:${role.Name}`,
+        Email: `audience-${role.ID}@system.local`,
+        Type: 'User',
+        IsActive: true,
+        UserRoles: [{ UserID: '00000000-0000-0000-0000-000000000000', RoleID: role.ID, Role: role.Name }],
+    });
+}
+
+/**
+ * Returns `true` when `entityInfo` declares any active read Row-Level Security filter
+ * (`EntityPermissionInfo.ReadRLSFilterID`) OR when entity/permissions metadata is missing or
+ * empty (failing closed so unloaded metadata never reads as "no row filter").
+ *
+ * Mirrors `RecordDigestSecurityService.EntityHasReadRLS` in
+ * `MJ/packages/RecordDigests/engine/src/RecordDigestSecurityService.ts`, strengthened to fail
+ * closed on missing/unloaded permissions metadata. Switch to MJ's helper once the Sales MJ floor
+ * reaches `6.3.0-edge.9`.
+ */
+export function EntityHasReadRLSOrUnloadedPermissions(entityInfo: EntityInfo | null | undefined): boolean {
+    if (!entityInfo) {
+        return true;
+    }
+    const perms = entityInfo.Permissions;
+    if (!Array.isArray(perms) || perms.length === 0) {
+        return true;
+    }
+    return perms.some((p) => typeof p.ReadRLSFilterID === 'string' && p.ReadRLSFilterID.trim().length > 0);
+}
+
+/**
+ * Enforces the `BuildUser ∩ ReaderRole` entity and field-level security intersection on an
+ * evidence row before it enters digest synthesis or citations. Uses `@memberjunction/core`'s
+ * `ProjectEntityValuesForUser`, `GetIndexRestrictedFieldNames`, and `OmitDeniedFieldKeys`
+ * directly, plus explicit `Encrypt` and case-insensitive `ReadAccess === 'deny'` checks across
+ * the IS-A `ParentEntityInfo` chain.
+ *
+ * Mirrors `RecordDigestSecurityService.ProjectRowForBuildAndAudience` in
+ * `MJ/packages/RecordDigests/engine/src/RecordDigestSecurityService.ts`. Switch to MJ's helper
+ * once the Sales MJ floor reaches `6.3.0-edge.9`.
+ */
+export function ProjectDigestRowForBuildAndAudience(
+    provider: IMetadataProvider,
+    entityInfo: EntityInfo,
+    row: Record<string, unknown>,
+    buildUser: UserInfo,
+    audienceUser: UserInfo | null,
+): Record<string, unknown> | null {
+    if (!audienceUser) {
+        return null;
+    }
+    if (!entityInfo.GetUserPermisions(buildUser).CanRead || !entityInfo.GetUserPermisions(audienceUser).CanRead) {
+        return null;
+    }
+    const buildProjected = ProjectEntityValuesForUser(provider, entityInfo, row, buildUser) ?? {};
+    const audienceProjected = ProjectEntityValuesForUser(provider, entityInfo, buildProjected, audienceUser) ?? {};
+    const restricted = GetIndexRestrictedFieldNames(entityInfo);
+    const restrictedLower = new Set<string>();
+    for (const name of restricted) {
+        restrictedLower.add(name.trim().toLowerCase());
+    }
+    let cursor: EntityInfo | null | undefined = entityInfo;
+    const visitedEntities = new Set<string>();
+    while (cursor) {
+        const key = (cursor.ID ?? cursor.Name ?? '').trim().toLowerCase();
+        if (key && visitedEntities.has(key)) break;
+        if (key) visitedEntities.add(key);
+        for (const field of cursor.Fields ?? []) {
+            if (field.Encrypt) {
+                restrictedLower.add(field.Name.trim().toLowerCase());
+                if (field.CodeName) restrictedLower.add(field.CodeName.trim().toLowerCase());
+                continue;
+            }
+            const rules = field.FieldPermissions ?? [];
+            if (rules.some((r) => (r.ReadAccess ?? '').trim().toLowerCase() === 'deny')) {
+                restrictedLower.add(field.Name.trim().toLowerCase());
+                if (field.CodeName) restrictedLower.add(field.CodeName.trim().toLowerCase());
+            }
+        }
+        cursor = cursor.ParentEntityInfo;
+    }
+    const afterIndexOmit = OmitDeniedFieldKeys(audienceProjected, restricted);
+    if (restrictedLower.size === 0) {
+        return afterIndexOmit;
+    }
+    const safeOut: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(afterIndexOmit)) {
+        if (!restrictedLower.has(k.trim().toLowerCase())) {
+            safeOut[k] = v;
+        }
+    }
+    return safeOut;
+}
+
+function resolveAudienceReadableEntity(
     provider: IMetadataProvider,
     entityName: string,
     buildUser: UserInfo,
+    audienceUser: UserInfo,
+    options: { allowReadRLS: boolean },
 ): EntityInfo | null {
     const entity = provider.EntityByName(entityName);
     if (!entity) {
         return null;
     }
-    if (!entity.GetUserPermisions(buildUser).CanRead) {
+    if (!Array.isArray(entity.Permissions) || entity.Permissions.length === 0) {
+        return null;
+    }
+    if (!options.allowReadRLS && EntityHasReadRLSOrUnloadedPermissions(entity)) {
+        return null;
+    }
+    if (!entity.GetUserPermisions(buildUser).CanRead || !entity.GetUserPermisions(audienceUser).CanRead) {
         return null;
     }
     return entity;
@@ -669,15 +796,19 @@ function projectAllowedFields(
     entity: EntityInfo,
     rawRow: Record<string, unknown>,
     buildUser: UserInfo,
+    audienceUser: UserInfo,
     allowedFields: readonly string[],
-): Record<string, unknown> {
-    const flsProjected = ProjectEntityValuesForUser(provider, entity, rawRow, buildUser) ?? {};
+): Record<string, unknown> | null {
+    const projected = ProjectDigestRowForBuildAndAudience(provider, entity, rawRow, buildUser, audienceUser);
+    if (!projected) {
+        return null;
+    }
     if (!allowedFields || allowedFields.length === 0) {
-        return flsProjected;
+        return projected;
     }
     const allowSet = new Set(allowedFields.map((f) => f.trim().toLowerCase()));
     const filtered: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(flsProjected)) {
+    for (const [key, value] of Object.entries(projected)) {
         if (allowSet.has(key.toLowerCase())) {
             filtered[key] = value;
         }
@@ -1050,7 +1181,7 @@ function buildPersonDealRoleSummary(
  */
 export class SalesOrgDealsDigestProvider implements RecordDigestSourceProviderContract {
     public readonly ProviderKey = SALES_DIGEST_PROVIDER_KEYS.ORG_DEALS;
-    public readonly ProviderVersion = '1.0.0';
+    public readonly ProviderVersion = '1.1.0';
     public readonly SupportedKinds = ['Plugin'] as const;
 
     public ValidateConfiguration(source: RecordDigestTypeSourceLike): RecordDigestSourceValidationResultLike {
@@ -1089,17 +1220,49 @@ export class SalesOrgDealsDigestProvider implements RecordDigestSourceProviderCo
         if (isEntityExcluded(ENTITY_DEALS, context)) {
             return { Evidence: [], HeldCandidates: [], CostUSD: 0, RecordsExamined: 0 };
         }
-        const dealEntity = resolveReadableEntity(context.Provider, ENTITY_DEALS, context.BuildUser);
-        if (!dealEntity) {
+        const audienceUser = BuildDigestAudiencePrincipal(context.ReaderRoleID, context.Provider);
+        if (!audienceUser) {
             return { Evidence: [], HeldCandidates: [], CostUSD: 0, RecordsExamined: 0 };
+        }
+        const rawDealEntity = context.Provider.EntityByName(ENTITY_DEALS) ?? null;
+        const dealEntity = resolveAudienceReadableEntity(
+            context.Provider,
+            ENTITY_DEALS,
+            context.BuildUser,
+            audienceUser,
+            { allowReadRLS: false },
+        );
+        if (!dealEntity) {
+            return {
+                Evidence: [],
+                HeldCandidates: [],
+                CostUSD: 0,
+                RecordsExamined: 0,
+                RevocationDependencies: buildRevocationDependencies(context.Source, [rawDealEntity]),
+            };
         }
 
         const config = (parsePlainObjectConfig(context.Source.ConfigurationJSON) ?? {}) as OrgDealsConfig;
         const includeClosedLost = config.includeClosedLost === true;
         const statusEntity = !includeClosedLost
-            ? resolveReadableEntity(context.Provider, ENTITY_DEAL_STATUS_TYPES, context.BuildUser)
+            ? resolveAudienceReadableEntity(
+                  context.Provider,
+                  ENTITY_DEAL_STATUS_TYPES,
+                  context.BuildUser,
+                  audienceUser,
+                  { allowReadRLS: false },
+              )
             : null;
         const revDeps = buildRevocationDependencies(context.Source, [dealEntity, statusEntity]);
+        if (!includeClosedLost && !statusEntity) {
+            return {
+                Evidence: [],
+                HeldCandidates: [],
+                CostUSD: 0,
+                RecordsExamined: 0,
+                RevocationDependencies: revDeps,
+            };
+        }
 
         let eligibleStatusIds: string[] | null = null;
         let eligibleStatusIdSet: ReadonlySet<string> | null = null;
@@ -1204,7 +1367,17 @@ export class SalesOrgDealsDigestProvider implements RecordDigestSourceProviderCo
             if (isExcludedByKnowledgeCutoff(temporalISO, context.Profile.KnowledgeCutoffISO)) {
                 continue;
             }
-            const fields = projectAllowedFields(context.Provider, dealEntity, raw, context.BuildUser, context.AllowedFields);
+            const fields = projectAllowedFields(
+                context.Provider,
+                dealEntity,
+                raw,
+                context.BuildUser,
+                audienceUser,
+                context.AllowedFields,
+            );
+            if (!fields) {
+                continue;
+            }
             const sourceDateISO = parseDateISO(
                 fields['__mj_UpdatedAt'] ?? fields['ActualCloseDate'] ?? fields['CreationDate'],
             );
@@ -1230,7 +1403,7 @@ export class SalesOrgDealsDigestProvider implements RecordDigestSourceProviderCo
                 TrustTier: context.Source.TrustTier,
                 IdentityStatus: 'Internal',
                 ConfidenceScore: 1.0,
-                AccessRuleLabel: 'BizApps Sales Organization Deal (RLS + FLS)',
+                AccessRuleLabel: 'Sales deal, visible to all readers',
                 ContentFingerprint: computeContentFingerprint(locator, excerpt, sourceDateISO),
             };
             if (isDeadlineExpired(context)) {
@@ -1260,7 +1433,7 @@ export class SalesOrgDealsDigestProvider implements RecordDigestSourceProviderCo
  */
 export class SalesPersonDealsDigestProvider implements RecordDigestSourceProviderContract {
     public readonly ProviderKey = SALES_DIGEST_PROVIDER_KEYS.PERSON_DEALS;
-    public readonly ProviderVersion = '1.0.0';
+    public readonly ProviderVersion = '1.1.0';
     public readonly SupportedKinds = ['Plugin'] as const;
 
     public ValidateConfiguration(source: RecordDigestTypeSourceLike): RecordDigestSourceValidationResultLike {
@@ -1300,21 +1473,59 @@ export class SalesPersonDealsDigestProvider implements RecordDigestSourceProvide
         if (isEntityExcluded(ENTITY_DEALS, context)) {
             return { Evidence: [], HeldCandidates: [], CostUSD: 0, RecordsExamined: 0 };
         }
-        const dealEntity = resolveReadableEntity(context.Provider, ENTITY_DEALS, context.BuildUser);
-        if (!dealEntity) {
+        const audienceUser = BuildDigestAudiencePrincipal(context.ReaderRoleID, context.Provider);
+        if (!audienceUser) {
             return { Evidence: [], HeldCandidates: [], CostUSD: 0, RecordsExamined: 0 };
+        }
+        const rawDealEntity = context.Provider.EntityByName(ENTITY_DEALS) ?? null;
+        const dealEntity = resolveAudienceReadableEntity(
+            context.Provider,
+            ENTITY_DEALS,
+            context.BuildUser,
+            audienceUser,
+            { allowReadRLS: false },
+        );
+        if (!dealEntity) {
+            return {
+                Evidence: [],
+                HeldCandidates: [],
+                CostUSD: 0,
+                RecordsExamined: 0,
+                RevocationDependencies: buildRevocationDependencies(context.Source, [rawDealEntity]),
+            };
         }
 
         const config = (parsePlainObjectConfig(context.Source.ConfigurationJSON) ?? {}) as PersonDealsConfig;
         const includeClosedLost = config.includeClosedLost === true;
         const statusEntity = !includeClosedLost
-            ? resolveReadableEntity(context.Provider, ENTITY_DEAL_STATUS_TYPES, context.BuildUser)
+            ? resolveAudienceReadableEntity(
+                  context.Provider,
+                  ENTITY_DEAL_STATUS_TYPES,
+                  context.BuildUser,
+                  audienceUser,
+                  { allowReadRLS: false },
+              )
             : null;
         const dcrEntity = config.includeContactRoles !== false && !isEntityExcluded(ENTITY_DEAL_CONTACT_ROLES, context)
-            ? resolveReadableEntity(context.Provider, ENTITY_DEAL_CONTACT_ROLES, context.BuildUser)
+            ? resolveAudienceReadableEntity(
+                  context.Provider,
+                  ENTITY_DEAL_CONTACT_ROLES,
+                  context.BuildUser,
+                  audienceUser,
+                  { allowReadRLS: false },
+              )
             : null;
 
         const revDeps = buildRevocationDependencies(context.Source, [dealEntity, dcrEntity, statusEntity]);
+        if (!includeClosedLost && !statusEntity) {
+            return {
+                Evidence: [],
+                HeldCandidates: [],
+                CostUSD: 0,
+                RecordsExamined: 0,
+                RevocationDependencies: revDeps,
+            };
+        }
 
         let eligibleStatusIds: string[] | null = null;
         let eligibleStatusIdSet: ReadonlySet<string> | null = null;
@@ -1422,8 +1633,12 @@ export class SalesPersonDealsDigestProvider implements RecordDigestSourceProvide
                     dcrEntity,
                     rawRole,
                     context.BuildUser,
+                    audienceUser,
                     DEAL_CONTACT_ROLE_SELECT_FIELDS,
                 );
+                if (!projectedRole) {
+                    continue;
+                }
                 const normDealId = NormalizeUUID(dealId);
                 if (!seenRoleDealKeys.has(normDealId)) {
                     seenRoleDealKeys.add(normDealId);
@@ -1545,7 +1760,17 @@ export class SalesPersonDealsDigestProvider implements RecordDigestSourceProvide
             if (isExcludedByKnowledgeCutoff(temporalISO, context.Profile.KnowledgeCutoffISO)) {
                 continue;
             }
-            const fields = projectAllowedFields(context.Provider, dealEntity, raw, context.BuildUser, context.AllowedFields);
+            const fields = projectAllowedFields(
+                context.Provider,
+                dealEntity,
+                raw,
+                context.BuildUser,
+                audienceUser,
+                context.AllowedFields,
+            );
+            if (!fields) {
+                continue;
+            }
             const sourceDateISO = parseDateISO(
                 fields['__mj_UpdatedAt'] ?? fields['ActualCloseDate'] ?? fields['CreationDate'],
             );
@@ -1573,7 +1798,7 @@ export class SalesPersonDealsDigestProvider implements RecordDigestSourceProvide
                 TrustTier: context.Source.TrustTier,
                 IdentityStatus: 'Internal',
                 ConfidenceScore: 1.0,
-                AccessRuleLabel: 'BizApps Sales Person Deal Involvement (RLS + FLS)',
+                AccessRuleLabel: 'Sales deal involvement, visible to all readers',
                 ContentFingerprint: computeContentFingerprint(locator, excerpt, sourceDateISO),
             };
             if (isDeadlineExpired(context)) {
@@ -1604,7 +1829,7 @@ export class SalesPersonDealsDigestProvider implements RecordDigestSourceProvide
  */
 export class SalesDealBriefingContextDigestProvider implements RecordDigestSourceProviderContract {
     public readonly ProviderKey = SALES_DIGEST_PROVIDER_KEYS.DEAL_BRIEFING_CONTEXT;
-    public readonly ProviderVersion = '1.0.0';
+    public readonly ProviderVersion = '1.1.0';
     public readonly SupportedKinds = ['Plugin'] as const;
 
     public ValidateConfiguration(source: RecordDigestTypeSourceLike): RecordDigestSourceValidationResultLike {
@@ -1649,20 +1874,52 @@ export class SalesDealBriefingContextDigestProvider implements RecordDigestSourc
         if (isEntityExcluded(ENTITY_DEALS, context)) {
             return { Evidence: [], HeldCandidates: [], CostUSD: 0, RecordsExamined: 0 };
         }
-        const dealEntity = resolveReadableEntity(context.Provider, ENTITY_DEALS, context.BuildUser);
+        const audienceUser = BuildDigestAudiencePrincipal(context.ReaderRoleID, context.Provider);
+        if (!audienceUser) {
+            return { Evidence: [], HeldCandidates: [], CostUSD: 0, RecordsExamined: 0 };
+        }
+        // Root is the Deal itself (checked live on every read via CanReadRootRecord), and the three
+        // DealID-scoped child filters (Deal Contact Roles, Deal Stage Events, Deal Payment Schedules)
+        // are verified supersets of the Deal RLS predicate, so allowReadRLS: true is safe here while
+        // still enforcing BuildUser ∩ ReaderRole CanRead + FLS/Encrypt/Deny projection on every row.
+        const dealEntity = resolveAudienceReadableEntity(
+            context.Provider,
+            ENTITY_DEALS,
+            context.BuildUser,
+            audienceUser,
+            { allowReadRLS: true },
+        );
         if (!dealEntity) {
             return { Evidence: [], HeldCandidates: [], CostUSD: 0, RecordsExamined: 0 };
         }
 
         const config = (parsePlainObjectConfig(context.Source.ConfigurationJSON) ?? {}) as DealBriefingContextConfig;
         const dcrEntity = config.includeContactRoles !== false && !isEntityExcluded(ENTITY_DEAL_CONTACT_ROLES, context)
-            ? resolveReadableEntity(context.Provider, ENTITY_DEAL_CONTACT_ROLES, context.BuildUser)
+            ? resolveAudienceReadableEntity(
+                  context.Provider,
+                  ENTITY_DEAL_CONTACT_ROLES,
+                  context.BuildUser,
+                  audienceUser,
+                  { allowReadRLS: true },
+              )
             : null;
         const stageEventEntity = config.includeStageEvents !== false && !isEntityExcluded(ENTITY_DEAL_STAGE_EVENTS, context)
-            ? resolveReadableEntity(context.Provider, ENTITY_DEAL_STAGE_EVENTS, context.BuildUser)
+            ? resolveAudienceReadableEntity(
+                  context.Provider,
+                  ENTITY_DEAL_STAGE_EVENTS,
+                  context.BuildUser,
+                  audienceUser,
+                  { allowReadRLS: true },
+              )
             : null;
         const paymentEntity = config.includePaymentSchedules !== false && !isEntityExcluded(ENTITY_DEAL_PAYMENT_SCHEDULES, context)
-            ? resolveReadableEntity(context.Provider, ENTITY_DEAL_PAYMENT_SCHEDULES, context.BuildUser)
+            ? resolveAudienceReadableEntity(
+                  context.Provider,
+                  ENTITY_DEAL_PAYMENT_SCHEDULES,
+                  context.BuildUser,
+                  audienceUser,
+                  { allowReadRLS: true },
+              )
             : null;
 
         const revDeps = buildRevocationDependencies(context.Source, [
@@ -1751,13 +2008,14 @@ export class SalesDealBriefingContextDigestProvider implements RecordDigestSourc
                 dealEntity,
                 rawDeal,
                 context.BuildUser,
+                audienceUser,
                 context.AllowedFields,
             );
-            const dealDateISO = parseDateISO(
-                dealFields['__mj_UpdatedAt'] ?? dealFields['ActualCloseDate'] ?? dealFields['CreationDate'],
-            );
-            const dealExcerpt = buildDealExcerpt(dealFields, context);
-            if (dealExcerpt) {
+            const dealDateISO = dealFields
+                ? parseDateISO(dealFields['__mj_UpdatedAt'] ?? dealFields['ActualCloseDate'] ?? dealFields['CreationDate'])
+                : null;
+            const dealExcerpt = dealFields ? buildDealExcerpt(dealFields, context) : '';
+            if (dealFields && dealExcerpt) {
                 const locator = `${ENTITY_DEALS}:${stableTargetDealId}`;
                 const item: RecordDigestEvidenceItemLike = {
                     EvidenceID: `${context.Source.SourceKey}:deal:${stableTargetDealId}`,
@@ -1775,7 +2033,7 @@ export class SalesDealBriefingContextDigestProvider implements RecordDigestSourc
                     TrustTier: context.Source.TrustTier,
                     IdentityStatus: 'Internal',
                     ConfidenceScore: 1.0,
-                    AccessRuleLabel: 'BizApps Sales Deal Overview & Renewal Posture (RLS + FLS)',
+                    AccessRuleLabel: 'Sales deal overview, visible to readers of this deal',
                     ContentFingerprint: computeContentFingerprint(locator, dealExcerpt, dealDateISO),
                 };
                 if (isDeadlineExpired(context)) {
@@ -1872,8 +2130,12 @@ export class SalesDealBriefingContextDigestProvider implements RecordDigestSourc
                         spec.Entity,
                         raw,
                         context.BuildUser,
+                        audienceUser,
                         DEAL_CONTACT_ROLE_SELECT_FIELDS,
                     );
+                    if (!fields) {
+                        continue;
+                    }
                     const sourceDateISO = parseDateISO(fields['__mj_UpdatedAt']);
                     const contactName = nonEmptyString(fields['SalesContact']) ?? 'Deal Contact';
                     const buyingRoleLabel = nonEmptyString(fields['BuyingRoleType']);
@@ -1909,7 +2171,7 @@ export class SalesDealBriefingContextDigestProvider implements RecordDigestSourc
                         TrustTier: context.Source.TrustTier,
                         IdentityStatus: 'Internal',
                         ConfidenceScore: 1.0,
-                        AccessRuleLabel: 'BizApps Sales Deal Contact Role (RLS + FLS)',
+                        AccessRuleLabel: 'Sales deal buying committee, visible to readers of this deal',
                         ContentFingerprint: computeContentFingerprint(locator, excerpt, sourceDateISO),
                     };
                     if (isDeadlineExpired(context)) {
@@ -1927,8 +2189,12 @@ export class SalesDealBriefingContextDigestProvider implements RecordDigestSourc
                         spec.Entity,
                         raw,
                         context.BuildUser,
+                        audienceUser,
                         DEAL_STAGE_EVENT_SELECT_FIELDS,
                     );
+                    if (!fields) {
+                        continue;
+                    }
                     const sourceDateISO = parseDateISO(fields['ChangedAt'] ?? fields['__mj_UpdatedAt']);
                     const fromLabel = nonEmptyString(fields['FromStage']);
                     const toLabel = nonEmptyString(fields['ToStage']) ?? 'Updated Stage';
@@ -1969,7 +2235,7 @@ export class SalesDealBriefingContextDigestProvider implements RecordDigestSourc
                         TrustTier: context.Source.TrustTier,
                         IdentityStatus: 'Internal',
                         ConfidenceScore: 1.0,
-                        AccessRuleLabel: 'BizApps Sales Deal Stage Event (RLS + FLS)',
+                        AccessRuleLabel: 'Sales deal stage history, visible to readers of this deal',
                         ContentFingerprint: computeContentFingerprint(locator, excerpt, sourceDateISO),
                     };
                     if (isDeadlineExpired(context)) {
@@ -1988,8 +2254,12 @@ export class SalesDealBriefingContextDigestProvider implements RecordDigestSourc
                         spec.Entity,
                         raw,
                         context.BuildUser,
+                        audienceUser,
                         DEAL_PAYMENT_SCHEDULE_SELECT_FIELDS,
                     );
+                    if (!fields) {
+                        continue;
+                    }
                     const sourceDateISO = parseDateISO(fields['__mj_UpdatedAt']);
                     const orderNum = parseFiniteNumber(fields['DisplayOrder']);
                     const paymentDate = formatDateOnly(fields['PaymentDate']);
@@ -2028,7 +2298,7 @@ export class SalesDealBriefingContextDigestProvider implements RecordDigestSourc
                         TrustTier: context.Source.TrustTier,
                         IdentityStatus: 'Internal',
                         ConfidenceScore: 1.0,
-                        AccessRuleLabel: 'BizApps Sales Deal Payment Schedule (RLS + FLS)',
+                        AccessRuleLabel: 'Sales deal payment schedule, visible to readers of this deal',
                         ContentFingerprint: computeContentFingerprint(locator, excerpt, sourceDateISO),
                     };
                     if (isDeadlineExpired(context)) {
