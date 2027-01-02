@@ -42,7 +42,7 @@ const USER_ROLE_ENTITY = 'MJ: User Roles';
 const LOOKUP_CHUNK = 500;
 const SALES_OPS_ROLES = ['Sales Ops', 'Sales Admin'] as const;
 
-export type NotificationPriority = 'Low' | 'Normal' | 'High' | 'Urgent';
+export type NotificationPriority = 'Low' | 'Normal' | 'High';
 
 /**
  * Forward-compatible extension of `SendNotificationParams` carrying Unified Inbox fields
